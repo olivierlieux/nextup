@@ -281,7 +281,6 @@
   .overflow-btn{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;font-size:15px;line-height:1;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .overflow-btn:hover{background:var(--surface-2);}
   .overflow-btn.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-soft);}
-  #btnSelectMode.active{background:var(--select-bg);color:var(--ink);border-color:var(--select-border);}
   .overflow-btn.sidebar-expand-btn,.overflow-btn.sidebar-add-btn{display:none;}
   .overflow-btn.sidebar-add-btn{background:var(--primary);color:#fff;border-color:var(--primary);}
   .overflow-btn.sidebar-add-btn:hover{background:var(--primary);opacity:.9;}
@@ -368,7 +367,7 @@
     .task-row:hover .task-drag-handle,.task-drag-handle:focus-visible{opacity:1;}
   }
   .task-swipe:has(+ .task-swipe .task-row.is-selected) .task-row{border-bottom-color:transparent;}
-  .task-row.is-selected{background:var(--select-bg)!important;border-radius:9px;margin:2px 4px;padding-left:6px;padding-right:6px;border-bottom-color:transparent;box-shadow:inset 0 0 0 1px var(--select-border);}
+  .task-row.is-selected{background:var(--select-bg)!important;border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;border-bottom-color:transparent;}
   .select-check{width:19px;height:19px;border-radius:6px;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;}
   .select-check.checked{background:var(--select-check-bg);border-color:var(--select-check-border);color:var(--select-check-ink);}
   .drop-target-hover{background:var(--primary-soft)!important;outline:1.5px dashed var(--primary);outline-offset:-1.5px;border-radius:8px;}
@@ -497,8 +496,17 @@
 
   /* ---------- Dashboard (bilan hebdomadaire) ---------- */
   .dash-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px;}
+  .dash-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
   .dash-range{font-size:13px;color:var(--ink-soft);}
   .dash-range strong{color:var(--ink);font-weight:700;}
+  .dash-week-nav{display:inline-flex;align-items:center;gap:6px;flex:none;}
+  .dash-nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;height:30px;min-width:30px;padding:0 9px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;}
+  .dash-nav-btn:hover:not(:disabled){background:var(--surface-2);color:var(--ink);border-color:var(--ink-faint);}
+  .dash-nav-btn:disabled{opacity:.38;cursor:default;}
+  .dash-nav-btn.icon-only{padding:0;width:30px;font-size:16px;line-height:1;}
+  #dashHistChart{width:100%;height:auto;overflow:visible;}
+  .dash-hist-bar{cursor:pointer;transition:opacity .12s ease;}
+  .dash-hist-bar:hover{opacity:.85;}
   .dash-section{margin:0 10px 24px;}
   .dash-h2{font-family:var(--font-body);font-size:17px;font-weight:700;color:var(--ink);margin:0 0 12px;}
   .dash-sub{font-size:12.5px;color:var(--ink-soft);margin:-6px 0 14px;max-width:60ch;}
@@ -1325,6 +1333,7 @@
   var pageCalWeekAnchor = new Date();                        // jour de référence pour la vue semaine (mobile)
   var pageCalExpanded = false;                               // mobile uniquement : false = vue semaine (défaut), true = vue mois dépliée
   var selectedCalDay = null;
+  var dashWeekOffset = 0;
   var firedReminders = {};
   var upcomingDeadlineFilter = false; // filtre "Échéance" de la vue Prochainement
   var todaySortMode = ""; // tri "Aujourd'hui" : "" (défaut) ou "priority"
@@ -1630,9 +1639,17 @@
   function completedTasksList(){
     return activeTasksList().filter(function(t){ return t.completed && t.completedAt && !t.deleted; });
   }
-  function completedThisWeekCount(){
-    var monday = mondayOfWeek(new Date());
-    return completedTasksList().filter(function(t){ return new Date(t.completedAt) >= monday; }).length;
+  function dashWeekBounds(offset){
+    var off = offset == null ? dashWeekOffset : offset;
+    var baseMon = mondayOfWeek(new Date());
+    var start = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + off * 7);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    var prevStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7);
+    return { start: start, end: end, prevStart: prevStart, offset: off };
+  }
+  function completedInWeekCount(offset){
+    var b = dashWeekBounds(offset);
+    return completedInRange(b.start, b.end).length;
   }
   function computeStreaks(){
     var doneDates = {};
@@ -1664,20 +1681,14 @@
       return d >= startDate && d < endDateExclusive;
     });
   }
-  function completedLastWeekCount(){
-    var thisMon = mondayOfWeek(new Date());
-    var lastMon = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate()-7);
-    return completedInRange(lastMon, thisMon).length;
-  }
-  function deadlineRespectStats(){
-    var thisMon = mondayOfWeek(new Date());
-    var nextMon = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate()+7);
-    var list = completedInRange(thisMon, nextMon).filter(function(t){ return !!t.dueDate; });
+  function deadlineRespectStats(offset){
+    var b = dashWeekBounds(offset);
+    var list = completedInRange(b.start, b.end).filter(function(t){ return !!t.dueDate; });
     var onTime = list.filter(function(t){ return isoFromDate(new Date(t.completedAt)) <= t.dueDate; }).length;
     return { onTime: onTime, total: list.length, pct: list.length ? Math.round(onTime/list.length*100) : null };
   }
-  function dashDaysOfWeek(){
-    var mon = mondayOfWeek(new Date());
+  function dashDaysOfWeek(offset){
+    var mon = dashWeekBounds(offset).start;
     var names = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
     var all = activeTasksList();
     var done = completedTasksList();
@@ -1695,11 +1706,10 @@
     }
     return out;
   }
-  function dashProjectBreakdown(){
-    var thisMon = mondayOfWeek(new Date());
-    var nextMon = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate()+7);
+  function dashProjectBreakdown(offset){
+    var b = dashWeekBounds(offset);
     var counts = {};
-    completedInRange(thisMon, nextMon).forEach(function(t){
+    completedInRange(b.start, b.end).forEach(function(t){
       var pid = t.projectId || INBOX_ID;
       counts[pid] = (counts[pid]||0) + 1;
     });
@@ -1709,9 +1719,30 @@
     arr.sort(function(a,b){ return b.count - a.count; });
     return arr;
   }
-  function dashInsights(){
+  function dashWeeklyHistory(){
+    var endOff = dashWeekOffset < -7 ? dashWeekOffset + 7 : 0;
+    var startOff = endOff - 7;
     var out = [];
-    var days = dashDaysOfWeek();
+    for (var off = startOff; off <= endOff; off++){
+      var b = dashWeekBounds(off);
+      var sun = new Date(b.start.getFullYear(), b.start.getMonth(), b.start.getDate() + 6);
+      out.push({
+        offset: off,
+        count: completedInRange(b.start, b.end).length,
+        shortLabel: off === 0 ? "Actuelle" : ("S" + off),
+        dateLabel: pad2(b.start.getDate()) + "/" + pad2(b.start.getMonth()+1),
+        rangeLabel: pad2(b.start.getDate()) + "/" + pad2(b.start.getMonth()+1) + " – " + pad2(sun.getDate()) + "/" + pad2(sun.getMonth()+1)
+      });
+    }
+    return out;
+  }
+  function dashInsights(offset){
+    var off = offset == null ? dashWeekOffset : offset;
+    var isCurr = (off === 0);
+    var wText = isCurr ? "cette semaine" : "cette semaine-là";
+    var prevText = isCurr ? "la semaine dernière" : "la semaine précédente";
+    var out = [];
+    var days = dashDaysOfWeek(off);
     var withData = days.filter(function(d){ return d.done > 0; });
     if (withData.length){
       var busiest = withData.slice().sort(function(a,b){ return b.done-a.done; })[0];
@@ -1724,41 +1755,55 @@
       }
       out.push(txt);
     }
-    var projs = dashProjectBreakdown();
+    var projs = dashProjectBreakdown(off);
     var totalDone = projs.reduce(function(s,p){ return s+p.count; }, 0);
     if (projs.length && totalDone){
       var top = projs[0];
       var pct = Math.round(top.count/totalDone*100);
-      out.push("<b>"+esc(top.name)+"</b> concentre <b>"+pct+" %</b> des tâches terminées cette semaine ("+top.count+" sur "+totalDone+").");
+      out.push("<b>"+esc(top.name)+"</b> concentre <b>"+pct+" %</b> des tâches terminées "+wText+" ("+top.count+" sur "+totalDone+").");
     }
-    var dl = deadlineRespectStats();
+    var dl = deadlineRespectStats(off);
     if (dl.total){
-      out.push(dl.onTime+" tâche"+(dl.onTime>1?"s":"")+" sur "+dl.total+" avec échéance "+(dl.total>1?"ont été bouclées":"a été bouclée")+" à temps cette semaine (<b>"+dl.pct+" %</b>).");
+      out.push(dl.onTime+" tâche"+(dl.onTime>1?"s":"")+" sur "+dl.total+" avec échéance "+(dl.total>1?"ont été bouclées":"a été bouclée")+" à temps "+wText+" (<b>"+dl.pct+" %</b>).");
     }
-    var thisWeek = completedThisWeekCount();
-    var lastWeek = completedLastWeekCount();
+    var thisWeek = completedInWeekCount(off);
+    var lastWeek = completedInWeekCount(off - 1);
     if (lastWeek > 0){
       var diff = thisWeek - lastWeek;
       if (diff !== 0){
         var pctChange = Math.round(diff/lastWeek*100);
-        out.push((diff>0?"Hausse":"Baisse")+" d'activité par rapport à la semaine dernière : <b>"+thisWeek+"</b> tâche"+(thisWeek>1?"s":"")+" terminée"+(thisWeek>1?"s":"")+" contre "+lastWeek+" ("+(pctChange>0?"+":"")+pctChange+" %).");
+        out.push((diff>0?"Hausse":"Baisse")+" d'activité par rapport à "+prevText+" : <b>"+thisWeek+"</b> tâche"+(thisWeek>1?"s":"")+" terminée"+(thisWeek>1?"s":"")+" contre "+lastWeek+" ("+(pctChange>0?"+":"")+pctChange+" %).");
       }
     } else if (thisWeek > 0){
-      out.push("Aucune tâche n'avait été terminée la semaine dernière — belle reprise cette semaine.");
+      out.push("Aucune tâche n'avait été terminée "+prevText+" — belle reprise "+wText+".");
     }
     return out;
   }
-  function dashRangeLabel(){
-    var mon = mondayOfWeek(new Date());
+  function dashRangeLabel(offset){
+    var b = dashWeekBounds(offset);
+    var mon = b.start;
     var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+6);
-    var fmt = function(d){ return d.getDate() + " " + new Intl.DateTimeFormat("fr-FR",{month:"long"}).format(d); };
-    return '<span class="dash-range">Semaine du <strong>'+fmt(mon)+'</strong> au <strong>'+fmt(sun)+'</strong></span>';
+    var nowY = new Date().getFullYear();
+    var showYear = (mon.getFullYear() !== nowY || sun.getFullYear() !== nowY);
+    var fmt = function(d, withY){
+      return d.getDate() + " " + new Intl.DateTimeFormat("fr-FR",{month:"long"}).format(d) + (withY ? " " + d.getFullYear() : "");
+    };
+    return '<span class="dash-range">Semaine du <strong>'+fmt(mon, mon.getFullYear() !== sun.getFullYear())+'</strong> au <strong>'+fmt(sun, showYear)+'</strong></span>';
   }
   function dashboardHtml(){
     if (!completedTasksList().length){
       return emptyStateHtml("Pas encore de tâche terminée", "Valide une tâche pour voir apparaître ton tableau de bord.");
     }
-    return '<div class="dash-section"><p class="dash-eyebrow">Bilan hebdomadaire</p>'+dashRangeLabel()+'</div>'+
+    var isCurr = (dashWeekOffset === 0);
+    var projTitle = isCurr ? "Répartition par projet (cette semaine)" : "Répartition par projet (semaine affichée)";
+    return '<div class="dash-section"><div class="dash-top-row">'+
+        '<div><p class="dash-eyebrow">Bilan hebdomadaire</p>'+dashRangeLabel(dashWeekOffset)+'</div>'+
+        '<div class="dash-week-nav">'+
+          '<button type="button" class="dash-nav-btn icon-only" id="dashPrevWeek" title="Semaine précédente" aria-label="Semaine précédente">‹</button>'+
+          '<button type="button" class="dash-nav-btn" id="dashCurrWeek"'+(isCurr?' disabled':'')+'>Cette semaine</button>'+
+          '<button type="button" class="dash-nav-btn icon-only" id="dashNextWeek" title="Semaine suivante" aria-label="Semaine suivante"'+(isCurr?' disabled':'')+'>›</button>'+
+        '</div>'+
+      '</div></div>'+
       '<div class="dash-section"><div class="dash-kpi-row" id="dashKpiRow"></div></div>'+
       '<div class="dash-section"><div class="dash-card">'+
         '<div class="dash-chart-head"><div><h2 class="dash-h2" style="margin-bottom:2px;">Tâches prévues vs terminées, par jour</h2>'+
@@ -1766,24 +1811,37 @@
         '<div class="dash-legend"><span><i class="dash-swatch" style="background:var(--accent)"></i>Prévues</span><span><i class="dash-swatch" style="background:var(--primary)"></i>Terminées</span></div></div>'+
         '<svg id="dashChart" viewBox="0 0 920 260" role="img" aria-label="Tâches prévues et terminées par jour"></svg>'+
       '</div></div>'+
+      '<div class="dash-section"><div class="dash-card">'+
+        '<div class="dash-chart-head"><div><h2 class="dash-h2" style="margin-bottom:2px;">Rythme sur 8 semaines</h2>'+
+        '<p class="dash-sub" id="dashHistSub" style="margin:0;">Clique sur une semaine pour afficher son détail.</p></div></div>'+
+        '<svg id="dashHistChart" viewBox="0 0 920 185" role="img" aria-label="Tâches terminées par semaine sur 8 semaines"></svg>'+
+      '</div></div>'+
       '<div class="dash-section"><div class="dash-grid-2">'+
-        '<div class="dash-card"><h2 class="dash-h2">Répartition par projet (cette semaine)</h2><div class="dash-proj-list" id="dashProjList"></div></div>'+
+        '<div class="dash-card"><h2 class="dash-h2">'+projTitle+'</h2><div class="dash-proj-list" id="dashProjList"></div></div>'+
         '<div class="dash-card"><h2 class="dash-h2">Ce qui ressort</h2><ul class="dash-note-list" id="dashInsightList"></ul></div>'+
       '</div></div>'+
       '<div class="dash-tooltip" id="dashTooltip"></div>';
   }
   function wireDashboardHandlers(scroll){
+    var prevBtn = scroll.querySelector("#dashPrevWeek");
+    var nextBtn = scroll.querySelector("#dashNextWeek");
+    var currBtn = scroll.querySelector("#dashCurrWeek");
+    if (prevBtn) prevBtn.addEventListener("click", function(){ dashWeekOffset -= 1; render(); });
+    if (nextBtn) nextBtn.addEventListener("click", function(){ if (dashWeekOffset < 0){ dashWeekOffset += 1; render(); } });
+    if (currBtn) currBtn.addEventListener("click", function(){ if (dashWeekOffset !== 0){ dashWeekOffset = 0; render(); } });
+
+    var isCurr = (dashWeekOffset === 0);
     var streaks = computeStreaks();
-    var thisWeek = completedThisWeekCount();
-    var lastWeek = completedLastWeekCount();
-    var dl = deadlineRespectStats();
+    var thisWeek = completedInWeekCount(dashWeekOffset);
+    var lastWeek = completedInWeekCount(dashWeekOffset - 1);
+    var dl = deadlineRespectStats(dashWeekOffset);
 
     var kpis = [];
-    kpis.push({ label:"Tâches terminées", value: String(thisWeek), small:"cette semaine", delta:null, deltaClass:"neutral" });
+    kpis.push({ label:"Tâches terminées", value: String(thisWeek), small: isCurr ? "cette semaine" : "sur la semaine", delta:null, deltaClass:"neutral" });
     if (dl.total){
       kpis.push({ label:"Respect des échéances", value: dl.pct+" %", small:"", delta: dl.onTime+" / "+dl.total+" tâches à temps", deltaClass: dl.pct>=80?"good":(dl.pct>=50?"neutral":"bad") });
     } else {
-      kpis.push({ label:"Respect des échéances", value:"—", small:"", delta:"aucune tâche à échéance cette semaine", deltaClass:"neutral" });
+      kpis.push({ label:"Respect des échéances", value:"—", small:"", delta:"aucune tâche à échéance "+(isCurr?"cette semaine":"sur la semaine"), deltaClass:"neutral" });
     }
     kpis.push({ label:"Série en cours", value: streaks.current+" j", small:"", delta:"record : "+streaks.best+" j", deltaClass: streaks.current>0?"good":"neutral" });
     if (lastWeek > 0){
@@ -1791,7 +1849,7 @@
       var pctChange = Math.round(diff/lastWeek*100);
       kpis.push({ label:"Vs semaine précédente", value:(diff>=0?"+":"")+diff, small:"tâches", delta: lastWeek+" \u2192 "+thisWeek+" ("+(pctChange>=0?"+":"")+pctChange+" %)", deltaClass: diff>0?"good":(diff<0?"bad":"neutral") });
     } else {
-      kpis.push({ label:"Vs semaine précédente", value:"—", small:"", delta:"pas de donnée la semaine dernière", deltaClass:"neutral" });
+      kpis.push({ label:"Vs semaine précédente", value:"—", small:"", delta:"pas de donnée la semaine précédente", deltaClass:"neutral" });
     }
 
     var kpiRow = scroll.querySelector("#dashKpiRow");
@@ -1804,10 +1862,22 @@
       }).join("");
     }
 
-    var svg = scroll.querySelector("#dashChart");
     var tooltip = scroll.querySelector("#dashTooltip");
+    function ns(tag){ return document.createElementNS("http://www.w3.org/2000/svg", tag); }
+    function attachTip(rect, title, sub){
+      rect.addEventListener("mousemove", function(e){
+        if (!tooltip) return;
+        tooltip.innerHTML = esc(title)+'<br><span class="t2">'+sub+'</span>';
+        tooltip.style.left = e.clientX+"px";
+        tooltip.style.top = e.clientY+"px";
+        tooltip.classList.add("show");
+      });
+      rect.addEventListener("mouseleave", function(){ if (tooltip) tooltip.classList.remove("show"); });
+    }
+
+    var svg = scroll.querySelector("#dashChart");
     if (svg){
-      var days = dashDaysOfWeek();
+      var days = dashDaysOfWeek(dashWeekOffset);
       var W = 920, H = 260, padL = 32, padR = 10, padT = 14, padB = 46;
       var barW = 22, gap = 3;
       var isMobileChart = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
@@ -1824,7 +1894,6 @@
       var maxVal = Math.max(4, Math.max.apply(null, days.map(function(d){ return Math.max(d.planned, d.done); })) + 2);
       var groupW = plotW/days.length;
       function y(v){ return padT + plotH - (v/maxVal)*plotH; }
-      function ns(tag){ return document.createElementNS("http://www.w3.org/2000/svg", tag); }
       svg.innerHTML = "";
       var steps = 4;
       for (var s=0;s<=steps;s++){
@@ -1840,16 +1909,6 @@
         t.setAttribute("text-anchor","end"); t.setAttribute("class","dash-axis-label");
         t.textContent = v;
         svg.appendChild(t);
-      }
-      function attachTip(rect, title, sub){
-        rect.addEventListener("mousemove", function(e){
-          if (!tooltip) return;
-          tooltip.innerHTML = esc(title)+'<br><span class="t2">'+sub+'</span>';
-          tooltip.style.left = e.clientX+"px";
-          tooltip.style.top = e.clientY+"px";
-          tooltip.classList.add("show");
-        });
-        rect.addEventListener("mouseleave", function(){ if (tooltip) tooltip.classList.remove("show"); });
       }
       days.forEach(function(d, i){
         var gx = padL + i*groupW + groupW/2;
@@ -1889,13 +1948,91 @@
       });
     }
 
+    var histSvg = scroll.querySelector("#dashHistChart");
+    if (histSvg){
+      var weeks = dashWeeklyHistory();
+      var total8 = weeks.reduce(function(s,w){ return s + w.count; }, 0);
+      var avg8 = (total8 / weeks.length).toFixed(1).replace(".", ",");
+      var histSub = scroll.querySelector("#dashHistSub");
+      if (histSub){
+        histSub.textContent = "Moyenne : " + avg8 + " tâches / semaine — clique sur une barre pour afficher son détail.";
+      }
+      var HW = 920, HH = 185, hPadL = 32, hPadR = 10, hPadT = 18, hPadB = 44;
+      var hBarW = 34;
+      var isMobHist = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
+      if (isMobHist){
+        HW = Math.round(histSvg.getBoundingClientRect().width) || 300;
+        HH = 195; hPadL = 26; hPadR = 4; hPadT = 18; hPadB = 46;
+        hBarW = Math.max(16, Math.min(28, Math.floor((HW - hPadL - hPadR) / weeks.length - 10)));
+        histSvg.setAttribute("viewBox", "0 0 "+HW+" "+HH);
+        histSvg.classList.add("dash-chart-mobile");
+      }
+      var hPlotW = HW - hPadL - hPadR, hPlotH = HH - hPadT - hPadB;
+      var hMax = Math.max(4, Math.max.apply(null, weeks.map(function(w){ return w.count; })) + 2);
+      var hStepW = hPlotW / weeks.length;
+      function hy(v){ return hPadT + hPlotH - (v / hMax) * hPlotH; }
+      histSvg.innerHTML = "";
+      for (var hs = 0; hs <= 3; hs++){
+        var hv = Math.round(hMax * hs / 3);
+        var hly = hy(hv);
+        var hline = ns("line");
+        hline.setAttribute("x1", hPadL); hline.setAttribute("x2", HW - hPadR);
+        hline.setAttribute("y1", hly); hline.setAttribute("y2", hly);
+        hline.setAttribute("class", "dash-grid-line");
+        histSvg.appendChild(hline);
+        var ht = ns("text");
+        ht.setAttribute("x", hPadL - 8); ht.setAttribute("y", hly + 3.5);
+        ht.setAttribute("text-anchor", "end"); ht.setAttribute("class", "dash-axis-label");
+        ht.textContent = hv;
+        histSvg.appendChild(ht);
+      }
+      weeks.forEach(function(w, idx){
+        var gx = hPadL + idx * hStepW + hStepW / 2;
+        var isSel = (w.offset === dashWeekOffset);
+        var barY = hy(w.count);
+        var barH = Math.max(hPadT + hPlotH - barY, 2);
+        var rect = ns("rect");
+        rect.setAttribute("x", gx - hBarW / 2);
+        rect.setAttribute("y", barY);
+        rect.setAttribute("width", hBarW);
+        rect.setAttribute("height", barH);
+        rect.setAttribute("rx", 5);
+        rect.setAttribute("fill", isSel ? "var(--primary)" : "var(--border)");
+        rect.setAttribute("class", "dash-hist-bar");
+        rect.addEventListener("click", function(){
+          if (dashWeekOffset !== w.offset){ dashWeekOffset = w.offset; render(); }
+        });
+        histSvg.appendChild(rect);
+        attachTip(rect, "Semaine du " + w.rangeLabel, "Terminées : <b>" + w.count + "</b>");
+        if (w.count > 0){
+          var hvt = ns("text");
+          hvt.setAttribute("x", gx); hvt.setAttribute("y", barY - 6);
+          hvt.setAttribute("text-anchor", "middle"); hvt.setAttribute("class", "dash-bar-value");
+          if (isSel) hvt.style.fill = "var(--primary)";
+          hvt.textContent = w.count;
+          histSvg.appendChild(hvt);
+        }
+        var hl = ns("text");
+        hl.setAttribute("x", gx); hl.setAttribute("y", HH - hPadB + 16);
+        hl.setAttribute("text-anchor", "middle"); hl.setAttribute("class", "dash-day-label");
+        if (isSel) hl.style.fill = "var(--primary)";
+        hl.textContent = w.dateLabel;
+        histSvg.appendChild(hl);
+        var hsub = ns("text");
+        hsub.setAttribute("x", gx); hsub.setAttribute("y", HH - hPadB + 29);
+        hsub.setAttribute("text-anchor", "middle"); hsub.setAttribute("class", "dash-day-sub");
+        hsub.textContent = w.shortLabel;
+        histSvg.appendChild(hsub);
+      });
+    }
+
     var projList = scroll.querySelector("#dashProjList");
     if (projList){
-      var projs = dashProjectBreakdown();
+      var projs = dashProjectBreakdown(dashWeekOffset);
       var totalDone = projs.reduce(function(s,p){ return s+p.count; }, 0);
       var maxProj = Math.max.apply(null, [1].concat(projs.map(function(p){ return p.count; })));
       if (!projs.length){
-        projList.innerHTML = '<div class="dash-sub" style="margin:0;">Aucune tâche terminée cette semaine pour le moment.</div>';
+        projList.innerHTML = '<div class="dash-sub" style="margin:0;">Aucune tâche terminée '+(isCurr?'cette semaine pour le moment':'sur cette semaine')+'.</div>';
       } else {
         projList.innerHTML = projs.map(function(p){
           var pct = totalDone ? Math.round(p.count/totalDone*100) : 0;
@@ -1908,9 +2045,9 @@
 
     var insightList = scroll.querySelector("#dashInsightList");
     if (insightList){
-      var insights = dashInsights();
+      var insights = dashInsights(dashWeekOffset);
       insightList.innerHTML = insights.length ? insights.map(function(txt){ return '<li>'+txt+'</li>'; }).join("")
-        : '<li>Pas encore assez de données cette semaine pour dégager une tendance.</li>';
+        : '<li>Pas assez de données sur cette semaine pour dégager une tendance.</li>';
     }
   }
 
@@ -3256,6 +3393,7 @@
   }
   function setView(v){
     if (selectionMode) exitSelectionMode(true);
+    if (v === "dashboard" && currentView !== "dashboard") dashWeekOffset = 0;
     currentView = v;
     searchQuery = "";
     document.getElementById("overflowMenu").hidden = true;
