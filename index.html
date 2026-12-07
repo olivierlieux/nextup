@@ -30,7 +30,7 @@
 </script>
 <script>try{var _z=parseFloat(localStorage.getItem("tempo-ui-scale"));if(_z>=1&&_z<=1.1){var _m=window.matchMedia&&window.matchMedia("(max-width:767px)").matches;if(!_m)document.documentElement.style.zoom=_z;if(_z>1)document.documentElement.setAttribute("data-ui-scale",String(_z));}}catch(e){}</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>:root{color-scheme:light dark;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#F7F6F3;color:#23272B}@media (prefers-color-scheme:dark){body{background:#1C1C1E;color:#F2F2F7}}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>:root{color-scheme:light dark;box-sizing:border-box}html,body{margin:0;padding:0;min-height:100vh;background:#F7F6F3;color:#23272B;font:14px -apple-system,BlinkMacSystemFont,sans-serif}@media (prefers-color-scheme:dark){html,body{background:#1C1C1E;color:#F2F2F7}}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
 <style>
@@ -129,7 +129,7 @@
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   [hidden]{display:none!important;}
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:100vh;background:var(--bg);}
   html,body{height:100%;height:100dvh;}
   body{background:var(--bg);color:var(--ink);font-family:var(--font-body);}
   #app{display:flex;width:100%;height:100%;height:100dvh;min-height:100%;background:var(--bg);}
