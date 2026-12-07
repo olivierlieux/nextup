@@ -344,7 +344,55 @@
   .chip.reminder-chip{background:var(--surface-2);color:var(--ink-soft);}
   .chip.subtask-chip{background:var(--surface-2);color:var(--ink-soft);cursor:pointer;}
   .chip.subtask-chip:hover{background:var(--border);}
-  .task-actions{display:flex;gap:10px;flex:none;}
+  .task-actions{display:flex;align-items:center;gap:6px;flex:none;}
+  .task-drag-handle{cursor:grab;touch-action:none;color:var(--ink-faint);}
+  .task-drag-handle:active{cursor:grabbing;}
+  @media (hover:hover) and (pointer:fine){
+    .task-drag-handle{opacity:0;transition:opacity .12s ease;}
+    .task-row:hover .task-drag-handle,.task-drag-handle:focus-visible{opacity:1;}
+  }
+  .task-row.is-selected{background:var(--primary-soft)!important;border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;border-bottom-color:transparent;}
+  .select-check{width:19px;height:19px;border-radius:6px;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;}
+  .select-check.checked{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .drop-target-hover{background:var(--primary-soft)!important;outline:1.5px dashed var(--primary);outline-offset:-1.5px;border-radius:8px;}
+  .task-drop-zone.drop-empty-hover{background:var(--primary-soft);border-radius:8px;min-height:38px;}
+
+  /* ---------- Barre d'actions groupées (sélection multiple) ---------- */
+  .bulk-bar{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    box-shadow:var(--shadow);padding:8px 10px;z-index:55;
+    display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);flex-wrap:wrap;
+  }
+  .bulk-count{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 6px;white-space:nowrap;}
+  .bulk-sep{width:1px;height:20px;background:var(--border);flex:none;margin:0 2px;}
+  .bulk-btn{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .bulk-btn:hover{border-color:var(--primary);color:var(--primary);}
+  .bulk-btn:disabled{opacity:.45;pointer-events:none;}
+  .bulk-btn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft);}
+  .bulk-btn.close-btn{background:none;border-color:transparent;color:var(--ink-soft);padding:6px 8px;}
+  .bulk-btn.close-btn:hover{background:var(--surface-2);color:var(--ink);border-color:transparent;}
+  .bulk-pop-wrap{position:relative;display:inline-flex;}
+  .bulk-pop{
+    position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--border);border-radius:11px;
+    box-shadow:var(--shadow);min-width:175px;max-height:260px;overflow-y:auto;padding:6px;z-index:65;
+  }
+  .bulk-pop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:13px;color:var(--ink);white-space:nowrap;}
+  .bulk-pop button:hover{background:var(--surface-2);}
+  .bulk-pop .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .bulk-pop input[type=date]{width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12.5px;background:var(--bg);color:var(--ink);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .bulk-pop input[type=date]{color-scheme:dark;} }
+  :root[data-theme="dark"] .bulk-pop input[type=date]{color-scheme:dark;}
+  @media (max-width:767px){
+    .bulk-bar{left:12px;right:12px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;padding:8px;gap:5px;border-radius:14px;}
+    .bulk-btn{padding:6px 8px;font-size:12px;}
+    .bulk-btn .b-lbl{display:none;}
+    .bulk-pop{left:0;transform:none;min-width:165px;}
+    .bulk-pop.align-right{left:auto;right:0;}
+    body.has-bulk-bar .mobile-tabbar{display:none!important;}
+    body.has-bulk-bar .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+  }
   .icon-btn{background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:flex;}
   .icon-btn:hover{background:var(--border);color:var(--ink);}
   .icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger);}
@@ -549,6 +597,7 @@
   }
   .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary);}
   .field textarea{resize:vertical;min-height:60px;}
+  .field textarea.title-textarea{resize:none;overflow:hidden;min-height:42px;line-height:1.4;}
   .field-hint{font-size:11.5px;color:var(--ink-faint);padding:6px 2px 0;}
   .due-date-field{position:relative;}
   .date-field-wrap{display:flex;gap:6px;}
@@ -691,7 +740,7 @@
   }
   .quick-modal{max-width:520px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));}
   .quick-modal h2{font-family:var(--font-body);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:0 0 6px;}
-  .quick-title-input{display:block;width:100%;border:none;border-bottom:1.5px solid var(--border);border-radius:0;background:none;color:var(--ink);font-family:inherit;font-size:19px;font-weight:600;padding:6px 2px 12px;margin-bottom:14px;outline:none;}
+  .quick-title-input{display:block;width:100%;border:none;border-bottom:1.5px solid var(--border);border-radius:0;background:none;color:var(--ink);font-family:inherit;font-size:19px;font-weight:600;line-height:1.35;min-height:42px;resize:none;overflow:hidden;padding:6px 2px 12px;margin-bottom:14px;outline:none;}
   .quick-title-input::placeholder{color:var(--ink-faint);font-weight:500;font-size:15px;}
   .quick-title-input:focus{border-bottom-color:var(--primary);}
   .quick-parsed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;min-height:22px;}
@@ -790,6 +839,7 @@
         <button class="overflow-btn" id="btnAddProjectMobile" hidden title="Nouveau projet">+</button>
         <button class="overflow-btn" id="btnAddLabelMobile" hidden title="Nouvelle étiquette ou nouveau filtre">+</button>
         <button class="overflow-btn" id="btnDeadlineFilter" hidden title="Tâches avec échéance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></button>
+        <button class="overflow-btn" id="btnSelectMode" hidden title="Sélection multiple" aria-label="Sélection multiple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.8 8l1.2 1.2L8 6.8"/><line x1="13" y1="8" x2="21" y2="8"/><rect x="3" y="13" width="6" height="6" rx="1.2"/><line x1="13" y1="16" x2="21" y2="16"/></svg></button>
         <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section">+</button>
         <div class="btn-wrap" id="sortBtnWrap" hidden>
           <button class="overflow-btn" id="btnSortMenu" title="Trier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6"/></svg></button>
@@ -839,6 +889,42 @@
   <nav class="mobile-tabbar">
     <div class="row" id="mobileTabbarRow"></div>
   </nav>
+
+  <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Actions sur les tâches sélectionnées">
+    <span class="bulk-count" id="bulkCount">0 sélectionnée</span>
+    <button type="button" class="bulk-btn" id="btnBulkAll" title="Tout sélectionner / désélectionner">Tout</button>
+    <span class="bulk-sep"></span>
+    <button type="button" class="bulk-btn" id="btnBulkDone" title="Marquer comme terminées">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>
+      <span class="b-lbl">Terminer</span>
+    </button>
+    <div class="bulk-pop-wrap">
+      <button type="button" class="bulk-btn" id="btnBulkDate" title="Modifier la date">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="b-lbl">Date</span>
+      </button>
+      <div class="bulk-pop" id="bulkDatePop" hidden></div>
+    </div>
+    <div class="bulk-pop-wrap">
+      <button type="button" class="bulk-btn" id="btnBulkProject" title="Déplacer vers un projet">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.2"/><rect x="14" y="4" width="7" height="7" rx="1.2"/><rect x="3" y="15" width="7" height="7" rx="1.2"/><rect x="14" y="15" width="7" height="7" rx="1.2"/></svg>
+        <span class="b-lbl">Projet</span>
+      </button>
+      <div class="bulk-pop" id="bulkProjectPop" hidden></div>
+    </div>
+    <div class="bulk-pop-wrap">
+      <button type="button" class="bulk-btn" id="btnBulkPrio" title="Changer la priorité">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>
+        <span class="b-lbl">Priorité</span>
+      </button>
+      <div class="bulk-pop align-right" id="bulkPrioPop" hidden></div>
+    </div>
+    <button type="button" class="bulk-btn danger" id="btnBulkDelete" title="Déplacer dans la corbeille">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      <span class="b-lbl">Supprimer</span>
+    </button>
+    <button type="button" class="bulk-btn close-btn" id="btnBulkClose" title="Quitter la sélection">✕</button>
+  </div>
 </div>
 
 <div class="modal-overlay" id="taskModalOverlay" hidden>
@@ -846,7 +932,7 @@
     <h2 id="taskModalTitle">Modifier la tâche</h2>
     <div class="field">
       <label for="taskTitleInput">Titre</label>
-      <input type="text" id="taskTitleInput" maxlength="200">
+      <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…"></textarea>
     </div>
     <div class="field">
       <label for="taskNotesInput">Notes</label>
@@ -1073,7 +1159,7 @@
 <div class="modal-overlay quick-overlay" id="quickModalOverlay" hidden>
   <div class="modal quick-modal" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
     <h2 id="quickModalTitle">Ajout rapide</h2>
-    <input type="text" class="quick-title-input" id="quickTitleInput" maxlength="200" placeholder="Que faut-il faire ? (ex : demain p1 #Projet @Étiquette)" autocomplete="off" aria-label="Titre de la tâche">
+    <textarea class="quick-title-input" id="quickTitleInput" rows="1" maxlength="200" placeholder="Que faut-il faire ? (ex : demain p1 #Projet @Étiquette)" autocomplete="off" aria-label="Titre de la tâche"></textarea>
     <div class="quick-parsed" id="quickParsedBar" hidden></div>
     <div class="field">
       <label id="quickDateLabel">Date</label>
@@ -1195,6 +1281,9 @@
   var currentView = "today";
   var searchQuery = "";
   var searchIncludeCompleted = false;
+  var selectionMode = false;
+  var selectedTaskIds = {};
+  var currentVisibleTaskIds = [];
   var editingTaskId = null;
   var editingProjectId = null;
   var editingLabelId = null;
@@ -1812,6 +1901,16 @@
     return list.sort(function(a,b){
       var pa = a.priority||4, pb = b.priority||4;
       if (pa !== pb) return pa - pb;
+      return (a.createdAt||"").localeCompare(b.createdAt||"");
+    });
+  }
+  function sortByManualOrder(list){
+    return list.slice().sort(function(a,b){
+      var oa = a.order, ob = b.order;
+      var ha = (oa != null), hb = (ob != null);
+      if (ha && hb && oa !== ob) return oa - ob;
+      if (ha && !hb) return -1;
+      if (!ha && hb) return 1;
       return (a.createdAt||"").localeCompare(b.createdAt||"");
     });
   }
@@ -2686,6 +2785,22 @@
     scheduleDriveSave();
     if (!("calEvent" in patch)) scheduleCalSync();
   }
+  async function batchUpdateTasks(patchById){
+    var ids = Object.keys(patchById || {});
+    if (!ids.length) return;
+    var ts = nowIso(), changed = false;
+    ids.forEach(function(id){
+      if (!tasks[id]) return;
+      Object.assign(tasks[id], patchById[id]);
+      tasks[id].updatedAt = ts;
+      changed = true;
+    });
+    if (changed){
+      render();
+      scheduleDriveSave();
+      scheduleCalSync();
+    }
+  }
   async function deleteTaskForever(id){
     if (!tasks[id]) return;
     recordTombstone("tasks", id);
@@ -3083,7 +3198,47 @@
     {action:"add", label:"Ajouter", icon:ICONS.plus}
   ];
 
+  function closeBulkPopovers(){
+    ["bulkDatePop","bulkProjectPop","bulkPrioPop"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+  }
+  function exitSelectionMode(skipRender){
+    selectionMode = false;
+    selectedTaskIds = {};
+    closeBulkPopovers();
+    document.body.classList.remove("has-bulk-bar");
+    var bar = document.getElementById("bulkBar");
+    if (bar) bar.hidden = true;
+    if (!skipRender) render();
+  }
+  function updateBulkBar(){
+    var bar = document.getElementById("bulkBar");
+    if (!bar) return;
+    if (!selectionMode){
+      bar.hidden = true;
+      document.body.classList.remove("has-bulk-bar");
+      return;
+    }
+    Object.keys(selectedTaskIds).forEach(function(id){
+      if (!tasks[id] || tasks[id].deleted) delete selectedTaskIds[id];
+    });
+    var selIds = Object.keys(selectedTaskIds);
+    var n = selIds.length;
+    document.getElementById("bulkCount").textContent = n + (n > 1 ? " sélectionnées" : " sélectionnée");
+    var allBtn = document.getElementById("btnBulkAll");
+    var allSelected = currentVisibleTaskIds.length > 0 && currentVisibleTaskIds.every(function(id){ return !!selectedTaskIds[id]; });
+    allBtn.textContent = allSelected ? "Aucun" : "Tout";
+    ["btnBulkDone","btnBulkDate","btnBulkProject","btnBulkPrio","btnBulkDelete"].forEach(function(id){
+      var b = document.getElementById(id);
+      if (b) b.disabled = (n === 0);
+    });
+    bar.hidden = false;
+    document.body.classList.add("has-bulk-bar");
+  }
   function setView(v){
+    if (selectionMode) exitSelectionMode(true);
     currentView = v;
     searchQuery = "";
     document.getElementById("overflowMenu").hidden = true;
@@ -3240,23 +3395,34 @@
     var projChip = opts.hideProject ? "" : '<span class="chip project-chip"><span class="dot" style="background:'+projectColor(t.projectId)+'"></span>'+esc(projectName(t.projectId))+'</span>';
     var isArmed = deleteConfirmState[t.id];
     var actions = "";
-    if (opts.trashMode){
+    var isSel = selectionMode && !!selectedTaskIds[t.id];
+    var canDrag = !!(opts.draggable && !selectionMode && !opts.trashMode);
+    if (selectionMode){
+      actions = "";
+    } else if (opts.trashMode){
       actions = '<button class="icon-btn" data-restore="'+t.id+'" title="Restaurer">'+ICONS.restore+'</button>'+
                 '<button class="icon-btn danger'+(isArmed?' confirm':'')+'" data-perm-del="'+t.id+'">'+(isArmed?'Confirmer':ICONS.trash)+'</button>';
     } else {
-      actions = '<button class="icon-btn danger" data-del="'+t.id+'" title="Supprimer">'+ICONS.trash+'</button>';
+      actions = (canDrag ? '<button type="button" class="icon-btn task-drag-handle" data-task-drag="'+t.id+'" title="Glisser pour réorganiser ou déplacer">'+ICONS.grip+'</button>' : '') +
+                '<button class="icon-btn danger" data-del="'+t.id+'" title="Supprimer">'+ICONS.trash+'</button>';
     }
-    var swipeMode = opts.trashMode ? "none" : (t.completed ? "completed" : "open");
+    var swipeMode = (opts.trashMode || selectionMode) ? "none" : (t.completed ? "completed" : "open");
     var swipeBg = swipeMode === "none" ? "" :
       '<div class="task-swipe-bg" aria-hidden="true">'+
         '<span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span>'+
         (swipeMode === "open" ? '<span class="swipe-act swipe-act-tmrw">Demain '+ICONS.today+'</span>' : '<span></span>')+
       '</div>';
+    var leftBtn = "";
+    if (selectionMode){
+      leftBtn = '<button type="button" class="select-check'+(isSel?' checked':'')+'" data-select-toggle="'+t.id+'" aria-label="Sélectionner">'+(isSel?ICONS.check:'')+'</button>';
+    } else if (!opts.trashMode){
+      leftBtn = '<button class="checkbox'+(t.completed?' done':'')+'" data-toggle="'+t.id+'">'+(t.completed?ICONS.check:'')+'</button>';
+    }
     return '<div class="task-swipe" data-swipe-id="'+t.id+'" data-swipe-mode="'+swipeMode+'">'+
       swipeBg +
-      '<div class="task-row '+pClass+(t.completed?' done':'')+'" data-id="'+t.id+'">'+
-        (opts.trashMode ? '' : '<button class="checkbox'+(t.completed?' done':'')+'" data-toggle="'+t.id+'">'+(t.completed?ICONS.check:'')+'</button>') +
-        '<div class="task-main"'+(opts.trashMode ? '' : ' data-open="'+t.id+'"')+' style="'+(opts.trashMode?'cursor:default;':'')+'">'+
+      '<div class="task-row '+pClass+(t.completed?' done':'')+(isSel?' is-selected':'')+'" data-id="'+t.id+'">'+
+        leftBtn +
+        '<div class="task-main"'+(opts.trashMode ? '' : (selectionMode ? ' data-select-toggle="'+t.id+'"' : ' data-open="'+t.id+'"'))+' style="'+(opts.trashMode?'cursor:default;':'')+'">'+
           '<div class="task-title">'+esc(t.title)+'</div>'+
           (t.notes ? '<div class="task-notes">'+linkifyText(t.notes)+'</div>' : '') +
           ((dueChip||projChip||reminderChip||recurChip||deadlineChip||subChip||labelChips) ? '<div class="task-meta">'+projChip+dueChip+recurChip+reminderChip+deadlineChip+labelChips+subChip+'</div>' : '') +
@@ -3399,8 +3565,179 @@
     });
   }
 
+  function setupTaskDragReorder(container){
+    var handles = container.querySelectorAll("[data-task-drag]");
+    if (!handles.length) return;
+    Array.prototype.forEach.call(handles, function(handle){
+      handle.addEventListener("pointerdown", function(ev){
+        if (ev.button !== undefined && ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var item = handle.closest(".task-swipe");
+        var startZone = item && item.closest(".task-drop-zone");
+        if (!item || !startZone) return;
+        var tid = handle.getAttribute("data-task-drag");
+        var rect = item.getBoundingClientRect();
+        var startX = ev.clientX, startY = ev.clientY;
+        var origLeft = rect.left, origTop = rect.top;
+
+        var placeholder = document.createElement("div");
+        placeholder.className = "drag-placeholder";
+        placeholder.style.height = rect.height + "px";
+        placeholder.style.margin = "2px 10px";
+        startZone.insertBefore(placeholder, item);
+
+        var ghost = item.cloneNode(true);
+        ghost.classList.add("drag-ghost");
+        ghost.style.left = rect.left + "px";
+        ghost.style.top = rect.top + "px";
+        ghost.style.width = rect.width + "px";
+        ghost.style.margin = "0";
+        document.body.appendChild(ghost);
+
+        item.style.display = "none";
+        document.body.style.userSelect = "none";
+
+        var zones = Array.prototype.slice.call(container.querySelectorAll(".task-drop-zone"));
+        var sidebarTargets = [];
+        var sidebarEl = document.querySelector(".sidebar");
+        if (sidebarEl && sidebarEl.offsetParent !== null){
+          Array.prototype.forEach.call(sidebarEl.querySelectorAll("[data-proj]"), function(el){
+            sidebarTargets.push({ el: el, projectId: el.getAttribute("data-proj") });
+          });
+          var inboxNav = sidebarEl.querySelector('[data-nav="inbox"]');
+          if (inboxNav) sidebarTargets.push({ el: inboxNav, projectId: INBOX_ID });
+        }
+        var hoveredSidebar = null;
+        var hoveredEmptyZone = null;
+
+        function clearHover(){
+          if (hoveredSidebar){ hoveredSidebar.el.classList.remove("drop-target-hover"); hoveredSidebar = null; }
+          if (hoveredEmptyZone){ hoveredEmptyZone.classList.remove("drop-empty-hover"); hoveredEmptyZone = null; }
+        }
+
+        function onMove(mv){
+          var dx = mv.clientX - startX;
+          var dy = mv.clientY - startY;
+          ghost.style.left = (origLeft + dx) + "px";
+          ghost.style.top = (origTop + dy) + "px";
+          clearHover();
+
+          // Check sidebar project drop targets (desktop)
+          for (var si = 0; si < sidebarTargets.length; si++){
+            var sr = sidebarTargets[si].el.getBoundingClientRect();
+            if (mv.clientX >= sr.left && mv.clientX <= sr.right && mv.clientY >= sr.top && mv.clientY <= sr.bottom){
+              hoveredSidebar = sidebarTargets[si];
+              hoveredSidebar.el.classList.add("drop-target-hover");
+              return;
+            }
+          }
+
+          // Find target drop zone
+          var centerY = origTop + dy + rect.height / 2;
+          var activeZone = placeholder.parentElement || startZone;
+          for (var zi = 0; zi < zones.length; zi++){
+            var zr = zones[zi].getBoundingClientRect();
+            if (centerY >= zr.top - 10 && centerY <= zr.bottom + 10){
+              activeZone = zones[zi];
+              break;
+            }
+          }
+          var siblings = Array.prototype.filter.call(activeZone.children, function(el){
+            return el.classList && el.classList.contains("task-swipe") && el !== item;
+          });
+          var insertBeforeEl = null;
+          for (var i = 0; i < siblings.length; i++){
+            var r = siblings[i].getBoundingClientRect();
+            if (centerY < r.top + r.height / 2){ insertBeforeEl = siblings[i]; break; }
+          }
+          if (insertBeforeEl){
+            if (insertBeforeEl.previousElementSibling !== placeholder) activeZone.insertBefore(placeholder, insertBeforeEl);
+          } else {
+            if (activeZone.lastElementChild !== placeholder) activeZone.appendChild(placeholder);
+          }
+          if (!siblings.length){
+            hoveredEmptyZone = activeZone;
+            activeZone.classList.add("drop-empty-hover");
+          }
+        }
+
+        function onUp(){
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          var dropSidebar = hoveredSidebar;
+          clearHover();
+          document.body.style.userSelect = "";
+          ghost.remove();
+
+          if (dropSidebar && tasks[tid]){
+            placeholder.remove();
+            item.style.display = "";
+            var destPid = dropSidebar.projectId;
+            var prev = { projectId: tasks[tid].projectId || INBOX_ID, sectionId: tasks[tid].sectionId || null };
+            if (prev.projectId !== destPid){
+              updateTask(tid, { projectId: destPid, sectionId: null });
+              showToast("Déplacée vers « " + projectName(destPid) + " »", {
+                actionLabel: "Annuler",
+                onAction: function(){ updateTask(tid, prev); }
+              });
+            }
+            return;
+          }
+
+          var destZone = placeholder.parentElement || startZone;
+          destZone.insertBefore(item, placeholder);
+          placeholder.remove();
+          item.style.display = "";
+
+          var patches = {};
+          var zonesToSave = destZone === startZone ? [destZone] : [startZone, destZone];
+          zonesToSave.forEach(function(z){
+            var secAttr = z.getAttribute("data-section-id");
+            var hasSec = z.hasAttribute("data-section-id");
+            var rows = Array.prototype.filter.call(z.children, function(el){
+              return el.classList && el.classList.contains("task-swipe");
+            });
+            rows.forEach(function(el, idx){
+              var id = el.getAttribute("data-swipe-id");
+              if (!id || !tasks[id]) return;
+              var patch = {};
+              if (tasks[id].order !== idx) patch.order = idx;
+              if (hasSec){
+                var nextSec = secAttr || null;
+                if ((tasks[id].sectionId || null) !== nextSec) patch.sectionId = nextSec;
+              }
+              if (Object.keys(patch).length) patches[id] = patch;
+            });
+          });
+          if (Object.keys(patches).length){
+            batchUpdateTasks(patches);
+          }
+        }
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+    });
+  }
+
   function attachTaskRowHandlers(container){
+    if (selectionMode){
+      Array.prototype.forEach.call(container.querySelectorAll("[data-select-toggle]"), function(el){
+        el.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var id = el.getAttribute("data-select-toggle");
+          if (selectedTaskIds[id]) delete selectedTaskIds[id];
+          else selectedTaskIds[id] = true;
+          render();
+        });
+      });
+      return;
+    }
     setupTaskSwipes(container);
+    setupTaskDragReorder(container);
     Array.prototype.forEach.call(container.querySelectorAll("a.note-link"), function(a){
       a.addEventListener("click", function(ev){ if (Date.now() < justSwipedUntil){ ev.preventDefault(); return; } ev.stopPropagation(); });
     });
@@ -3721,6 +4058,11 @@
 
     var isProjectView = currentView.indexOf("project:") === 0;
     var isTodayView = currentView === "today";
+    var canMultiSelect = (currentView === "inbox" || currentView === "today" || currentView === "upcoming" || currentView === "search" || isProjectView || currentView.indexOf("label:") === 0 || currentView.indexOf("filter:") === 0);
+    var btnSelectMode = document.getElementById("btnSelectMode");
+    btnSelectMode.hidden = !canMultiSelect;
+    btnSelectMode.classList.toggle("active", selectionMode && canMultiSelect);
+    if (!canMultiSelect && selectionMode) exitSelectionMode(true);
     document.getElementById("btnAddSectionHeader").hidden = !isProjectView;
     var sortBtn = document.getElementById("btnSortMenu");
     var sortBtnWrap = document.getElementById("sortBtnWrap");
@@ -3748,20 +4090,28 @@
     if (currentView === "inbox"){
       title = "Boîte de réception";
       var iTasks = openTasks().filter(function(t){ return (t.projectId||INBOX_ID) === INBOX_ID; });
-      var iWithDate = sortByPriorityThenCreated(iTasks.filter(function(t){ return t.dueDate; })).sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate); });
-      var iNoDate = sortByPriorityThenCreated(iTasks.filter(function(t){ return !t.dueDate; }));
+      var hasInboxOrder = iTasks.some(function(t){ return t.order != null; });
+      var iOrdered;
+      if (hasInboxOrder){
+        iOrdered = sortByManualOrder(iTasks);
+      } else {
+        var iWithDate = sortByPriorityThenCreated(iTasks.filter(function(t){ return t.dueDate; })).sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate); });
+        var iNoDate = sortByPriorityThenCreated(iTasks.filter(function(t){ return !t.dueDate; }));
+        iOrdered = iWithDate.concat(iNoDate);
+      }
       var inboxCountLabel = iTasks.length + (iTasks.length > 1 ? " tâches" : " tâche");
       html = '<div class="group-title today-count inbox-count">'+inboxCountLabel+'</div>';
       html += iTasks.length
-        ? '<div class="group">' + iWithDate.concat(iNoDate).map(function(t){return taskRowHtml(t, {hideProject:true});}).join("") + '</div>'
+        ? '<div class="group task-drop-zone">' + iOrdered.map(function(t){return taskRowHtml(t, {hideProject:true, draggable:true});}).join("") + '</div>'
         : emptyStateHtml("La boîte de réception est vide", "Les tâches créées sans projet atterrissent ici.");
     }
 
     else if (currentView === "today"){
       title = "Aujourd'hui";
+      var canDragToday = !todaySortMode;
       var sortTodayGroup = function(arr){
         if (todaySortMode === "priority") return sortByPriorityThenCreated(arr.slice());
-        return arr.slice().sort(function(a,b){ return (a.createdAt||"").localeCompare(b.createdAt||""); });
+        return sortByManualOrder(arr);
       };
       var list = openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) <= 0; });
       var overdue = sortTodayGroup(list.filter(function(t){ return dayDiff(t.dueDate) < 0; }));
@@ -3772,10 +4122,10 @@
         html += emptyStateHtml("Rien à faire aujourd'hui", "Ajoute une tâche avec le bouton « + ».");
       } else {
         if (overdue.length){
-          html += '<div class="group"><div class="group-title overdue">En retard <span class="g-cnt">('+overdue.length+')</span></div>' + overdue.map(function(t){return taskRowHtml(t);}).join("") + '</div>';
+          html += '<div class="group"><div class="group-title overdue">En retard <span class="g-cnt">('+overdue.length+')</span></div><div class="task-drop-zone">' + overdue.map(function(t){return taskRowHtml(t, {draggable:canDragToday});}).join("") + '</div></div>';
         }
         if (due.length){
-          html += '<div class="group">' + due.map(function(t){return taskRowHtml(t, {hideDueChip:true});}).join("") + '</div>';
+          html += '<div class="group task-drop-zone">' + due.map(function(t){return taskRowHtml(t, {hideDueChip:true, draggable:canDragToday});}).join("") + '</div>';
         }
       }
     }
@@ -3982,16 +4332,17 @@
           var ndl = sortByPriorityThenCreated(list.filter(function(t){ return !t.deadline; }));
           return wdl.concat(ndl);
         }
-        // Ordre par défaut : aucun tri automatique, ordre de création des tâches.
-        return list.slice().sort(function(a,b){ return (a.createdAt||"").localeCompare(b.createdAt||""); });
+        // Ordre par défaut : ordre manuel (si réorganisé), sinon ordre de création.
+        return sortByManualOrder(list);
       };
+      var canDragProj = !(proj && proj.sortMode);
       if (!pTasks.length && !sections.length){
         html = emptyStateHtml("Ce projet n'a pas encore de tâche", "Ajoute une première tâche avec le bouton « + ».");
       } else {
         var noSection = pTasks.filter(function(t){ return !t.sectionId || !sections.some(function(s){ return s.id===t.sectionId; }); });
         var parts = [];
-        if (noSection.length){
-          parts.push('<div class="group">' + sortProjGroup(noSection).map(function(t){return taskRowHtml(t, {hideProject:true});}).join("") + '</div>');
+        if (noSection.length || sections.length){
+          parts.push('<div class="group task-drop-zone" data-section-id="">' + sortProjGroup(noSection).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:canDragProj});}).join("") + '</div>');
         }
         sections.forEach(function(sec, secIdx){
           var secTasks = pTasks.filter(function(t){ return t.sectionId === sec.id; });
@@ -4000,9 +4351,9 @@
             '<button type="button" class="icon-btn danger" data-sec-del="'+sec.id+'" title="Supprimer">'+ICONS.trash+'</button>'+
           '</div></div>');
           if (secTasks.length){
-            parts.push('<div class="group">' + sortProjGroup(secTasks).map(function(t){return taskRowHtml(t, {hideProject:true});}).join("") + '</div>');
+            parts.push('<div class="group task-drop-zone" data-section-id="'+sec.id+'">' + sortProjGroup(secTasks).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:canDragProj});}).join("") + '</div>');
           } else {
-            parts.push('<div class="section-empty-hint">Aucune tâche dans cette section</div>');
+            parts.push('<div class="group task-drop-zone" data-section-id="'+sec.id+'"><div class="section-empty-hint">Aucune tâche dans cette section</div></div>');
           }
         });
         html = parts.join("");
@@ -4011,7 +4362,9 @@
 
 
     scroll.innerHTML = html;
+    currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
     attachTaskRowHandlers(scroll);
+    updateBulkBar();
     document.getElementById("viewTitle").textContent = title;
     document.getElementById("viewMeta").textContent = meta;
 
@@ -4284,6 +4637,11 @@
     el.style.height = "auto";
     el.style.height = (el.scrollHeight + textareaBorderExtra(el)) + "px";
   }
+  function autoGrowTitleTextarea(el){
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = (el.scrollHeight + textareaBorderExtra(el)) + "px";
+  }
 
   function openTaskModal(id){
     var t = tasks[id];
@@ -4319,6 +4677,7 @@
     renderTaskLabelPicker();
     renderModalNotesLinks();
     document.getElementById("taskModalOverlay").hidden = false;
+    autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
   }
 
@@ -4353,6 +4712,7 @@
     renderTaskLabelPicker();
     renderModalNotesLinks();
     document.getElementById("taskModalOverlay").hidden = false;
+    autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
     setTimeout(function(){ document.getElementById("taskTitleInput").focus(); }, 0);
   }
@@ -4738,6 +5098,7 @@
     paintQuick();
     renderQuickSmartPreview();
     document.getElementById("quickModalOverlay").hidden = false;
+    autoGrowTitleTextarea(input);
     input.focus();
   }
   function closeQuickAdd(){
@@ -4768,7 +5129,7 @@
       await addTask({title: title, projectId: pid, priority: prio, dueDate: due, labelIds: lbls});
       var shortTitle = title.length > 42 ? title.slice(0, 41) + "…" : title;
       showToast("Ajoutée à « " + projectName(pid) + " » : " + shortTitle);
-      if (keepOpen){ input.value = ""; renderQuickSmartPreview(); input.focus(); }
+      if (keepOpen){ input.value = ""; autoGrowTitleTextarea(input); renderQuickSmartPreview(); input.focus(); }
       else { closeQuickAdd(); }
     } catch(e){
       showToast("La tâche n'a pas pu être ajoutée. Réessaie.");
@@ -4780,7 +5141,13 @@
     var overlay = document.getElementById("quickModalOverlay");
     var input = document.getElementById("quickTitleInput");
 
-    input.addEventListener("input", renderQuickSmartPreview);
+    input.addEventListener("input", function(){
+      if (/[\r\n]/.test(this.value)){
+        this.value = this.value.replace(/[\r\n]+/g, " ");
+      }
+      autoGrowTitleTextarea(this);
+      renderQuickSmartPreview();
+    });
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-qdate]"), function(b){
       b.addEventListener("click", function(ev){ quickDue = quickChipIso(b.getAttribute("data-qdate")); paintQuick(); if (ev.detail > 0) input.focus(); });
     });
@@ -4803,7 +5170,7 @@
     overlay.addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); submitQuickAdd(false); return; }
       if (ev.key !== "Tab") return;
-      var f = Array.prototype.filter.call(overlay.querySelectorAll("input,select,button"), function(e){ return !e.disabled && e.offsetParent !== null; });
+      var f = Array.prototype.filter.call(overlay.querySelectorAll("input,textarea,select,button"), function(e){ return !e.disabled && e.offsetParent !== null; });
       if (!f.length) return;
       var first = f[0], last = f[f.length-1];
       if (ev.shiftKey && document.activeElement === first){ ev.preventDefault(); last.focus(); }
@@ -4889,6 +5256,148 @@
     document.getElementById("btnAddCollapsed").addEventListener("click", function(){ openTaskModalCreate(); });
     document.getElementById("btnFocusAdd").addEventListener("click", function(){ openTaskModalCreate(); });
 
+    // Sélection multiple & actions groupées
+    document.getElementById("btnSelectMode").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (selectionMode) exitSelectionMode();
+      else { selectionMode = true; selectedTaskIds = {}; render(); }
+    });
+    document.getElementById("btnBulkClose").addEventListener("click", function(){ exitSelectionMode(); });
+    document.getElementById("btnBulkAll").addEventListener("click", function(){
+      var allSelected = currentVisibleTaskIds.length > 0 && currentVisibleTaskIds.every(function(id){ return !!selectedTaskIds[id]; });
+      if (allSelected){ selectedTaskIds = {}; }
+      else { currentVisibleTaskIds.forEach(function(id){ selectedTaskIds[id] = true; }); }
+      render();
+    });
+    document.getElementById("btnBulkDone").addEventListener("click", async function(){
+      var ids = Object.keys(selectedTaskIds).filter(function(id){ return tasks[id] && !tasks[id].deleted && !tasks[id].completed; });
+      if (!ids.length) return;
+      var prev = {}, patch = {}, ts = nowIso();
+      ids.forEach(function(id){
+        prev[id] = { completed: false, completedAt: tasks[id].completedAt || null };
+        patch[id] = { completed: true, completedAt: ts };
+      });
+      exitSelectionMode(true);
+      await batchUpdateTasks(patch);
+      showToast(ids.length + (ids.length > 1 ? " tâches terminées" : " tâche terminée"), {
+        actionLabel: "Annuler",
+        onAction: function(){ batchUpdateTasks(prev); }
+      });
+    });
+    document.getElementById("btnBulkDelete").addEventListener("click", async function(){
+      var ids = Object.keys(selectedTaskIds).filter(function(id){ return tasks[id] && !tasks[id].deleted; });
+      if (!ids.length) return;
+      var prev = {}, patch = {}, ts = nowIso();
+      ids.forEach(function(id){
+        prev[id] = { deleted: false, deletedAt: tasks[id].deletedAt || null };
+        patch[id] = { deleted: true, deletedAt: ts };
+      });
+      exitSelectionMode(true);
+      await batchUpdateTasks(patch);
+      showToast(ids.length + (ids.length > 1 ? " tâches déplacées dans la corbeille" : " tâche déplacée dans la corbeille"), {
+        actionLabel: "Annuler",
+        onAction: function(){ batchUpdateTasks(prev); }
+      });
+    });
+    function applyBulkDue(newDue){
+      var ids = Object.keys(selectedTaskIds).filter(function(id){ return tasks[id] && !tasks[id].deleted; });
+      if (!ids.length) return;
+      var prev = {}, patch = {};
+      ids.forEach(function(id){
+        prev[id] = { dueDate: tasks[id].dueDate || null };
+        patch[id] = { dueDate: newDue };
+      });
+      exitSelectionMode(true);
+      batchUpdateTasks(patch);
+      var lbl = newDue ? formatDueLabel(newDue) : "Sans date";
+      showToast("Date modifiée (" + lbl + ") pour " + ids.length + (ids.length > 1 ? " tâches" : " tâche"), {
+        actionLabel: "Annuler",
+        onAction: function(){ batchUpdateTasks(prev); }
+      });
+    }
+    document.getElementById("btnBulkDate").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var pop = document.getElementById("bulkDatePop");
+      var wasHidden = pop.hidden;
+      closeBulkPopovers();
+      if (!wasHidden) return;
+      var tmrwD = new Date(); tmrwD.setDate(tmrwD.getDate() + 1);
+      var nextMon = nextWeekdayISO(1);
+      pop.innerHTML =
+        '<button type="button" data-bdue="'+todayISO()+'">Aujourd\'hui</button>' +
+        '<button type="button" data-bdue="'+isoFromDate(tmrwD)+'">Demain</button>' +
+        '<button type="button" data-bdue="'+nextMon+'">Lundi prochain</button>' +
+        '<button type="button" data-bdue="">Sans date</button>' +
+        '<input type="date" id="bulkDateCustom" aria-label="Choisir une date">';
+      Array.prototype.forEach.call(pop.querySelectorAll("[data-bdue]"), function(b){
+        b.addEventListener("click", function(){ applyBulkDue(b.getAttribute("data-bdue") || null); });
+      });
+      pop.querySelector("#bulkDateCustom").addEventListener("change", function(){
+        if (this.value) applyBulkDue(this.value);
+      });
+      pop.hidden = false;
+    });
+    document.getElementById("btnBulkProject").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var pop = document.getElementById("bulkProjectPop");
+      var wasHidden = pop.hidden;
+      closeBulkPopovers();
+      if (!wasHidden) return;
+      var opts = '<button type="button" data-bproj="'+INBOX_ID+'"><span class="dot" style="background:#9AA5AD"></span>'+INBOX_NAME+'</button>';
+      sortedProjectIds().forEach(function(id){
+        opts += '<button type="button" data-bproj="'+id+'"><span class="dot" style="background:'+projects[id].color+'"></span>'+esc(projects[id].name)+'</button>';
+      });
+      pop.innerHTML = opts;
+      Array.prototype.forEach.call(pop.querySelectorAll("[data-bproj]"), function(b){
+        b.addEventListener("click", function(){
+          var dest = b.getAttribute("data-bproj");
+          var ids = Object.keys(selectedTaskIds).filter(function(id){ return tasks[id] && !tasks[id].deleted; });
+          if (!ids.length) return;
+          var prev = {}, patch = {};
+          ids.forEach(function(id){
+            prev[id] = { projectId: tasks[id].projectId || INBOX_ID, sectionId: tasks[id].sectionId || null };
+            patch[id] = { projectId: dest, sectionId: null };
+          });
+          exitSelectionMode(true);
+          batchUpdateTasks(patch);
+          showToast("Déplacée(s) vers « " + projectName(dest) + " »", {
+            actionLabel: "Annuler",
+            onAction: function(){ batchUpdateTasks(prev); }
+          });
+        });
+      });
+      pop.hidden = false;
+    });
+    document.getElementById("btnBulkPrio").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var pop = document.getElementById("bulkPrioPop");
+      var wasHidden = pop.hidden;
+      closeBulkPopovers();
+      if (!wasHidden) return;
+      pop.innerHTML = [1,2,3,4].map(function(n){
+        return '<button type="button" data-bprio="'+n+'"><span class="dot" style="background:var(--p'+n+')"></span>Priorité P'+n+'</button>';
+      }).join("");
+      Array.prototype.forEach.call(pop.querySelectorAll("[data-bprio]"), function(b){
+        b.addEventListener("click", function(){
+          var p = parseInt(b.getAttribute("data-bprio"), 10);
+          var ids = Object.keys(selectedTaskIds).filter(function(id){ return tasks[id] && !tasks[id].deleted; });
+          if (!ids.length) return;
+          var prev = {}, patch = {};
+          ids.forEach(function(id){
+            prev[id] = { priority: tasks[id].priority || 4 };
+            patch[id] = { priority: p };
+          });
+          exitSelectionMode(true);
+          batchUpdateTasks(patch);
+          showToast("Priorité P" + p + " appliquée à " + ids.length + (ids.length > 1 ? " tâches" : " tâche"), {
+            actionLabel: "Annuler",
+            onAction: function(){ batchUpdateTasks(prev); }
+          });
+        });
+      });
+      pop.hidden = false;
+    });
+
     document.getElementById("searchInput").addEventListener("input", function(ev){
       searchQuery = ev.target.value;
       render();
@@ -4966,6 +5475,8 @@
       var dPop = document.getElementById("deadlineCalendarPopover");
       var deadlineBtn = document.getElementById("taskDeadlineBtn");
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
+      var bulkBar = document.getElementById("bulkBar");
+      if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
     });
     Array.prototype.forEach.call(document.getElementById("overflowMenu").querySelectorAll("[data-view]"), function(b){
       b.addEventListener("click", function(){ setView(b.getAttribute("data-view")); });
@@ -5205,6 +5716,16 @@
 
     // notes : grandit automatiquement quand le texte dépasse la hauteur actuelle
     // (n'écrase jamais une hauteur agrandie manuellement via la poignée de redimensionnement)
+    var taskTitleEl = document.getElementById("taskTitleInput");
+    taskTitleEl.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); }
+    });
+    taskTitleEl.addEventListener("input", function(){
+      if (/[\r\n]/.test(this.value)){
+        this.value = this.value.replace(/[\r\n]+/g, " ");
+      }
+      autoGrowTitleTextarea(this);
+    });
     document.getElementById("taskNotesInput").addEventListener("input", function(){
       if (this.scrollHeight > this.clientHeight){
         this.style.height = (this.scrollHeight + textareaBorderExtra(this)) + "px";
@@ -5385,7 +5906,7 @@
     });
 
     document.addEventListener("keydown", function(ev){
-      if (ev.key === "Escape"){ closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
 
