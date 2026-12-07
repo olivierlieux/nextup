@@ -2,12 +2,13 @@
   "name": "NextUp",
   "short_name": "NextUp",
   "description": "Gestionnaire de tâches personnel synchronisé avec Google Drive",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "theme_color": "#1C1C1E",
+  "orientation": "portrait-primary",
   "background_color": "#1C1C1E",
+  "theme_color": "#1C1C1E",
+  "lang": "fr",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -19,13 +20,16 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
 }
