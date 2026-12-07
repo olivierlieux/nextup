@@ -331,8 +331,8 @@
   .chip.label-chip{background:var(--surface-2);color:var(--ink-soft);}
   .chip.label-chip .dot{width:7px;height:7px;border-radius:50%;}
   /* Icône d'étiquette (forme « tag » colorée, distincte du point des projets) */
-  .lbl-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:0;}
-  .project-row .lbl-ico{margin:0 -2px 0 -3px;}
+  .lbl-ico,.flt-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:0;}
+  .project-row .lbl-ico,.project-row .flt-ico{margin:0 -2px 0 -3px;}
   .chip.label-chip .lbl-ico{margin-left:-1px;}
   .label-chip-btn .lbl-ico{margin-left:-1px;}
   .project-list-flat .project-list-row .lbl-ico{width:18px;margin-left:-4px;}
@@ -1138,6 +1138,10 @@
   function lblIco(color, size){
     var s = size || 14;
     return '<span class="lbl-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="currentColor" fill-opacity=".22"/><circle cx="7.2" cy="7.2" r="1.4" fill="currentColor" stroke="none"/></svg></span>';
+  }
+  function fltIco(color, size){
+    var s = size || 14;
+    return '<span class="flt-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5L3 5z"/></svg></span>';
   }
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -2636,7 +2640,7 @@
       var active = currentView === ("filter:" + id);
       var cnt = countForFilter(id);
       return '<div class="project-row'+(active?' active':'')+'" data-flt="'+id+'">'+
-        '<span class="dot" style="background:'+f.color+'"></span>'+
+        fltIco(f.color,14)+
         '<button class="name">'+esc(f.name)+'</button>'+
         '<button class="edit-btn" data-editflt="'+id+'">'+ICONS.edit+'</button>'+
         (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
