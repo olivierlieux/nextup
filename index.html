@@ -178,8 +178,8 @@
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
     html[data-ui-scale="1.1"] .section-empty-hint{font-size:14px;}
-    html[data-ui-scale="1.1"] .task-row{padding:13px 0;gap:12px;}
-    html[data-ui-scale="1.1"] .checkbox{width:21px;height:21px;margin-top:1px;}
+    html[data-ui-scale="1.1"] .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
+    html[data-ui-scale="1.1"] .checkbox,html[data-ui-scale="1.1"] .select-check{width:21px;height:21px;margin-top:1px;}
     html[data-ui-scale="1.1"] .task-title{font-size:16.5px;line-height:1.42;}
     html[data-ui-scale="1.1"] .task-notes{font-size:14px;}
     html[data-ui-scale="1.1"] .chip{font-size:13px;padding:3.5px 9px;}
@@ -281,6 +281,7 @@
   .overflow-btn{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;font-size:15px;line-height:1;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .overflow-btn:hover{background:var(--surface-2);}
   .overflow-btn.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-soft);}
+  #btnSelectMode.active{background:var(--surface-2);color:var(--ink);border-color:var(--border);}
   .overflow-btn.sidebar-expand-btn,.overflow-btn.sidebar-add-btn{display:none;}
   .overflow-btn.sidebar-add-btn{background:var(--primary);color:#fff;border-color:var(--primary);}
   .overflow-btn.sidebar-add-btn:hover{background:var(--primary);opacity:.9;}
@@ -378,8 +379,10 @@
     position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
     background:var(--surface);border:1px solid var(--border);border-radius:16px;
     box-shadow:var(--shadow);padding:8px 10px;z-index:55;
-    display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);flex-wrap:wrap;
+    display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);
   }
+  .bulk-head,.bulk-head-right,.bulk-actions{display:inline-flex;align-items:center;gap:6px;}
+  .bulk-close-mob{display:none;}
   .bulk-count{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 6px;white-space:nowrap;}
   .bulk-sep{width:1px;height:20px;background:var(--border);flex:none;margin:0 2px;}
   .bulk-btn{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;}
@@ -401,13 +404,23 @@
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .bulk-pop input[type=date]{color-scheme:dark;} }
   :root[data-theme="dark"] .bulk-pop input[type=date]{color-scheme:dark;}
   @media (max-width:767px){
-    .bulk-bar{left:12px;right:12px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px));justify-content:space-between;padding:8px;gap:5px;border-radius:14px;}
-    .bulk-btn{padding:6px 8px;font-size:12px;}
+    .bulk-bar{left:12px;right:12px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch;padding:10px;gap:8px;border-radius:14px;}
+    .bulk-head{display:flex;justify-content:space-between;width:100%;}
+    .bulk-head-right{display:flex;align-items:center;gap:6px;}
+    .bulk-count{padding:0 2px;font-size:13px;}
+    .bulk-sep,.bulk-close-desk{display:none!important;}
+    .bulk-close-mob{display:inline-flex!important;width:30px;height:30px;padding:0;justify-content:center;border-radius:8px;}
+    .bulk-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;}
+    .bulk-actions .bulk-pop-wrap{display:flex;width:100%;}
+    .bulk-actions .bulk-btn{width:100%;height:36px;padding:0;justify-content:center;}
+    .bulk-btn{padding:5px 10px;font-size:12.5px;}
     .bulk-btn .b-lbl{display:none;}
-    .bulk-pop{left:0;transform:none;min-width:165px;}
-    .bulk-pop.align-right{left:auto;right:0;}
+    .bulk-pop{left:50%;transform:translateX(-50%);min-width:170px;}
+    #bulkDatePop{left:0;transform:none;}
+    #bulkPrioPop{left:auto;right:0;transform:none;}
     body.has-bulk-bar .mobile-tabbar{display:none!important;}
-    body.has-bulk-bar .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+    body.has-bulk-bar .content-scroll{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));}
+    body.has-bulk-bar .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px));}
   }
   .icon-btn{background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:flex;}
   .icon-btn:hover{background:var(--border);color:var(--ink);}
@@ -916,39 +929,46 @@
   </nav>
 
   <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Actions sur les tâches sélectionnées">
-    <span class="bulk-count" id="bulkCount">0 sélectionnée</span>
-    <button type="button" class="bulk-btn" id="btnBulkAll" title="Tout sélectionner / désélectionner">Tout</button>
+    <div class="bulk-head">
+      <span class="bulk-count" id="bulkCount">0 sélectionnée</span>
+      <div class="bulk-head-right">
+        <button type="button" class="bulk-btn" id="btnBulkAll" title="Tout sélectionner / désélectionner">Tout</button>
+        <button type="button" class="bulk-btn close-btn bulk-close-mob" data-bulk-close title="Quitter la sélection" aria-label="Quitter la sélection">✕</button>
+      </div>
+    </div>
     <span class="bulk-sep"></span>
-    <button type="button" class="bulk-btn" id="btnBulkDone" title="Marquer comme terminées">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>
-      <span class="b-lbl">Terminer</span>
-    </button>
-    <div class="bulk-pop-wrap">
-      <button type="button" class="bulk-btn" id="btnBulkDate" title="Modifier la date">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        <span class="b-lbl">Date</span>
+    <div class="bulk-actions">
+      <button type="button" class="bulk-btn" id="btnBulkDone" title="Marquer comme terminées">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>
+        <span class="b-lbl">Terminer</span>
       </button>
-      <div class="bulk-pop" id="bulkDatePop" hidden></div>
-    </div>
-    <div class="bulk-pop-wrap">
-      <button type="button" class="bulk-btn" id="btnBulkProject" title="Déplacer vers un projet">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.2"/><rect x="14" y="4" width="7" height="7" rx="1.2"/><rect x="3" y="15" width="7" height="7" rx="1.2"/><rect x="14" y="15" width="7" height="7" rx="1.2"/></svg>
-        <span class="b-lbl">Projet</span>
+      <div class="bulk-pop-wrap">
+        <button type="button" class="bulk-btn" id="btnBulkDate" title="Modifier la date">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span class="b-lbl">Date</span>
+        </button>
+        <div class="bulk-pop" id="bulkDatePop" hidden></div>
+      </div>
+      <div class="bulk-pop-wrap">
+        <button type="button" class="bulk-btn" id="btnBulkProject" title="Déplacer vers un projet">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.2"/><rect x="14" y="4" width="7" height="7" rx="1.2"/><rect x="3" y="15" width="7" height="7" rx="1.2"/><rect x="14" y="15" width="7" height="7" rx="1.2"/></svg>
+          <span class="b-lbl">Projet</span>
+        </button>
+        <div class="bulk-pop" id="bulkProjectPop" hidden></div>
+      </div>
+      <div class="bulk-pop-wrap">
+        <button type="button" class="bulk-btn" id="btnBulkPrio" title="Changer la priorité">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>
+          <span class="b-lbl">Priorité</span>
+        </button>
+        <div class="bulk-pop align-right" id="bulkPrioPop" hidden></div>
+      </div>
+      <button type="button" class="bulk-btn danger" id="btnBulkDelete" title="Déplacer dans la corbeille">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        <span class="b-lbl">Supprimer</span>
       </button>
-      <div class="bulk-pop" id="bulkProjectPop" hidden></div>
     </div>
-    <div class="bulk-pop-wrap">
-      <button type="button" class="bulk-btn" id="btnBulkPrio" title="Changer la priorité">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>
-        <span class="b-lbl">Priorité</span>
-      </button>
-      <div class="bulk-pop align-right" id="bulkPrioPop" hidden></div>
-    </div>
-    <button type="button" class="bulk-btn danger" id="btnBulkDelete" title="Déplacer dans la corbeille">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
-      <span class="b-lbl">Supprimer</span>
-    </button>
-    <button type="button" class="bulk-btn close-btn" id="btnBulkClose" title="Quitter la sélection">✕</button>
+    <button type="button" class="bulk-btn close-btn bulk-close-desk" id="btnBulkClose" data-bulk-close title="Quitter la sélection" aria-label="Quitter la sélection">✕</button>
   </div>
 </div>
 
@@ -5417,7 +5437,7 @@
       if (selectionMode) exitSelectionMode();
       else { selectionMode = true; selectedTaskIds = {}; render(); }
     });
-    document.getElementById("btnBulkClose").addEventListener("click", function(){ exitSelectionMode(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bulk-close]"), function(b){ b.addEventListener("click", function(){ exitSelectionMode(); }); });
     document.getElementById("btnBulkAll").addEventListener("click", function(){
       var allSelected = currentVisibleTaskIds.length > 0 && currentVisibleTaskIds.every(function(id){ return !!selectedTaskIds[id]; });
       if (allSelected){ selectedTaskIds = {}; }
