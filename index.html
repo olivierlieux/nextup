@@ -283,6 +283,10 @@
   .search-wrap{padding:0 35px 0 38px;margin-top:10px;} /* aligné sur le texte du titre (gauche) et le bouton ⋯ (droite) */
   .search-wrap .wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:10px 14px;}
   .search-wrap input{flex:1;border:none;background:none;outline:none;font-size:14.5px;color:var(--ink);}
+  .search-opts{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .search-opt-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;}
+  .search-opt-chip:hover{border-color:var(--ink-faint);color:var(--ink);}
+  .search-opt-chip.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);}
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
@@ -687,9 +691,11 @@
   }
   .quick-modal{max-width:520px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));}
   .quick-modal h2{font-family:var(--font-body);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:0 0 6px;}
-  .quick-title-input{display:block;width:100%;border:none;border-bottom:1.5px solid var(--border);border-radius:0;background:none;color:var(--ink);font-family:inherit;font-size:19px;font-weight:600;padding:6px 2px 12px;margin-bottom:18px;outline:none;}
-  .quick-title-input::placeholder{color:var(--ink-faint);font-weight:500;}
+  .quick-title-input{display:block;width:100%;border:none;border-bottom:1.5px solid var(--border);border-radius:0;background:none;color:var(--ink);font-family:inherit;font-size:19px;font-weight:600;padding:6px 2px 12px;margin-bottom:14px;outline:none;}
+  .quick-title-input::placeholder{color:var(--ink-faint);font-weight:500;font-size:15px;}
   .quick-title-input:focus{border-bottom-color:var(--primary);}
+  .quick-parsed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;min-height:22px;}
+  .quick-parsed-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-right:2px;}
   .quick-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start;}
   @media (max-width:520px){ .quick-grid{grid-template-columns:minmax(0,1fr);} }
   .quick-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
@@ -820,7 +826,10 @@
     <div class="search-wrap" id="searchWrap" hidden>
       <div class="wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="searchInput" placeholder="Rechercher une tâche…">
+        <input type="search" id="searchInput" placeholder="Rechercher (titre, notes, sous-tâches, étiquettes…)">
+      </div>
+      <div class="search-opts">
+        <button type="button" class="search-opt-chip" id="btnSearchCompleted" aria-pressed="false">Inclure les tâches terminées</button>
       </div>
     </div>
 
@@ -1064,7 +1073,8 @@
 <div class="modal-overlay quick-overlay" id="quickModalOverlay" hidden>
   <div class="modal quick-modal" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
     <h2 id="quickModalTitle">Ajout rapide</h2>
-    <input type="text" class="quick-title-input" id="quickTitleInput" maxlength="200" placeholder="Que faut-il faire ?" autocomplete="off" aria-label="Titre de la tâche">
+    <input type="text" class="quick-title-input" id="quickTitleInput" maxlength="200" placeholder="Que faut-il faire ? (ex : demain p1 #Projet @Étiquette)" autocomplete="off" aria-label="Titre de la tâche">
+    <div class="quick-parsed" id="quickParsedBar" hidden></div>
     <div class="field">
       <label id="quickDateLabel">Date</label>
       <div class="quick-options" role="group" aria-labelledby="quickDateLabel">
@@ -1184,6 +1194,7 @@
   var dbOk = true;
   var currentView = "today";
   var searchQuery = "";
+  var searchIncludeCompleted = false;
   var editingTaskId = null;
   var editingProjectId = null;
   var editingLabelId = null;
@@ -1229,6 +1240,10 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+  function normToken(s){
+    var str = String(s == null ? "" : s).toLowerCase();
+    try { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch(e){ return str; }
   }
   var NOTE_URL_RE = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
   function splitTrailingUrlPunct(raw){
@@ -3789,17 +3804,41 @@
 
     else if (currentView === "search"){
       title = "Rechercher";
+      var btnSC = document.getElementById("btnSearchCompleted");
+      if (btnSC){
+        btnSC.classList.toggle("active", searchIncludeCompleted);
+        btnSC.setAttribute("aria-pressed", searchIncludeCompleted ? "true" : "false");
+      }
       if (!searchQuery.trim()){
-        html = emptyStateHtml("Recherche de tâches", "Tape un mot-clé pour retrouver une tâche.");
+        html = emptyStateHtml("Recherche de tâches", "Tape un mot-clé : titre, notes, sous-tâches, étiquettes ou projet.");
       } else {
-        var q = searchQuery.toLowerCase();
-        var results = openTasks().filter(function(t){
-          return (t.title||"").toLowerCase().indexOf(q) !== -1 || (t.notes||"").toLowerCase().indexOf(q) !== -1;
+        var q = normToken(searchQuery.trim());
+        var pool = activeTasksList().filter(function(t){
+          return !t.deleted && (searchIncludeCompleted || !t.completed);
+        });
+        var results = pool.filter(function(t){
+          if (normToken(t.title).indexOf(q) !== -1) return true;
+          if (normToken(t.notes).indexOf(q) !== -1) return true;
+          if (normToken(projectName(t.projectId)).indexOf(q) !== -1) return true;
+          if ((t.subtasks||[]).some(function(s){ return normToken(s.title).indexOf(q) !== -1; })) return true;
+          if ((t.labelIds||[]).some(function(lid){ return labels[lid] && normToken(labels[lid].name).indexOf(q) !== -1; })) return true;
+          return false;
         });
         if (!results.length){
           html = emptyStateHtml("Aucun résultat", "Aucune tâche ne correspond à “" + searchQuery + "”.");
         } else {
-          html = '<div class="group">' + sortByPriorityThenCreated(results).map(function(t){return taskRowHtml(t);}).join("") + '</div>';
+          var openRes = sortByPriorityThenCreated(results.filter(function(t){ return !t.completed; }));
+          var doneRes = results.filter(function(t){ return t.completed; })
+            .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
+          var sParts = [];
+          if (openRes.length){
+            sParts.push('<div class="group">' + openRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
+          }
+          if (doneRes.length){
+            sParts.push('<div class="group"><div class="group-title">Terminées <span class="g-cnt">('+doneRes.length+')</span></div>' +
+              doneRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
+          }
+          html = sParts.join("");
         }
       }
     }
@@ -4511,6 +4550,177 @@
     sel.setAttribute("data-sig", sig);
     if (prev && sel.querySelector('option[value="'+prev+'"]')) sel.value = prev;
   }
+  function nextWeekdayISO(targetDay){
+    var now = new Date();
+    var diff = (targetDay - now.getDay() + 7) % 7;
+    if (diff === 0) diff = 7;
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+    return isoFromDate(d);
+  }
+  function parseQuickSmart(raw){
+    var text = String(raw || "");
+    var out = { title: text, dueDate: null, priority: null, projectId: null, labelIds: [] };
+    if (!text.trim()) return out;
+
+    function stripSpan(str, start, len){
+      return str.slice(0, start) + " " + str.slice(start + len);
+    }
+
+    // 1. Priorité : p1..p4
+    var pMatch = text.match(/(?:^|\s)(p[1-4])(?=\s|$)/i);
+    if (pMatch){
+      out.priority = parseInt(pMatch[1].slice(1), 10);
+      var pIdx = pMatch.index + (pMatch[0].length - pMatch[1].length);
+      text = stripSpan(text, pIdx, pMatch[1].length);
+    }
+
+    // 2. Projet : #Nom (multi-mots puis mot simple)
+    var projEntries = sortedProjectIds().map(function(id){
+      return { id: id, norm: normToken(projects[id].name) };
+    }).sort(function(a,b){ return b.norm.length - a.norm.length; });
+    var normText = normToken(text);
+    for (var pi = 0; pi < projEntries.length; pi++){
+      var pe = projEntries[pi];
+      if (!pe.norm) continue;
+      var pRe = new RegExp("(?:^|\\s)(#" + pe.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)");
+      var pm = pRe.exec(normText);
+      if (pm){
+        var pStart = pm.index + (pm[0].length - pm[1].length);
+        out.projectId = pe.id;
+        text = stripSpan(text, pStart, pm[1].length);
+        normText = normToken(text);
+        break;
+      }
+    }
+    if (!out.projectId){
+      var pSimple = /(?:^|\s)(#[^\s#@]+)(?=\s|$)/.exec(text);
+      if (pSimple){
+        var pTok = normToken(pSimple[1].slice(1));
+        var pFound = null;
+        if (pTok === "inbox" || pTok === "boite" || pTok === "reception") pFound = INBOX_ID;
+        else {
+          for (var pj = 0; pj < projEntries.length; pj++){
+            if (projEntries[pj].norm.indexOf(pTok) === 0){ pFound = projEntries[pj].id; break; }
+          }
+        }
+        if (pFound){
+          var psStart = pSimple.index + (pSimple[0].length - pSimple[1].length);
+          out.projectId = pFound;
+          text = stripSpan(text, psStart, pSimple[1].length);
+          normText = normToken(text);
+        }
+      }
+    }
+
+    // 3. Étiquettes : @Nom (plusieurs possibles)
+    var lblEntries = sortedLabelIds().map(function(id){
+      return { id: id, norm: normToken(labels[id].name) };
+    }).sort(function(a,b){ return b.norm.length - a.norm.length; });
+    for (var li = 0; li < lblEntries.length; li++){
+      var le = lblEntries[li];
+      if (!le.norm) continue;
+      var lRe = new RegExp("(?:^|\\s)(@" + le.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)");
+      var lm = lRe.exec(normText);
+      if (lm){
+        var lStart = lm.index + (lm[0].length - lm[1].length);
+        if (out.labelIds.indexOf(le.id) === -1) out.labelIds.push(le.id);
+        text = stripSpan(text, lStart, lm[1].length);
+        normText = normToken(text);
+      }
+    }
+    var lGuard = 0;
+    while (lGuard++ < 8){
+      var lSimple = /(?:^|\s)(@[^\s#@]+)(?=\s|$)/.exec(text);
+      if (!lSimple) break;
+      var lTok = normToken(lSimple[1].slice(1));
+      var lFound = null;
+      for (var lj = 0; lj < lblEntries.length; lj++){
+        if (lblEntries[lj].norm.indexOf(lTok) === 0){ lFound = lblEntries[lj].id; break; }
+      }
+      if (!lFound) break;
+      var lsStart = lSimple.index + (lSimple[0].length - lSimple[1].length);
+      if (out.labelIds.indexOf(lFound) === -1) out.labelIds.push(lFound);
+      text = stripSpan(text, lsStart, lSimple[1].length);
+      normText = normToken(text);
+    }
+
+    // 4. Dates : aujourd'hui, demain, après-demain, jours de la semaine, jj/mm(/aaaa)
+    var dateRules = [
+      { re: /(?:^|\s)(apres[- ]demain)(?=\s|$)/, fn: function(){ var d = new Date(); d.setDate(d.getDate()+2); return isoFromDate(d); } },
+      { re: /(?:^|\s)(aujourd'hui|aujourdhui|auj)(?=\s|$)/, fn: function(){ return todayISO(); } },
+      { re: /(?:^|\s)(demain)(?=\s|$)/, fn: function(){ var d = new Date(); d.setDate(d.getDate()+1); return isoFromDate(d); } },
+      { re: /(?:^|\s)(lundi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(1); } },
+      { re: /(?:^|\s)(mardi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(2); } },
+      { re: /(?:^|\s)(mercredi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(3); } },
+      { re: /(?:^|\s)(jeudi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(4); } },
+      { re: /(?:^|\s)(vendredi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(5); } },
+      { re: /(?:^|\s)(samedi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(6); } },
+      { re: /(?:^|\s)(dimanche)(?=\s|$)/, fn: function(){ return nextWeekdayISO(0); } }
+    ];
+    for (var di = 0; di < dateRules.length; di++){
+      var dm = dateRules[di].re.exec(normText);
+      if (dm){
+        var dStart = dm.index + (dm[0].length - dm[1].length);
+        out.dueDate = dateRules[di].fn();
+        text = stripSpan(text, dStart, dm[1].length);
+        normText = normToken(text);
+        break;
+      }
+    }
+    if (!out.dueDate){
+      var numDate = /(?:^|\s)(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?=\s|$)/.exec(text);
+      if (numDate){
+        var parts = numDate[1].split("/").map(Number);
+        var dd = parts[0], mm = parts[1], yy = parts[2];
+        var now = new Date();
+        if (!yy) yy = now.getFullYear();
+        else if (yy < 100) yy += 2000;
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= daysInMonth(yy, mm - 1)){
+          var candIso = isoFromParts(yy, mm - 1, dd);
+          if (!parts[2] && candIso < todayISO()){
+            candIso = isoFromParts(yy + 1, mm - 1, dd);
+          }
+          var ndStart = numDate.index + (numDate[0].length - numDate[1].length);
+          out.dueDate = candIso;
+          text = stripSpan(text, ndStart, numDate[1].length);
+        }
+      }
+    }
+
+    out.title = text.replace(/\s{2,}/g, " ").trim();
+    return out;
+  }
+
+  function renderQuickSmartPreview(){
+    var bar = document.getElementById("quickParsedBar");
+    var input = document.getElementById("quickTitleInput");
+    if (!bar || !input) return;
+    var p = parseQuickSmart(input.value);
+    var chips = [];
+    if (p.dueDate){
+      var dCls = dayDiff(p.dueDate) === 0 ? " today" : "";
+      chips.push('<span class="chip date-chip'+dCls+'">'+esc(formatDueLabel(p.dueDate))+'</span>');
+    }
+    if (p.priority){
+      chips.push('<span class="chip project-chip"><span class="dot" style="background:var(--p'+p.priority+')"></span>P'+p.priority+'</span>');
+    }
+    if (p.projectId){
+      chips.push('<span class="chip project-chip"><span class="dot" style="background:'+projectColor(p.projectId)+'"></span>'+esc(projectName(p.projectId))+'</span>');
+    }
+    p.labelIds.forEach(function(lid){
+      if (labels[lid]){
+        chips.push('<span class="chip label-chip">'+lblIco(labels[lid].color,12)+esc(labels[lid].name)+'</span>');
+      }
+    });
+    if (!chips.length){
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.innerHTML = '<span class="quick-parsed-lbl">Détecté :</span>' + chips.join("");
+    bar.hidden = false;
+  }
+
   function openQuickAdd(){
     if (anyModalOpen()) return;
     document.getElementById("overflowMenu").hidden = true;
@@ -4526,6 +4736,7 @@
     var input = document.getElementById("quickTitleInput");
     input.value = "";
     paintQuick();
+    renderQuickSmartPreview();
     document.getElementById("quickModalOverlay").hidden = false;
     input.focus();
   }
@@ -4543,16 +4754,21 @@
   async function submitQuickAdd(keepOpen){
     if (quickBusy) return;
     var input = document.getElementById("quickTitleInput");
-    var title = input.value.trim();
-    if (!title){ input.focus(); return; }
-    var pid = document.getElementById("quickProjectSelect").value || INBOX_ID;
+    var raw = input.value.trim();
+    if (!raw){ input.focus(); return; }
+    var parsed = parseQuickSmart(raw);
+    var title = parsed.title || raw;
+    var pid = parsed.projectId || document.getElementById("quickProjectSelect").value || INBOX_ID;
+    var prio = parsed.priority != null ? parsed.priority : quickPrio;
+    var due = parsed.dueDate != null ? parsed.dueDate : (quickDue || null);
+    var lbls = parsed.labelIds.slice();
     quickBusy = true;
     try {
       await Promise.race([dbReady, new Promise(function(r){ setTimeout(r, 8000); })]);
-      await addTask({title: title, projectId: pid, priority: quickPrio, dueDate: quickDue || null});
+      await addTask({title: title, projectId: pid, priority: prio, dueDate: due, labelIds: lbls});
       var shortTitle = title.length > 42 ? title.slice(0, 41) + "…" : title;
       showToast("Ajoutée à « " + projectName(pid) + " » : " + shortTitle);
-      if (keepOpen){ input.value = ""; input.focus(); }
+      if (keepOpen){ input.value = ""; renderQuickSmartPreview(); input.focus(); }
       else { closeQuickAdd(); }
     } catch(e){
       showToast("La tâche n'a pas pu être ajoutée. Réessaie.");
@@ -4564,6 +4780,7 @@
     var overlay = document.getElementById("quickModalOverlay");
     var input = document.getElementById("quickTitleInput");
 
+    input.addEventListener("input", renderQuickSmartPreview);
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-qdate]"), function(b){
       b.addEventListener("click", function(ev){ quickDue = quickChipIso(b.getAttribute("data-qdate")); paintQuick(); if (ev.detail > 0) input.focus(); });
     });
@@ -4674,6 +4891,10 @@
 
     document.getElementById("searchInput").addEventListener("input", function(ev){
       searchQuery = ev.target.value;
+      render();
+    });
+    document.getElementById("btnSearchCompleted").addEventListener("click", function(){
+      searchIncludeCompleted = !searchIncludeCompleted;
       render();
     });
 
