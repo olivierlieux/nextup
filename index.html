@@ -291,6 +291,13 @@
   .task-title{font-size:14.5px;color:var(--ink);line-height:1.4;word-break:break-word;}
   .task-row.done .task-title{color:var(--ink-faint);text-decoration:line-through;}
   .task-notes{font-size:12.5px;color:var(--ink-soft);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .task-notes a.note-link{color:var(--primary);text-decoration:underline;text-underline-offset:2px;}
+  .task-notes a.note-link:hover{opacity:.85;}
+  .note-links-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+  .note-link-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:4px 10px;text-decoration:none;}
+  .note-link-pill:hover{opacity:.88;text-decoration:underline;}
+  .note-link-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .note-link-pill svg{flex:none;}
   .task-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
   .chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:100px;font-weight:600;line-height:1.3;border:none;font-family:inherit;}
   .chip.project-chip{background:var(--surface-2);color:var(--ink-soft);}
@@ -589,8 +596,12 @@
 
   .banner{margin:12px 28px 0;background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:600;}
 
-  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;z-index:200;box-shadow:var(--shadow);pointer-events:none;max-width:86vw;text-align:center;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;z-index:200;box-shadow:var(--shadow);pointer-events:none;max-width:calc(100vw - 32px);display:inline-flex;align-items:center;gap:12px;text-align:left;}
+  .toast.has-action{pointer-events:auto;padding:7px 9px 7px 16px;}
   .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast-msg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .toast-action{flex:none;background:var(--primary);color:#fff;border:none;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .toast-action:hover{opacity:.9;}
 
   /* ---------- Responsive ---------- */
   @media (max-width:767px){
@@ -783,6 +794,7 @@
     <div class="field">
       <label for="taskNotesInput">Notes</label>
       <textarea id="taskNotesInput" maxlength="1000" placeholder="Détails, contexte…"></textarea>
+      <div id="taskNotesLinks" class="note-links-bar" hidden></div>
     </div>
     <div class="field">
       <label for="taskProjectSelect">Projet</label>
@@ -1169,6 +1181,84 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+  var NOTE_URL_RE = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+  function splitTrailingUrlPunct(raw){
+    var url = raw, trail = "";
+    while (url.length){
+      var ch = url.charAt(url.length - 1);
+      if (/[.,;:!?»”’]/.test(ch)){
+        trail = ch + trail; url = url.slice(0, -1); continue;
+      }
+      if (ch === ")" && (url.split("(").length - 1) < (url.split(")").length - 1)){
+        trail = ch + trail; url = url.slice(0, -1); continue;
+      }
+      if (ch === "]" && (url.split("[").length - 1) < (url.split("]").length - 1)){
+        trail = ch + trail; url = url.slice(0, -1); continue;
+      }
+      break;
+    }
+    return { url: url, trail: trail };
+  }
+  function normalizeNoteUrl(raw){
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^www\./i.test(raw)) return "https://" + raw;
+    return null;
+  }
+  function shortUrlLabel(href){
+    try {
+      var u = new URL(href);
+      var lbl = u.hostname.replace(/^www\./i, "") + (u.pathname && u.pathname !== "/" ? u.pathname : "");
+      return lbl.length > 38 ? lbl.slice(0, 37) + "…" : lbl;
+    } catch(e){
+      return href.length > 38 ? href.slice(0, 37) + "…" : href;
+    }
+  }
+  function linkifyText(text){
+    var s = String(text == null ? "" : text);
+    var out = "", lastIdx = 0;
+    NOTE_URL_RE.lastIndex = 0;
+    var m;
+    while ((m = NOTE_URL_RE.exec(s)) !== null){
+      out += esc(s.slice(lastIdx, m.index));
+      var parts = splitTrailingUrlPunct(m[0]);
+      var href = normalizeNoteUrl(parts.url);
+      if (href && parts.url.indexOf(".") !== -1){
+        out += '<a class="note-link" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(parts.url)+'</a>' + esc(parts.trail);
+      } else {
+        out += esc(m[0]);
+      }
+      lastIdx = NOTE_URL_RE.lastIndex;
+    }
+    out += esc(s.slice(lastIdx));
+    return out;
+  }
+  function extractNoteLinks(text){
+    var s = String(text == null ? "" : text);
+    var links = [], seen = {};
+    NOTE_URL_RE.lastIndex = 0;
+    var m;
+    while ((m = NOTE_URL_RE.exec(s)) !== null){
+      var parts = splitTrailingUrlPunct(m[0]);
+      var href = normalizeNoteUrl(parts.url);
+      if (href && parts.url.indexOf(".") !== -1 && !seen[href]){
+        seen[href] = true;
+        links.push({ href: href, label: shortUrlLabel(href) });
+      }
+    }
+    return links;
+  }
+  function renderModalNotesLinks(){
+    var bar = document.getElementById("taskNotesLinks");
+    var input = document.getElementById("taskNotesInput");
+    if (!bar || !input) return;
+    var links = extractNoteLinks(input.value);
+    if (!links.length){ bar.hidden = true; bar.innerHTML = ""; return; }
+    var extIco = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+    bar.innerHTML = links.map(function(l){
+      return '<a class="note-link-pill" href="'+esc(l.href)+'" target="_blank" rel="noopener noreferrer" title="'+esc(l.href)+'">'+extIco+'<span>'+esc(l.label)+'</span></a>';
+    }).join("");
+    bar.hidden = false;
   }
   function uid(){ return (crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
   function nowIso(){ return new Date().toISOString(); }
@@ -1673,6 +1763,7 @@
   var LS_CAL_ENABLED_KEY = "nextup_pwa_cal_enabled";
   var LS_FILE_ID_KEY = "nextup_pwa_file_id";
   var LS_FOLDER_ID_KEY = "nextup_pwa_folder_id";
+  var LS_MOD_TIME_KEY = "nextup_pwa_mod_time";
   var SS_TOKEN_KEY = "nextup_pwa_oauth_token";
   var SS_EXP_KEY = "nextup_pwa_oauth_exp";
   var SS_SCOPE_KEY = "nextup_pwa_oauth_scope";
@@ -1687,7 +1778,9 @@
   var tokenExpireTimer = null;
   var driveFolderId = null;
   var driveFileId = null;
+  var driveModifiedTime = null;
   var driveUpdatedAt = null;
+  var tombstones = { tasks:{}, projects:{}, labels:{}, filters:{} };
   var driveSaveTimer = null;
   var driveSaveRunning = false;
   var driveSaveAgain = false;
@@ -1765,24 +1858,125 @@
     } catch(e){}
     return false;
   }
+  function normalizeTombstones(raw){
+    var out = { tasks:{}, projects:{}, labels:{}, filters:{} };
+    if (!raw || typeof raw !== "object") return out;
+    var cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
+    ["tasks","projects","labels","filters"].forEach(function(col){
+      var src = raw[col];
+      if (!src || typeof src !== "object") return;
+      Object.keys(src).forEach(function(id){
+        var ts = src[id];
+        if (typeof ts === "string" && ts >= cutoff) out[col][id] = ts;
+      });
+    });
+    return out;
+  }
+  function recordTombstone(col, id, ts){
+    if (!tombstones[col]) tombstones[col] = {};
+    tombstones[col][id] = ts || nowIso();
+  }
+  function clearTombstone(col, id){
+    if (tombstones[col] && tombstones[col][id]) delete tombstones[col][id];
+  }
+  function itemTimestamp(item){
+    if (!item || typeof item !== "object") return "";
+    return item.updatedAt || item.deletedAt || item.completedAt || item.createdAt || "";
+  }
+  function mergeCollection(localMap, remoteMap, localTombs, remoteTombs){
+    var cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
+    var mergedTombs = {};
+    [localTombs, remoteTombs].forEach(function(src){
+      if (!src || typeof src !== "object") return;
+      Object.keys(src).forEach(function(id){
+        var ts = src[id];
+        if (typeof ts === "string" && ts >= cutoff && (!mergedTombs[id] || ts > mergedTombs[id])){
+          mergedTombs[id] = ts;
+        }
+      });
+    });
+    var merged = {};
+    var remoteWon = false;
+    var allIds = {};
+    Object.keys(localMap || {}).forEach(function(id){ allIds[id] = true; });
+    Object.keys(remoteMap || {}).forEach(function(id){ allIds[id] = true; });
+    Object.keys(allIds).forEach(function(id){
+      var loc = localMap && localMap[id];
+      var rem = remoteMap && remoteMap[id];
+      var tDel = mergedTombs[id] || "";
+      var winner = null;
+      var fromRemote = false;
+      if (loc && rem){
+        var locTs = itemTimestamp(loc);
+        var remTs = itemTimestamp(rem);
+        if (remTs > locTs){
+          winner = rem;
+          fromRemote = JSON.stringify(loc) !== JSON.stringify(rem);
+        } else {
+          winner = loc;
+        }
+      } else if (loc){
+        winner = loc;
+      } else if (rem){
+        winner = rem;
+        fromRemote = true;
+      }
+      if (!winner) return;
+      var winTs = itemTimestamp(winner);
+      if (tDel && (!winTs || tDel >= winTs)){
+        if (loc) remoteWon = true;
+        return;
+      }
+      if (tDel && winTs > tDel) delete mergedTombs[id];
+      merged[id] = winner;
+      if (fromRemote) remoteWon = true;
+    });
+    return { map: merged, tombstones: mergedTombs, remoteWon: remoteWon };
+  }
+  function mergeRemoteWithLocal(remoteData){
+    if (!remoteData || typeof remoteData !== "object") return false;
+    var rTombs = normalizeTombstones(remoteData.tombstones);
+    var lTombs = normalizeTombstones(tombstones);
+    var mTasks = mergeCollection(tasks, remoteData.tasks || {}, lTombs.tasks, rTombs.tasks);
+    var mProjects = mergeCollection(projects, remoteData.projects || {}, lTombs.projects, rTombs.projects);
+    var mLabels = mergeCollection(labels, remoteData.labels || {}, lTombs.labels, rTombs.labels);
+    var mFilters = mergeCollection(filters, remoteData.filters || {}, lTombs.filters, rTombs.filters);
+    tasks = mTasks.map;
+    projects = mProjects.map;
+    labels = mLabels.map;
+    filters = mFilters.map;
+    tombstones = {
+      tasks: mTasks.tombstones,
+      projects: mProjects.tombstones,
+      labels: mLabels.tombstones,
+      filters: mFilters.tombstones
+    };
+    return mTasks.remoteWon || mProjects.remoteWon || mLabels.remoteWon || mFilters.remoteWon;
+  }
+
   function clearCachedDriveIds(){
     driveFileId = null;
     driveFolderId = null;
+    driveModifiedTime = null;
     try {
       localStorage.removeItem(LS_FILE_ID_KEY);
       localStorage.removeItem(LS_FOLDER_ID_KEY);
+      localStorage.removeItem(LS_MOD_TIME_KEY);
     } catch(e){}
   }
   function loadCachedDriveIds(){
     try {
       driveFileId = localStorage.getItem(LS_FILE_ID_KEY) || null;
       driveFolderId = localStorage.getItem(LS_FOLDER_ID_KEY) || null;
+      driveModifiedTime = localStorage.getItem(LS_MOD_TIME_KEY) || null;
     } catch(e){}
   }
   function saveCachedDriveIds(){
     try {
       if (driveFolderId) localStorage.setItem(LS_FOLDER_ID_KEY, driveFolderId);
       if (driveFileId) localStorage.setItem(LS_FILE_ID_KEY, driveFileId);
+      if (driveModifiedTime) localStorage.setItem(LS_MOD_TIME_KEY, driveModifiedTime);
+      else localStorage.removeItem(LS_MOD_TIME_KEY);
     } catch(e){}
   }
   function setDirtyFlag(val){
@@ -1804,7 +1998,8 @@
       tasks: tasks,
       projects: projects,
       labels: labels,
-      filters: filters
+      filters: filters,
+      tombstones: normalizeTombstones(tombstones)
     };
   }
   function saveLocalCache(){
@@ -1820,6 +2015,7 @@
         projects = parsed.projects && typeof parsed.projects === "object" ? parsed.projects : {};
         labels = parsed.labels && typeof parsed.labels === "object" ? parsed.labels : {};
         filters = parsed.filters && typeof parsed.filters === "object" ? parsed.filters : {};
+        tombstones = normalizeTombstones(parsed.tombstones);
         if (parsed.updatedAt) driveUpdatedAt = parsed.updatedAt;
         return true;
       }
@@ -1887,13 +2083,15 @@
     }, ms);
   }
 
-  function applyRemoteState(data){
+  function applyRemoteState(data, modTime){
     if (!data || typeof data !== "object") return;
     tasks = data.tasks && typeof data.tasks === "object" ? data.tasks : {};
     projects = data.projects && typeof data.projects === "object" ? data.projects : {};
     labels = data.labels && typeof data.labels === "object" ? data.labels : {};
     filters = data.filters && typeof data.filters === "object" ? data.filters : {};
+    tombstones = normalizeTombstones(data.tombstones);
     if (data.updatedAt) driveUpdatedAt = data.updatedAt;
+    if (modTime){ driveModifiedTime = modTime; saveCachedDriveIds(); }
     saveLocalCache();
     render();
   }
@@ -1970,7 +2168,7 @@
   }
 
   async function ensureDriveFile(initialPayload){
-    if (driveFileId) return { id: driveFileId, isNew: false };
+    if (driveFileId) return { id: driveFileId, isNew: false, modifiedTime: null };
     var folderId = await findOrCreateFolder();
     var q = "name='" + escapeDriveQuery(DATA_FILENAME) + "' and '" + escapeDriveQuery(folderId) + "' in parents and trashed=false";
     var url = "https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=files(id,name,modifiedTime)&spaces=drive&pageSize=10";
@@ -1980,10 +2178,26 @@
     if (json.files && json.files.length){
       driveFileId = json.files[0].id;
       saveCachedDriveIds();
-      return { id: driveFileId, isNew: false };
+      return { id: driveFileId, isNew: false, modifiedTime: json.files[0].modifiedTime || null };
     }
     var created = await createDataFileInFolder(folderId, initialPayload || snapshotPayload());
-    return { id: created.id, isNew: true };
+    return { id: created.id, isNew: true, modifiedTime: created.modifiedTime || null };
+  }
+
+  async function fetchDriveFileMeta(fileId){
+    var res = await apiFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id,modifiedTime,trashed");
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("Erreur vérification Drive (" + res.status + ")");
+    var meta = await res.json();
+    if (meta && meta.trashed) return null;
+    return meta;
+  }
+
+  async function fetchDriveFileContent(fileId){
+    var res = await apiFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media");
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("Erreur lecture Drive (" + res.status + ")");
+    return await res.json();
   }
 
   async function pullFromDrive(manual){
@@ -1995,9 +2209,12 @@
     if (driveDirty && !manual) return;
     drivePulling = true;
     setSyncPill("syncing", "Actualisation…");
+    var needPushAfterMerge = false;
     try {
       var info = await ensureDriveFile(snapshotPayload());
       if (info.isNew){
+        driveModifiedTime = info.modifiedTime || null;
+        saveCachedDriveIds();
         setDirtyFlag(false);
         lastPullMs = Date.now();
         setSyncPill("ok", "Synchronisé");
@@ -2005,29 +2222,49 @@
         if (manual) showToast("Fichier nextup-data.json créé dans ton Google Drive.");
         return;
       }
-      var res = await apiFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(info.id) + "?alt=media");
-      if (res.status === 404){
+      var meta = await fetchDriveFileMeta(info.id);
+      if (!meta){
         clearCachedDriveIds();
         info = await ensureDriveFile(snapshotPayload());
         if (info.isNew){
+          driveModifiedTime = info.modifiedTime || null;
+          saveCachedDriveIds();
           setDirtyFlag(false);
           setSyncPill("ok", "Synchronisé");
           updateSyncBanner();
           return;
         }
-        res = await apiFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(info.id) + "?alt=media");
+        meta = await fetchDriveFileMeta(info.id);
       }
-      if (!res.ok) throw new Error("Erreur lecture Drive (" + res.status + ")");
-      var data = await res.json();
+      var remoteModTime = (meta && meta.modifiedTime) || null;
+      if (!manual && !driveDirty && driveModifiedTime && remoteModTime && remoteModTime === driveModifiedTime){
+        lastPullMs = Date.now();
+        setSyncPill("ok", "Synchronisé");
+        updateSyncBanner();
+        return;
+      }
+      var data = await fetchDriveFileContent(info.id);
+      if (!data) throw new Error("Fichier Drive introuvable");
       lastPullMs = Date.now();
-      var changed = !driveUpdatedAt || (data.updatedAt && data.updatedAt !== driveUpdatedAt);
-      if (changed || manual){
-        applyRemoteState(data);
+      if (driveDirty){
+        mergeRemoteWithLocal(data);
+        if (remoteModTime){ driveModifiedTime = remoteModTime; saveCachedDriveIds(); }
+        saveLocalCache();
+        render();
+        needPushAfterMerge = true;
+      } else {
+        var changed = !driveUpdatedAt || (data.updatedAt && data.updatedAt !== driveUpdatedAt) || (remoteModTime && remoteModTime !== driveModifiedTime);
+        if (changed || manual){
+          applyRemoteState(data, remoteModTime);
+        } else if (remoteModTime){
+          driveModifiedTime = remoteModTime;
+          saveCachedDriveIds();
+        }
+        setDirtyFlag(false);
+        setSyncPill("ok", "Synchronisé");
+        updateSyncBanner();
+        if (manual) showToast("Données synchronisées depuis Google Drive.");
       }
-      setDirtyFlag(false);
-      setSyncPill("ok", "Synchronisé");
-      updateSyncBanner();
-      if (manual) showToast("Données synchronisées depuis Google Drive.");
     } catch(err){
       if (err && err.message === "SESSION_EXPIRED"){
         if (manual) showToast("Session Google expirée — clique sur Connexion Google.");
@@ -2038,9 +2275,14 @@
     } finally {
       drivePulling = false;
     }
+    if (needPushAfterMerge){
+      await saveToDriveNow(false, { skipPreCheck: true });
+      showToast("Modifications fusionnées avec Google Drive.");
+    }
   }
 
-  async function saveToDriveNow(manual){
+  async function saveToDriveNow(manual, opts){
+    opts = opts || {};
     saveLocalCache();
     if (!hasValidToken()){
       setDirtyFlag(true);
@@ -2056,9 +2298,43 @@
     setDirtyFlag(false);
     setSyncPill("syncing", "Sauvegarde…");
     try {
-      var payload = snapshotPayload();
-      var info = await ensureDriveFile(payload);
-      if (!info.isNew){
+      var mergedRemote = false;
+      var info = await ensureDriveFile(snapshotPayload());
+      if (info.isNew){
+        driveModifiedTime = info.modifiedTime || null;
+        saveCachedDriveIds();
+        driveUpdatedAt = nowIso();
+      } else {
+        if (!opts.forceReplace && !opts.skipPreCheck){
+          var meta = await fetchDriveFileMeta(info.id);
+          if (!meta){
+            clearCachedDriveIds();
+            info = await ensureDriveFile(snapshotPayload());
+            if (info.isNew){
+              driveModifiedTime = info.modifiedTime || null;
+              saveCachedDriveIds();
+              driveUpdatedAt = nowIso();
+              lastPullMs = Date.now();
+              setSyncPill("ok", "Synchronisé");
+              updateSyncBanner();
+              if (manual) showToast("Données enregistrées sur Google Drive.");
+              return;
+            }
+            meta = await fetchDriveFileMeta(info.id);
+          }
+          var remoteMod = (meta && meta.modifiedTime) || null;
+          if (!driveModifiedTime || (remoteMod && remoteMod !== driveModifiedTime)){
+            var remoteData = await fetchDriveFileContent(info.id);
+            if (remoteData && typeof remoteData === "object"){
+              mergedRemote = mergeRemoteWithLocal(remoteData);
+              if (mergedRemote){
+                saveLocalCache();
+                render();
+              }
+            }
+          }
+        }
+        var payload = snapshotPayload();
         var res = await apiFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(info.id) + "?uploadType=media&fields=id,modifiedTime", {
           method: "PATCH",
           headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -2066,16 +2342,22 @@
         });
         if (res.status === 404){
           clearCachedDriveIds();
-          await ensureDriveFile(payload);
+          var recreated = await ensureDriveFile(payload);
+          driveModifiedTime = recreated.modifiedTime || null;
         } else if (!res.ok){
           throw new Error("Erreur écriture Drive (" + res.status + ")");
+        } else {
+          var savedMeta = await res.json();
+          driveModifiedTime = (savedMeta && savedMeta.modifiedTime) || null;
         }
+        saveCachedDriveIds();
+        driveUpdatedAt = payload.updatedAt;
       }
-      driveUpdatedAt = payload.updatedAt;
       lastPullMs = Date.now();
       setSyncPill("ok", "Synchronisé");
       updateSyncBanner();
-      if (manual) showToast("Données enregistrées sur Google Drive.");
+      if (mergedRemote) showToast("Modifications distantes fusionnées avant sauvegarde.");
+      else if (manual) showToast("Données enregistrées sur Google Drive.");
     } catch(err){
       setDirtyFlag(true);
       if (err && err.message === "SESSION_EXPIRED"){
@@ -2249,13 +2531,16 @@
   });
 
   async function addTask(data){
+    var ts = nowIso();
     var full = Object.assign({
       title:"", notes:"", projectId:INBOX_ID, sectionId:null, priority:4, dueDate:null, reminderTime:null,
       recurrence:null, deadline:null, labelIds:[], subtasks:[],
-      completed:false, completedAt:null, deleted:false, deletedAt:null, createdAt: nowIso()
+      completed:false, completedAt:null, deleted:false, deletedAt:null, createdAt: ts
     }, data);
+    full.updatedAt = ts;
     if (!full.title.trim()) return null;
     var id = uid();
+    clearTombstone("tasks", id);
     tasks[id] = full;
     render();
     scheduleDriveSave();
@@ -2264,28 +2549,35 @@
   }
   async function updateTask(id, patch){
     if (!tasks[id]) return;
+    var keys = Object.keys(patch || {});
+    var onlyCal = keys.length === 1 && keys[0] === "calEvent";
     Object.assign(tasks[id], patch);
+    if (!onlyCal) tasks[id].updatedAt = nowIso();
     render();
     scheduleDriveSave();
     if (!("calEvent" in patch)) scheduleCalSync();
   }
   async function deleteTaskForever(id){
     if (!tasks[id]) return;
+    recordTombstone("tasks", id);
     delete tasks[id];
     render();
     scheduleDriveSave();
   }
   async function emptyTrash(){
-    var changed = false;
+    var changed = false, ts = nowIso();
     Object.keys(tasks).forEach(function(id){
-      if (tasks[id] && tasks[id].deleted){ delete tasks[id]; changed = true; }
+      if (tasks[id] && tasks[id].deleted){ recordTombstone("tasks", id, ts); delete tasks[id]; changed = true; }
     });
     if (changed){ render(); scheduleDriveSave(); }
   }
   async function addProject(data){
-    var full = Object.assign({name:"", color:COLORS[0], sections:[], order: Object.keys(projects).length, createdAt: nowIso()}, data);
+    var ts = nowIso();
+    var full = Object.assign({name:"", color:COLORS[0], sections:[], order: Object.keys(projects).length, createdAt: ts}, data);
+    full.updatedAt = ts;
     if (!full.name.trim()) return null;
     var id = uid();
+    clearTombstone("projects", id);
     projects[id] = full;
     render();
     scheduleDriveSave();
@@ -2293,7 +2585,7 @@
   }
   async function updateProject(id, patch){
     if (!projects[id]) return;
-    Object.assign(projects[id], patch);
+    Object.assign(projects[id], patch, { updatedAt: nowIso() });
     render();
     scheduleDriveSave();
   }
@@ -2308,28 +2600,34 @@
     });
   }
   async function persistProjectOrder(orderedIds){
-    var changed = false;
+    var changed = false, ts = nowIso();
     orderedIds.forEach(function(id, i){
-      if (projects[id] && projects[id].order !== i){ projects[id].order = i; changed = true; }
+      if (projects[id] && projects[id].order !== i){ projects[id].order = i; projects[id].updatedAt = ts; changed = true; }
     });
     if (changed){ render(); scheduleDriveSave(); }
   }
   async function deleteProjectForever(id){
+    var ts = nowIso();
     await removeIdFromFilters(["projectIds"], id);
     Object.keys(tasks).forEach(function(tid){
       if (tasks[tid] && tasks[tid].projectId === id){
         tasks[tid].projectId = INBOX_ID;
         tasks[tid].sectionId = null;
+        tasks[tid].updatedAt = ts;
       }
     });
+    recordTombstone("projects", id, ts);
     delete projects[id];
     render();
     scheduleDriveSave();
   }
   async function addLabel(data){
-    var full = Object.assign({name:"", color:COLORS[0], order: Object.keys(labels).length, createdAt: nowIso()}, data);
+    var ts = nowIso();
+    var full = Object.assign({name:"", color:COLORS[0], order: Object.keys(labels).length, createdAt: ts}, data);
+    full.updatedAt = ts;
     if (!full.name.trim()) return null;
     var id = uid();
+    clearTombstone("labels", id);
     labels[id] = full;
     render();
     scheduleDriveSave();
@@ -2337,7 +2635,7 @@
   }
   async function updateLabel(id, patch){
     if (!labels[id]) return;
-    Object.assign(labels[id], patch);
+    Object.assign(labels[id], patch, { updatedAt: nowIso() });
     render();
     scheduleDriveSave();
   }
@@ -2352,16 +2650,19 @@
     });
   }
   async function persistLabelOrder(orderedIds){
-    var changed = false;
+    var changed = false, ts = nowIso();
     orderedIds.forEach(function(id, i){
-      if (labels[id] && labels[id].order !== i){ labels[id].order = i; changed = true; }
+      if (labels[id] && labels[id].order !== i){ labels[id].order = i; labels[id].updatedAt = ts; changed = true; }
     });
     if (changed){ render(); scheduleDriveSave(); }
   }
   async function addFilter(data){
-    var full = Object.assign({name:"", color:COLORS[0], labelIds:[], labelMode:"any", excludeLabelIds:[], priorities:[], projectIds:[], due:"", order: Object.keys(filters).length, createdAt: nowIso()}, data);
+    var ts = nowIso();
+    var full = Object.assign({name:"", color:COLORS[0], labelIds:[], labelMode:"any", excludeLabelIds:[], priorities:[], projectIds:[], due:"", order: Object.keys(filters).length, createdAt: ts}, data);
+    full.updatedAt = ts;
     if (!full.name.trim()) return null;
     var id = uid();
+    clearTombstone("filters", id);
     filters[id] = full;
     render();
     scheduleDriveSave();
@@ -2369,43 +2670,49 @@
   }
   async function updateFilter(id, patch){
     if (!filters[id]) return;
-    Object.assign(filters[id], patch);
+    Object.assign(filters[id], patch, { updatedAt: nowIso() });
     render();
     scheduleDriveSave();
   }
   async function persistFilterOrder(orderedIds){
-    var changed = false;
+    var changed = false, ts = nowIso();
     orderedIds.forEach(function(id, i){
-      if (filters[id] && filters[id].order !== i){ filters[id].order = i; changed = true; }
+      if (filters[id] && filters[id].order !== i){ filters[id].order = i; filters[id].updatedAt = ts; changed = true; }
     });
     if (changed){ render(); scheduleDriveSave(); }
   }
   async function deleteFilterForever(id){
+    recordTombstone("filters", id);
     delete filters[id];
     render();
     scheduleDriveSave();
   }
   async function removeIdFromFilters(fields, id){
-    var changedAny = false;
+    var changedAny = false, ts = nowIso();
     Object.keys(filters).forEach(function(fid){
       var f = filters[fid];
+      var fChanged = false;
       fields.forEach(function(field){
         if ((f[field]||[]).indexOf(id) !== -1){
           f[field] = f[field].filter(function(x){ return x !== id; });
-          changedAny = true;
+          fChanged = true;
         }
       });
+      if (fChanged){ f.updatedAt = ts; changedAny = true; }
     });
     if (changedAny) scheduleDriveSave();
   }
   async function deleteLabelForever(id){
+    var ts = nowIso();
     await removeIdFromFilters(["labelIds","excludeLabelIds"], id);
     Object.keys(tasks).forEach(function(tid){
       var t = tasks[tid];
       if (t && (t.labelIds||[]).indexOf(id) !== -1){
         t.labelIds = t.labelIds.filter(function(lid){ return lid !== id; });
+        t.updatedAt = ts;
       }
     });
+    recordTombstone("labels", id, ts);
     delete labels[id];
     render();
     scheduleDriveSave();
@@ -2413,8 +2720,10 @@
   async function addSection(projectId, name){
     var p = projects[projectId];
     if (!p) return;
-    var sec = {id: uid(), name: name, createdAt: nowIso()};
+    var ts = nowIso();
+    var sec = {id: uid(), name: name, createdAt: ts};
     p.sections = (p.sections||[]).concat([sec]);
+    p.updatedAt = ts;
     render();
     scheduleDriveSave();
   }
@@ -2422,18 +2731,22 @@
     var p = projects[projectId];
     if (!p) return;
     p.sections = (p.sections||[]).map(function(s){ return s.id===sectionId ? Object.assign({}, s, {name:name}) : s; });
+    p.updatedAt = nowIso();
     render();
     scheduleDriveSave();
   }
   async function deleteSectionForever(projectId, sectionId){
     var p = projects[projectId];
     if (!p) return;
+    var ts = nowIso();
     Object.keys(tasks).forEach(function(tid){
       if (tasks[tid] && tasks[tid].projectId===projectId && tasks[tid].sectionId===sectionId){
         tasks[tid].sectionId = null;
+        tasks[tid].updatedAt = ts;
       }
     });
     p.sections = (p.sections||[]).filter(function(s){ return s.id!==sectionId; });
+    p.updatedAt = ts;
     render();
     scheduleDriveSave();
   }
@@ -2557,13 +2870,48 @@
   }
 
   // ---------------- Reminders (best-effort, tab must be open) ----------------
-  function showToast(msg){
+  var activeToastEl = null;
+  var activeToastTimer = null;
+  function dismissToast(el){
+    if (!el) return;
+    el.classList.remove("show");
+    if (activeToastEl === el) activeToastEl = null;
+    setTimeout(function(){ if (el.parentNode) el.remove(); }, 280);
+  }
+  function showToast(msg, opts){
+    if (activeToastTimer){ clearTimeout(activeToastTimer); activeToastTimer = null; }
+    if (activeToastEl){
+      if (activeToastEl.parentNode) activeToastEl.remove();
+      activeToastEl = null;
+    }
     var el = document.createElement("div");
     el.className = "toast";
-    el.textContent = msg;
+    var span = document.createElement("span");
+    span.className = "toast-msg";
+    span.textContent = msg;
+    el.appendChild(span);
+    if (opts && opts.actionLabel && typeof opts.onAction === "function"){
+      el.classList.add("has-action");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-action";
+      btn.textContent = opts.actionLabel;
+      var acted = false;
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (acted) return;
+        acted = true;
+        if (activeToastTimer){ clearTimeout(activeToastTimer); activeToastTimer = null; }
+        dismissToast(el);
+        opts.onAction();
+      });
+      el.appendChild(btn);
+    }
     document.body.appendChild(el);
+    activeToastEl = el;
     setTimeout(function(){ el.classList.add("show"); }, 10);
-    setTimeout(function(){ el.classList.remove("show"); setTimeout(function(){ el.remove(); }, 300); }, 5000);
+    var dur = (opts && opts.duration) || 5000;
+    activeToastTimer = setTimeout(function(){ activeToastTimer = null; dismissToast(el); }, dur);
   }
   function fireReminder(t){
     if (typeof Notification !== "undefined" && Notification.permission === "granted"){
@@ -2773,7 +3121,7 @@
       (opts.trashMode ? '' : '<button class="checkbox'+(t.completed?' done':'')+'" data-toggle="'+t.id+'">'+(t.completed?ICONS.check:'')+'</button>') +
       '<div class="task-main"'+(opts.trashMode ? '' : ' data-open="'+t.id+'"')+' style="'+(opts.trashMode?'cursor:default;':'')+'">'+
         '<div class="task-title">'+esc(t.title)+'</div>'+
-        (t.notes ? '<div class="task-notes">'+esc(t.notes)+'</div>' : '') +
+        (t.notes ? '<div class="task-notes">'+linkifyText(t.notes)+'</div>' : '') +
         ((dueChip||projChip||reminderChip||recurChip||deadlineChip||subChip||labelChips) ? '<div class="task-meta">'+projChip+dueChip+recurChip+reminderChip+deadlineChip+labelChips+subChip+'</div>' : '') +
         (expandedTasks[t.id] && subs.length ? renderInlineSubtasks(t) : '') +
       '</div>'+
@@ -2786,20 +3134,42 @@
   }
 
   function attachTaskRowHandlers(container){
+    Array.prototype.forEach.call(container.querySelectorAll("a.note-link"), function(a){
+      a.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    });
     Array.prototype.forEach.call(container.querySelectorAll("[data-toggle]"), function(b){
-      b.addEventListener("click", function(ev){
+      b.addEventListener("click", async function(ev){
         ev.stopPropagation();
         var id = b.getAttribute("data-toggle");
         var t = tasks[id];
         if (!t) return;
         if (!t.completed && t.recurrence && t.dueDate){
+          var prevRec = {
+            dueDate: t.dueDate,
+            completed: !!t.completed,
+            completedAt: t.completedAt || null,
+            subtasks: (t.subtasks||[]).map(function(s){ return Object.assign({}, s); })
+          };
           var archiveData = Object.assign({}, t, {completed:true, completedAt: nowIso(), recurrence:null, calEvent:null});
-          addTask(archiveData);
+          var archiveId = await addTask(archiveData);
           var nextDue = nextRecurrenceDate(t.dueDate, t.recurrence);
           var resetSubs = (t.subtasks||[]).map(function(s){ return Object.assign({}, s, {completed:false}); });
           updateTask(id, {dueDate: nextDue, completed:false, completedAt:null, subtasks: resetSubs});
+          showToast("Tâche terminée", {
+            actionLabel: "Annuler",
+            onAction: function(){
+              if (archiveId) deleteTaskForever(archiveId);
+              updateTask(id, prevRec);
+            }
+          });
         } else {
-          updateTask(id, {completed: !t.completed, completedAt: !t.completed ? nowIso() : null});
+          var prevDone = { completed: !!t.completed, completedAt: t.completedAt || null };
+          var nextCompleted = !t.completed;
+          updateTask(id, {completed: nextCompleted, completedAt: nextCompleted ? nowIso() : null});
+          showToast(nextCompleted ? "Tâche terminée" : "Tâche réouverte", {
+            actionLabel: "Annuler",
+            onAction: function(){ updateTask(id, prevDone); }
+          });
         }
       });
     });
@@ -2809,13 +3179,29 @@
     Array.prototype.forEach.call(container.querySelectorAll("[data-del]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        updateTask(b.getAttribute("data-del"), {deleted:true, deletedAt: nowIso()});
+        var id = b.getAttribute("data-del");
+        var t = tasks[id];
+        if (!t) return;
+        var prevDel = { deleted: !!t.deleted, deletedAt: t.deletedAt || null };
+        updateTask(id, {deleted:true, deletedAt: nowIso()});
+        showToast("Tâche déplacée dans la corbeille", {
+          actionLabel: "Annuler",
+          onAction: function(){ updateTask(id, prevDel); }
+        });
       });
     });
     Array.prototype.forEach.call(container.querySelectorAll("[data-restore]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        updateTask(b.getAttribute("data-restore"), {deleted:false, deletedAt:null});
+        var id = b.getAttribute("data-restore");
+        var t = tasks[id];
+        if (!t) return;
+        var prevRest = { deleted: true, deletedAt: t.deletedAt || nowIso() };
+        updateTask(id, {deleted:false, deletedAt:null});
+        showToast("Tâche restaurée", {
+          actionLabel: "Annuler",
+          onAction: function(){ updateTask(id, prevRest); }
+        });
       });
     });
     Array.prototype.forEach.call(container.querySelectorAll("[data-perm-del]"), function(b){
@@ -3638,6 +4024,7 @@
     renderPriorityPicker();
     renderSubtasksEditor();
     renderTaskLabelPicker();
+    renderModalNotesLinks();
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowNotesTextarea();
   }
@@ -3671,6 +4058,7 @@
     renderPriorityPicker();
     renderSubtasksEditor();
     renderTaskLabelPicker();
+    renderModalNotesLinks();
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowNotesTextarea();
     setTimeout(function(){ document.getElementById("taskTitleInput").focus(); }, 0);
@@ -4183,7 +4571,8 @@
         tasks: tasks,
         projects: projects,
         labels: labels,
-        filters: filters
+        filters: filters,
+        tombstones: normalizeTombstones(tombstones)
       };
       var json = JSON.stringify(backup, null, 2);
       var filename = "nextup-sauvegarde-" + new Date().toISOString().slice(0,10) + ".json";
@@ -4235,10 +4624,11 @@
       projects = data.projects || {};
       labels = data.labels || {};
       filters = data.filters || {};
+      tombstones = normalizeTombstones(data.tombstones);
       render();
       clearTimeout(driveSaveTimer);
       driveSaveTimer = null;
-      await saveToDriveNow(false);
+      await saveToDriveNow(false, { forceReplace: true });
       scheduleCalSync();
     }
 
@@ -4331,6 +4721,7 @@
       if (this.scrollHeight > this.clientHeight){
         this.style.height = (this.scrollHeight + textareaBorderExtra(this)) + "px";
       }
+      renderModalNotesLinks();
     });
 
     // subtasks quick add
@@ -4374,8 +4765,16 @@
     });
     document.getElementById("btnDeleteTask").addEventListener("click", function(){
       if (!editingTaskId) return;
-      updateTask(editingTaskId, {deleted:true, deletedAt: nowIso()});
+      var id = editingTaskId;
+      var t = tasks[id];
+      if (!t){ closeTaskModal(); return; }
+      var prevDel = { deleted: !!t.deleted, deletedAt: t.deletedAt || null };
+      updateTask(id, {deleted:true, deletedAt: nowIso()});
       closeTaskModal();
+      showToast("Tâche déplacée dans la corbeille", {
+        actionLabel: "Annuler",
+        onAction: function(){ updateTask(id, prevDel); }
+      });
     });
 
     // project modal
