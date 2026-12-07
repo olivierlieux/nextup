@@ -173,7 +173,15 @@
   /* ---------- Sidebar (desktop) ---------- */
   .sidebar{
     width:248px;flex:none;background:var(--surface);border-right:1px solid var(--border);
-    display:flex;flex-direction:column;padding:20px 14px;gap:18px;overflow-y:auto;scrollbar-gutter:stable;
+    display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;
+  }
+  .sidebar-top{
+    flex:none;display:flex;flex-direction:column;gap:18px;
+    padding:20px 22px 14px 14px;
+  }
+  .sidebar-scroll{
+    flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;
+    padding:4px 14px 20px;overflow-y:auto;scrollbar-gutter:stable;
   }
   .brand{font-family:var(--font-brand);font-weight:600;font-size:22px;color:var(--primary);padding:0 6px;letter-spacing:0.2px;}
   .btn-add{
@@ -639,44 +647,48 @@
 
 <div id="app">
   <aside class="sidebar">
-    <div class="brand">NextUp</div>
-    <button class="btn-add" id="btnFocusAdd">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Ajouter une tâche
-    </button>
-    <nav class="nav-main" id="navMain"></nav>
-    <div class="nav-section">
-      <div class="nav-section-head">
-        <span>Projets</span>
-        <div class="head-actions">
-          <button id="btnManageProjects" class="manage-btn" title="Modifier et réorganiser les projets"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
-          <button id="btnToggleProjects" title="Masquer les projets"></button>
-          <button id="btnAddProject" title="Nouveau projet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
-        </div>
-      </div>
-      <div class="project-list" id="projectList"></div>
+    <div class="sidebar-top">
+      <div class="brand">NextUp</div>
+      <button class="btn-add" id="btnFocusAdd">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Ajouter une tâche
+      </button>
     </div>
-    <div class="nav-section">
-      <div class="nav-section-head">
-        <span>Filtres</span>
-        <div class="head-actions">
-          <button id="btnManageFilters" class="manage-btn" title="Modifier et réorganiser les filtres"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
-          <button id="btnToggleFilters" title="Masquer les filtres"></button>
-          <button id="btnAddFilter" title="Nouveau filtre"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
+    <div class="sidebar-scroll">
+      <nav class="nav-main" id="navMain"></nav>
+      <div class="nav-section">
+        <div class="nav-section-head">
+          <span>Projets</span>
+          <div class="head-actions">
+            <button id="btnManageProjects" class="manage-btn" title="Modifier et réorganiser les projets"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+            <button id="btnToggleProjects" title="Masquer les projets"></button>
+            <button id="btnAddProject" title="Nouveau projet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
+          </div>
         </div>
+        <div class="project-list" id="projectList"></div>
       </div>
-      <div class="project-list" id="filterList"></div>
-    </div>
-    <div class="nav-section">
-      <div class="nav-section-head">
-        <span>Étiquettes</span>
-        <div class="head-actions">
-          <button id="btnManageLabels" class="manage-btn" title="Modifier et réorganiser les étiquettes"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
-          <button id="btnToggleLabels" title="Masquer les étiquettes"></button>
-          <button id="btnAddLabel" title="Nouvelle étiquette ou nouveau filtre"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
+      <div class="nav-section">
+        <div class="nav-section-head">
+          <span>Filtres</span>
+          <div class="head-actions">
+            <button id="btnManageFilters" class="manage-btn" title="Modifier et réorganiser les filtres"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+            <button id="btnToggleFilters" title="Masquer les filtres"></button>
+            <button id="btnAddFilter" title="Nouveau filtre"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
+          </div>
         </div>
+        <div class="project-list" id="filterList"></div>
       </div>
-      <div class="project-list" id="labelList"></div>
+      <div class="nav-section">
+        <div class="nav-section-head">
+          <span>Étiquettes</span>
+          <div class="head-actions">
+            <button id="btnManageLabels" class="manage-btn" title="Modifier et réorganiser les étiquettes"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+            <button id="btnToggleLabels" title="Masquer les étiquettes"></button>
+            <button id="btnAddLabel" title="Nouvelle étiquette ou nouveau filtre"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></button>
+          </div>
+        </div>
+        <div class="project-list" id="labelList"></div>
+      </div>
     </div>
   </aside>
 
