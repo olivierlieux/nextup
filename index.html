@@ -5508,8 +5508,8 @@
   function closeAllCustomDropdowns(){
     openSingleDdKey = null;
     labelDropdownOpen = false;
-    renderTaskLabelPicker();
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+    renderTaskLabelPicker();
   }
 
   function fillProjectSelect(selectedId){
@@ -6058,7 +6058,6 @@
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
-    document.getElementById("recurrencePreset").value = recurrenceToPreset(modalRecurrence);
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
       document.getElementById("recurrenceUnitSelect").value = modalRecurrence.unit || "day";
