@@ -432,9 +432,13 @@
   .icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger);}
   .icon-btn.confirm{background:var(--danger);color:#fff;font-size:11px;font-weight:700;padding:5px 9px;}
 
+  .chip.parent-chip{background:var(--primary-soft);color:var(--primary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  @media (max-width:767px){.chip.parent-chip{max-width:165px;}}
   .subtask-list{margin-top:8px;padding-left:30px;display:flex;flex-direction:column;gap:6px;}
   .subtask-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);}
-  .subtask-row.done-text{color:var(--ink-faint);text-decoration:line-through;}
+  .subtask-row .sub-title{flex:1;min-width:0;word-break:break-word;}
+  .subtask-row .sub-date-chip{font-size:10.5px;padding:2px 7px;flex:none;}
+  .subtask-row.done-text .sub-title{color:var(--ink-faint);text-decoration:line-through;}
   .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;}
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
 
@@ -689,9 +693,15 @@
   .color-picker{display:flex;flex-wrap:wrap;gap:8px;}
   .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
   .color-swatch.selected{border-color:var(--ink);}
+  .subtasks-field{position:relative;}
   .subtask-edit-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
-  .subtask-edit-row{display:flex;align-items:center;gap:8px;font-size:13.5px;}
-  .subtask-edit-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subtask-edit-row{display:flex;align-items:center;gap:6px;font-size:13.5px;}
+  .subtask-edit-row .sub-edit-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sub-date-btn{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);color:var(--ink-soft);border-radius:7px;padding:3px 7px;font-size:11.5px;font-family:var(--font-mono);font-weight:600;flex:none;}
+  .sub-date-btn:hover{border-color:var(--primary);color:var(--ink);}
+  .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);}
+  .sub-date-clear{background:none;border:none;color:var(--ink-faint);padding:2px 5px;font-size:11px;line-height:1;border-radius:5px;flex:none;}
+  .sub-date-clear:hover{background:var(--danger-soft);color:var(--danger);}
   .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
   #taskModalOverlay .modal-actions,#projectModalOverlay .modal-actions,#labelModalOverlay .modal-actions,#filterModalOverlay .modal-actions,#sectionModalOverlay .modal-actions{gap:6px;}
   #taskModalOverlay .modal-actions .btn,#projectModalOverlay .modal-actions .btn,#labelModalOverlay .modal-actions .btn,#filterModalOverlay .modal-actions .btn,#sectionModalOverlay .modal-actions .btn{padding:9px 12px;white-space:nowrap;}
@@ -1089,10 +1099,11 @@
       <label>Étiquettes</label>
       <div class="label-picker" id="taskLabelPicker"></div>
     </div>
-    <div class="field">
+    <div class="field subtasks-field">
       <label>Sous-tâches</label>
       <div id="subtasksList" class="subtask-edit-list"></div>
       <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140">
+      <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-danger-text" id="btnDeleteTask">Supprimer</button>
@@ -1398,6 +1409,8 @@
   var expandedTasks = {};      // taskId -> bool (inline subtasks expanded)
   var calendarMonth = new Date(); calendarMonth.setDate(1); // modal popover month
   var calendarMonthDeadline = new Date(); calendarMonthDeadline.setDate(1); // deadline popover month
+  var calendarMonthSubtask = new Date(); calendarMonthSubtask.setDate(1); // subtask popover month
+  var editingSubtaskDateIdx = null;
   var pageCalMonth = new Date(); pageCalMonth.setDate(1);   // full calendar view month
   var pageCalWeekAnchor = new Date();                        // jour de référence pour la vue semaine (mobile)
   var pageCalExpanded = false;                               // mobile uniquement : false = vue semaine (défaut), true = vue mois dépliée
@@ -1628,8 +1641,33 @@
   }
   function openTasks(){ return activeTasksList().filter(function(t){ return !t.completed && !t.deleted; }); }
   function countForProject(pid){ return openTasks().filter(function(t){ return (t.projectId||INBOX_ID) === pid; }).length; }
+  function openDatedSubtaskItems(){
+    var out = [];
+    openTasks().forEach(function(t){
+      (t.subtasks || []).forEach(function(s){
+        if (!s.completed && s.dueDate){
+          out.push({
+            isSubtask: true,
+            subtaskId: s.id,
+            parentId: t.id,
+            parentTitle: t.title,
+            id: t.id + "::" + s.id,
+            title: s.title,
+            dueDate: s.dueDate,
+            projectId: t.projectId || INBOX_ID,
+            priority: t.priority || 4,
+            createdAt: t.createdAt || "",
+            completed: false
+          });
+        }
+      });
+    });
+    return out;
+  }
   function countToday(){
-    return openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) <= 0; }).length;
+    var taskCnt = openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) <= 0; }).length;
+    var subCnt = openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) <= 0; }).length;
+    return taskCnt + subCnt;
   }
   function countForLabel(lid){ return openTasks().filter(function(t){ return (t.labelIds||[]).indexOf(lid) !== -1; }).length; }
 
@@ -3862,11 +3900,56 @@
 
   function renderInlineSubtasks(t){
     return '<div class="subtask-list">' + t.subtasks.map(function(s){
+      var sDateHtml = "";
+      if (s.dueDate){
+        var sCls = "chip date-chip sub-date-chip";
+        if (!s.completed){
+          var sDiff = dayDiff(s.dueDate);
+          if (sDiff < 0) sCls += " overdue";
+          else if (sDiff === 0) sCls += " today";
+        }
+        sDateHtml = '<span class="'+sCls+'">'+esc(formatDueLabel(s.dueDate))+'</span>';
+      }
       return '<div class="subtask-row'+(s.completed?' done-text':'')+'">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subtask-flip="'+t.id+'::'+s.id+'">'+(s.completed?ICONS.check:'')+'</button>'+
-        '<span>'+esc(s.title)+'</span>'+
+        '<span class="sub-title">'+esc(s.title)+'</span>'+
+        sDateHtml +
       '</div>';
     }).join("") + '</div>';
+  }
+
+  function subtaskRowHtml(item, opts){
+    opts = opts || {};
+    var pClass = "p" + (item.priority || 4);
+    var dueChip = "";
+    if (item.dueDate && !opts.hideDueChip){
+      var cls = "date-chip";
+      var diff = dayDiff(item.dueDate);
+      if (diff < 0) cls += " overdue";
+      else if (diff === 0) cls += " today";
+      dueChip = '<span class="chip '+cls+'">'+esc(formatDueLabel(item.dueDate))+'</span>';
+    }
+    var projChip = opts.hideProject ? "" : '<span class="chip project-chip"><span class="dot" style="background:'+projectColor(item.projectId)+'"></span>'+esc(projectName(item.projectId))+'</span>';
+    var parentChip = '<span class="chip parent-chip" title="Tâche parente : '+esc(item.parentTitle)+'">↳ '+esc(item.parentTitle)+'</span>';
+    var swipeMode = selectionMode ? "none" : "subtask";
+    var swipeBg = swipeMode === "none" ? "" :
+      '<div class="task-swipe-bg" aria-hidden="true">'+
+        '<span></span>'+
+        '<span class="swipe-act swipe-act-tmrw">Demain '+ICONS.today+'</span>'+
+      '</div>';
+    var leftBtn = selectionMode
+      ? '<span class="select-check" style="opacity:.35;pointer-events:none;" aria-hidden="true"></span>'
+      : '<button type="button" class="checkbox" data-subtask-flip="'+item.parentId+'::'+item.subtaskId+'" title="Terminer la sous-tâche">'+ICONS.check+'</button>';
+    return '<div class="task-swipe" data-swipe-id="'+item.id+'" data-swipe-mode="'+swipeMode+'">'+
+      swipeBg +
+      '<div class="task-row '+pClass+'" data-subrow-id="'+item.id+'">'+
+        leftBtn +
+        '<div class="task-main" data-open="'+item.parentId+'">'+
+          '<div class="task-title">'+esc(item.title)+'</div>'+
+          '<div class="task-meta">'+projChip+parentChip+dueChip+'</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
   }
 
   function taskRowHtml(t, opts){
@@ -4029,6 +4112,44 @@
         var isCancel = ev.type === "touchcancel";
         var tid = wrap.getAttribute("data-swipe-id");
         var t = tasks[tid];
+        if (!isCancel && armed && mode === "subtask" && dx < 0){
+          var sParts = tid.split("::");
+          var pTask = tasks[sParts[0]];
+          var subObj = pTask && (pTask.subtasks || []).filter(function(s){ return s.id === sParts[1]; })[0];
+          if (pTask && subObj){
+            var dSub = new Date();
+            dSub.setDate(dSub.getDate() + 1);
+            var tmrwSub = isoFromDate(dSub);
+            if (subObj.dueDate === tmrwSub){
+              resetSwipe(false);
+              showToast("Sous-tâche déjà prévue pour demain");
+              return;
+            }
+            var prevSubDue = subObj.dueDate || null;
+            row.style.transition = "transform .18s ease-out";
+            row.style.transform = "translate3d(-105%,0,0)";
+            setTimeout(function(){
+              var curParent = tasks[sParts[0]];
+              if (!curParent || !curParent.subtasks) return;
+              var updatedSubs = curParent.subtasks.map(function(s){
+                return s.id === sParts[1] ? Object.assign({}, s, { dueDate: tmrwSub }) : s;
+              });
+              updateTask(sParts[0], { subtasks: updatedSubs });
+              showToast("Sous-tâche reportée à demain", {
+                actionLabel: "Annuler",
+                onAction: function(){
+                  var revParent = tasks[sParts[0]];
+                  if (!revParent || !revParent.subtasks) return;
+                  var revSubs = revParent.subtasks.map(function(s){
+                    return s.id === sParts[1] ? Object.assign({}, s, { dueDate: prevSubDue }) : s;
+                  });
+                  updateTask(sParts[0], { subtasks: revSubs });
+                }
+              });
+            }, 175);
+            return;
+          }
+        }
         if (!isCancel && armed && t){
           if (dx < 0 && mode === "open"){
             var d = new Date();
@@ -4330,12 +4451,26 @@
     function attachSubtaskFlip(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (Date.now() < justSwipedUntil) return;
         var parts = b.getAttribute("data-subtask-flip").split("::");
         var tid = parts[0], sid = parts[1];
         var t = tasks[tid];
         if (!t || !t.subtasks) return;
+        var targetSub = t.subtasks.filter(function(s){ return s.id === sid; })[0];
+        var wasDone = targetSub ? !!targetSub.completed : false;
         var newSubs = t.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: !s.completed}) : s; });
         updateTask(tid, {subtasks: newSubs});
+        if (b.closest && !b.closest(".subtask-list")){
+          showToast(!wasDone ? "Sous-tâche terminée" : "Sous-tâche réouverte", {
+            actionLabel: "Annuler",
+            onAction: function(){
+              var cur = tasks[tid];
+              if (!cur || !cur.subtasks) return;
+              var revertSubs = cur.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: wasDone}) : s; });
+              updateTask(tid, {subtasks: revertSubs});
+            }
+          });
+        }
       });
     }
     Array.prototype.forEach.call(container.querySelectorAll("[data-subtoggle]"), function(b){
@@ -4368,6 +4503,9 @@
     openTasks().forEach(function(t){
       if (t.dueDate) (byDate[t.dueDate]=byDate[t.dueDate]||[]).push(t);
       if (t.deadline) (byDeadline[t.deadline]=byDeadline[t.deadline]||[]).push(t);
+    });
+    openDatedSubtaskItems().forEach(function(s){
+      (byDate[s.dueDate]=byDate[s.dueDate]||[]).push(s);
     });
     var cells = "", headerLabel = "";
     if (showMonth){
@@ -4404,7 +4542,7 @@
     (byDate[selectedCalDay]||[]).forEach(function(t){ dayTasksMap[t.id] = t; });
     (byDeadline[selectedCalDay]||[]).forEach(function(t){ dayTasksMap[t.id] = t; });
     var dayTasks = sortByPriorityThenCreated(Object.keys(dayTasksMap).map(function(id){ return dayTasksMap[id]; }));
-    var listHtml = dayTasks.length ? dayTasks.map(function(t){return taskRowHtml(t, {hideDueChip: t.dueDate === selectedCalDay});}).join("") : emptyStateHtml("Rien de prévu ce jour-là", "Choisis un autre jour ou ajoute une tâche.");
+    var listHtml = dayTasks.length ? dayTasks.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: t.dueDate === selectedCalDay}) : taskRowHtml(t, {hideDueChip: t.dueDate === selectedCalDay});}).join("") : emptyStateHtml("Rien de prévu ce jour-là", "Choisis un autre jour ou ajoute une tâche.");
     var expandBtn = isMobileCal
       ? '<button type="button" id="calPageExpandToggle" class="cal-btn-icon" title="'+(pageCalExpanded?"Replier sur la semaine":"Afficher le mois complet")+'">'+(pageCalExpanded?ICONS.chevronUp:ICONS.chevronDown)+'</button>'
       : "";
@@ -4621,7 +4759,8 @@
         if (todaySortMode === "priority") return sortByPriorityThenCreated(arr.slice());
         return sortByManualOrder(arr);
       };
-      var list = openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) <= 0; });
+      var list = openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) <= 0; })
+        .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) <= 0; }));
       var overdue = sortTodayGroup(list.filter(function(t){ return dayDiff(t.dueDate) < 0; }));
       var due = sortTodayGroup(list.filter(function(t){ return dayDiff(t.dueDate) === 0; }));
       var todayCountLabel = due.length + (due.length > 1 ? " tâches" : " tâche");
@@ -4630,10 +4769,10 @@
         html += emptyStateHtml("Rien à faire aujourd'hui", "Ajoute une tâche avec le bouton « + ».");
       } else {
         if (overdue.length){
-          html += '<div class="group"><div class="group-title overdue">En retard <span class="g-cnt">('+overdue.length+')</span></div><div class="task-drop-zone">' + overdue.map(function(t){return taskRowHtml(t, {draggable:canDragToday});}).join("") + '</div></div>';
+          html += '<div class="group"><div class="group-title overdue">En retard <span class="g-cnt">('+overdue.length+')</span></div><div class="task-drop-zone">' + overdue.map(function(t){return t.isSubtask ? subtaskRowHtml(t) : taskRowHtml(t, {draggable:canDragToday});}).join("") + '</div></div>';
         }
         if (due.length){
-          html += '<div class="group task-drop-zone">' + due.map(function(t){return taskRowHtml(t, {hideDueChip:true, draggable:canDragToday});}).join("") + '</div>';
+          html += '<div class="group task-drop-zone">' + due.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip:true}) : taskRowHtml(t, {hideDueChip:true, draggable:canDragToday});}).join("") + '</div>';
         }
       }
     }
@@ -4643,7 +4782,8 @@
       var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
       var fut = upcomingDeadlineFilter
         ? openTasks().filter(function(t){ return t.deadline && dayDiff(t.deadline) > 0; })
-        : openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; });
+        : openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; })
+            .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) > 0; }));
       var byDate = {};
       fut.forEach(function(t){ var k = t[groupField]; (byDate[k] = byDate[k] || []).push(t); });
       var dates = Object.keys(byDate).sort();
@@ -4655,7 +4795,7 @@
         html = dates.map(function(d){
           var items = sortByPriorityThenCreated(byDate[d]);
           return '<div class="group"><div class="group-title">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
-            items.map(function(t){return taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
+            items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
         }).join("");
       }
     }
@@ -5023,20 +5163,115 @@
     });
   }
 
+  var SUB_CAL_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  function closeSubtaskCalendarPopover(){
+    var pop = document.getElementById("subtaskCalendarPopover");
+    if (pop) pop.hidden = true;
+    editingSubtaskDateIdx = null;
+  }
+  function openSubtaskCalendarPopover(idx){
+    var s = modalSubtasks[idx];
+    if (!s) return;
+    editingSubtaskDateIdx = idx;
+    var base = s.dueDate ? parseLocalDate(s.dueDate) : new Date();
+    calendarMonthSubtask = new Date(base.getFullYear(), base.getMonth(), 1);
+    renderSubtaskCalendarPopover();
+    document.getElementById("subtaskCalendarPopover").hidden = false;
+  }
+  function renderSubtaskCalendarPopover(){
+    if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
+    var curDue = modalSubtasks[editingSubtaskDateIdx].dueDate || null;
+    var y = calendarMonthSubtask.getFullYear(), m = calendarMonthSubtask.getMonth();
+    var startOffset = (new Date(y,m,1).getDay()+6)%7;
+    var total = daysInMonth(y,m);
+    var todayIso = todayISO();
+    var cells = "";
+    for (var i=0;i<startOffset;i++){ cells += '<div class="cal-cell empty"></div>'; }
+    for (var d=1; d<=total; d++){
+      var iso = isoFromParts(y,m,d);
+      var cls = "cal-cell";
+      if (iso===todayIso) cls += " today";
+      if (iso===curDue) cls += " selected";
+      cells += '<button type="button" class="'+cls+'" data-subday="'+iso+'">'+d+'</button>';
+    }
+    var monthLabel = new Intl.DateTimeFormat("fr-FR", {month:"long", year:"numeric"}).format(calendarMonthSubtask);
+    var pop = document.getElementById("subtaskCalendarPopover");
+    pop.innerHTML = '<div class="cal-header"><button type="button" id="calSubPrev">‹</button><span>'+esc(monthLabel)+'</span><button type="button" id="calSubNext">›</button></div>'+
+      '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
+      '<div class="cal-grid">'+cells+'</div>'+
+      '<div class="cal-footer"><button type="button" id="calSubToday">Aujourd\'hui</button><button type="button" id="calSubTomorrow">Demain</button><button type="button" id="calSubClear">Effacer</button></div>';
+    pop.querySelector("#calSubPrev").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthSubtask = new Date(y, m-1, 1); renderSubtaskCalendarPopover(); });
+    pop.querySelector("#calSubNext").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthSubtask = new Date(y, m+1, 1); renderSubtaskCalendarPopover(); });
+    pop.querySelector("#calSubToday").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = todayISO();
+      closeSubtaskCalendarPopover();
+      renderSubtasksEditor();
+    });
+    pop.querySelector("#calSubTomorrow").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var td = new Date(); td.setDate(td.getDate()+1);
+      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = isoFromDate(td);
+      closeSubtaskCalendarPopover();
+      renderSubtasksEditor();
+    });
+    pop.querySelector("#calSubClear").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = null;
+      closeSubtaskCalendarPopover();
+      renderSubtasksEditor();
+    });
+    Array.prototype.forEach.call(pop.querySelectorAll("[data-subday]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = b.getAttribute("data-subday");
+        closeSubtaskCalendarPopover();
+        renderSubtasksEditor();
+      });
+    });
+  }
+
   function renderSubtasksEditor(){
     var wrap = document.getElementById("subtasksList");
     wrap.innerHTML = modalSubtasks.map(function(s, idx){
+      var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) : "";
+      var dateBtnTitle = s.dueDate ? formatDDMMYYYY(parseLocalDate(s.dueDate)) : "Ajouter une date";
       return '<div class="subtask-edit-row">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subedit-toggle="'+idx+'">'+(s.completed?ICONS.check:'')+'</button>'+
-        '<span style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
-        '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'">'+ICONS.trash+'</button>'+
+        '<span class="sub-edit-title" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
+        '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+(dateBtnLabel ? '<span>'+dateBtnLabel+'</span>' : '')+'</button>'+
+        (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date">✕</button>' : '')+
+        '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
       '</div>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-toggle]"), function(b){
       b.addEventListener("click", function(){ var i=parseInt(b.getAttribute("data-subedit-toggle"),10); modalSubtasks[i].completed = !modalSubtasks[i].completed; renderSubtasksEditor(); });
     });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-date]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var i = parseInt(b.getAttribute("data-subedit-date"),10);
+        var pop = document.getElementById("subtaskCalendarPopover");
+        if (!pop.hidden && editingSubtaskDateIdx === i) closeSubtaskCalendarPopover();
+        else openSubtaskCalendarPopover(i);
+      });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-cleardate]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var i = parseInt(b.getAttribute("data-subedit-cleardate"),10);
+        if (modalSubtasks[i]) modalSubtasks[i].dueDate = null;
+        closeSubtaskCalendarPopover();
+        renderSubtasksEditor();
+      });
+    });
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-del]"), function(b){
-      b.addEventListener("click", function(){ var i=parseInt(b.getAttribute("data-subedit-del"),10); modalSubtasks.splice(i,1); renderSubtasksEditor(); });
+      b.addEventListener("click", function(){
+        var i=parseInt(b.getAttribute("data-subedit-del"),10);
+        closeSubtaskCalendarPopover();
+        modalSubtasks.splice(i,1);
+        renderSubtasksEditor();
+      });
     });
   }
 
@@ -5172,6 +5407,7 @@
     selectedPriority = t.priority || 4;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
+    closeSubtaskCalendarPopover();
     document.getElementById("recurrencePreset").value = recurrenceToPreset(modalRecurrence);
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
@@ -5209,6 +5445,7 @@
     selectedPriority = 4;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
+    closeSubtaskCalendarPopover();
     document.getElementById("recurrencePreset").value = "none";
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
@@ -5228,6 +5465,8 @@
   function closeTaskModal(){
     document.getElementById("taskModalOverlay").hidden = true;
     closeCalendarPopover();
+    closeDeadlineCalendarPopover();
+    closeSubtaskCalendarPopover();
     editingTaskId = null;
   }
 
@@ -5984,6 +6223,8 @@
       var dPop = document.getElementById("deadlineCalendarPopover");
       var deadlineBtn = document.getElementById("taskDeadlineBtn");
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
+      var sPop = document.getElementById("subtaskCalendarPopover");
+      if (sPop && !sPop.hidden && !sPop.contains(ev.target) && !ev.target.closest("[data-subedit-date]")){ closeSubtaskCalendarPopover(); }
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
     });
@@ -6326,7 +6567,7 @@
       if (ev.key === "Enter"){
         var v = ev.target.value.trim();
         if (!v) return;
-        modalSubtasks.push({id: uid(), title: v, completed:false});
+        modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null});
         ev.target.value = "";
         renderSubtasksEditor();
       }
