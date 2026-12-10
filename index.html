@@ -481,6 +481,33 @@
 
   /* ---------- Labels ---------- */
   .label-picker{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+  .label-dd-field{position:relative;}
+  .label-dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:8px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:13.5px;}
+  .label-dd-btn:hover,.label-dd-btn[aria-expanded="true"]{border-color:var(--primary);}
+  .label-dd-selected{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1;min-width:0;}
+  .label-dd-placeholder{color:var(--ink-faint);font-size:14px;font-weight:500;}
+  .label-dd-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;max-width:100%;}
+  .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12px;line-height:1;padding:0 1px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+  .label-dd-tag-x:hover{color:var(--danger);background:var(--danger-soft);}
+  .label-dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
+  .label-dd-btn[aria-expanded="true"] .label-dd-caret{transform:rotate(180deg);color:var(--primary);}
+  .label-dd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:65;display:flex;flex-direction:column;gap:6px;}
+  .label-dd-search{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;background:var(--bg);color:var(--ink);outline:none;}
+  .label-dd-search:focus{border-color:var(--primary);}
+  .label-dd-list{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+  .label-dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:none;border-radius:8px;padding:7px 9px;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;}
+  .label-dd-item:hover{background:var(--surface-2);}
+  .label-dd-item.selected{background:var(--primary-soft);color:var(--primary);}
+  .label-dd-item-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1;}
+  .label-dd-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .label-dd-check{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;color:transparent;flex:none;}
+  .label-dd-item.selected .label-dd-check{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .label-dd-empty{padding:12px 8px;text-align:center;font-size:12.5px;color:var(--ink-faint);}
+  .label-dd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);font-size:12px;}
+  .label-dd-foot button{background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;padding:3px 6px;border-radius:6px;}
+  .label-dd-foot button:hover{background:var(--surface-2);}
+  .label-dd-foot button.clear-btn{color:var(--ink-soft);}
+  .label-dd-foot button.clear-btn:hover{color:var(--danger);background:var(--danger-soft);}
   .label-chip-btn{border:1.5px solid var(--border);background:var(--bg);border-radius:100px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:600;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;}
   .label-chip-btn .dot{width:8px;height:8px;border-radius:50%;flex:none;}
   .label-chip-btn.selected{border-color:var(--ink);color:var(--ink);background:var(--surface-2);}
@@ -1144,9 +1171,13 @@
       <label>Priorité</label>
       <div class="priority-picker" id="priorityPicker"></div>
     </div>
-    <div class="field">
-      <label>Étiquettes</label>
-      <div class="label-picker" id="taskLabelPicker"></div>
+    <div class="field label-dd-field" id="taskLabelField">
+      <label for="taskLabelDropdownBtn">Étiquettes</label>
+      <button type="button" class="label-dd-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
+        <span class="label-dd-selected" id="taskLabelSelectedWrap"></span>
+        <span class="label-dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="label-dd-menu" id="taskLabelDropdownMenu" hidden></div>
     </div>
     <div class="field subtasks-field">
       <label>Sous-tâches</label>
@@ -5330,22 +5361,127 @@
     sel.value = selectedSectionId || "";
   }
 
+  var labelDropdownOpen = false;
+  var labelDropdownFilter = "";
+
+  function setLabelDropdownOpen(open){
+    labelDropdownOpen = !!open;
+    if (!labelDropdownOpen) labelDropdownFilter = "";
+    renderTaskLabelPicker();
+    if (labelDropdownOpen){
+      var sInp = document.getElementById("taskLabelSearchInput");
+      if (sInp) setTimeout(function(){ try { sInp.focus(); } catch(e){} }, 0);
+    }
+  }
+
   function renderTaskLabelPicker(){
-    var wrap = document.getElementById("taskLabelPicker");
+    var selWrap = document.getElementById("taskLabelSelectedWrap");
+    var btn = document.getElementById("taskLabelDropdownBtn");
+    var menu = document.getElementById("taskLabelDropdownMenu");
+    if (!selWrap || !btn || !menu) return;
+
+    modalLabelIds = modalLabelIds.filter(function(id){ return !!labels[id]; });
     var ids = sortedLabelIds();
-    wrap.innerHTML = ids.map(function(id){
-      var l = labels[id];
-      var sel = modalLabelIds.indexOf(id) !== -1;
-      return '<button type="button" class="label-chip-btn'+(sel?' selected':'')+'" data-lblpick="'+id+'">'+lblIco(l.color,13)+esc(l.name)+'</button>';
-    }).join("");
-    Array.prototype.forEach.call(wrap.querySelectorAll("[data-lblpick]"), function(b){
-      b.addEventListener("click", function(){
-        var id = b.getAttribute("data-lblpick");
-        var idx = modalLabelIds.indexOf(id);
-        if (idx === -1) modalLabelIds.push(id); else modalLabelIds.splice(idx,1);
+
+    if (!modalLabelIds.length){
+      selWrap.innerHTML = '<span class="label-dd-placeholder">Aucune étiquette</span>';
+    } else {
+      selWrap.innerHTML = modalLabelIds.map(function(id){
+        var l = labels[id];
+        return '<span class="label-dd-tag">'+lblIco(l.color,12)+'<span>'+esc(l.name)+'</span>'+
+          '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
+      }).join("");
+    }
+
+    Array.prototype.forEach.call(selWrap.querySelectorAll("[data-lblrem]"), function(xb){
+      xb.addEventListener("click", function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        var rid = xb.getAttribute("data-lblrem");
+        var idx = modalLabelIds.indexOf(rid);
+        if (idx !== -1) modalLabelIds.splice(idx, 1);
         renderTaskLabelPicker();
       });
     });
+
+    btn.setAttribute("aria-expanded", labelDropdownOpen ? "true" : "false");
+    menu.hidden = !labelDropdownOpen;
+    if (!labelDropdownOpen){
+      menu.innerHTML = "";
+      return;
+    }
+
+    var q = normToken(labelDropdownFilter.trim());
+    var filtered = q ? ids.filter(function(id){ return normToken(labels[id].name).indexOf(q) !== -1; }) : ids;
+
+    var searchHtml = ids.length > 4
+      ? '<input type="search" class="label-dd-search" id="taskLabelSearchInput" placeholder="Filtrer les étiquettes…" value="'+esc(labelDropdownFilter)+'" autocomplete="off">'
+      : "";
+
+    var listHtml = "";
+    if (!ids.length){
+      listHtml = '<div class="label-dd-empty">Aucune étiquette disponible</div>';
+    } else if (!filtered.length){
+      listHtml = '<div class="label-dd-empty">Aucune étiquette correspondante</div>';
+    } else {
+      listHtml = filtered.map(function(id){
+        var l = labels[id];
+        var sel = modalLabelIds.indexOf(id) !== -1;
+        return '<button type="button" class="label-dd-item'+(sel?' selected':'')+'" data-lblpick="'+id+'">'+
+          '<span class="label-dd-item-left">'+lblIco(l.color,14)+'<span class="label-dd-item-name">'+esc(l.name)+'</span></span>'+
+          '<span class="label-dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
+        '</button>';
+      }).join("");
+    }
+
+    menu.innerHTML = searchHtml +
+      '<div class="label-dd-list">'+listHtml+'</div>'+
+      '<div class="label-dd-foot">'+
+        (modalLabelIds.length ? '<button type="button" class="clear-btn" id="btnClearTaskLabels">Tout effacer</button>' : '<span></span>')+
+        '<button type="button" id="btnCloseTaskLabelDd">OK</button>'+
+      '</div>';
+
+    var sInp = menu.querySelector("#taskLabelSearchInput");
+    if (sInp){
+      sInp.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      sInp.addEventListener("input", function(){
+        labelDropdownFilter = this.value;
+        var pos = this.selectionStart;
+        renderTaskLabelPicker();
+        var nextInp = document.getElementById("taskLabelSearchInput");
+        if (nextInp){
+          nextInp.focus();
+          try { if (pos != null) nextInp.setSelectionRange(pos, pos); } catch(e){}
+        }
+      });
+    }
+
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-lblpick]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var id = b.getAttribute("data-lblpick");
+        var idx = modalLabelIds.indexOf(id);
+        if (idx === -1) modalLabelIds.push(id); else modalLabelIds.splice(idx, 1);
+        renderTaskLabelPicker();
+      });
+    });
+
+    var clrBtn = menu.querySelector("#btnClearTaskLabels");
+    if (clrBtn){
+      clrBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        modalLabelIds = [];
+        renderTaskLabelPicker();
+      });
+    }
+
+    var okBtn = menu.querySelector("#btnCloseTaskLabelDd");
+    if (okBtn){
+      okBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        setLabelDropdownOpen(false);
+      });
+    }
   }
 
   function recurrenceFromUi(){
@@ -5770,6 +5906,8 @@
     modalLabelIds = (t.labelIds || []).slice();
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
+    labelDropdownOpen = false;
+    labelDropdownFilter = "";
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5808,6 +5946,8 @@
     modalLabelIds = [];
     modalRecurrence = null;
     selectedPriority = 4;
+    labelDropdownOpen = false;
+    labelDropdownFilter = "";
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5829,6 +5969,8 @@
 
   function closeTaskModal(){
     document.getElementById("taskModalOverlay").hidden = true;
+    labelDropdownOpen = false;
+    labelDropdownFilter = "";
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -6594,6 +6736,8 @@
       var dPop = document.getElementById("deadlineCalendarPopover");
       var deadlineBtn = document.getElementById("taskDeadlineBtn");
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
+      var lField = document.getElementById("taskLabelField");
+      if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
       var sPop = document.getElementById("subtaskCalendarPopover");
       if (sPop && !sPop.hidden && !sPop.contains(ev.target) && !ev.target.closest("[data-subedit-date]")){ closeSubtaskCalendarPopover(); }
       var bulkBar = document.getElementById("bulkBar");
@@ -6875,6 +7019,12 @@
     document.getElementById("recurrenceUnitSelect").addEventListener("change", function(){
       if (modalRecurrence) modalRecurrence.unit = this.value;
       updateRecurrenceUi();
+    });
+
+    // labels multi-select dropdown
+    document.getElementById("taskLabelDropdownBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      setLabelDropdownOpen(!labelDropdownOpen);
     });
 
     // due date field
