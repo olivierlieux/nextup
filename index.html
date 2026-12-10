@@ -694,9 +694,19 @@
   .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
   .color-swatch.selected{border-color:var(--ink);}
   .subtasks-field{position:relative;}
+  #subtaskCalendarPopover{top:auto;bottom:calc(100% + 6px);}
+  .cal-time-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .cal-time-row input[type=time]{flex:1;min-width:0;width:auto;padding:5px 8px;font-size:12.5px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);font-family:var(--font-mono);}
+  .cal-time-row input[type=time]:focus{border-color:var(--primary);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cal-time-row input[type=time]{color-scheme:dark;} }
+  :root[data-theme="dark"] .cal-time-row input[type=time]{color-scheme:dark;}
+  .cal-time-clear{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:6px;padding:4px 7px;font-size:11px;line-height:1;flex:none;}
+  .cal-time-clear:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
   .subtask-edit-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
   .subtask-edit-row{display:flex;align-items:center;gap:6px;font-size:13.5px;}
-  .subtask-edit-row .sub-edit-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subtask-edit-row .sub-edit-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;padding:3px 5px;margin:-3px -5px;border-radius:6px;}
+  .subtask-edit-row .sub-edit-title:hover{background:var(--surface-2);}
+  .subtask-edit-row .sub-edit-input{flex:1;min-width:0;width:auto;border:1.5px solid var(--primary);border-radius:7px;padding:4px 8px;font-size:13.5px;background:var(--bg);color:var(--ink);outline:none;}
   .sub-date-btn{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);color:var(--ink-soft);border-radius:7px;padding:3px 7px;font-size:11.5px;font-family:var(--font-mono);font-weight:600;flex:none;}
   .sub-date-btn:hover{border-color:var(--primary);color:var(--ink);}
   .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);}
@@ -790,7 +800,28 @@
   @media (min-width:768px){
     .main{background:var(--main-bg);}
     .task-swipe.swiping .task-row{background:var(--main-bg);}
-    html.sidebar-collapsed .sidebar,html.sidebar-collapsed .sidebar-resizer{display:none;}
+    .sidebar{
+      transition:width .26s cubic-bezier(.4,0,.2,1),min-width .26s cubic-bezier(.4,0,.2,1),max-width .26s cubic-bezier(.4,0,.2,1),transform .26s cubic-bezier(.4,0,.2,1),opacity .2s ease,visibility 0s linear 0s;
+      will-change:width,transform,opacity;
+    }
+    .sidebar-top,.sidebar-scroll{
+      min-width:clamp(210px,var(--sidebar-w,248px),min(460px,45vw));
+    }
+    .sidebar-resizer{
+      transition:width .26s cubic-bezier(.4,0,.2,1),margin .26s cubic-bezier(.4,0,.2,1),opacity .2s ease;
+    }
+    body.resizing-sidebar .sidebar,body.resizing-sidebar .sidebar-resizer{transition:none!important;}
+    html.sidebar-collapsed .sidebar{
+      width:0;min-width:0;max-width:0;
+      transform:translateX(-100%);
+      opacity:0;
+      pointer-events:none;
+      visibility:hidden;
+      transition:width .26s cubic-bezier(.4,0,.2,1),min-width .26s cubic-bezier(.4,0,.2,1),max-width .26s cubic-bezier(.4,0,.2,1),transform .26s cubic-bezier(.4,0,.2,1),opacity .18s ease,visibility 0s linear .26s;
+    }
+    html.sidebar-collapsed .sidebar-resizer{
+      width:0;margin:0;opacity:0;pointer-events:none;
+    }
     html.sidebar-collapsed .overflow-btn.sidebar-expand-btn{display:inline-flex;margin-left:10px;}
     html.sidebar-collapsed .overflow-btn.sidebar-add-btn{display:inline-flex;}
     html.sidebar-collapsed .main-header h1{padding-left:2px;}
@@ -798,6 +829,7 @@
     .content-scroll{scrollbar-gutter:stable;}
     #btnOverflow{margin-right:15px;}
     .calendar-popover{left:50%;right:auto;width:250px;padding:8px;transform:translateX(-50%);}
+    #subtaskCalendarPopover{width:270px;top:auto;bottom:calc(100% + 6px);}
     .cal-header{font-size:12px;margin-bottom:6px;}
     .cal-weekdays{font-size:9.5px;margin-bottom:3px;}
     .cal-grid{gap:1px;}
@@ -1654,6 +1686,7 @@
             id: t.id + "::" + s.id,
             title: s.title,
             dueDate: s.dueDate,
+            reminderTime: s.reminderTime || null,
             projectId: t.projectId || INBOX_ID,
             priority: t.priority || 4,
             createdAt: t.createdAt || "",
@@ -3295,17 +3328,24 @@
   }
   async function deleteTaskForever(id){
     if (!tasks[id]) return;
+    queueTaskCalDeletes(tasks[id]);
     recordTombstone("tasks", id);
     delete tasks[id];
     render();
     scheduleDriveSave();
+    scheduleCalSync();
   }
   async function emptyTrash(){
     var changed = false, ts = nowIso();
     Object.keys(tasks).forEach(function(id){
-      if (tasks[id] && tasks[id].deleted){ recordTombstone("tasks", id, ts); delete tasks[id]; changed = true; }
+      if (tasks[id] && tasks[id].deleted){
+        queueTaskCalDeletes(tasks[id]);
+        recordTombstone("tasks", id, ts);
+        delete tasks[id];
+        changed = true;
+      }
     });
-    if (changed){ render(); scheduleDriveSave(); }
+    if (changed){ render(); scheduleDriveSave(); scheduleCalSync(); }
   }
   async function addProject(data){
     var ts = nowIso();
@@ -3491,6 +3531,41 @@
   // ---------------- Google Agenda REST API v3 ----------------
   var calSyncTimer = null, calSyncRunning = false, calSyncAgain = false;
   var calErrorShown = false;
+  var LS_PENDING_CAL_DEL = "nextup_pwa_pending_cal_del";
+
+  function loadPendingCalDeletes(){
+    try {
+      var raw = localStorage.getItem(LS_PENDING_CAL_DEL);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(Boolean) : [];
+    } catch(e){ return []; }
+  }
+  function savePendingCalDeletes(arr){
+    try {
+      if (arr && arr.length) localStorage.setItem(LS_PENDING_CAL_DEL, JSON.stringify(arr));
+      else localStorage.removeItem(LS_PENDING_CAL_DEL);
+    } catch(e){}
+  }
+  function queueCalEventDelete(eventId){
+    if (!eventId) return;
+    var arr = loadPendingCalDeletes();
+    if (arr.indexOf(eventId) === -1){
+      arr.push(eventId);
+      savePendingCalDeletes(arr);
+    }
+  }
+  function removePendingCalDelete(eventId){
+    if (!eventId) return;
+    var arr = loadPendingCalDeletes().filter(function(x){ return x !== eventId; });
+    savePendingCalDeletes(arr);
+  }
+  function queueTaskCalDeletes(t){
+    if (!t) return;
+    if (t.calEvent && t.calEvent.id) queueCalEventDelete(t.calEvent.id);
+    (t.subtasks || []).forEach(function(s){
+      if (s && s.calEvent && s.calEvent.id) queueCalEventDelete(s.calEvent.id);
+    });
+  }
 
   function calStartParts(t){
     var d = parseLocalDate(t.dueDate);
@@ -3525,21 +3600,54 @@
       reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] }
     };
   }
+  function subCalSig(t, s){
+    return [t.title || "", s.title || "", s.dueDate || "", s.reminderTime || "", t.projectId || ""].join("|");
+  }
+  function subCalWanted(t, s){
+    if (!t || !s || t.deleted || t.completed || s.completed || !s.dueDate || !s.reminderTime) return false;
+    return calStartParts(s).getTime() > Date.now();
+  }
+  function subCalEventResource(t, s){
+    var start = calStartParts(s), end = new Date(start.getTime() + 15*60000);
+    var proj = (t.projectId && projects[t.projectId]) ? projects[t.projectId].name : INBOX_NAME;
+    var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || "Europe/Paris";
+    return {
+      summary: "🔔 " + t.title + " — " + s.title,
+      description: "Sous-tâche NextUp — " + proj + "\nTâche parente : " + t.title + (t.notes ? "\n" + t.notes : ""),
+      start: { dateTime: calIso(start), timeZone: tz },
+      end: { dateTime: calIso(end), timeZone: tz },
+      transparency: "transparent",
+      reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] }
+    };
+  }
+  function setSubtaskCalEvent(taskId, subId, calVal){
+    var t = tasks[taskId];
+    if (!t || !t.subtasks) return false;
+    for (var k = 0; k < t.subtasks.length; k++){
+      if (t.subtasks[k].id === subId){
+        t.subtasks[k].calEvent = calVal;
+        return true;
+      }
+    }
+    return false;
+  }
+
   async function runCalSync(manual){
     if (!isCalendarReady()) return {done:0, failed:0};
     var done = 0, failed = 0, changed = false;
     var ids = Object.keys(tasks);
+    var orphanDeletes = loadPendingCalDeletes();
 
     if (isBridgeConfigured()){
       var ops = [];
       for (var bi = 0; bi < ids.length; bi++){
         var bid = ids[bi];
         var bt = Object.assign({id:bid}, tasks[bid]);
+        var bProj = (bt.projectId && projects[bt.projectId]) ? projects[bt.projectId].name : INBOX_NAME;
         var bWant = calWanted(bt);
         var bHave = bt.calEvent && bt.calEvent.id ? bt.calEvent : null;
         if ((bWant && !bHave) || (bWant && bHave && bHave.sig !== calSig(bt))){
           var bStart = calStartParts(bt), bEnd = new Date(bStart.getTime() + 15*60000);
-          var bProj = (bt.projectId && projects[bt.projectId]) ? projects[bt.projectId].name : INBOX_NAME;
           ops.push({
             taskId: bid,
             op: "upsert",
@@ -3557,13 +3665,68 @@
             eventId: bHave.id
           });
         }
+        var bSubs = bt.subtasks || [];
+        for (var bsi = 0; bsi < bSubs.length; bsi++){
+          var bs = bSubs[bsi];
+          var bsWant = subCalWanted(bt, bs);
+          var bsHave = bs.calEvent && bs.calEvent.id ? bs.calEvent : null;
+          var bsKey = bid + "::" + bs.id;
+          if ((bsWant && !bsHave) || (bsWant && bsHave && bsHave.sig !== subCalSig(bt, bs))){
+            var bsStart = calStartParts(bs), bsEnd = new Date(bsStart.getTime() + 15*60000);
+            ops.push({
+              taskId: bsKey,
+              op: "upsert",
+              eventId: bsHave ? bsHave.id : null,
+              title: "🔔 " + bt.title + " — " + bs.title,
+              description: "Sous-tâche NextUp — " + bProj + "\nTâche parente : " + bt.title + (bt.notes ? "\n" + bt.notes : ""),
+              startIso: calIso(bsStart),
+              endIso: calIso(bsEnd),
+              sig: subCalSig(bt, bs)
+            });
+          } else if (!bsWant && bsHave){
+            ops.push({
+              taskId: bsKey,
+              op: "delete",
+              eventId: bsHave.id
+            });
+          }
+        }
+      }
+      for (var oi = 0; oi < orphanDeletes.length; oi++){
+        ops.push({
+          taskId: "__orphan__::" + orphanDeletes[oi],
+          op: "delete",
+          eventId: orphanDeletes[oi]
+        });
       }
       if (!ops.length) return {done: 0, failed: 0};
       try {
         var bRes = await bridgeCall({ action: "calSync", ops: ops });
         var results = Array.isArray(bRes.results) ? bRes.results : [];
         results.forEach(function(r){
-          if (!r || !r.taskId || !tasks[r.taskId]) return;
+          if (!r || !r.taskId) return;
+          if (r.taskId.indexOf("__orphan__::") === 0){
+            if (r.ok){
+              removePendingCalDelete(r.taskId.slice("__orphan__::".length));
+              done++;
+            } else {
+              failed++;
+            }
+            return;
+          }
+          if (r.taskId.indexOf("::") !== -1){
+            var sp = r.taskId.split("::");
+            if (r.ok){
+              if (setSubtaskCalEvent(sp[0], sp[1], r.eventId ? { id: r.eventId, sig: r.sig || "" } : null)){
+                changed = true;
+              }
+              done++;
+            } else {
+              failed++;
+            }
+            return;
+          }
+          if (!tasks[r.taskId]) return;
           if (r.ok){
             tasks[r.taskId].calEvent = r.eventId ? { id: r.eventId, sig: r.sig || "" } : null;
             changed = true;
@@ -3584,65 +3747,106 @@
     }
 
     var baseUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
-    for (var i = 0; i < ids.length; i++){
-      var id = ids[i];
-      var t = Object.assign({id:id}, tasks[id]);
-      var want = calWanted(t);
-      var have = t.calEvent && t.calEvent.id ? t.calEvent : null;
-      try {
-        if (want && !have){
-          var cr = await apiFetch(baseUrl, {
+    async function syncOneOAuth(want, have, sigVal, resourceFn, saveFn){
+      if (want && !have){
+        var cr = await apiFetch(baseUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(resourceFn())
+        });
+        if (!cr.ok) throw new Error("Calendar create " + cr.status);
+        var created = await cr.json();
+        if (created && created.id){
+          if (saveFn({ id: created.id, sig: sigVal })) changed = true;
+          done++;
+        }
+      } else if (want && have && have.sig !== sigVal){
+        var ur = await apiFetch(baseUrl + "/" + encodeURIComponent(have.id), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(resourceFn())
+        });
+        if (ur.status === 404 || ur.status === 410){
+          var rec = await apiFetch(baseUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(calEventResource(t))
+            body: JSON.stringify(resourceFn())
           });
-          if (!cr.ok) throw new Error("Calendar create " + cr.status);
-          var created = await cr.json();
-          if (created && created.id && tasks[id]){
-            tasks[id].calEvent = { id: created.id, sig: calSig(t) };
-            changed = true; done++;
-          }
-        } else if (want && have && have.sig !== calSig(t)){
-          var ur = await apiFetch(baseUrl + "/" + encodeURIComponent(have.id), {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(calEventResource(t))
-          });
-          if (ur.status === 404 || ur.status === 410){
-            var rec = await apiFetch(baseUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(calEventResource(t))
-            });
-            if (!rec.ok) throw new Error("Calendar recreate " + rec.status);
-            var recreated = await rec.json();
-            if (recreated && recreated.id && tasks[id]){
-              tasks[id].calEvent = { id: recreated.id, sig: calSig(t) };
-              changed = true; done++;
-            }
-          } else if (ur.ok){
-            if (tasks[id]){ tasks[id].calEvent = { id: have.id, sig: calSig(t) }; changed = true; }
+          if (!rec.ok) throw new Error("Calendar recreate " + rec.status);
+          var recreated = await rec.json();
+          if (recreated && recreated.id){
+            if (saveFn({ id: recreated.id, sig: sigVal })) changed = true;
             done++;
-          } else {
-            throw new Error("Calendar update " + ur.status);
           }
-        } else if (!want && have){
-          var dr = await apiFetch(baseUrl + "/" + encodeURIComponent(have.id), { method: "DELETE" });
-          if (dr.ok || dr.status === 404 || dr.status === 410){
-            if (tasks[id]){ tasks[id].calEvent = null; changed = true; }
-            done++;
-          } else {
-            throw new Error("Calendar delete " + dr.status);
-          }
+        } else if (ur.ok){
+          if (saveFn({ id: have.id, sig: sigVal })) changed = true;
+          done++;
+        } else {
+          throw new Error("Calendar update " + ur.status);
+        }
+      } else if (!want && have){
+        var dr = await apiFetch(baseUrl + "/" + encodeURIComponent(have.id), { method: "DELETE" });
+        if (dr.ok || dr.status === 404 || dr.status === 410){
+          if (saveFn(null)) changed = true;
+          done++;
+        } else {
+          throw new Error("Calendar delete " + dr.status);
+        }
+      }
+    }
+
+    var abortedOAuth = false;
+    for (var i = 0; i < ids.length && !abortedOAuth; i++){
+      var id = ids[i];
+      var t = Object.assign({id:id}, tasks[id]);
+      try {
+        await syncOneOAuth(
+          calWanted(t),
+          t.calEvent && t.calEvent.id ? t.calEvent : null,
+          calSig(t),
+          function(){ return calEventResource(t); },
+          function(val){ if (tasks[id]){ tasks[id].calEvent = val; return true; } return false; }
+        );
+        var tSubs = t.subtasks || [];
+        for (var si = 0; si < tSubs.length; si++){
+          (function(sub){
+            // handled sequentially below
+          })(tSubs[si]);
+          var sObj = tSubs[si];
+          await syncOneOAuth(
+            subCalWanted(t, sObj),
+            sObj.calEvent && sObj.calEvent.id ? sObj.calEvent : null,
+            subCalSig(t, sObj),
+            function(){ return subCalEventResource(t, sObj); },
+            function(val){ return setSubtaskCalEvent(id, sObj.id, val); }
+          );
         }
       } catch(err){
         failed++;
-        if (err && err.message === "SESSION_EXPIRED") break;
+        if (err && err.message === "SESSION_EXPIRED"){ abortedOAuth = true; break; }
         if (!calErrorShown || manual){
           calErrorShown = true;
           showToast("Google Agenda indisponible (vérifie que Google Calendar API est activée).");
         }
+        abortedOAuth = true;
         break;
+      }
+    }
+    if (!abortedOAuth){
+      for (var oj = 0; oj < orphanDeletes.length; oj++){
+        var oEvId = orphanDeletes[oj];
+        try {
+          var odr = await apiFetch(baseUrl + "/" + encodeURIComponent(oEvId), { method: "DELETE" });
+          if (odr.ok || odr.status === 404 || odr.status === 410){
+            removePendingCalDelete(oEvId);
+            done++;
+          } else {
+            failed++;
+          }
+        } catch(err){
+          failed++;
+          break;
+        }
       }
     }
     if (changed) scheduleDriveSave();
@@ -3712,18 +3916,33 @@
   function checkReminders(){
     var now = new Date();
     openTasks().forEach(function(t){
-      if (!t.dueDate || !t.reminderTime) return;
-      if (t.calEvent && t.calEvent.id) return; // déjà notifié par Google Agenda
-      var key = t.id + "_" + t.dueDate + "_" + t.reminderTime;
-      if (firedReminders[key]) return;
-      var d = parseLocalDate(t.dueDate);
-      var parts = t.reminderTime.split(":");
-      d.setHours(parseInt(parts[0],10)||0, parseInt(parts[1],10)||0, 0, 0);
-      var diff = now - d;
-      if (diff >= 0 && diff < 90000){
-        firedReminders[key] = true;
-        fireReminder(t);
+      if (t.dueDate && t.reminderTime && !(t.calEvent && t.calEvent.id)){
+        var key = t.id + "_" + t.dueDate + "_" + t.reminderTime;
+        if (!firedReminders[key]){
+          var d = parseLocalDate(t.dueDate);
+          var parts = t.reminderTime.split(":");
+          d.setHours(parseInt(parts[0],10)||0, parseInt(parts[1],10)||0, 0, 0);
+          var diff = now - d;
+          if (diff >= 0 && diff < 90000){
+            firedReminders[key] = true;
+            fireReminder(t);
+          }
+        }
       }
+      (t.subtasks || []).forEach(function(s){
+        if (s.completed || !s.dueDate || !s.reminderTime) return;
+        if (s.calEvent && s.calEvent.id) return;
+        var skey = t.id + "::" + s.id + "_" + s.dueDate + "_" + s.reminderTime;
+        if (firedReminders[skey]) return;
+        var sd = parseLocalDate(s.dueDate);
+        var sparts = s.reminderTime.split(":");
+        sd.setHours(parseInt(sparts[0],10)||0, parseInt(sparts[1],10)||0, 0, 0);
+        var sdiff = now - sd;
+        if (sdiff >= 0 && sdiff < 90000){
+          firedReminders[skey] = true;
+          fireReminder({ title: t.title + " — " + s.title });
+        }
+      });
     });
   }
   setInterval(checkReminders, 20000);
@@ -3910,10 +4129,13 @@
         }
         sDateHtml = '<span class="'+sCls+'">'+esc(formatDueLabel(s.dueDate))+'</span>';
       }
+      var sRemHtml = (s.dueDate && s.reminderTime && !s.completed)
+        ? '<span class="chip reminder-chip sub-date-chip">'+ICONS.bell+' '+esc(s.reminderTime)+'</span>'
+        : "";
       return '<div class="subtask-row'+(s.completed?' done-text':'')+'">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subtask-flip="'+t.id+'::'+s.id+'">'+(s.completed?ICONS.check:'')+'</button>'+
         '<span class="sub-title">'+esc(s.title)+'</span>'+
-        sDateHtml +
+        sDateHtml + sRemHtml +
       '</div>';
     }).join("") + '</div>';
   }
@@ -3929,6 +4151,7 @@
       else if (diff === 0) cls += " today";
       dueChip = '<span class="chip '+cls+'">'+esc(formatDueLabel(item.dueDate))+'</span>';
     }
+    var reminderChip = (item.reminderTime && item.dueDate && !item.completed) ? '<span class="chip reminder-chip">'+ICONS.bell+' '+esc(item.reminderTime)+'</span>' : "";
     var projChip = opts.hideProject ? "" : '<span class="chip project-chip"><span class="dot" style="background:'+projectColor(item.projectId)+'"></span>'+esc(projectName(item.projectId))+'</span>';
     var parentChip = '<span class="chip parent-chip" title="Tâche parente : '+esc(item.parentTitle)+'">↳ '+esc(item.parentTitle)+'</span>';
     var swipeMode = selectionMode ? "none" : "subtask";
@@ -3946,7 +4169,7 @@
         leftBtn +
         '<div class="task-main" data-open="'+item.parentId+'">'+
           '<div class="task-title">'+esc(item.title)+'</div>'+
-          '<div class="task-meta">'+projChip+parentChip+dueChip+'</div>'+
+          '<div class="task-meta">'+projChip+parentChip+dueChip+reminderChip+'</div>'+
         '</div>'+
       '</div>'+
     '</div>';
@@ -4230,7 +4453,7 @@
         var zones = Array.prototype.slice.call(container.querySelectorAll(".task-drop-zone"));
         var sidebarTargets = [];
         var sidebarEl = document.querySelector(".sidebar");
-        if (sidebarEl && sidebarEl.offsetParent !== null){
+        if (sidebarEl && sidebarEl.offsetParent !== null && !document.documentElement.classList.contains("sidebar-collapsed")){
           Array.prototype.forEach.call(sidebarEl.querySelectorAll("[data-proj]"), function(el){
             sidebarTargets.push({ el: el, projectId: el.getAttribute("data-proj") });
           });
@@ -4384,7 +4607,8 @@
             completedAt: t.completedAt || null,
             subtasks: (t.subtasks||[]).map(function(s){ return Object.assign({}, s); })
           };
-          var archiveData = Object.assign({}, t, {completed:true, completedAt: nowIso(), recurrence:null, calEvent:null});
+          var archiveSubs = (t.subtasks||[]).map(function(s){ return Object.assign({}, s, {calEvent:null}); });
+          var archiveData = Object.assign({}, t, {completed:true, completedAt: nowIso(), recurrence:null, calEvent:null, subtasks: archiveSubs});
           var archiveId = await addTask(archiveData);
           var nextDue = nextRecurrenceDate(t.dueDate, t.recurrence);
           var resetSubs = (t.subtasks||[]).map(function(s){ return Object.assign({}, s, {completed:false}); });
@@ -5180,7 +5404,9 @@
   }
   function renderSubtaskCalendarPopover(){
     if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
-    var curDue = modalSubtasks[editingSubtaskDateIdx].dueDate || null;
+    var sub = modalSubtasks[editingSubtaskDateIdx];
+    var curDue = sub.dueDate || null;
+    var curTime = sub.reminderTime || "";
     var y = calendarMonthSubtask.getFullYear(), m = calendarMonthSubtask.getMonth();
     var startOffset = (new Date(y,m,1).getDay()+6)%7;
     var total = daysInMonth(y,m);
@@ -5199,53 +5425,142 @@
     pop.innerHTML = '<div class="cal-header"><button type="button" id="calSubPrev">‹</button><span>'+esc(monthLabel)+'</span><button type="button" id="calSubNext">›</button></div>'+
       '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-grid">'+cells+'</div>'+
-      '<div class="cal-footer"><button type="button" id="calSubToday">Aujourd\'hui</button><button type="button" id="calSubTomorrow">Demain</button><button type="button" id="calSubClear">Effacer</button></div>';
+      '<div class="cal-time-row">'+
+        '<label for="calSubTime" style="margin:0;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-soft);">Heure</label>'+
+        '<input type="time" id="calSubTime" value="'+esc(curTime)+'">'+
+        '<button type="button" class="cal-time-clear" id="calSubTimeClear" title="Effacer l\'heure"'+(curTime?'':' hidden')+'>✕</button>'+
+      '</div>'+
+      '<div class="cal-footer"><button type="button" id="calSubToday">Aujourd\'hui</button><button type="button" id="calSubTomorrow">Demain</button><button type="button" id="calSubClear">Effacer</button><button type="button" id="calSubOk">OK</button></div>';
     pop.querySelector("#calSubPrev").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthSubtask = new Date(y, m-1, 1); renderSubtaskCalendarPopover(); });
     pop.querySelector("#calSubNext").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthSubtask = new Date(y, m+1, 1); renderSubtaskCalendarPopover(); });
     pop.querySelector("#calSubToday").addEventListener("click", function(ev){
       ev.stopPropagation();
       if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = todayISO();
-      closeSubtaskCalendarPopover();
       renderSubtasksEditor();
+      renderSubtaskCalendarPopover();
     });
     pop.querySelector("#calSubTomorrow").addEventListener("click", function(ev){
       ev.stopPropagation();
       var td = new Date(); td.setDate(td.getDate()+1);
       if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = isoFromDate(td);
-      closeSubtaskCalendarPopover();
       renderSubtasksEditor();
+      renderSubtaskCalendarPopover();
     });
     pop.querySelector("#calSubClear").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = null;
+      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]){
+        modalSubtasks[editingSubtaskDateIdx].dueDate = null;
+        modalSubtasks[editingSubtaskDateIdx].reminderTime = null;
+      }
       closeSubtaskCalendarPopover();
+      renderSubtasksEditor();
+    });
+    pop.querySelector("#calSubOk").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      closeSubtaskCalendarPopover();
+      renderSubtasksEditor();
+    });
+    var timeInp = pop.querySelector("#calSubTime");
+    var timeClr = pop.querySelector("#calSubTimeClear");
+    timeInp.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    timeInp.addEventListener("input", function(){
+      if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
+      var val = this.value || null;
+      modalSubtasks[editingSubtaskDateIdx].reminderTime = val;
+      if (val && !modalSubtasks[editingSubtaskDateIdx].dueDate){
+        modalSubtasks[editingSubtaskDateIdx].dueDate = todayISO();
+        renderSubtaskCalendarPopover();
+      } else {
+        timeClr.hidden = !val;
+      }
+      renderSubtasksEditor();
+    });
+    timeClr.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]){
+        modalSubtasks[editingSubtaskDateIdx].reminderTime = null;
+      }
+      timeInp.value = "";
+      timeClr.hidden = true;
       renderSubtasksEditor();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-subday]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
         if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]) modalSubtasks[editingSubtaskDateIdx].dueDate = b.getAttribute("data-subday");
-        closeSubtaskCalendarPopover();
         renderSubtasksEditor();
+        renderSubtaskCalendarPopover();
       });
     });
+  }
+
+  function startEditSubtaskTitle(idx, spanEl){
+    if (!modalSubtasks[idx] || !spanEl || !spanEl.parentNode) return;
+    var orig = modalSubtasks[idx].title || "";
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "sub-edit-input";
+    inp.maxLength = 140;
+    inp.value = orig;
+    inp.setAttribute("data-subedit-active", String(idx));
+    spanEl.parentNode.replaceChild(inp, spanEl);
+    inp.focus();
+    try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){}
+    var finished = false;
+    function commit(save){
+      if (finished) return;
+      finished = true;
+      if (save && modalSubtasks[idx]){
+        var v = inp.value.trim();
+        if (v) modalSubtasks[idx].title = v;
+      }
+      renderSubtasksEditor();
+    }
+    inp.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" && !ev.isComposing){
+        ev.preventDefault();
+        ev.stopPropagation();
+        commit(true);
+      } else if (ev.key === "Escape"){
+        ev.preventDefault();
+        ev.stopPropagation();
+        commit(false);
+      }
+    });
+    inp.addEventListener("blur", function(){ commit(true); });
+  }
+
+  function commitActiveSubtaskEdit(){
+    var inp = document.querySelector("#subtasksList input[data-subedit-active]");
+    if (!inp) return;
+    var idx = parseInt(inp.getAttribute("data-subedit-active"), 10);
+    var v = inp.value.trim();
+    if (!isNaN(idx) && modalSubtasks[idx] && v) modalSubtasks[idx].title = v;
   }
 
   function renderSubtasksEditor(){
     var wrap = document.getElementById("subtasksList");
     wrap.innerHTML = modalSubtasks.map(function(s, idx){
-      var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) : "";
-      var dateBtnTitle = s.dueDate ? formatDDMMYYYY(parseLocalDate(s.dueDate)) : "Ajouter une date";
+      var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) + (s.reminderTime ? ' · ' + esc(s.reminderTime) : '') : "";
+      var dateBtnTitle = s.dueDate ? (formatDDMMYYYY(parseLocalDate(s.dueDate)) + (s.reminderTime ? ' à ' + s.reminderTime : '')) : "Ajouter une date ou une heure";
       return '<div class="subtask-edit-row">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subedit-toggle="'+idx+'">'+(s.completed?ICONS.check:'')+'</button>'+
-        '<span class="sub-edit-title" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
+        '<span class="sub-edit-title" data-subedit-title="'+idx+'" title="Cliquer pour modifier" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
         '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+(dateBtnLabel ? '<span>'+dateBtnLabel+'</span>' : '')+'</button>'+
-        (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date">✕</button>' : '')+
+        (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date et l\'heure">✕</button>' : '')+
         '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
       '</div>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-toggle]"), function(b){
       b.addEventListener("click", function(){ var i=parseInt(b.getAttribute("data-subedit-toggle"),10); modalSubtasks[i].completed = !modalSubtasks[i].completed; renderSubtasksEditor(); });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-title]"), function(sp){
+      sp.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        closeSubtaskCalendarPopover();
+        var i = parseInt(sp.getAttribute("data-subedit-title"), 10);
+        startEditSubtaskTitle(i, sp);
+      });
     });
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-date]"), function(b){
       b.addEventListener("click", function(ev){
@@ -5260,7 +5575,10 @@
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
         var i = parseInt(b.getAttribute("data-subedit-cleardate"),10);
-        if (modalSubtasks[i]) modalSubtasks[i].dueDate = null;
+        if (modalSubtasks[i]){
+          modalSubtasks[i].dueDate = null;
+          modalSubtasks[i].reminderTime = null;
+        }
         closeSubtaskCalendarPopover();
         renderSubtasksEditor();
       });
@@ -5401,7 +5719,11 @@
     modalDueDate = t.dueDate || null;
     modalDeadline = t.deadline || null;
     document.getElementById("taskReminderInput").value = t.reminderTime || "";
-    modalSubtasks = (t.subtasks || []).map(function(s){ return Object.assign({}, s); });
+    modalSubtasks = (t.subtasks || []).map(function(s){
+      return Object.assign({ dueDate:null, reminderTime:null, calEvent:null }, s, {
+        calEvent: s.calEvent ? Object.assign({}, s.calEvent) : null
+      });
+    });
     modalLabelIds = (t.labelIds || []).slice();
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
@@ -5985,6 +6307,7 @@
     });
   }
 
+  var sidebarAnimTimer = null;
   function setSidebarCollapsed(collapsed){
     document.documentElement.classList.toggle("sidebar-collapsed", !!collapsed);
     try {
@@ -5993,6 +6316,11 @@
     } catch(e){}
     alignOverflowBtn();
     if (currentView === "calendar") syncCalDayPanelHeight();
+    clearTimeout(sidebarAnimTimer);
+    sidebarAnimTimer = setTimeout(function(){
+      alignOverflowBtn();
+      if (currentView === "calendar") syncCalDayPanelHeight();
+    }, 280);
   }
 
   function wireStatic(){
@@ -6567,7 +6895,7 @@
       if (ev.key === "Enter"){
         var v = ev.target.value.trim();
         if (!v) return;
-        modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null});
+        modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
         ev.target.value = "";
         renderSubtasksEditor();
       }
@@ -6577,10 +6905,26 @@
     document.getElementById("btnCancelTask").addEventListener("click", closeTaskModal);
     document.getElementById("taskModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "taskModalOverlay") closeTaskModal(); });
     document.getElementById("btnSaveTask").addEventListener("click", function(){
+      commitActiveSubtaskEdit();
       var title = document.getElementById("taskTitleInput").value.trim();
       if (!title) return;
       var reminderVal = document.getElementById("taskReminderInput").value || null;
       var projectIdVal = document.getElementById("taskProjectSelect").value;
+      var cleanedSubs = modalSubtasks.map(function(s){
+        return Object.assign({}, s, {
+          dueDate: s.dueDate || null,
+          reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null
+        });
+      });
+      if (modalMode !== "create" && editingTaskId && tasks[editingTaskId]){
+        var keptSubIds = {};
+        cleanedSubs.forEach(function(s){ keptSubIds[s.id] = true; });
+        (tasks[editingTaskId].subtasks || []).forEach(function(oldS){
+          if (oldS && !keptSubIds[oldS.id] && oldS.calEvent && oldS.calEvent.id){
+            queueCalEventDelete(oldS.calEvent.id);
+          }
+        });
+      }
       var payload = {
         title: title,
         notes: document.getElementById("taskNotesInput").value.trim(),
@@ -6592,9 +6936,10 @@
         deadline: modalDeadline || null,
         priority: selectedPriority,
         labelIds: modalLabelIds.slice(),
-        subtasks: modalSubtasks
+        subtasks: cleanedSubs
       };
-      if (payload.reminderTime && typeof Notification !== "undefined" && Notification.permission === "default"){
+      var hasAnyRem = !!payload.reminderTime || cleanedSubs.some(function(s){ return !!(s.dueDate && s.reminderTime); });
+      if (hasAnyRem && typeof Notification !== "undefined" && Notification.permission === "default"){
         try { Notification.requestPermission(); } catch(e){}
       }
       if (modalMode === "create"){ addTask(payload); }
