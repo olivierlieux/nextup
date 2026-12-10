@@ -284,7 +284,6 @@
   .overflow-btn{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;font-size:15px;line-height:1;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .overflow-btn:hover{background:var(--surface-2);}
   .overflow-btn.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-soft);}
-  #btnSelectMode.active{background:var(--surface-2);color:var(--ink);border-color:var(--border);}
   .overflow-btn.sidebar-expand-btn,.overflow-btn.sidebar-add-btn{display:none;}
   .overflow-btn.sidebar-add-btn{background:var(--primary);color:#fff;border-color:var(--primary);}
   .overflow-btn.sidebar-add-btn:hover{background:var(--primary);opacity:.9;}
@@ -299,7 +298,7 @@
 
   .content-scroll{flex:1;overflow-y:auto;padding:16px 28px 40px;}
 
-  .search-wrap{padding:0 35px 0 38px;margin-top:10px;} /* aligné sur le texte du titre (gauche) et le bouton ⋯ (droite) */
+  .search-wrap{padding:0 43px 0 38px;margin-top:10px;} /* aligné sur le texte du titre (gauche) et le bouton ⋯ (droite) */
   .search-wrap .wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:10px 14px;}
   .search-wrap input{flex:1;border:none;background:none;outline:none;font-size:14.5px;color:var(--ink);}
   .search-opts{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
@@ -786,7 +785,8 @@
     html.sidebar-collapsed .overflow-btn.sidebar-add-btn{display:inline-flex;}
     html.sidebar-collapsed .main-header h1{padding-left:2px;}
     .mobile-tabbar{display:none;}
-    #btnOverflow{margin-right:7px;}
+    .content-scroll{scrollbar-gutter:stable;}
+    #btnOverflow{margin-right:15px;}
     .calendar-popover{left:50%;right:auto;width:250px;padding:8px;transform:translateX(-50%);}
     .cal-header{font-size:12px;margin-bottom:6px;}
     .cal-weekdays{font-size:9.5px;margin-bottom:3px;}
@@ -4534,17 +4534,17 @@
 
   function alignOverflowBtn(){
     var btn = document.getElementById("btnOverflow");
-    var cs = document.getElementById("contentScroll");
     var hr = document.querySelector(".header-right");
-    if (!btn || !cs || !hr) return;
+    if (!btn || !hr) return;
     Array.prototype.forEach.call(hr.children, function(el){ if (el !== btn) el.style.marginRight = ""; });
-    var gutter = Math.max(0, cs.offsetWidth - cs.clientWidth);
-    btn.style.marginRight = (gutter + 7) + "px";
+    var isDesktop = window.matchMedia && window.matchMedia("(min-width:768px)").matches;
+    var fixedRight = isDesktop ? 15 : 7;
+    btn.style.marginRight = fixedRight + "px";
     // Champ de recherche : même bord droit que le bouton ⋯
     var sw = document.getElementById("searchWrap"), hdr = document.querySelector(".main-header");
     if (sw && hdr){
       sw.style.paddingRight = "";
-      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + gutter + 7) + "px";
+      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + fixedRight) + "px";
     }
     Array.prototype.forEach.call(hr.children, function(el){
       if (el !== btn && el.offsetWidth > 0) el.style.marginRight = "-10px";
