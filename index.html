@@ -18,12 +18,15 @@
   // CONFIGURATION NEXTUP PWA (à renseigner une seule fois)
   // =========================================================================
   window.NEXTUP_CONFIG = {
-    // Colle ici ton ID Client Google OAuth (ex. "1234567890-xxxx.apps.googleusercontent.com")
-    // Optionnel : tu peux aussi le saisir directement dans l'application (menu ⋯ → Google Drive).
+    // Mode automatique (recommandé) : saisis l'URL et la clé secrète directement dans NextUp
+    // (menu ⋯ → Synchronisation Google Drive…) pour ne rien exposer sur GitHub.
+    APPS_SCRIPT_URL: "",
+    APPS_SCRIPT_SECRET: "",
+    // Mode OAuth classique (facultatif, en secours)
     GOOGLE_CLIENT_ID: "",
     // Synchronisation des rappels avec Google Agenda (true = activé, false = désactivé)
     ENABLE_CALENDAR: true,
-    // Dossier et fichier créés dans ton Google Drive (périmètre strict drive.file)
+    // Dossier et fichier créés dans ton Google Drive
     FOLDER_NAME: "NextUp",
     DATA_FILENAME: "nextup-data.json"
   };
@@ -393,14 +396,14 @@
   .bulk-btn.close-btn:hover{background:var(--surface-2);color:var(--ink);border-color:transparent;}
   .bulk-pop-wrap{position:relative;display:inline-flex;}
   .bulk-pop{
-    position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
-    background:var(--surface);border:1px solid var(--border);border-radius:11px;
-    box-shadow:var(--shadow);min-width:175px;max-height:260px;overflow-y:auto;padding:6px;z-index:65;
+    position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    box-shadow:var(--shadow);min-width:220px;max-height:330px;overflow-y:auto;padding:8px;z-index:65;
   }
-  .bulk-pop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:13px;color:var(--ink);white-space:nowrap;}
+  .bulk-pop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink);white-space:nowrap;}
   .bulk-pop button:hover{background:var(--surface-2);}
-  .bulk-pop .dot{width:8px;height:8px;border-radius:50%;flex:none;}
-  .bulk-pop input[type=date]{width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12.5px;background:var(--bg);color:var(--ink);}
+  .bulk-pop .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .bulk-pop input[type=date]{width:100%;margin-top:6px;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font-size:13.5px;background:var(--bg);color:var(--ink);}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .bulk-pop input[type=date]{color-scheme:dark;} }
   :root[data-theme="dark"] .bulk-pop input[type=date]{color-scheme:dark;}
   @media (max-width:767px){
@@ -411,13 +414,16 @@
     .bulk-sep,.bulk-close-desk{display:none!important;}
     .bulk-close-mob{display:inline-flex!important;width:30px;height:30px;padding:0;justify-content:center;border-radius:8px;}
     .bulk-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;}
-    .bulk-actions .bulk-pop-wrap{display:flex;width:100%;}
+    .bulk-actions .bulk-pop-wrap{position:static;display:flex;width:100%;}
     .bulk-actions .bulk-btn{width:100%;height:36px;padding:0;justify-content:center;}
     .bulk-btn{padding:5px 10px;font-size:12.5px;}
     .bulk-btn .b-lbl{display:none;}
-    .bulk-pop{left:50%;transform:translateX(-50%);min-width:170px;}
-    #bulkDatePop{left:0;transform:none;}
-    #bulkPrioPop{left:auto;right:0;transform:none;}
+    .bulk-pop{left:0;right:0;bottom:calc(100% + 8px);transform:none;min-width:0;width:auto;max-height:55vh;padding:8px;border-radius:14px;}
+    .bulk-pop button{padding:12px 14px;font-size:15px;gap:10px;border-radius:9px;}
+    .bulk-pop .dot{width:10px;height:10px;}
+    .bulk-pop input[type=date]{padding:10px 12px;font-size:15px;margin-top:6px;}
+    html[data-ui-scale="1.1"] .bulk-pop button{font-size:16px;padding:13px 14px;}
+    html[data-ui-scale="1.1"] .bulk-pop input[type=date]{font-size:16px;}
     body.has-bulk-bar .mobile-tabbar{display:none!important;}
     body.has-bulk-bar .content-scroll{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));}
     body.has-bulk-bar .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px));}
@@ -551,6 +557,7 @@
     .dash-chart-mobile .dash-bar-value{font-size:12px;}
     .dash-chart-mobile .dash-day-label{font-size:12px;}
     .dash-chart-mobile .dash-day-sub{font-size:10px;}
+    #dashHistChart.dash-chart-mobile .dash-day-label{font-size:11px;}
   }
   .dash-tooltip{position:fixed;pointer-events:none;z-index:200;background:var(--ink);color:var(--surface);font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;transform:translate(-50%,-130%);white-space:nowrap;opacity:0;transition:opacity .1s ease;}
   .dash-tooltip.show{opacity:1;}
@@ -604,15 +611,25 @@
   /* ---------- Mobile tabbar ---------- */
   .mobile-tabbar{
     display:none;position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
-    max-width:440px;margin:0 auto;background:var(--surface);border:1px solid var(--border);
-    border-radius:999px;box-shadow:none;padding:6px 10px;z-index:30;
+    max-width:440px;margin:0 auto;align-items:center;gap:10px;z-index:30;pointer-events:none;
   }
-  .mobile-tabbar .row{display:flex;align-items:center;}
-  .mobile-tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);padding:9px 2px;border-radius:999px;}
-  .mobile-tabbar button.active{color:var(--primary);}
-  .mobile-tabbar button svg{width:22px;height:22px;}
+  .mobile-tabbar .row{
+    flex:1;min-width:0;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);
+    border-radius:999px;padding:6px 10px;pointer-events:auto;
+  }
+  .mobile-tabbar .row button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);padding:9px 2px;border-radius:999px;}
+  .mobile-tabbar .row button.active{color:var(--primary);}
+  .mobile-tabbar .row button svg{width:22px;height:22px;}
   .mobile-tabbar .tab-ic{position:relative;display:inline-flex;}
   .mobile-tabbar .tab-dot{position:absolute;top:0;right:-1px;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface);}
+  .mobile-tabbar .tab-fab{
+    width:54px;height:54px;flex:none;border-radius:50%;border:none;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);pointer-events:auto;
+    transition:transform .12s ease,opacity .15s ease;
+  }
+  .mobile-tabbar .tab-fab:hover{opacity:.92;}
+  .mobile-tabbar .tab-fab:active{transform:scale(0.95);}
+  .mobile-tabbar .tab-fab svg{width:24px;height:24px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.42);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
@@ -716,6 +733,15 @@
   .google-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
   .btn-secondary{background:var(--surface-2);color:var(--ink);border:1px solid var(--border);}
   .btn-secondary:hover{border-color:var(--primary);}
+  .sync-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;}
+  .sync-mode-tab{border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:700;padding:7px 8px;border-radius:7px;text-align:center;}
+  .sync-mode-tab:hover{color:var(--ink);}
+  .sync-mode-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15);}
+  .field input[type=password],.field input[type=url]{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;font-size:14.5px;background:var(--bg);color:var(--ink);outline:none;}
+  .secret-row{display:flex;gap:6px;}
+  .secret-row input{flex:1;min-width:0;}
+  .secret-toggle-btn{flex:none;background:none;border:1.5px solid var(--border);border-radius:9px;padding:0 11px;color:var(--ink-soft);font-size:12.5px;font-weight:600;}
+  .secret-toggle-btn:hover{border-color:var(--primary);color:var(--ink);}
 
   .banner{margin:12px 28px 0;background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:600;}
 
@@ -737,7 +763,7 @@
     .main-header > div:first-child{flex:1;min-width:0;}
     .main-header h1{font-size:20px;line-height:1.25;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .header-right{flex:none;}
-    .mobile-tabbar{display:block;}
+    .mobile-tabbar{display:flex;}
     .search-wrap{padding:0 23px 0 26px;}
     .content-scroll{padding:16px 16px calc(86px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;}
     .banner{margin:12px 16px 0;}
@@ -926,6 +952,9 @@
 
   <nav class="mobile-tabbar">
     <div class="row" id="mobileTabbarRow"></div>
+    <button type="button" class="tab-fab" id="btnMobileFabAdd" title="Ajouter une tâche" aria-label="Ajouter une tâche">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
   </nav>
 
   <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Actions sur les tâches sélectionnées">
@@ -1258,10 +1287,30 @@
       <span class="sdot"></span>
       <span id="googleStatusText">Non connecté</span>
     </div>
-    <div class="field">
-      <label for="googleClientIdInput">ID Client Google OAuth</label>
-      <input type="text" id="googleClientIdInput" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
-      <div class="field-hint" id="googleClientIdHint">Périmètre strict <code>drive.file</code> : NextUp n'a accès qu'à son propre fichier <code>nextup-data.json</code> dans ton Google Drive.</div>
+    <div class="sync-mode-tabs" role="tablist" aria-label="Mode de connexion Google">
+      <button type="button" class="sync-mode-tab active" id="tabSyncBridge" role="tab" aria-selected="true">Automatique (0 clic)</button>
+      <button type="button" class="sync-mode-tab" id="tabSyncOAuth" role="tab" aria-selected="false">OAuth classique</button>
+    </div>
+    <div id="syncBridgePanel">
+      <div class="field">
+        <label for="googleBridgeUrlInput">URL Google Apps Script</label>
+        <input type="url" id="googleBridgeUrlInput" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="googleBridgeSecretInput">Clé secrète</label>
+        <div class="secret-row">
+          <input type="password" id="googleBridgeSecretInput" placeholder="Ta clé secrète personnelle" autocomplete="off" spellcheck="false">
+          <button type="button" class="secret-toggle-btn" id="btnToggleBridgeSecret">Afficher</button>
+        </div>
+        <div class="field-hint" id="googleBridgeHint">Enregistrés uniquement sur cet appareil. Connexion permanente à <code>NextUp/nextup-data.json</code> sans jamais cliquer sur « Connexion Google ».</div>
+      </div>
+    </div>
+    <div id="syncOAuthPanel" hidden>
+      <div class="field">
+        <label for="googleClientIdInput">ID Client Google OAuth</label>
+        <input type="text" id="googleClientIdInput" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+        <div class="field-hint" id="googleClientIdHint">Périmètre strict <code>drive.file</code> : NextUp n'a accès qu'à son propre fichier <code>nextup-data.json</code> dans ton Google Drive.</div>
+      </div>
     </div>
     <div class="field">
       <label class="toggle-row">
@@ -1278,7 +1327,7 @@
       <button type="button" class="btn btn-danger-text" id="btnGoogleSignOut" hidden>Déconnecter</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
         <button type="button" class="btn btn-ghost" id="btnGoogleClose">Fermer</button>
-        <button type="button" class="btn btn-primary" id="btnGoogleConnect">Se connecter avec Google</button>
+        <button type="button" class="btn btn-primary" id="btnGoogleConnect">Enregistrer et connecter</button>
       </div>
     </div>
   </div>
@@ -1827,7 +1876,7 @@
       '<div class="dash-section"><div class="dash-kpi-row" id="dashKpiRow"></div></div>'+
       '<div class="dash-section"><div class="dash-card">'+
         '<div class="dash-chart-head"><div><h2 class="dash-h2" style="margin-bottom:2px;">Tâches prévues vs terminées, par jour</h2>'+
-        '<p class="dash-sub" style="margin:0;">« Prévues » = tâches dont l\'échéance tombait ce jour-là. « Terminées » = tâches cochées ce jour-là.</p></div>'+
+        '<p class="dash-sub" style="margin:0;">« Prévues » = tâches dont l\'échéance tombait ce jour-là.<br>« Terminées » = tâches cochées ce jour-là.</p></div>'+
         '<div class="dash-legend"><span><i class="dash-swatch" style="background:var(--accent)"></i>Prévues</span><span><i class="dash-swatch" style="background:var(--primary)"></i>Terminées</span></div></div>'+
         '<svg id="dashChart" viewBox="0 0 920 260" role="img" aria-label="Tâches prévues et terminées par jour"></svg>'+
       '</div></div>'+
@@ -1982,7 +2031,7 @@
       var isMobHist = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
       if (isMobHist){
         HW = Math.round(histSvg.getBoundingClientRect().width) || 300;
-        HH = 195; hPadL = 26; hPadR = 4; hPadT = 18; hPadB = 46;
+        HH = 205; hPadL = 28; hPadR = 6; hPadT = 18; hPadB = 48;
         hBarW = Math.max(16, Math.min(28, Math.floor((HW - hPadL - hPadR) / weeks.length - 10)));
         histSvg.setAttribute("viewBox", "0 0 "+HW+" "+HH);
         histSvg.classList.add("dash-chart-mobile");
@@ -2033,16 +2082,27 @@
           histSvg.appendChild(hvt);
         }
         var hl = ns("text");
-        hl.setAttribute("x", gx); hl.setAttribute("y", HH - hPadB + 16);
-        hl.setAttribute("text-anchor", "middle"); hl.setAttribute("class", "dash-day-label");
-        if (isSel) hl.style.fill = "var(--primary)";
-        hl.textContent = w.dateLabel;
-        histSvg.appendChild(hl);
-        var hsub = ns("text");
-        hsub.setAttribute("x", gx); hsub.setAttribute("y", HH - hPadB + 29);
-        hsub.setAttribute("text-anchor", "middle"); hsub.setAttribute("class", "dash-day-sub");
-        hsub.textContent = w.shortLabel;
-        histSvg.appendChild(hsub);
+        if (isMobHist){
+          var lx = gx + 4, ly = HH - hPadB + 15;
+          hl.setAttribute("x", lx); hl.setAttribute("y", ly);
+          hl.setAttribute("text-anchor", "end");
+          hl.setAttribute("transform", "rotate(-40 " + lx + " " + ly + ")");
+          hl.setAttribute("class", "dash-day-label");
+          if (isSel) hl.style.fill = "var(--primary)";
+          hl.textContent = w.dateLabel;
+          histSvg.appendChild(hl);
+        } else {
+          hl.setAttribute("x", gx); hl.setAttribute("y", HH - hPadB + 16);
+          hl.setAttribute("text-anchor", "middle"); hl.setAttribute("class", "dash-day-label");
+          if (isSel) hl.style.fill = "var(--primary)";
+          hl.textContent = w.dateLabel;
+          histSvg.appendChild(hl);
+          var hsub = ns("text");
+          hsub.setAttribute("x", gx); hsub.setAttribute("y", HH - hPadB + 29);
+          hsub.setAttribute("text-anchor", "middle"); hsub.setAttribute("class", "dash-day-sub");
+          hsub.textContent = w.shortLabel;
+          histSvg.appendChild(hsub);
+        }
       });
     }
 
@@ -2096,6 +2156,8 @@
   var LS_CACHE_KEY = "nextup_pwa_cache_v3";
   var LS_DIRTY_KEY = "nextup_pwa_dirty_v1";
   var LS_CLIENT_ID_KEY = "nextup_pwa_client_id";
+  var LS_BRIDGE_URL_KEY = "nextup_pwa_bridge_url";
+  var LS_BRIDGE_SECRET_KEY = "nextup_pwa_bridge_secret";
   var LS_CAL_ENABLED_KEY = "nextup_pwa_cal_enabled";
   var LS_FILE_ID_KEY = "nextup_pwa_file_id";
   var LS_FOLDER_ID_KEY = "nextup_pwa_folder_id";
@@ -2124,7 +2186,36 @@
   var drivePulling = false;
   var lastPullMs = 0;
   var authPendingMode = null; // "connect" | "save" | "pull"
+  var googleModalTab = "bridge"; // "bridge" | "oauth"
+  var bridgeLastError = null;
 
+  function getHardcodedBridgeUrl(){
+    return (PWA_CFG.APPS_SCRIPT_URL || "").trim();
+  }
+  function getHardcodedBridgeSecret(){
+    return (PWA_CFG.APPS_SCRIPT_SECRET || "").trim();
+  }
+  function getBridgeUrl(){
+    var hc = getHardcodedBridgeUrl();
+    if (hc) return hc;
+    try { return (localStorage.getItem(LS_BRIDGE_URL_KEY) || "").trim(); } catch(e){ return ""; }
+  }
+  function getBridgeSecret(){
+    var hc = getHardcodedBridgeSecret();
+    if (hc) return hc;
+    try { return (localStorage.getItem(LS_BRIDGE_SECRET_KEY) || "").trim(); } catch(e){ return ""; }
+  }
+  function setSavedBridge(url, secret){
+    try {
+      if (url) localStorage.setItem(LS_BRIDGE_URL_KEY, url);
+      else localStorage.removeItem(LS_BRIDGE_URL_KEY);
+      if (secret) localStorage.setItem(LS_BRIDGE_SECRET_KEY, secret);
+      else localStorage.removeItem(LS_BRIDGE_SECRET_KEY);
+    } catch(e){}
+  }
+  function isBridgeConfigured(){
+    return !!(getBridgeUrl() && getBridgeSecret());
+  }
   function getHardcodedClientId(){
     return (PWA_CFG.GOOGLE_CLIENT_ID || "").trim();
   }
@@ -2160,6 +2251,45 @@
   }
   function hasValidToken(){
     return !!accessToken && Date.now() < (tokenExpiresAt - 60000);
+  }
+  function isSyncReady(){
+    return isBridgeConfigured() || hasValidToken();
+  }
+  function isCalendarReady(){
+    return (isBridgeConfigured() && isCalendarEnabled()) || (hasValidToken() && hasCalendarScope());
+  }
+  async function bridgeCall(bodyObj, customUrl, customSecret){
+    var url = (customUrl != null ? customUrl : getBridgeUrl()).trim();
+    var secret = (customSecret != null ? customSecret : getBridgeSecret()).trim();
+    if (!url || !secret) throw new Error("BRIDGE_NOT_CONFIGURED");
+    var payload = Object.assign({ secret: secret }, bodyObj || {});
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+    if (!res.ok) throw new Error("Erreur HTTP Apps Script (" + res.status + ")");
+    var text = await res.text();
+    var json;
+    try { json = JSON.parse(text); }
+    catch(e){
+      throw new Error("Réponse invalide du script (vérifie l'URL /exec et que l'accès est bien sur « Tout le monde »).");
+    }
+    if (!json || json.ok === false){
+      var code = (json && json.error) ? String(json.error) : "UNKNOWN";
+      if (code === "UNAUTHORIZED"){
+        bridgeLastError = "Clé secrète invalide";
+        throw new Error("Clé secrète invalide — vérifie qu'elle correspond à NEXTUP_SECRET.");
+      }
+      if (code === "SECRET_NOT_CONFIGURED"){
+        bridgeLastError = "Clé non configurée dans le script";
+        throw new Error("Remplace d'abord NEXTUP_SECRET dans Google Apps Script puis redéploie.");
+      }
+      throw new Error("Erreur script : " + code);
+    }
+    bridgeLastError = null;
+    return json;
   }
 
   function storeSessionToken(tok, expMs, scope){
@@ -2377,9 +2507,26 @@
     var bBtn = document.getElementById("dbBannerBtn");
     if (!banner || !bText || !bBtn) return;
     var cid = getClientId();
-    if (!cid){
+    if (isBridgeConfigured()){
+      if (bridgeLastError){
+        banner.hidden = false;
+        bText.textContent = "Synchronisation automatique : " + bridgeLastError + ".";
+        bBtn.textContent = "Vérifier";
+        setSyncPill("error", "Erreur Drive");
+      } else if (driveDirty && !driveSaveRunning && !driveSaveTimer){
+        banner.hidden = false;
+        bText.textContent = "Modifications enregistrées sur cet appareil — en attente de synchronisation Google Drive.";
+        bBtn.textContent = "Réessayer";
+        setSyncPill("error", "Synchro en attente");
+      } else {
+        banner.hidden = true;
+        if (!drivePulling && !driveSaveRunning && !driveSaveTimer){
+          setSyncPill("ok", "Synchronisé");
+        }
+      }
+    } else if (!cid){
       banner.hidden = false;
-      bText.textContent = "Configure ton ID Client Google pour activer la synchronisation Google Drive.";
+      bText.textContent = "Configure la synchronisation Google Drive pour retrouver tes tâches sur tous tes appareils.";
       bBtn.textContent = "Configurer";
       setSyncPill("connect", "Configurer Drive");
     } else if (!hasValidToken()){
@@ -2396,12 +2543,12 @@
       banner.hidden = true;
     }
     var driveSyncBtn = document.getElementById("btnDriveSync");
-    if (driveSyncBtn) driveSyncBtn.hidden = !hasValidToken();
+    if (driveSyncBtn) driveSyncBtn.hidden = !isSyncReady();
     var calSyncBtn = document.getElementById("btnCalSync");
-    if (calSyncBtn) calSyncBtn.hidden = !(hasValidToken() && hasCalendarScope());
+    if (calSyncBtn) calSyncBtn.hidden = !isCalendarReady();
     var rHint = document.getElementById("reminderHint");
     if (rHint){
-      rHint.textContent = hasCalendarScope()
+      rHint.textContent = isCalendarReady()
         ? "Un rappel est ajouté à Google Agenda : tu seras notifié à cette heure-là, même si NextUp est fermé."
         : "Active Google Agenda dans « Synchronisation Google Drive… » pour recevoir les rappels sur ton téléphone.";
     }
@@ -2537,7 +2684,7 @@
   }
 
   async function pullFromDrive(manual){
-    if (!hasValidToken()){
+    if (!isSyncReady()){
       if (manual) requestGoogleAuth("pull");
       return;
     }
@@ -2547,65 +2694,114 @@
     setSyncPill("syncing", "Actualisation…");
     var needPushAfterMerge = false;
     try {
-      var info = await ensureDriveFile(snapshotPayload());
-      if (info.isNew){
-        driveModifiedTime = info.modifiedTime || null;
-        saveCachedDriveIds();
-        setDirtyFlag(false);
-        lastPullMs = Date.now();
-        setSyncPill("ok", "Synchronisé");
-        updateSyncBanner();
-        if (manual) showToast("Fichier nextup-data.json créé dans ton Google Drive.");
-        return;
-      }
-      var meta = await fetchDriveFileMeta(info.id);
-      if (!meta){
-        clearCachedDriveIds();
-        info = await ensureDriveFile(snapshotPayload());
-        if (info.isNew){
-          driveModifiedTime = info.modifiedTime || null;
+      if (isBridgeConfigured()){
+        var bRes = await bridgeCall({
+          action: "pull",
+          ifModifiedSince: (!manual && !driveDirty) ? driveModifiedTime : null,
+          force: !!(manual || driveDirty),
+          initialPayload: snapshotPayload()
+        });
+        if (bRes.isNew){
+          driveModifiedTime = bRes.modifiedTime || null;
           saveCachedDriveIds();
           setDirtyFlag(false);
+          lastPullMs = Date.now();
+          setSyncPill("ok", "Synchronisé");
+          updateSyncBanner();
+          if (manual) showToast("Fichier nextup-data.json créé dans ton Google Drive.");
+          return;
+        }
+        var bModTime = bRes.modifiedTime || null;
+        if (bRes.notModified){
+          lastPullMs = Date.now();
           setSyncPill("ok", "Synchronisé");
           updateSyncBanner();
           return;
         }
-        meta = await fetchDriveFileMeta(info.id);
-      }
-      var remoteModTime = (meta && meta.modifiedTime) || null;
-      if (!manual && !driveDirty && driveModifiedTime && remoteModTime && remoteModTime === driveModifiedTime){
+        var bData = bRes.data;
+        if (!bData) throw new Error("Fichier Drive introuvable");
         lastPullMs = Date.now();
-        setSyncPill("ok", "Synchronisé");
-        updateSyncBanner();
-        return;
-      }
-      var data = await fetchDriveFileContent(info.id);
-      if (!data) throw new Error("Fichier Drive introuvable");
-      lastPullMs = Date.now();
-      if (driveDirty){
-        mergeRemoteWithLocal(data);
-        if (remoteModTime){ driveModifiedTime = remoteModTime; saveCachedDriveIds(); }
-        saveLocalCache();
-        render();
-        needPushAfterMerge = true;
-      } else {
-        var changed = !driveUpdatedAt || (data.updatedAt && data.updatedAt !== driveUpdatedAt) || (remoteModTime && remoteModTime !== driveModifiedTime);
-        if (changed || manual){
-          applyRemoteState(data, remoteModTime);
-        } else if (remoteModTime){
-          driveModifiedTime = remoteModTime;
-          saveCachedDriveIds();
+        if (driveDirty){
+          mergeRemoteWithLocal(bData);
+          if (bModTime){ driveModifiedTime = bModTime; saveCachedDriveIds(); }
+          saveLocalCache();
+          render();
+          needPushAfterMerge = true;
+        } else {
+          var bChanged = !driveUpdatedAt || (bData.updatedAt && bData.updatedAt !== driveUpdatedAt) || (bModTime && bModTime !== driveModifiedTime);
+          if (bChanged || manual){
+            applyRemoteState(bData, bModTime);
+          } else if (bModTime){
+            driveModifiedTime = bModTime;
+            saveCachedDriveIds();
+          }
+          setDirtyFlag(false);
+          setSyncPill("ok", "Synchronisé");
+          updateSyncBanner();
+          if (manual) showToast("Données synchronisées depuis Google Drive.");
         }
-        setDirtyFlag(false);
-        setSyncPill("ok", "Synchronisé");
-        updateSyncBanner();
-        if (manual) showToast("Données synchronisées depuis Google Drive.");
+      } else {
+        var info = await ensureDriveFile(snapshotPayload());
+        if (info.isNew){
+          driveModifiedTime = info.modifiedTime || null;
+          saveCachedDriveIds();
+          setDirtyFlag(false);
+          lastPullMs = Date.now();
+          setSyncPill("ok", "Synchronisé");
+          updateSyncBanner();
+          if (manual) showToast("Fichier nextup-data.json créé dans ton Google Drive.");
+          return;
+        }
+        var meta = await fetchDriveFileMeta(info.id);
+        if (!meta){
+          clearCachedDriveIds();
+          info = await ensureDriveFile(snapshotPayload());
+          if (info.isNew){
+            driveModifiedTime = info.modifiedTime || null;
+            saveCachedDriveIds();
+            setDirtyFlag(false);
+            setSyncPill("ok", "Synchronisé");
+            updateSyncBanner();
+            return;
+          }
+          meta = await fetchDriveFileMeta(info.id);
+        }
+        var remoteModTime = (meta && meta.modifiedTime) || null;
+        if (!manual && !driveDirty && driveModifiedTime && remoteModTime && remoteModTime === driveModifiedTime){
+          lastPullMs = Date.now();
+          setSyncPill("ok", "Synchronisé");
+          updateSyncBanner();
+          return;
+        }
+        var data = await fetchDriveFileContent(info.id);
+        if (!data) throw new Error("Fichier Drive introuvable");
+        lastPullMs = Date.now();
+        if (driveDirty){
+          mergeRemoteWithLocal(data);
+          if (remoteModTime){ driveModifiedTime = remoteModTime; saveCachedDriveIds(); }
+          saveLocalCache();
+          render();
+          needPushAfterMerge = true;
+        } else {
+          var changed = !driveUpdatedAt || (data.updatedAt && data.updatedAt !== driveUpdatedAt) || (remoteModTime && remoteModTime !== driveModifiedTime);
+          if (changed || manual){
+            applyRemoteState(data, remoteModTime);
+          } else if (remoteModTime){
+            driveModifiedTime = remoteModTime;
+            saveCachedDriveIds();
+          }
+          setDirtyFlag(false);
+          setSyncPill("ok", "Synchronisé");
+          updateSyncBanner();
+          if (manual) showToast("Données synchronisées depuis Google Drive.");
+        }
       }
     } catch(err){
       if (err && err.message === "SESSION_EXPIRED"){
         if (manual) showToast("Session Google expirée — clique sur Connexion Google.");
       } else {
         setSyncPill("error", "Erreur Drive");
+        updateSyncBanner();
         if (manual) showToast("Impossible de charger depuis Google Drive : " + (err && err.message ? err.message : err));
       }
     } finally {
@@ -2620,7 +2816,7 @@
   async function saveToDriveNow(manual, opts){
     opts = opts || {};
     saveLocalCache();
-    if (!hasValidToken()){
+    if (!isSyncReady()){
       setDirtyFlag(true);
       updateSyncBanner();
       if (manual) requestGoogleAuth("save");
@@ -2635,59 +2831,87 @@
     setSyncPill("syncing", "Sauvegarde…");
     try {
       var mergedRemote = false;
-      var info = await ensureDriveFile(snapshotPayload());
-      if (info.isNew){
-        driveModifiedTime = info.modifiedTime || null;
-        saveCachedDriveIds();
-        driveUpdatedAt = nowIso();
-      } else {
-        if (!opts.forceReplace && !opts.skipPreCheck){
-          var meta = await fetchDriveFileMeta(info.id);
-          if (!meta){
-            clearCachedDriveIds();
-            info = await ensureDriveFile(snapshotPayload());
-            if (info.isNew){
-              driveModifiedTime = info.modifiedTime || null;
-              saveCachedDriveIds();
-              driveUpdatedAt = nowIso();
-              lastPullMs = Date.now();
-              setSyncPill("ok", "Synchronisé");
-              updateSyncBanner();
-              if (manual) showToast("Données enregistrées sur Google Drive.");
-              return;
-            }
-            meta = await fetchDriveFileMeta(info.id);
+      if (isBridgeConfigured()){
+        var bPayload = snapshotPayload();
+        var skipCheck = !!(opts.forceReplace || opts.skipPreCheck);
+        var bPush = await bridgeCall({
+          action: "push",
+          payload: bPayload,
+          expectedModifiedTime: skipCheck ? null : driveModifiedTime,
+          forceReplace: skipCheck
+        });
+        if (bPush.conflict && bPush.data && typeof bPush.data === "object"){
+          mergedRemote = mergeRemoteWithLocal(bPush.data);
+          if (mergedRemote){
+            saveLocalCache();
+            render();
           }
-          var remoteMod = (meta && meta.modifiedTime) || null;
-          if (!driveModifiedTime || (remoteMod && remoteMod !== driveModifiedTime)){
-            var remoteData = await fetchDriveFileContent(info.id);
-            if (remoteData && typeof remoteData === "object"){
-              mergedRemote = mergeRemoteWithLocal(remoteData);
-              if (mergedRemote){
-                saveLocalCache();
-                render();
+          bPayload = snapshotPayload();
+          bPush = await bridgeCall({
+            action: "push",
+            payload: bPayload,
+            expectedModifiedTime: bPush.modifiedTime || null,
+            forceReplace: true
+          });
+        }
+        driveModifiedTime = bPush.modifiedTime || null;
+        saveCachedDriveIds();
+        driveUpdatedAt = bPayload.updatedAt;
+      } else {
+        var info = await ensureDriveFile(snapshotPayload());
+        if (info.isNew){
+          driveModifiedTime = info.modifiedTime || null;
+          saveCachedDriveIds();
+          driveUpdatedAt = nowIso();
+        } else {
+          if (!opts.forceReplace && !opts.skipPreCheck){
+            var meta = await fetchDriveFileMeta(info.id);
+            if (!meta){
+              clearCachedDriveIds();
+              info = await ensureDriveFile(snapshotPayload());
+              if (info.isNew){
+                driveModifiedTime = info.modifiedTime || null;
+                saveCachedDriveIds();
+                driveUpdatedAt = nowIso();
+                lastPullMs = Date.now();
+                setSyncPill("ok", "Synchronisé");
+                updateSyncBanner();
+                if (manual) showToast("Données enregistrées sur Google Drive.");
+                return;
+              }
+              meta = await fetchDriveFileMeta(info.id);
+            }
+            var remoteMod = (meta && meta.modifiedTime) || null;
+            if (!driveModifiedTime || (remoteMod && remoteMod !== driveModifiedTime)){
+              var remoteData = await fetchDriveFileContent(info.id);
+              if (remoteData && typeof remoteData === "object"){
+                mergedRemote = mergeRemoteWithLocal(remoteData);
+                if (mergedRemote){
+                  saveLocalCache();
+                  render();
+                }
               }
             }
           }
+          var payload = snapshotPayload();
+          var res = await apiFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(info.id) + "?uploadType=media&fields=id,modifiedTime", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify(payload, null, 2)
+          });
+          if (res.status === 404){
+            clearCachedDriveIds();
+            var recreated = await ensureDriveFile(payload);
+            driveModifiedTime = recreated.modifiedTime || null;
+          } else if (!res.ok){
+            throw new Error("Erreur écriture Drive (" + res.status + ")");
+          } else {
+            var savedMeta = await res.json();
+            driveModifiedTime = (savedMeta && savedMeta.modifiedTime) || null;
+          }
+          saveCachedDriveIds();
+          driveUpdatedAt = payload.updatedAt;
         }
-        var payload = snapshotPayload();
-        var res = await apiFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(info.id) + "?uploadType=media&fields=id,modifiedTime", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json; charset=UTF-8" },
-          body: JSON.stringify(payload, null, 2)
-        });
-        if (res.status === 404){
-          clearCachedDriveIds();
-          var recreated = await ensureDriveFile(payload);
-          driveModifiedTime = recreated.modifiedTime || null;
-        } else if (!res.ok){
-          throw new Error("Erreur écriture Drive (" + res.status + ")");
-        } else {
-          var savedMeta = await res.json();
-          driveModifiedTime = (savedMeta && savedMeta.modifiedTime) || null;
-        }
-        saveCachedDriveIds();
-        driveUpdatedAt = payload.updatedAt;
       }
       lastPullMs = Date.now();
       setSyncPill("ok", "Synchronisé");
@@ -2700,6 +2924,7 @@
         updateSyncBanner();
       } else {
         setSyncPill("error", "Non sauvegardé");
+        updateSyncBanner();
         showToast("Erreur sauvegarde Drive : " + (err && err.message ? err.message : err));
       }
     } finally {
@@ -2714,7 +2939,7 @@
   function scheduleDriveSave(){
     saveLocalCache();
     setDirtyFlag(true);
-    if (!hasValidToken()){
+    if (!isSyncReady()){
       updateSyncBanner();
       return;
     }
@@ -2723,7 +2948,7 @@
     driveSaveTimer = setTimeout(function(){
       driveSaveTimer = null;
       saveToDriveNow(false);
-    }, 450);
+    }, isBridgeConfigured() ? 650 : 450);
   }
 
   function requestGoogleAuth(mode, forceConsent){
@@ -2783,9 +3008,20 @@
     showToast("Déconnecté de Google.");
   }
 
+  function setGoogleModalTab(tab){
+    googleModalTab = tab === "oauth" ? "oauth" : "bridge";
+    refreshGoogleModalUi();
+  }
   function refreshGoogleModalUi(){
     var box = document.getElementById("googleStatusBox");
     var txt = document.getElementById("googleStatusText");
+    var tabBridge = document.getElementById("tabSyncBridge");
+    var tabOAuth = document.getElementById("tabSyncOAuth");
+    var bridgePanel = document.getElementById("syncBridgePanel");
+    var oauthPanel = document.getElementById("syncOAuthPanel");
+    var urlInput = document.getElementById("googleBridgeUrlInput");
+    var secInput = document.getElementById("googleBridgeSecretInput");
+    var bHint = document.getElementById("googleBridgeHint");
     var input = document.getElementById("googleClientIdInput");
     var hint = document.getElementById("googleClientIdHint");
     var calToggle = document.getElementById("googleCalToggle");
@@ -2793,6 +3029,26 @@
     var btnOut = document.getElementById("btnGoogleSignOut");
     var btnConn = document.getElementById("btnGoogleConnect");
     if (!box) return;
+
+    var isBridgeTab = googleModalTab === "bridge";
+    tabBridge.classList.toggle("active", isBridgeTab);
+    tabBridge.setAttribute("aria-selected", isBridgeTab ? "true" : "false");
+    tabOAuth.classList.toggle("active", !isBridgeTab);
+    tabOAuth.setAttribute("aria-selected", !isBridgeTab ? "true" : "false");
+    bridgePanel.hidden = !isBridgeTab;
+    oauthPanel.hidden = isBridgeTab;
+
+    var hcUrl = getHardcodedBridgeUrl(), hcSec = getHardcodedBridgeSecret();
+    urlInput.value = getBridgeUrl();
+    urlInput.readOnly = !!hcUrl;
+    urlInput.style.opacity = hcUrl ? ".7" : "1";
+    secInput.value = getBridgeSecret();
+    secInput.readOnly = !!hcSec;
+    secInput.style.opacity = hcSec ? ".7" : "1";
+    bHint.innerHTML = (hcUrl && hcSec)
+      ? "Passerelle Google Apps Script définie dans <code>index.html</code>."
+      : "Enregistrés uniquement sur cet appareil. Connexion permanente à <code>NextUp/nextup-data.json</code> sans jamais cliquer sur « Connexion Google ».";
+
     var hc = getHardcodedClientId();
     input.value = getClientId();
     input.readOnly = !!hc;
@@ -2803,35 +3059,47 @@
     calToggle.checked = isCalendarEnabled();
 
     box.classList.remove("ok", "warn", "err");
-    if (!getClientId()){
-      box.classList.add("warn");
-      txt.textContent = "ID Client Google non renseigné";
-      connActs.hidden = true;
-      btnOut.hidden = true;
-      btnConn.textContent = "Enregistrer et connecter";
+    if (isBridgeConfigured()){
+      if (bridgeLastError){
+        box.classList.add("err");
+        txt.textContent = "Passerelle Apps Script : " + bridgeLastError;
+      } else {
+        box.classList.add("ok");
+        txt.textContent = "Connexion automatique active (Google Apps Script)";
+      }
     } else if (hasValidToken()){
       box.classList.add("ok");
       var minsLeft = Math.max(1, Math.round((tokenExpiresAt - Date.now()) / 60000));
-      txt.textContent = "Connecté à Google Drive (session valide ~" + minsLeft + " min)";
-      connActs.hidden = false;
-      btnOut.hidden = false;
-      btnConn.textContent = "Renouveler la session";
+      txt.textContent = "Connecté en mode OAuth (session valide ~" + minsLeft + " min)";
     } else if (driveDirty){
       box.classList.add("err");
-      txt.textContent = "Session expirée — modifications locales en attente d'envoi";
-      connActs.hidden = true;
-      btnOut.hidden = true;
-      btnConn.textContent = "Reconnecter et synchroniser";
+      txt.textContent = "Non connecté — modifications locales en attente d'envoi";
     } else {
       box.classList.add("warn");
-      txt.textContent = "Non connecté à Google Drive";
-      connActs.hidden = true;
-      btnOut.hidden = true;
-      btnConn.textContent = "Se connecter avec Google";
+      txt.textContent = "Synchronisation Google Drive non configurée";
+    }
+
+    connActs.hidden = !isSyncReady();
+    if (isBridgeTab){
+      btnOut.textContent = "Désactiver";
+      btnOut.hidden = !isBridgeConfigured() || (!!hcUrl && !!hcSec);
+      btnConn.textContent = isBridgeConfigured() ? "Enregistrer et tester" : "Activer la connexion auto";
+    } else {
+      btnOut.textContent = "Déconnecter";
+      btnOut.hidden = !hasValidToken();
+      if (!getClientId()) btnConn.textContent = "Enregistrer et connecter";
+      else if (hasValidToken()) btnConn.textContent = "Renouveler la session";
+      else if (driveDirty) btnConn.textContent = "Reconnecter et synchroniser";
+      else btnConn.textContent = "Se connecter avec Google";
     }
   }
 
   function openGoogleModal(){
+    googleModalTab = (!isBridgeConfigured() && !!getClientId() && hasValidToken()) ? "oauth" : "bridge";
+    var secInput = document.getElementById("googleBridgeSecretInput");
+    var secBtn = document.getElementById("btnToggleBridgeSecret");
+    if (secInput){ secInput.type = "password"; }
+    if (secBtn){ secBtn.textContent = "Afficher"; }
     refreshGoogleModalUi();
     document.getElementById("googleModalOverlay").hidden = false;
   }
@@ -2914,7 +3182,10 @@
     var hadShare = await handleIncomingShare();
     render();
     updateSyncBanner();
-    if (restored){
+    if (isBridgeConfigured()){
+      var initSync = (driveDirty || hadShare) ? saveToDriveNow(false) : pullFromDrive(false);
+      initSync.then(function(){ scheduleCalSync(); });
+    } else if (restored){
       if (driveDirty || hadShare) saveToDriveNow(false);
       else pullFromDrive(false);
     }
@@ -2926,10 +3197,19 @@
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && hasValidToken() && !driveDirty && (Date.now() - lastPullMs > 12000)){
-      pullFromDrive(false);
+    if (!document.hidden && isSyncReady()){
+      if (driveDirty){
+        saveToDriveNow(false);
+      } else if (Date.now() - lastPullMs > 12000){
+        pullFromDrive(false);
+      }
     }
     if (!document.hidden) updateSyncBanner();
+  });
+  window.addEventListener("online", function(){
+    if (!isSyncReady()) return;
+    if (driveDirty) saveToDriveNow(false);
+    else if (Date.now() - lastPullMs > 12000) pullFromDrive(false);
   });
 
   async function addTask(data){
@@ -3208,10 +3488,64 @@
     };
   }
   async function runCalSync(manual){
-    if (!hasValidToken() || !hasCalendarScope()) return {done:0, failed:0};
+    if (!isCalendarReady()) return {done:0, failed:0};
     var done = 0, failed = 0, changed = false;
-    var baseUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
     var ids = Object.keys(tasks);
+
+    if (isBridgeConfigured()){
+      var ops = [];
+      for (var bi = 0; bi < ids.length; bi++){
+        var bid = ids[bi];
+        var bt = Object.assign({id:bid}, tasks[bid]);
+        var bWant = calWanted(bt);
+        var bHave = bt.calEvent && bt.calEvent.id ? bt.calEvent : null;
+        if ((bWant && !bHave) || (bWant && bHave && bHave.sig !== calSig(bt))){
+          var bStart = calStartParts(bt), bEnd = new Date(bStart.getTime() + 15*60000);
+          var bProj = (bt.projectId && projects[bt.projectId]) ? projects[bt.projectId].name : INBOX_NAME;
+          ops.push({
+            taskId: bid,
+            op: "upsert",
+            eventId: bHave ? bHave.id : null,
+            title: "🔔 " + bt.title,
+            description: "Tâche NextUp — " + bProj + (bt.notes ? "\n" + bt.notes : ""),
+            startIso: calIso(bStart),
+            endIso: calIso(bEnd),
+            sig: calSig(bt)
+          });
+        } else if (!bWant && bHave){
+          ops.push({
+            taskId: bid,
+            op: "delete",
+            eventId: bHave.id
+          });
+        }
+      }
+      if (!ops.length) return {done: 0, failed: 0};
+      try {
+        var bRes = await bridgeCall({ action: "calSync", ops: ops });
+        var results = Array.isArray(bRes.results) ? bRes.results : [];
+        results.forEach(function(r){
+          if (!r || !r.taskId || !tasks[r.taskId]) return;
+          if (r.ok){
+            tasks[r.taskId].calEvent = r.eventId ? { id: r.eventId, sig: r.sig || "" } : null;
+            changed = true;
+            done++;
+          } else {
+            failed++;
+          }
+        });
+      } catch(err){
+        failed++;
+        if (!calErrorShown || manual){
+          calErrorShown = true;
+          showToast("Google Agenda indisponible : " + (err && err.message ? err.message : err));
+        }
+      }
+      if (changed) scheduleDriveSave();
+      return {done: done, failed: failed};
+    }
+
+    var baseUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
     for (var i = 0; i < ids.length; i++){
       var id = ids[i];
       var t = Object.assign({id:id}, tasks[id]);
@@ -3277,7 +3611,7 @@
     return {done: done, failed: failed};
   }
   function scheduleCalSync(){
-    if (!hasValidToken() || !hasCalendarScope()) return;
+    if (!isCalendarReady()) return;
     clearTimeout(calSyncTimer);
     calSyncTimer = setTimeout(async function(){
       if (calSyncRunning){ calSyncAgain = true; return; }
@@ -3368,8 +3702,7 @@
     {view:"today", label:"Aujourd'hui", icon:ICONS.today},
     {view:"upcoming", label:"Bientôt", icon:ICONS.upcoming},
     {view:"projects-list", label:"Projets", icon:ICONS.projects},
-    {view:"labels-list", label:"Filtres et Étiquettes", icon:ICONS.tag},
-    {action:"add", label:"Ajouter", icon:ICONS.plus}
+    {view:"labels-list", label:"Filtres et Étiquettes", icon:ICONS.tag}
   ];
 
   function closeBulkPopovers(){
@@ -5429,6 +5762,7 @@
     document.getElementById("btnCollapseSidebar").addEventListener("click", function(){ setSidebarCollapsed(true); });
     document.getElementById("btnExpandSidebar").addEventListener("click", function(){ setSidebarCollapsed(false); });
     document.getElementById("btnAddCollapsed").addEventListener("click", function(){ openTaskModalCreate(); });
+    document.getElementById("btnMobileFabAdd").addEventListener("click", function(){ openTaskModalCreate(); });
     document.getElementById("btnFocusAdd").addEventListener("click", function(){ openTaskModalCreate(); });
 
     // Sélection multiple & actions groupées
@@ -5678,7 +6012,17 @@
     })();
 
     document.getElementById("syncPill").addEventListener("click", function(){
-      if (!getClientId()){
+      if (isBridgeConfigured()){
+        if (bridgeLastError){
+          openGoogleModal();
+        } else if (driveDirty || driveSaveTimer){
+          clearTimeout(driveSaveTimer);
+          driveSaveTimer = null;
+          saveToDriveNow(true);
+        } else {
+          pullFromDrive(true);
+        }
+      } else if (!getClientId()){
         openGoogleModal();
       } else if (!hasValidToken()){
         requestGoogleAuth(driveDirty ? "save" : "pull");
@@ -5691,8 +6035,15 @@
       }
     });
     document.getElementById("dbBannerBtn").addEventListener("click", function(){
-      if (!getClientId()) openGoogleModal();
-      else requestGoogleAuth(driveDirty ? "save" : "pull");
+      if (isBridgeConfigured()){
+        if (bridgeLastError) openGoogleModal();
+        else if (driveDirty) saveToDriveNow(true);
+        else pullFromDrive(true);
+      } else if (!getClientId()){
+        openGoogleModal();
+      } else {
+        requestGoogleAuth(driveDirty ? "save" : "pull");
+      }
     });
     document.getElementById("btnGoogleSettings").addEventListener("click", function(){
       document.getElementById("overflowMenu").hidden = true;
@@ -5702,9 +6053,64 @@
       document.getElementById("overflowMenu").hidden = true;
       pullFromDrive(true);
     });
+    document.getElementById("tabSyncBridge").addEventListener("click", function(){ setGoogleModalTab("bridge"); });
+    document.getElementById("tabSyncOAuth").addEventListener("click", function(){ setGoogleModalTab("oauth"); });
+    document.getElementById("btnToggleBridgeSecret").addEventListener("click", function(){
+      var inp = document.getElementById("googleBridgeSecretInput");
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      this.textContent = show ? "Masquer" : "Afficher";
+    });
     document.getElementById("btnGoogleClose").addEventListener("click", closeGoogleModal);
     document.getElementById("googleModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "googleModalOverlay") closeGoogleModal(); });
-    document.getElementById("btnGoogleConnect").addEventListener("click", function(){
+    document.getElementById("btnGoogleConnect").addEventListener("click", async function(){
+      var calOn = document.getElementById("googleCalToggle").checked;
+      var calChanged = calOn !== isCalendarEnabled();
+      setCalendarEnabled(calOn);
+
+      if (googleModalTab === "bridge"){
+        var url = getHardcodedBridgeUrl() || document.getElementById("googleBridgeUrlInput").value.trim();
+        var sec = getHardcodedBridgeSecret() || document.getElementById("googleBridgeSecretInput").value.trim();
+        if (!url || url.indexOf("https://script.google.com/") !== 0){
+          showToast("Colle une URL Google Apps Script valide (https://script.google.com/macros/s/…/exec).");
+          document.getElementById("googleBridgeUrlInput").focus();
+          return;
+        }
+        if (!sec){
+          showToast("Saisis ta clé secrète.");
+          document.getElementById("googleBridgeSecretInput").focus();
+          return;
+        }
+        var btn = document.getElementById("btnGoogleConnect");
+        var prevLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Test en cours…";
+        try {
+          await bridgeCall({ action: "ping" }, url, sec);
+          if (!getHardcodedBridgeUrl() || !getHardcodedBridgeSecret()){
+            setSavedBridge(getHardcodedBridgeUrl() ? "" : url, getHardcodedBridgeSecret() ? "" : sec);
+          }
+          driveModifiedTime = null;
+          saveCachedDriveIds();
+          bridgeLastError = null;
+          updateSyncBanner();
+          refreshGoogleModalUi();
+          closeGoogleModal();
+          var syncPromise = driveDirty ? saveToDriveNow(true) : pullFromDrive(true);
+          syncPromise.then(function(){ scheduleCalSync(); });
+        } catch(err){
+          bridgeLastError = (err && err.message) ? err.message : String(err);
+          refreshGoogleModalUi();
+          updateSyncBanner();
+          showToast(bridgeLastError);
+        } finally {
+          btn.disabled = false;
+          if (!document.getElementById("googleModalOverlay").hidden) refreshGoogleModalUi();
+          else btn.textContent = prevLabel;
+        }
+        return;
+      }
+
       if (!getHardcodedClientId()){
         var v = document.getElementById("googleClientIdInput").value.trim();
         if (!v){
@@ -5714,12 +6120,19 @@
         }
         setSavedClientId(v);
       }
-      var calOn = document.getElementById("googleCalToggle").checked;
-      var calChanged = calOn !== isCalendarEnabled();
-      setCalendarEnabled(calOn);
       requestGoogleAuth(driveDirty ? "save" : "pull", calChanged);
     });
-    document.getElementById("btnGoogleSignOut").addEventListener("click", signOutGoogle);
+    document.getElementById("btnGoogleSignOut").addEventListener("click", function(){
+      if (googleModalTab === "bridge"){
+        setSavedBridge("", "");
+        bridgeLastError = null;
+        updateSyncBanner();
+        refreshGoogleModalUi();
+        showToast("Connexion automatique désactivée.");
+      } else {
+        signOutGoogle();
+      }
+    });
     document.getElementById("btnGooglePullNow").addEventListener("click", function(){ closeGoogleModal(); pullFromDrive(true); });
     document.getElementById("btnGooglePushNow").addEventListener("click", function(){ closeGoogleModal(); saveToDriveNow(true); });
     document.getElementById("googleCalToggle").addEventListener("change", function(){
