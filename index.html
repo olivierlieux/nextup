@@ -489,8 +489,10 @@
   .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:500;}
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
-  .dd-menu{position:absolute;top:auto;bottom:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:10px;z-index:65;display:flex;flex-direction:column;gap:8px;}
-  .dd-list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+  .dd-backdrop{position:fixed;inset:0;background:rgba(20,24,26,0.28);z-index:120;}
+  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(70vh,440px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
+  .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
+  .dd-list{max-height:min(54vh,340px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;}
   .dd-item:hover{background:var(--surface-2);}
   .dd-item.selected{background:var(--primary-soft);color:var(--primary);}
@@ -5445,6 +5447,34 @@
     }
   };
 
+  var DD_TITLES = {
+    taskProject: "Projet",
+    taskSection: "Section",
+    recurrencePreset: "Répétition",
+    filterDue: "Date",
+    quickProject: "Projet"
+  };
+
+  function syncDdBackdrop(){
+    var anyOpen = !!openSingleDdKey || !!labelDropdownOpen;
+    var bd = document.getElementById("ddBackdrop");
+    if (anyOpen){
+      if (!bd){
+        bd = document.createElement("div");
+        bd.id = "ddBackdrop";
+        bd.className = "dd-backdrop";
+        bd.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          closeAllCustomDropdowns();
+        });
+        document.body.appendChild(bd);
+      }
+      bd.hidden = false;
+    } else if (bd){
+      bd.hidden = true;
+    }
+  }
+
   function renderSingleDd(key){
     var cfg = SINGLE_DD_CONFIG[key];
     if (!cfg) return;
@@ -5484,7 +5514,8 @@
       '</button>';
     }).join("");
 
-    menu.innerHTML = '<div class="dd-list">'+listHtml+'</div>';
+    var headHtml = DD_TITLES[key] ? '<div class="dd-menu-head">'+esc(DD_TITLES[key])+'</div>' : "";
+    menu.innerHTML = headHtml + '<div class="dd-list">'+listHtml+'</div>';
 
     Array.prototype.forEach.call(menu.querySelectorAll("[data-ddval]"), function(b){
       b.addEventListener("click", function(ev){
@@ -5494,6 +5525,7 @@
         cfg.onSelect(picked);
         renderSingleDd(key);
         if (key === "taskProject") renderSingleDd("taskSection");
+        syncDdBackdrop();
       });
     });
   }
@@ -5503,6 +5535,7 @@
     labelDropdownOpen = false;
     renderTaskLabelPicker();
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+    syncDdBackdrop();
   }
 
   function closeAllCustomDropdowns(){
@@ -5510,6 +5543,7 @@
     labelDropdownOpen = false;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     renderTaskLabelPicker();
+    syncDdBackdrop();
   }
 
   function fillProjectSelect(selectedId){
@@ -5540,6 +5574,7 @@
     if (labelDropdownOpen) openSingleDdKey = null;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     renderTaskLabelPicker();
+    syncDdBackdrop();
   }
 
   function renderTaskLabelPicker(){
@@ -5594,6 +5629,7 @@
     }
 
     menu.innerHTML =
+      '<div class="dd-menu-head">Étiquettes</div>'+
       '<div class="dd-list">'+listHtml+'</div>'+
       '<div class="dd-foot">'+
         '<button type="button" class="clear-btn" id="btnClearTaskLabels">Tout effacer</button>'+
@@ -6882,6 +6918,7 @@
         if (curBtn && curMenu && !curBtn.contains(ev.target) && !curMenu.contains(ev.target)){
           openSingleDdKey = null;
           renderSingleDd(activeDdKey);
+          syncDdBackdrop();
         }
       }
       var sPop = document.getElementById("subtaskCalendarPopover");
