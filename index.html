@@ -481,31 +481,33 @@
 
   /* ---------- Labels ---------- */
   .label-picker{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
-  .label-dd-field{position:relative;}
-  .label-dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:8px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:13.5px;}
-  .label-dd-btn:hover,.label-dd-btn[aria-expanded="true"]{border-color:var(--primary);}
-  .label-dd-selected{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1;min-width:0;}
-  .label-dd-placeholder{color:var(--ink-faint);font-size:14px;font-weight:500;}
-  .label-dd-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;max-width:100%;}
-  .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12px;line-height:1;padding:0 1px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+  .dd-field{position:relative;}
+  .dd-field.disabled{opacity:.5;pointer-events:none;}
+  .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:14.5px;font-weight:500;}
+  .dd-btn:hover,.dd-btn[aria-expanded="true"]{border-color:var(--primary);}
+  .dd-value{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1;min-width:0;}
+  .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:500;}
+  .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
+  .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
+  .dd-menu{position:absolute;top:auto;bottom:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:10px;z-index:65;display:flex;flex-direction:column;gap:8px;}
+  .dd-list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+  .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;}
+  .dd-item:hover{background:var(--surface-2);}
+  .dd-item.selected{background:var(--primary-soft);color:var(--primary);}
+  .dd-item-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+  .dd-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dd-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .dd-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;color:transparent;flex:none;}
+  .dd-item.selected .dd-check{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .dd-empty{padding:14px 8px;text-align:center;font-size:13px;color:var(--ink-faint);}
+  .dd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12.5px;}
+  .dd-foot button{background:none;border:none;color:var(--primary);font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:7px;}
+  .dd-foot button:hover{background:var(--surface-2);}
+  .dd-foot button.clear-btn{color:var(--ink-soft);}
+  .dd-foot button.clear-btn:hover{color:var(--danger);background:var(--danger-soft);}
+  .label-dd-tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:600;max-width:100%;}
+  .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12.5px;line-height:1;padding:0 2px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
   .label-dd-tag-x:hover{color:var(--danger);background:var(--danger-soft);}
-  .label-dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
-  .label-dd-btn[aria-expanded="true"] .label-dd-caret{transform:rotate(180deg);color:var(--primary);}
-  .label-dd-menu{position:absolute;top:auto;bottom:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:65;display:flex;flex-direction:column;gap:6px;}
-  .label-dd-list{max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
-  .label-dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:none;border-radius:8px;padding:7px 9px;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;}
-  .label-dd-item:hover{background:var(--surface-2);}
-  .label-dd-item.selected{background:var(--primary-soft);color:var(--primary);}
-  .label-dd-item-left{display:flex;align-items:center;gap:7px;min-width:0;flex:1;}
-  .label-dd-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .label-dd-check{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;color:transparent;flex:none;}
-  .label-dd-item.selected .label-dd-check{background:var(--primary);border-color:var(--primary);color:#fff;}
-  .label-dd-empty{padding:12px 8px;text-align:center;font-size:12.5px;color:var(--ink-faint);}
-  .label-dd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);font-size:12px;}
-  .label-dd-foot button{background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;padding:3px 6px;border-radius:6px;}
-  .label-dd-foot button:hover{background:var(--surface-2);}
-  .label-dd-foot button.clear-btn{color:var(--ink-soft);}
-  .label-dd-foot button.clear-btn:hover{color:var(--danger);background:var(--danger-soft);}
   .label-chip-btn{border:1.5px solid var(--border);background:var(--bg);border-radius:100px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:600;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;}
   .label-chip-btn .dot{width:8px;height:8px;border-radius:50%;flex:none;}
   .label-chip-btn.selected{border-color:var(--ink);color:var(--ink);background:var(--surface-2);}
@@ -1097,13 +1099,21 @@
       <textarea id="taskNotesInput" maxlength="1000" placeholder="Détails, contexte…"></textarea>
       <div id="taskNotesLinks" class="note-links-bar" hidden></div>
     </div>
-    <div class="field">
-      <label for="taskProjectSelect">Projet</label>
-      <select id="taskProjectSelect"></select>
+    <div class="field dd-field" id="taskProjectField">
+      <label for="taskProjectBtn">Projet</label>
+      <button type="button" class="dd-btn" id="taskProjectBtn" aria-expanded="false">
+        <span class="dd-value" id="taskProjectVal"></span>
+        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="dd-menu" id="taskProjectMenu" hidden></div>
     </div>
-    <div class="field" id="sectionFieldWrap" hidden>
-      <label for="taskSectionSelect">Section</label>
-      <select id="taskSectionSelect"></select>
+    <div class="field dd-field" id="sectionFieldWrap" hidden>
+      <label for="taskSectionBtn">Section</label>
+      <button type="button" class="dd-btn" id="taskSectionBtn" aria-expanded="false">
+        <span class="dd-value" id="taskSectionVal"></span>
+        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="dd-menu" id="taskSectionMenu" hidden></div>
     </div>
     <div class="field due-date-field">
       <label>Date</label>
@@ -1136,16 +1146,13 @@
       <div class="calendar-popover" id="deadlineCalendarPopover" hidden></div>
       <div class="field-hint">Date butoir pour réaliser la tâche.</div>
     </div>
-    <div class="field" id="recurrenceFieldWrap">
-      <label for="recurrencePreset">Répétition</label>
-      <select id="recurrencePreset">
-        <option value="none">Aucune</option>
-        <option value="day">Tous les jours</option>
-        <option value="week">Toutes les semaines</option>
-        <option value="month">Tous les mois</option>
-        <option value="weekdays">Jours de semaine précis…</option>
-        <option value="custom">Personnalisé…</option>
-      </select>
+    <div class="field dd-field" id="recurrenceFieldWrap">
+      <label for="recurrencePresetBtn">Répétition</label>
+      <button type="button" class="dd-btn" id="recurrencePresetBtn" aria-expanded="false">
+        <span class="dd-value" id="recurrencePresetVal"></span>
+        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="dd-menu" id="recurrencePresetMenu" hidden></div>
       <div class="weekday-picker" id="recurrenceWeekdaysWrap" hidden>
         <button type="button" data-wd="1">L</button>
         <button type="button" data-wd="2">M</button>
@@ -1169,10 +1176,13 @@
       <label>Priorité</label>
       <div class="priority-picker" id="priorityPicker"></div>
     </div>
-    <div class="field" id="taskLabelField">
-      <label for="taskLabelSelect">Étiquettes</label>
-      <select id="taskLabelSelect"></select>
-      <div id="taskLabelSelectedChips" class="label-picker" style="margin-top:8px;margin-bottom:0;"></div>
+    <div class="field dd-field" id="taskLabelField">
+      <label for="taskLabelDropdownBtn">Étiquettes</label>
+      <button type="button" class="dd-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
+        <span class="dd-value" id="taskLabelSelectedWrap"></span>
+        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="dd-menu" id="taskLabelDropdownMenu" hidden></div>
     </div>
     <div class="field subtasks-field">
       <label>Sous-tâches</label>
@@ -1284,9 +1294,13 @@
       <label>Projet</label>
       <div class="label-picker" id="filterProjectPicker"></div>
     </div>
-    <div class="field">
-      <label for="filterDueSelect">Date</label>
-      <select id="filterDueSelect"></select>
+    <div class="field dd-field" id="filterDueField">
+      <label for="filterDueBtn">Date</label>
+      <button type="button" class="dd-btn" id="filterDueBtn" aria-expanded="false">
+        <span class="dd-value" id="filterDueVal"></span>
+        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="dd-menu" id="filterDueMenu" hidden></div>
     </div>
     <p class="filter-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
     <div class="modal-actions">
@@ -1340,9 +1354,13 @@
           <button type="button" class="quick-chip" data-qprio="4"><span class="dot" style="background:var(--p4)"></span>P4</button>
         </div>
       </div>
-      <div class="field">
-        <label for="quickProjectSelect">Projet</label>
-        <select id="quickProjectSelect"></select>
+      <div class="field dd-field" id="quickProjectField">
+        <label for="quickProjectBtn">Projet</label>
+        <button type="button" class="dd-btn" id="quickProjectBtn" aria-expanded="false">
+          <span class="dd-value" id="quickProjectVal"></span>
+          <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <div class="dd-menu" id="quickProjectMenu" hidden></div>
       </div>
     </div>
     <div class="quick-foot">
@@ -5329,56 +5347,221 @@
     alignOverflowBtn();
   }
 
-  // ---------------- Task modal ----------------
+  // ---------------- Task modal & Unified Dropdowns ----------------
+  var modalProjectId = INBOX_ID;
+  var modalSectionId = "";
+  var modalRecurrencePreset = "none";
+  var filterDueValue = "";
+  var quickProjectId = INBOX_ID;
+  var openSingleDdKey = null;
+
+  var SINGLE_DD_CONFIG = {
+    taskProject: {
+      btnId: "taskProjectBtn",
+      valId: "taskProjectVal",
+      menuId: "taskProjectMenu",
+      getVal: function(){ return modalProjectId || INBOX_ID; },
+      getItems: function(){
+        var list = [{ value: INBOX_ID, label: INBOX_NAME, dot: "#9AA5AD" }];
+        sortedProjectIds().forEach(function(id){
+          list.push({ value: id, label: projects[id].name, dot: projects[id].color });
+        });
+        return list;
+      },
+      onSelect: function(v){
+        modalProjectId = v || INBOX_ID;
+        fillSectionSelect(modalProjectId, "");
+      }
+    },
+    taskSection: {
+      btnId: "taskSectionBtn",
+      valId: "taskSectionVal",
+      menuId: "taskSectionMenu",
+      getVal: function(){ return modalSectionId || ""; },
+      getItems: function(){
+        var proj = projects[modalProjectId];
+        var list = [{ value: "", label: "Aucune section", dot: null }];
+        ((proj && proj.sections) || []).forEach(function(s){
+          list.push({ value: s.id, label: s.name, dot: null });
+        });
+        return list;
+      },
+      onSelect: function(v){
+        modalSectionId = v || "";
+      }
+    },
+    recurrencePreset: {
+      btnId: "recurrencePresetBtn",
+      valId: "recurrencePresetVal",
+      menuId: "recurrencePresetMenu",
+      getVal: function(){ return modalRecurrencePreset || "none"; },
+      getItems: function(){
+        return [
+          { value: "none", label: "Aucune", dot: null },
+          { value: "day", label: "Tous les jours", dot: null },
+          { value: "week", label: "Toutes les semaines", dot: null },
+          { value: "month", label: "Tous les mois", dot: null },
+          { value: "weekdays", label: "Jours de semaine précis…", dot: null },
+          { value: "custom", label: "Personnalisé…", dot: null }
+        ];
+      },
+      onSelect: function(v){
+        var preset = v || "none";
+        modalRecurrencePreset = preset;
+        if (preset === "none") modalRecurrence = null;
+        else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:[]};
+        else if (preset === "custom") modalRecurrence = {unit: document.getElementById("recurrenceUnitSelect").value, interval: parseInt(document.getElementById("recurrenceIntervalInput").value,10)||1, weekdays:null};
+        else modalRecurrence = {unit: preset, interval:1, weekdays:null};
+        updateRecurrenceUi();
+      }
+    },
+    filterDue: {
+      btnId: "filterDueBtn",
+      valId: "filterDueVal",
+      menuId: "filterDueMenu",
+      getVal: function(){ return filterDueValue || ""; },
+      getItems: function(){
+        return DUE_OPTIONS.map(function(o){ return { value: o.v, label: o.label, dot: null }; });
+      },
+      onSelect: function(v){
+        filterDueValue = v || "";
+      }
+    },
+    quickProject: {
+      btnId: "quickProjectBtn",
+      valId: "quickProjectVal",
+      menuId: "quickProjectMenu",
+      getVal: function(){ return quickProjectId || INBOX_ID; },
+      getItems: function(){
+        var list = [{ value: INBOX_ID, label: INBOX_NAME, dot: "#9AA5AD" }];
+        sortedProjectIds().forEach(function(id){
+          list.push({ value: id, label: projects[id].name, dot: projects[id].color });
+        });
+        return list;
+      },
+      onSelect: function(v){
+        quickProjectId = v || INBOX_ID;
+      }
+    }
+  };
+
+  function renderSingleDd(key){
+    var cfg = SINGLE_DD_CONFIG[key];
+    if (!cfg) return;
+    var btn = document.getElementById(cfg.btnId);
+    var valEl = document.getElementById(cfg.valId);
+    var menu = document.getElementById(cfg.menuId);
+    if (!btn || !valEl || !menu) return;
+
+    var curVal = cfg.getVal();
+    var items = cfg.getItems();
+    var curItem = items.filter(function(it){ return it.value === curVal; })[0] || items[0];
+    var isOpen = openSingleDdKey === key;
+
+    if (curItem){
+      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' +
+        (curItem.dot ? '<span class="dd-dot" style="background:'+curItem.dot+'"></span>' : '') +
+        '<span class="dd-item-name">'+esc(curItem.label)+'</span></span>';
+    } else {
+      valEl.innerHTML = '<span class="dd-placeholder">Choisir…</span>';
+    }
+
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    menu.hidden = !isOpen;
+    if (!isOpen){
+      menu.innerHTML = "";
+      return;
+    }
+
+    var listHtml = items.map(function(it){
+      var sel = it.value === curVal;
+      return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-ddval="'+esc(it.value)+'">'+
+        '<span class="dd-item-left">' +
+          (it.dot ? '<span class="dd-dot" style="background:'+it.dot+'"></span>' : '') +
+          '<span class="dd-item-name">'+esc(it.label)+'</span>'+
+        '</span>'+
+        '<span class="dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
+      '</button>';
+    }).join("");
+
+    menu.innerHTML = '<div class="dd-list">'+listHtml+'</div>';
+
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-ddval]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var picked = b.getAttribute("data-ddval");
+        openSingleDdKey = null;
+        cfg.onSelect(picked);
+        renderSingleDd(key);
+        if (key === "taskProject") renderSingleDd("taskSection");
+      });
+    });
+  }
+
+  function toggleSingleDd(key){
+    openSingleDdKey = (openSingleDdKey === key) ? null : key;
+    labelDropdownOpen = false;
+    renderTaskLabelPicker();
+    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+  }
+
+  function closeAllCustomDropdowns(){
+    openSingleDdKey = null;
+    labelDropdownOpen = false;
+    renderTaskLabelPicker();
+    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+  }
+
   function fillProjectSelect(selectedId){
-    var sel = document.getElementById("taskProjectSelect");
-    var ids = sortedProjectIds();
-    var opts = ['<option value="'+INBOX_ID+'">'+INBOX_NAME+'</option>'];
-    ids.forEach(function(id){ opts.push('<option value="'+id+'">'+esc(projects[id].name)+'</option>'); });
-    sel.innerHTML = opts.join("");
-    sel.value = selectedId || INBOX_ID;
+    modalProjectId = selectedId || INBOX_ID;
+    renderSingleDd("taskProject");
   }
 
   function fillSectionSelect(projectId, selectedSectionId){
     var wrap = document.getElementById("sectionFieldWrap");
-    var sel = document.getElementById("taskSectionSelect");
     var proj = projects[projectId];
     if (!proj || projectId === INBOX_ID){
       wrap.hidden = true;
-      sel.innerHTML = '<option value="">Aucune section</option>';
+      modalSectionId = "";
+      renderSingleDd("taskSection");
       return;
     }
     wrap.hidden = false;
-    var sections = proj.sections || [];
-    var opts = ['<option value="">Aucune section</option>'];
-    sections.forEach(function(s){ opts.push('<option value="'+s.id+'">'+esc(s.name)+'</option>'); });
-    sel.innerHTML = opts.join("");
-    sel.value = selectedSectionId || "";
+    var secs = proj.sections || [];
+    var exists = secs.some(function(s){ return s.id === selectedSectionId; });
+    modalSectionId = exists ? selectedSectionId : "";
+    renderSingleDd("taskSection");
+  }
+
+  var labelDropdownOpen = false;
+
+  function setLabelDropdownOpen(open){
+    labelDropdownOpen = !!open;
+    if (labelDropdownOpen) openSingleDdKey = null;
+    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+    renderTaskLabelPicker();
   }
 
   function renderTaskLabelPicker(){
-    var sel = document.getElementById("taskLabelSelect");
-    var chipsWrap = document.getElementById("taskLabelSelectedChips");
-    if (!sel || !chipsWrap) return;
+    var selWrap = document.getElementById("taskLabelSelectedWrap");
+    var btn = document.getElementById("taskLabelDropdownBtn");
+    var menu = document.getElementById("taskLabelDropdownMenu");
+    if (!selWrap || !btn || !menu) return;
 
     modalLabelIds = modalLabelIds.filter(function(id){ return !!labels[id]; });
     var ids = sortedLabelIds();
-    var opts = ['<option value="">'+(ids.length ? 'Choisir une étiquette…' : 'Aucune étiquette')+'</option>'];
-    ids.forEach(function(id){
-      var isSel = modalLabelIds.indexOf(id) !== -1;
-      opts.push('<option value="'+id+'">'+esc(labels[id].name)+(isSel?' ✓':'')+'</option>');
-    });
-    sel.innerHTML = opts.join("");
-    sel.value = "";
 
-    chipsWrap.hidden = !modalLabelIds.length;
-    chipsWrap.innerHTML = modalLabelIds.map(function(id){
-      var l = labels[id];
-      return '<span class="label-dd-tag">'+lblIco(l.color,12)+'<span>'+esc(l.name)+'</span>'+
-        '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
-    }).join("");
+    if (!modalLabelIds.length){
+      selWrap.innerHTML = '<span class="dd-placeholder">Aucune étiquette</span>';
+    } else {
+      selWrap.innerHTML = modalLabelIds.map(function(id){
+        var l = labels[id];
+        return '<span class="label-dd-tag">'+lblIco(l.color,13)+'<span>'+esc(l.name)+'</span>'+
+          '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
+      }).join("");
+    }
 
-    Array.prototype.forEach.call(chipsWrap.querySelectorAll("[data-lblrem]"), function(xb){
+    Array.prototype.forEach.call(selWrap.querySelectorAll("[data-lblrem]"), function(xb){
       xb.addEventListener("click", function(ev){
         ev.preventDefault();
         ev.stopPropagation();
@@ -5388,10 +5571,65 @@
         renderTaskLabelPicker();
       });
     });
+
+    btn.setAttribute("aria-expanded", labelDropdownOpen ? "true" : "false");
+    menu.hidden = !labelDropdownOpen;
+    if (!labelDropdownOpen){
+      menu.innerHTML = "";
+      return;
+    }
+
+    var listHtml = "";
+    if (!ids.length){
+      listHtml = '<div class="dd-empty">Aucune étiquette disponible</div>';
+    } else {
+      listHtml = ids.map(function(id){
+        var l = labels[id];
+        var sel = modalLabelIds.indexOf(id) !== -1;
+        return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-lblpick="'+id+'">'+
+          '<span class="dd-item-left">'+lblIco(l.color,15)+'<span class="dd-item-name">'+esc(l.name)+'</span></span>'+
+          '<span class="dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
+        '</button>';
+      }).join("");
+    }
+
+    menu.innerHTML =
+      '<div class="dd-list">'+listHtml+'</div>'+
+      '<div class="dd-foot">'+
+        '<button type="button" class="clear-btn" id="btnClearTaskLabels">Tout effacer</button>'+
+        '<button type="button" id="btnCloseTaskLabelDd">OK</button>'+
+      '</div>';
+
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-lblpick]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var id = b.getAttribute("data-lblpick");
+        var idx = modalLabelIds.indexOf(id);
+        if (idx === -1) modalLabelIds.push(id); else modalLabelIds.splice(idx, 1);
+        renderTaskLabelPicker();
+      });
+    });
+
+    var clrBtn = menu.querySelector("#btnClearTaskLabels");
+    if (clrBtn){
+      clrBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        modalLabelIds = [];
+        renderTaskLabelPicker();
+      });
+    }
+
+    var okBtn = menu.querySelector("#btnCloseTaskLabelDd");
+    if (okBtn){
+      okBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        setLabelDropdownOpen(false);
+      });
+    }
   }
 
   function recurrenceFromUi(){
-    var preset = document.getElementById("recurrencePreset").value;
+    var preset = modalRecurrencePreset || "none";
     if (preset === "none") return null;
     if (preset === "weekdays") return {unit:"week", interval:1, weekdays: (modalRecurrence && modalRecurrence.weekdays) || []};
     if (preset === "custom"){
@@ -5412,7 +5650,8 @@
   }
 
   function updateRecurrenceUi(){
-    var preset = document.getElementById("recurrencePreset").value;
+    var preset = modalRecurrencePreset || "none";
+    renderSingleDd("recurrencePreset");
     document.getElementById("recurrenceWeekdaysWrap").hidden = preset !== "weekdays";
     document.getElementById("recurrenceCustomWrap").hidden = preset !== "custom";
     renderRecurrenceWeekdayPicker();
@@ -5422,11 +5661,12 @@
   function updateRecurrenceFieldState(){
     var wrap = document.getElementById("recurrenceFieldWrap");
     var enabled = !!modalDueDate;
-    document.getElementById("recurrencePreset").disabled = !enabled;
-    wrap.style.opacity = enabled ? "1" : ".5";
+    document.getElementById("recurrencePresetBtn").disabled = !enabled;
+    wrap.classList.toggle("disabled", !enabled);
     if (!enabled){
-      document.getElementById("recurrencePreset").value = "none";
+      modalRecurrencePreset = "none";
       modalRecurrence = null;
+      if (openSingleDdKey === "recurrencePreset") openSingleDdKey = null;
       updateRecurrenceUi();
     }
   }
@@ -5812,6 +6052,9 @@
     modalLabelIds = (t.labelIds || []).slice();
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
+    modalRecurrencePreset = recurrenceToPreset(modalRecurrence);
+    openSingleDdKey = null;
+    labelDropdownOpen = false;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5850,6 +6093,9 @@
     modalLabelIds = [];
     modalRecurrence = null;
     selectedPriority = 4;
+    modalRecurrencePreset = "none";
+    openSingleDdKey = null;
+    labelDropdownOpen = false;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5871,6 +6117,7 @@
 
   function closeTaskModal(){
     document.getElementById("taskModalOverlay").hidden = true;
+    closeAllCustomDropdowns();
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5965,10 +6212,9 @@
       projectIds: f ? (f.projectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : []
     };
     document.getElementById("filterLabelMode").value = (f && f.labelMode === "all") ? "all" : "any";
-    document.getElementById("filterDueSelect").innerHTML = DUE_OPTIONS.map(function(o){
-      return '<option value="'+o.v+'">'+esc(o.label)+'</option>';
-    }).join("");
-    document.getElementById("filterDueSelect").value = f ? (f.due || "") : "";
+    filterDueValue = f ? (f.due || "") : "";
+    openSingleDdKey = null;
+    renderSingleDd("filterDue");
     renderFilterColorPicker();
     renderFilterPickers();
     document.getElementById("btnDeleteFilter").hidden = !id;
@@ -6053,16 +6299,8 @@
     });
   }
   function fillQuickProjects(){
-    var sel = document.getElementById("quickProjectSelect");
-    var ids = sortedProjectIds();
-    var sig = ids.map(function(id){ return id + ":" + projects[id].name; }).join("|");
-    if (sel.getAttribute("data-sig") === sig) return;
-    var prev = sel.value;
-    var opts = ['<option value="'+INBOX_ID+'">'+INBOX_NAME+'</option>'];
-    ids.forEach(function(id){ opts.push('<option value="'+id+'">'+esc(projects[id].name)+'</option>'); });
-    sel.innerHTML = opts.join("");
-    sel.setAttribute("data-sig", sig);
-    if (prev && sel.querySelector('option[value="'+prev+'"]')) sel.value = prev;
+    if (quickProjectId !== INBOX_ID && !projects[quickProjectId]) quickProjectId = INBOX_ID;
+    renderSingleDd("quickProject");
   }
   function nextWeekdayISO(targetDay){
     var now = new Date();
@@ -6240,11 +6478,10 @@
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
     quickPrevFocus = document.activeElement;
-    var sel = document.getElementById("quickProjectSelect");
-    sel.removeAttribute("data-sig");
-    fillQuickProjects();
     var inProject = currentView.indexOf("project:") === 0 && projects[currentView.slice(8)];
-    sel.value = inProject ? currentView.slice(8) : INBOX_ID;
+    quickProjectId = inProject ? currentView.slice(8) : INBOX_ID;
+    openSingleDdKey = null;
+    fillQuickProjects();
     quickDue = currentView === "today" ? todayISO() : null;
     quickPrio = 4;
     var input = document.getElementById("quickTitleInput");
@@ -6273,7 +6510,7 @@
     if (!raw){ input.focus(); return; }
     var parsed = parseQuickSmart(raw);
     var title = parsed.title || raw;
-    var pid = parsed.projectId || document.getElementById("quickProjectSelect").value || INBOX_ID;
+    var pid = parsed.projectId || quickProjectId || INBOX_ID;
     var prio = parsed.priority != null ? parsed.priority : quickPrio;
     var due = parsed.dueDate != null ? parsed.dueDate : (quickDue || null);
     var lbls = parsed.labelIds.slice();
@@ -6636,6 +6873,18 @@
       var dPop = document.getElementById("deadlineCalendarPopover");
       var deadlineBtn = document.getElementById("taskDeadlineBtn");
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
+      var lField = document.getElementById("taskLabelField");
+      if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
+      if (openSingleDdKey){
+        var activeDdKey = openSingleDdKey;
+        var curCfg = SINGLE_DD_CONFIG[activeDdKey];
+        var curBtn = curCfg && document.getElementById(curCfg.btnId);
+        var curMenu = curCfg && document.getElementById(curCfg.menuId);
+        if (curBtn && curMenu && !curBtn.contains(ev.target) && !curMenu.contains(ev.target)){
+          openSingleDdKey = null;
+          renderSingleDd(activeDdKey);
+        }
+      }
       var sPop = document.getElementById("subtaskCalendarPopover");
       if (sPop && !sPop.hidden && !sPop.contains(ev.target) && !ev.target.closest("[data-subedit-date]")){ closeSubtaskCalendarPopover(); }
       var bulkBar = document.getElementById("bulkBar");
@@ -6885,19 +7134,28 @@
     document.getElementById("btnAddFilter").addEventListener("click", function(){ openFilterModal(null); });
     document.getElementById("btnToggleFilters").addEventListener("click", function(){ filtersListCollapsed = !filtersListCollapsed; render(); });
 
-    // project select -> refresh section options
-    document.getElementById("taskProjectSelect").addEventListener("change", function(){
-      fillSectionSelect(this.value, "");
+    // project, section, filter date & quick project custom dropdowns
+    document.getElementById("taskProjectBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      toggleSingleDd("taskProject");
+    });
+    document.getElementById("taskSectionBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      toggleSingleDd("taskSection");
+    });
+    document.getElementById("filterDueBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      toggleSingleDd("filterDue");
+    });
+    document.getElementById("quickProjectBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      toggleSingleDd("quickProject");
     });
 
     // recurrence field
-    document.getElementById("recurrencePreset").addEventListener("change", function(){
-      var preset = this.value;
-      if (preset === "none") modalRecurrence = null;
-      else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:[]};
-      else if (preset === "custom") modalRecurrence = {unit: document.getElementById("recurrenceUnitSelect").value, interval: parseInt(document.getElementById("recurrenceIntervalInput").value,10)||1, weekdays:null};
-      else modalRecurrence = {unit: preset, interval:1, weekdays:null};
-      updateRecurrenceUi();
+    document.getElementById("recurrencePresetBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      toggleSingleDd("recurrencePreset");
     });
     Array.prototype.forEach.call(document.getElementById("recurrenceWeekdaysWrap").querySelectorAll("[data-wd]"), function(b){
       b.addEventListener("click", function(){
@@ -6919,14 +7177,10 @@
       updateRecurrenceUi();
     });
 
-    // labels dropdown (même style que Projet / Section)
-    document.getElementById("taskLabelSelect").addEventListener("change", function(){
-      var lid = this.value;
-      if (!lid) return;
-      var idx = modalLabelIds.indexOf(lid);
-      if (idx === -1) modalLabelIds.push(lid);
-      else modalLabelIds.splice(idx, 1);
-      renderTaskLabelPicker();
+    // labels multi-select dropdown
+    document.getElementById("taskLabelDropdownBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      setLabelDropdownOpen(!labelDropdownOpen);
     });
 
     // due date field
@@ -7004,7 +7258,7 @@
       var title = document.getElementById("taskTitleInput").value.trim();
       if (!title) return;
       var reminderVal = document.getElementById("taskReminderInput").value || null;
-      var projectIdVal = document.getElementById("taskProjectSelect").value;
+      var projectIdVal = modalProjectId || INBOX_ID;
       var cleanedSubs = modalSubtasks.map(function(s){
         return Object.assign({}, s, {
           dueDate: s.dueDate || null,
@@ -7024,7 +7278,7 @@
         title: title,
         notes: document.getElementById("taskNotesInput").value.trim(),
         projectId: projectIdVal,
-        sectionId: projectIdVal !== INBOX_ID ? (document.getElementById("taskSectionSelect").value || null) : null,
+        sectionId: projectIdVal !== INBOX_ID ? (modalSectionId || null) : null,
         dueDate: modalDueDate || null,
         reminderTime: modalDueDate ? reminderVal : null,
         recurrence: modalDueDate ? modalRecurrence : null,
@@ -7135,7 +7389,7 @@
         excludeLabelIds: filterDraft.excludeLabelIds.slice(),
         priorities: filterDraft.priorities.slice().sort(),
         projectIds: filterDraft.projectIds.slice(),
-        due: document.getElementById("filterDueSelect").value || ""
+        due: filterDueValue || ""
       };
       if (editingFilterId){ updateFilter(editingFilterId, data); }
       else {
