@@ -702,11 +702,17 @@
   :root[data-theme="dark"] .cal-time-row input[type=time]{color-scheme:dark;}
   .cal-time-clear{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:6px;padding:4px 7px;font-size:11px;line-height:1;flex:none;}
   .cal-time-clear:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
-  .subtask-edit-list{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
-  .subtask-edit-row{display:flex;align-items:center;gap:6px;font-size:13.5px;}
-  .subtask-edit-row .sub-edit-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;padding:3px 5px;margin:-3px -5px;border-radius:6px;}
+  .subtask-edit-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .subtask-edit-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;}
+  .subtask-edit-row .sub-edit-title{flex:1 1 160px;min-width:0;white-space:normal;word-break:break-word;line-height:1.35;cursor:text;padding:3px 5px;margin:-3px -5px;border-radius:6px;}
   .subtask-edit-row .sub-edit-title:hover{background:var(--surface-2);}
-  .subtask-edit-row .sub-edit-input{flex:1;min-width:0;width:auto;border:1.5px solid var(--primary);border-radius:7px;padding:4px 8px;font-size:13.5px;background:var(--bg);color:var(--ink);outline:none;}
+  .subtask-edit-row .sub-edit-actions{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none;}
+  .subtask-edit-row.is-editing{align-items:flex-start;flex-wrap:nowrap;}
+  .subtask-edit-row.is-editing .sub-checkbox{margin-top:8px;}
+  .subtask-edit-row.is-editing .sub-edit-actions{display:none;}
+  .field textarea.sub-edit-input{flex:1;min-width:0;width:100%;min-height:34px;resize:none;overflow:hidden;border:1.5px solid var(--primary);border-radius:8px;padding:6px 9px;font-size:13.5px;line-height:1.4;background:var(--bg);color:var(--ink);outline:none;}
+  .sub-edit-ok{flex:none;width:30px;height:30px;margin-top:2px;border:none;border-radius:8px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+  .sub-edit-ok:hover{opacity:.9;}
   .sub-date-btn{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);color:var(--ink-soft);border-radius:7px;padding:3px 7px;font-size:11.5px;font-family:var(--font-mono);font-weight:600;flex:none;}
   .sub-date-btn:hover{border-color:var(--primary);color:var(--ink);}
   .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);}
@@ -5496,14 +5502,25 @@
 
   function startEditSubtaskTitle(idx, spanEl){
     if (!modalSubtasks[idx] || !spanEl || !spanEl.parentNode) return;
+    var row = spanEl.parentNode;
     var orig = modalSubtasks[idx].title || "";
-    var inp = document.createElement("input");
-    inp.type = "text";
+    var inp = document.createElement("textarea");
+    inp.rows = 1;
     inp.className = "sub-edit-input";
     inp.maxLength = 140;
     inp.value = orig;
+    inp.setAttribute("enterkeyhint", "done");
     inp.setAttribute("data-subedit-active", String(idx));
-    spanEl.parentNode.replaceChild(inp, spanEl);
+    var okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = "sub-edit-ok";
+    okBtn.title = "Valider";
+    okBtn.setAttribute("aria-label", "Valider");
+    okBtn.innerHTML = ICONS.check;
+    row.classList.add("is-editing");
+    row.replaceChild(inp, spanEl);
+    row.insertBefore(okBtn, inp.nextSibling);
+    autoGrowTitleTextarea(inp);
     inp.focus();
     try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){}
     var finished = false;
@@ -5511,11 +5528,15 @@
       if (finished) return;
       finished = true;
       if (save && modalSubtasks[idx]){
-        var v = inp.value.trim();
+        var v = inp.value.replace(/[\r\n]+/g, " ").trim();
         if (v) modalSubtasks[idx].title = v;
       }
       renderSubtasksEditor();
     }
+    inp.addEventListener("input", function(){
+      if (/[\r\n]/.test(this.value)) this.value = this.value.replace(/[\r\n]+/g, " ");
+      autoGrowTitleTextarea(this);
+    });
     inp.addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){
         ev.preventDefault();
@@ -5527,14 +5548,16 @@
         commit(false);
       }
     });
+    okBtn.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+    okBtn.addEventListener("click", function(ev){ ev.stopPropagation(); commit(true); });
     inp.addEventListener("blur", function(){ commit(true); });
   }
 
   function commitActiveSubtaskEdit(){
-    var inp = document.querySelector("#subtasksList input[data-subedit-active]");
+    var inp = document.querySelector("#subtasksList [data-subedit-active]");
     if (!inp) return;
     var idx = parseInt(inp.getAttribute("data-subedit-active"), 10);
-    var v = inp.value.trim();
+    var v = inp.value.replace(/[\r\n]+/g, " ").trim();
     if (!isNaN(idx) && modalSubtasks[idx] && v) modalSubtasks[idx].title = v;
   }
 
@@ -5546,9 +5569,11 @@
       return '<div class="subtask-edit-row">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subedit-toggle="'+idx+'">'+(s.completed?ICONS.check:'')+'</button>'+
         '<span class="sub-edit-title" data-subedit-title="'+idx+'" title="Cliquer pour modifier" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
-        '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+(dateBtnLabel ? '<span>'+dateBtnLabel+'</span>' : '')+'</button>'+
-        (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date et l\'heure">✕</button>' : '')+
-        '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
+        '<div class="sub-edit-actions">'+
+          '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+(dateBtnLabel ? '<span>'+dateBtnLabel+'</span>' : '')+'</button>'+
+          (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date et l\'heure">✕</button>' : '')+
+          '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
+        '</div>'+
       '</div>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-toggle]"), function(b){
