@@ -489,8 +489,8 @@
   .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:500;}
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
-  .dd-backdrop{position:fixed;inset:0;background:rgba(20,24,26,0.28);z-index:120;}
-  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
+  .dd-backdrop{position:fixed;inset:0;background:rgba(12,12,14,0.45);z-index:120;}
+  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface-2);border:1.5px solid var(--select-border);border-radius:14px;box-shadow:0 18px 42px -10px rgba(0,0,0,0.65);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
   .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
   .dd-list{flex:1;min-height:0;max-height:min(64vh,408px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;}
@@ -673,11 +673,11 @@
   .mobile-tabbar .tab-fab svg{width:24px;height:24px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
-  .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.42);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
-  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.48);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
+  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:0;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));height:100dvh;max-height:100dvh;overflow-y:auto;box-shadow:var(--shadow);}
   @media (min-width:640px){
     .modal-overlay{align-items:center;}
-    .modal{border-radius:16px;margin-bottom:0;}
+    .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));}
   }
   .modal h2{font-family:var(--font-body);font-size:19px;font-weight:700;margin:0 0 16px;}
   .field{margin-bottom:14px;}
@@ -702,14 +702,11 @@
   .date-field-btn svg{flex:none;color:var(--ink-faint);}
   .date-clear-btn{flex:none;background:none;border:1.5px solid var(--border);border-radius:9px;padding:0 12px;color:var(--ink-soft);font-size:13px;}
   .date-clear-btn:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
-  .date-field-wrap input[type=time]{
-    flex:1;
-    -webkit-appearance:none;appearance:none;
-    padding-right:34px;
-    background-repeat:no-repeat;background-position:right 14px center;background-size:12px 12px;
-    background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%239CA3AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
-  }
-  .calendar-popover{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:10px;z-index:60;}
+  .reminder-time-btn{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:14.5px;font-weight:500;}
+  .reminder-time-btn:hover,.reminder-time-btn[aria-expanded="true"]{border-color:var(--primary);}
+  .reminder-time-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .reminder-time-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
+  .calendar-popover{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));background:var(--surface-2);border:1.5px solid var(--select-border);border-radius:14px;box-shadow:0 18px 42px -10px rgba(0,0,0,0.65);padding:12px;z-index:130;}
   .cal-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;text-transform:capitalize;}
   .cal-header button{background:none;border:none;color:var(--ink-soft);font-size:16px;padding:2px 8px;border-radius:6px;}
   .cal-header button:hover{background:var(--surface-2);}
@@ -876,7 +873,7 @@
     .mobile-tabbar{display:none;}
     .content-scroll{scrollbar-gutter:stable;}
     #btnOverflow{margin-right:15px;}
-    .calendar-popover{left:50%;right:auto;width:250px;padding:8px;transform:translateX(-50%);}
+    .calendar-popover{top:50%;left:50%;right:auto;width:300px;padding:12px;transform:translate(-50%,-50%);}
     #subtaskCalendarPopover{width:270px;top:auto;bottom:calc(100% + 6px);}
     .cal-header{font-size:12px;margin-bottom:6px;}
     .cal-weekdays{font-size:9.5px;margin-bottom:3px;}
@@ -1130,12 +1127,17 @@
       </div>
       <div class="calendar-popover" id="calendarPopover" hidden></div>
     </div>
-    <div class="field" id="reminderFieldWrap">
-      <label for="taskReminderInput">Rappel (heure)</label>
+    <div class="field dd-field" id="reminderFieldWrap">
+      <label for="taskReminderBtn">Rappel (heure)</label>
       <div class="date-field-wrap">
-        <input type="time" id="taskReminderInput">
+        <button type="button" class="reminder-time-btn" id="taskReminderBtn" aria-expanded="false">
+          <span class="dd-value" id="taskReminderVal"><span class="dd-placeholder">Aucune heure</span></span>
+          <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </button>
+        <input type="time" id="taskReminderInput" class="reminder-time-native" tabindex="-1" aria-hidden="true">
         <button type="button" class="date-clear-btn" id="taskReminderClearBtn" title="Effacer le rappel" hidden>✕</button>
       </div>
+      <div class="dd-menu" id="taskReminderMenu" hidden></div>
       <div class="field-hint" id="reminderHint">Ne fonctionne que si NextUp est ouvert dans un onglet à cette heure-là.</div>
     </div>
     <div class="field due-date-field" id="deadlineFieldWrap">
@@ -5458,10 +5460,11 @@
   };
 
   function hasAnyCustomDropdownOpen(){
-    return !!openSingleDdKey || !!labelDropdownOpen;
+    return !!openSingleDdKey || !!labelDropdownOpen || !!reminderDropdownOpen;
   }
 
   function getActiveDdMenuEl(){
+    if (reminderDropdownOpen) return document.getElementById("taskReminderMenu");
     if (labelDropdownOpen) return document.getElementById("taskLabelDropdownMenu");
     if (openSingleDdKey && SINGLE_DD_CONFIG[openSingleDdKey]){
       return document.getElementById(SINGLE_DD_CONFIG[openSingleDdKey].menuId);
@@ -5578,8 +5581,10 @@
   function closeAllCustomDropdowns(){
     openSingleDdKey = null;
     labelDropdownOpen = false;
+    reminderDropdownOpen = false;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     renderTaskLabelPicker();
+    renderReminderUi();
     syncDdBackdrop();
   }
 
@@ -6001,14 +6006,86 @@
     document.getElementById("taskDeadlineBtnLabel").textContent = modalDeadline ? formatDDMMYYYY(parseLocalDate(modalDeadline)) : "Aucune échéance";
     document.getElementById("taskDeadlineClearBtn").hidden = !modalDeadline;
   }
+  var reminderDropdownOpen = false;
+  var REMINDER_SLOTS = ["07:30","08:00","08:30","09:00","10:00","12:00","14:00","16:00","17:30","18:00","19:00","20:00"];
+
+  function renderReminderUi(){
+    var input = document.getElementById("taskReminderInput");
+    var btn = document.getElementById("taskReminderBtn");
+    var valEl = document.getElementById("taskReminderVal");
+    var menu = document.getElementById("taskReminderMenu");
+    if (!input || !btn || !valEl || !menu) return;
+    var enabled = !input.disabled;
+    var cur = enabled ? (input.value || "") : "";
+    btn.disabled = !enabled;
+    if (cur){
+      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(cur)+'</span></span>';
+    } else {
+      valEl.innerHTML = '<span class="dd-placeholder">Aucune heure</span>';
+    }
+    var isOpen = enabled && reminderDropdownOpen;
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    menu.hidden = !isOpen;
+    if (!isOpen){ menu.innerHTML = ""; return; }
+    var slots = REMINDER_SLOTS.slice();
+    if (cur && slots.indexOf(cur) === -1) slots.unshift(cur);
+    var listHtml = slots.map(function(slot){
+      var sel = slot === cur;
+      return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-remval="'+esc(slot)+'">'+
+        '<span class="dd-item-left"><span class="dd-item-name" style="font-family:var(--font-mono);">'+esc(slot)+'</span></span>'+
+        '<span class="dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
+      '</button>';
+    }).join("");
+    menu.innerHTML =
+      '<div class="dd-menu-head">Rappel (heure)</div>'+
+      '<div class="dd-list">'+listHtml+'</div>'+
+      '<div class="dd-foot" style="justify-content:space-between;align-items:center;">'+
+        '<label for="taskReminderCustomTime" style="margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;">Autre heure'+
+        '<input type="time" id="taskReminderCustomTime" value="'+esc(cur)+'" style="width:auto;padding:4px 7px;font-size:12.5px;font-family:var(--font-mono);border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);"></label>'+
+        '<button type="button" id="btnCloseReminderDd">OK</button>'+
+      '</div>';
+    Array.prototype.forEach.call(menu.querySelectorAll("[data-remval]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        input.value = b.getAttribute("data-remval");
+        reminderDropdownOpen = false;
+        updateReminderFieldState();
+        syncDdBackdrop();
+      });
+    });
+    var custInp = menu.querySelector("#taskReminderCustomTime");
+    if (custInp){
+      custInp.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      custInp.addEventListener("input", function(){
+        input.value = this.value || "";
+        document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
+        if (input.value){
+          valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(input.value)+'</span></span>';
+        } else {
+          valEl.innerHTML = '<span class="dd-placeholder">Aucune heure</span>';
+        }
+      });
+    }
+    var okRem = menu.querySelector("#btnCloseReminderDd");
+    if (okRem){
+      okRem.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        reminderDropdownOpen = false;
+        updateReminderFieldState();
+        syncDdBackdrop();
+      });
+    }
+  }
+
   function updateReminderFieldState(){
     var input = document.getElementById("taskReminderInput");
     var wrap = document.getElementById("reminderFieldWrap");
     var enabled = !!modalDueDate;
     input.disabled = !enabled;
     wrap.style.opacity = enabled ? "1" : ".5";
-    if (!enabled) input.value = "";
+    if (!enabled){ input.value = ""; reminderDropdownOpen = false; }
     document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
+    renderReminderUi();
   }
   function onDueDateChanged(){
     updateDateBtnLabel();
@@ -6173,7 +6250,6 @@
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
-    document.getElementById("recurrencePreset").value = "none";
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
@@ -6949,6 +7025,8 @@
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
       var lField = document.getElementById("taskLabelField");
       if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
+      var rField = document.getElementById("reminderFieldWrap");
+      if (reminderDropdownOpen && rField && !rField.contains(ev.target) && !(ev.target && ev.target.id === "ddBackdrop")){ reminderDropdownOpen = false; renderReminderUi(); syncDdBackdrop(); }
       if (openSingleDdKey && !(ev.target && ev.target.id === "ddBackdrop")){
         var activeDdKey = openSingleDdKey;
         var curCfg = SINGLE_DD_CONFIG[activeDdKey];
@@ -7285,14 +7363,29 @@
     });
 
     // reminder field
+    document.getElementById("taskReminderBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (this.disabled) return;
+      var nextOpen = !reminderDropdownOpen;
+      openSingleDdKey = null;
+      labelDropdownOpen = false;
+      reminderDropdownOpen = nextOpen;
+      Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+      renderTaskLabelPicker();
+      renderReminderUi();
+      syncDdBackdrop();
+      if (nextOpen) focusActiveDdItem(true);
+    });
     document.getElementById("taskReminderInput").addEventListener("input", function(){
       document.getElementById("taskReminderClearBtn").hidden = !this.value;
+      renderReminderUi();
     });
     document.getElementById("taskReminderClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
       var input = document.getElementById("taskReminderInput");
       input.value = "";
       document.getElementById("taskReminderClearBtn").hidden = true;
+      renderReminderUi();
     });
 
     // notes : grandit automatiquement quand le texte dépasse la hauteur actuelle
