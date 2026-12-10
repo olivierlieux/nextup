@@ -434,9 +434,12 @@
 
   .chip.parent-chip{background:var(--primary-soft);color:var(--primary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media (max-width:767px){.chip.parent-chip{max-width:165px;}}
-  .subtask-list{margin-top:8px;padding-left:30px;display:flex;flex-direction:column;gap:6px;}
-  .subtask-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);}
-  .subtask-row .sub-title{flex:1;min-width:0;word-break:break-word;}
+  .subtask-list{margin-top:8px;padding-left:30px;display:flex;flex-direction:column;gap:8px;}
+  .subtask-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
+  .subtask-row .sub-checkbox{margin-top:2px;}
+  .subtask-row .sub-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .subtask-row .sub-title{min-width:0;word-break:break-word;line-height:1.35;}
+  .subtask-row .sub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
   .subtask-row .sub-date-chip{font-size:10.5px;padding:2px 7px;flex:none;}
   .subtask-row.done-text .sub-title{color:var(--ink-faint);text-decoration:line-through;}
   .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;}
@@ -702,20 +705,24 @@
   :root[data-theme="dark"] .cal-time-row input[type=time]{color-scheme:dark;}
   .cal-time-clear{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:6px;padding:4px 7px;font-size:11px;line-height:1;flex:none;}
   .cal-time-clear:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
-  .subtask-edit-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
-  .subtask-edit-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;}
-  .subtask-edit-row .sub-edit-title{flex:1 1 160px;min-width:0;white-space:normal;word-break:break-word;line-height:1.35;cursor:text;padding:3px 5px;margin:-3px -5px;border-radius:6px;}
+  .subtask-edit-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+  .subtask-edit-row{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;}
+  .subtask-edit-row .sub-checkbox{margin-top:3px;}
+  .subtask-edit-row .sub-edit-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .subtask-edit-row .sub-edit-top{display:flex;align-items:flex-start;gap:6px;min-width:0;}
+  .subtask-edit-row .sub-edit-title{flex:1;min-width:0;white-space:normal;word-break:break-word;line-height:1.35;cursor:text;padding:3px 5px;margin:-3px 0 -3px -5px;border-radius:6px;}
   .subtask-edit-row .sub-edit-title:hover{background:var(--surface-2);}
-  .subtask-edit-row .sub-edit-actions{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none;}
-  .subtask-edit-row.is-editing{align-items:flex-start;flex-wrap:nowrap;}
+  .subtask-edit-row .sub-edit-del{flex:none;padding:4px;margin-top:-2px;}
+  .subtask-edit-row .sub-edit-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;}
   .subtask-edit-row.is-editing .sub-checkbox{margin-top:8px;}
-  .subtask-edit-row.is-editing .sub-edit-actions{display:none;}
+  .subtask-edit-row.is-editing .sub-edit-del,
+  .subtask-edit-row.is-editing .sub-edit-meta{display:none;}
   .field textarea.sub-edit-input{flex:1;min-width:0;width:100%;min-height:34px;resize:none;overflow:hidden;border:1.5px solid var(--primary);border-radius:8px;padding:6px 9px;font-size:13.5px;line-height:1.4;background:var(--bg);color:var(--ink);outline:none;}
   .sub-edit-ok{flex:none;width:30px;height:30px;margin-top:2px;border:none;border-radius:8px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;}
   .sub-edit-ok:hover{opacity:.9;}
-  .sub-date-btn{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);color:var(--ink-soft);border-radius:7px;padding:3px 7px;font-size:11.5px;font-family:var(--font-mono);font-weight:600;flex:none;}
+  .sub-date-btn{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);color:var(--ink-faint);border-radius:7px;padding:2px 8px;font-size:11.5px;font-family:var(--font-body);font-weight:600;flex:none;}
   .sub-date-btn:hover{border-color:var(--primary);color:var(--ink);}
-  .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);}
+  .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);font-family:var(--font-mono);padding:3px 8px;}
   .sub-date-clear{background:none;border:none;color:var(--ink-faint);padding:2px 5px;font-size:11px;line-height:1;border-radius:5px;flex:none;}
   .sub-date-clear:hover{background:var(--danger-soft);color:var(--danger);}
   .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
@@ -4140,8 +4147,10 @@
         : "";
       return '<div class="subtask-row'+(s.completed?' done-text':'')+'">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subtask-flip="'+t.id+'::'+s.id+'">'+(s.completed?ICONS.check:'')+'</button>'+
-        '<span class="sub-title">'+esc(s.title)+'</span>'+
-        sDateHtml + sRemHtml +
+        '<div class="sub-body">'+
+          '<div class="sub-title">'+esc(s.title)+'</div>'+
+          ((sDateHtml || sRemHtml) ? '<div class="sub-meta">'+sDateHtml+sRemHtml+'</div>' : '')+
+        '</div>'+
       '</div>';
     }).join("") + '</div>';
   }
@@ -5502,7 +5511,8 @@
 
   function startEditSubtaskTitle(idx, spanEl){
     if (!modalSubtasks[idx] || !spanEl || !spanEl.parentNode) return;
-    var row = spanEl.parentNode;
+    var top = spanEl.parentNode;
+    var row = spanEl.closest ? spanEl.closest(".subtask-edit-row") : top;
     var orig = modalSubtasks[idx].title || "";
     var inp = document.createElement("textarea");
     inp.rows = 1;
@@ -5517,9 +5527,9 @@
     okBtn.title = "Valider";
     okBtn.setAttribute("aria-label", "Valider");
     okBtn.innerHTML = ICONS.check;
-    row.classList.add("is-editing");
-    row.replaceChild(inp, spanEl);
-    row.insertBefore(okBtn, inp.nextSibling);
+    if (row) row.classList.add("is-editing");
+    top.replaceChild(inp, spanEl);
+    top.insertBefore(okBtn, inp.nextSibling);
     autoGrowTitleTextarea(inp);
     inp.focus();
     try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){}
@@ -5564,15 +5574,19 @@
   function renderSubtasksEditor(){
     var wrap = document.getElementById("subtasksList");
     wrap.innerHTML = modalSubtasks.map(function(s, idx){
-      var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) + (s.reminderTime ? ' · ' + esc(s.reminderTime) : '') : "";
+      var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) + (s.reminderTime ? ' · ' + esc(s.reminderTime) : '') : "Date / heure";
       var dateBtnTitle = s.dueDate ? (formatDDMMYYYY(parseLocalDate(s.dueDate)) + (s.reminderTime ? ' à ' + s.reminderTime : '')) : "Ajouter une date ou une heure";
       return '<div class="subtask-edit-row">'+
         '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-subedit-toggle="'+idx+'">'+(s.completed?ICONS.check:'')+'</button>'+
-        '<span class="sub-edit-title" data-subedit-title="'+idx+'" title="Cliquer pour modifier" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
-        '<div class="sub-edit-actions">'+
-          '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+(dateBtnLabel ? '<span>'+dateBtnLabel+'</span>' : '')+'</button>'+
-          (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date et l\'heure">✕</button>' : '')+
-          '<button type="button" class="icon-btn danger" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
+        '<div class="sub-edit-main">'+
+          '<div class="sub-edit-top">'+
+            '<span class="sub-edit-title" data-subedit-title="'+idx+'" title="Cliquer pour modifier" style="'+(s.completed?'color:var(--ink-faint);text-decoration:line-through;':'')+'">'+esc(s.title)+'</span>'+
+            '<button type="button" class="icon-btn danger sub-edit-del" data-subedit-del="'+idx+'" title="Supprimer la sous-tâche">'+ICONS.trash+'</button>'+
+          '</div>'+
+          '<div class="sub-edit-meta">'+
+            '<button type="button" class="sub-date-btn'+(s.dueDate?' has-date':'')+'" data-subedit-date="'+idx+'" title="'+esc(dateBtnTitle)+'">'+SUB_CAL_ICON+'<span>'+dateBtnLabel+'</span></button>'+
+            (s.dueDate ? '<button type="button" class="sub-date-clear" data-subedit-cleardate="'+idx+'" title="Effacer la date et l\'heure">✕</button>' : '')+
+          '</div>'+
         '</div>'+
       '</div>';
     }).join("");
