@@ -490,12 +490,14 @@
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
   .dd-backdrop{position:fixed;inset:0;background:rgba(20,24,26,0.28);z-index:120;}
-  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(70vh,440px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
+  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
   .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
-  .dd-list{max-height:min(54vh,340px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
-  .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;}
-  .dd-item:hover{background:var(--surface-2);}
+  .dd-list{flex:1;min-height:0;max-height:min(64vh,408px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+  .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;}
+  .dd-item:hover,.dd-item:focus-visible{background:var(--surface-2);outline:none;}
   .dd-item.selected{background:var(--primary-soft);color:var(--primary);}
+  .dd-item.selected:focus-visible{background:var(--primary-soft);box-shadow:inset 0 0 0 1.5px var(--primary);}
+  .dd-foot button:focus-visible,.label-dd-tag-x:focus-visible,.dd-btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
   .dd-item-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
   .dd-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dd-dot{width:9px;height:9px;border-radius:50%;flex:none;}
@@ -5455,8 +5457,40 @@
     quickProject: "Projet"
   };
 
+  function hasAnyCustomDropdownOpen(){
+    return !!openSingleDdKey || !!labelDropdownOpen;
+  }
+
+  function getActiveDdMenuEl(){
+    if (labelDropdownOpen) return document.getElementById("taskLabelDropdownMenu");
+    if (openSingleDdKey && SINGLE_DD_CONFIG[openSingleDdKey]){
+      return document.getElementById(SINGLE_DD_CONFIG[openSingleDdKey].menuId);
+    }
+    return null;
+  }
+
+  function focusActiveDdItem(preferSelected){
+    var menu = getActiveDdMenuEl();
+    if (!menu) return;
+    var items = Array.prototype.slice.call(menu.querySelectorAll(".dd-item"));
+    if (!items.length) return;
+    var target = null;
+    if (preferSelected){
+      for (var i = 0; i < items.length; i++){
+        if (items[i].classList.contains("selected")){ target = items[i]; break; }
+      }
+    }
+    if (!target) target = items[0];
+    setTimeout(function(){
+      try {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "nearest" });
+      } catch(e){}
+    }, 0);
+  }
+
   function syncDdBackdrop(){
-    var anyOpen = !!openSingleDdKey || !!labelDropdownOpen;
+    var anyOpen = hasAnyCustomDropdownOpen();
     var bd = document.getElementById("ddBackdrop");
     if (anyOpen){
       if (!bd){
@@ -5464,6 +5498,7 @@
         bd.id = "ddBackdrop";
         bd.className = "dd-backdrop";
         bd.addEventListener("click", function(ev){
+          ev.preventDefault();
           ev.stopPropagation();
           closeAllCustomDropdowns();
         });
@@ -5531,11 +5566,13 @@
   }
 
   function toggleSingleDd(key){
-    openSingleDdKey = (openSingleDdKey === key) ? null : key;
+    var wasOpen = (openSingleDdKey === key);
+    openSingleDdKey = wasOpen ? null : key;
     labelDropdownOpen = false;
     renderTaskLabelPicker();
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     syncDdBackdrop();
+    if (!wasOpen && openSingleDdKey) focusActiveDdItem(true);
   }
 
   function closeAllCustomDropdowns(){
@@ -5570,11 +5607,13 @@
   var labelDropdownOpen = false;
 
   function setLabelDropdownOpen(open){
-    labelDropdownOpen = !!open;
+    var next = !!open;
+    labelDropdownOpen = next;
     if (labelDropdownOpen) openSingleDdKey = null;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     renderTaskLabelPicker();
     syncDdBackdrop();
+    if (next) focusActiveDdItem(true);
   }
 
   function renderTaskLabelPicker(){
@@ -6910,7 +6949,7 @@
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
       var lField = document.getElementById("taskLabelField");
       if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
-      if (openSingleDdKey){
+      if (openSingleDdKey && !(ev.target && ev.target.id === "ddBackdrop")){
         var activeDdKey = openSingleDdKey;
         var curCfg = SINGLE_DD_CONFIG[activeDdKey];
         var curBtn = curCfg && document.getElementById(curCfg.btnId);
@@ -7465,6 +7504,30 @@
     });
 
     document.addEventListener("keydown", function(ev){
+      if (hasAnyCustomDropdownOpen()){
+        if (ev.key === "Escape"){
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeAllCustomDropdowns();
+          return;
+        }
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "Home" || ev.key === "End"){
+          var m = getActiveDdMenuEl();
+          var opts = m ? Array.prototype.slice.call(m.querySelectorAll(".dd-item")) : [];
+          if (opts.length){
+            ev.preventDefault();
+            var idx = opts.indexOf(document.activeElement);
+            var nextIdx = 0;
+            if (ev.key === "ArrowDown") nextIdx = idx < 0 ? 0 : (idx + 1) % opts.length;
+            else if (ev.key === "ArrowUp") nextIdx = idx < 0 ? opts.length - 1 : (idx - 1 + opts.length) % opts.length;
+            else if (ev.key === "Home") nextIdx = 0;
+            else if (ev.key === "End") nextIdx = opts.length - 1;
+            opts[nextIdx].focus({ preventScroll: true });
+            opts[nextIdx].scrollIntoView({ block: "nearest" });
+          }
+          return;
+        }
+      }
       if (ev.key === "Escape"){ if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
