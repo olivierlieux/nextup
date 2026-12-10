@@ -490,7 +490,7 @@
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
   .dd-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.08);z-index:120;}
-  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface-2);border:2px solid var(--primary);border-radius:14px;box-shadow:0 20px 44px rgba(0,0,0,0.45);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
+  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface);border:1px solid var(--select-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.25);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;filter:none;backdrop-filter:none;}
   .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
   .dd-list{flex:1;min-height:0;max-height:min(64vh,408px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;}
@@ -706,7 +706,7 @@
   .reminder-time-btn:hover,.reminder-time-btn[aria-expanded="true"]{border-color:var(--primary);}
   .reminder-time-btn:disabled{opacity:.5;cursor:not-allowed;}
   .reminder-time-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
-  .calendar-popover{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));background:var(--surface-2);border:1.5px solid var(--select-border);border-radius:14px;box-shadow:0 18px 42px -10px rgba(0,0,0,0.65);padding:12px;z-index:130;}
+  .calendar-popover{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--select-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.25);padding:12px;z-index:130;filter:none;backdrop-filter:none;}
   .cal-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;text-transform:capitalize;}
   .cal-header button{background:none;border:none;color:var(--ink-soft);font-size:16px;padding:2px 8px;border-radius:6px;}
   .cal-header button:hover{background:var(--surface-2);}
@@ -874,7 +874,7 @@
     .content-scroll{scrollbar-gutter:stable;}
     #btnOverflow{margin-right:15px;}
     .calendar-popover{top:50%;left:50%;right:auto;width:300px;padding:12px;transform:translate(-50%,-50%);}
-    #subtaskCalendarPopover{width:270px;top:auto;bottom:calc(100% + 6px);}
+    #subtaskCalendarPopover{width:300px;top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);}
     .cal-header{font-size:12px;margin-bottom:6px;}
     .cal-weekdays{font-size:9.5px;margin-bottom:3px;}
     .cal-grid{gap:1px;}
@@ -5460,7 +5460,9 @@
   };
 
   function hasAnyCustomDropdownOpen(){
-    return !!openSingleDdKey || !!labelDropdownOpen || !!reminderDropdownOpen;
+    var sPop = document.getElementById("subtaskCalendarPopover");
+    var subPopOpen = !!(sPop && !sPop.hidden && editingSubtaskDateIdx !== null);
+    return !!openSingleDdKey || !!labelDropdownOpen || !!reminderDropdownOpen || subPopOpen;
   }
 
   function getActiveDdMenuEl(){
@@ -5582,6 +5584,9 @@
     openSingleDdKey = null;
     labelDropdownOpen = false;
     reminderDropdownOpen = false;
+    var sPop = document.getElementById("subtaskCalendarPopover");
+    if (sPop) sPop.hidden = true;
+    editingSubtaskDateIdx = null;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
     renderTaskLabelPicker();
     renderReminderUi();
@@ -5773,6 +5778,7 @@
     var pop = document.getElementById("subtaskCalendarPopover");
     if (pop) pop.hidden = true;
     editingSubtaskDateIdx = null;
+    syncDdBackdrop();
   }
   function openSubtaskCalendarPopover(idx){
     var s = modalSubtasks[idx];
@@ -5781,7 +5787,10 @@
     var base = s.dueDate ? parseLocalDate(s.dueDate) : new Date();
     calendarMonthSubtask = new Date(base.getFullYear(), base.getMonth(), 1);
     renderSubtaskCalendarPopover();
-    document.getElementById("subtaskCalendarPopover").hidden = false;
+    var pop = document.getElementById("subtaskCalendarPopover");
+    if (pop.parentNode !== document.body) document.body.appendChild(pop);
+    pop.hidden = false;
+    syncDdBackdrop();
   }
   function renderSubtaskCalendarPopover(){
     if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
@@ -6033,18 +6042,8 @@
     menu.hidden = !isOpen;
     if (!isOpen){ menu.innerHTML = ""; return; }
     var parts = (cur || "08:00").split(":");
-    var hVal = pad2(Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0)));
-    var mVal = pad2(Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0)));
-    var hourOpts = [];
-    for (var hh = 0; hh < 24; hh++){
-      var hs = pad2(hh);
-      hourOpts.push('<option value="'+hs+'"'+(hs===hVal?' selected':'')+'>'+hs+' h</option>');
-    }
-    var minOpts = [];
-    for (var mm = 0; mm < 60; mm += 5){
-      var ms = pad2(mm);
-      minOpts.push('<option value="'+ms+'"'+(ms===mVal?' selected':'')+'>'+ms+' min</option>');
-    }
+    var hNum = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0));
+    var mNum = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
     var listHtml = REMINDER_SLOTS.map(function(slot){
       var sel = slot === cur;
       return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-remval="'+esc(slot)+'">'+
@@ -6054,26 +6053,39 @@
     }).join("");
     menu.innerHTML =
       '<div class="dd-menu-head">Rappel (heure)</div>'+
-      '<div style="display:flex;gap:8px;align-items:center;padding:4px 2px;">'+
-        '<select id="taskRemHourSel" aria-label="Heure" style="flex:1;padding:7px 9px;font-size:13.5px;font-family:var(--font-mono);border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);">'+hourOpts.join("")+'</select>'+
-        '<select id="taskRemMinSel" aria-label="Minutes" style="flex:1;padding:7px 9px;font-size:13.5px;font-family:var(--font-mono);border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);">'+minOpts.join("")+'</select>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px;">'+
+        '<div style="display:inline-flex;align-items:center;gap:4px;">'+
+          '<button type="button" class="btn btn-secondary" id="btnRemHMinus" style="padding:5px 9px;font-family:var(--font-mono);">−</button>'+
+          '<span id="taskRemHDisp" style="min-width:34px;text-align:center;font-family:var(--font-mono);font-weight:700;">'+pad2(hNum)+'h</span>'+
+          '<button type="button" class="btn btn-secondary" id="btnRemHPlus" style="padding:5px 9px;font-family:var(--font-mono);">+</button>'+
+        '</div>'+
+        '<div style="display:inline-flex;align-items:center;gap:4px;">'+
+          '<button type="button" class="btn btn-secondary" id="btnRemMMinus" style="padding:5px 9px;font-family:var(--font-mono);">−</button>'+
+          '<span id="taskRemMDisp" style="min-width:34px;text-align:center;font-family:var(--font-mono);font-weight:700;">'+pad2(mNum)+'</span>'+
+          '<button type="button" class="btn btn-secondary" id="btnRemMPlus" style="padding:5px 9px;font-family:var(--font-mono);">+</button>'+
+        '</div>'+
       '</div>'+
       '<div class="dd-list">'+listHtml+'</div>'+
       '<div class="dd-foot" style="justify-content:flex-end;">'+
         '<button type="button" id="btnCloseReminderDd">OK</button>'+
       '</div>';
-    function syncCustomTime(){
-      var hS = menu.querySelector("#taskRemHourSel");
-      var mS = menu.querySelector("#taskRemMinSel");
-      if (!hS || !mS) return;
-      input.value = hS.value + ":" + mS.value;
+    function applyHM(){
+      input.value = pad2(hNum) + ":" + pad2(mNum);
+      var hd = menu.querySelector("#taskRemHDisp");
+      var md = menu.querySelector("#taskRemMDisp");
+      if (hd) hd.textContent = pad2(hNum) + "h";
+      if (md) md.textContent = pad2(mNum);
       document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
       valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(input.value)+'</span></span>';
     }
-    var hSel = menu.querySelector("#taskRemHourSel");
-    var mSel = menu.querySelector("#taskRemMinSel");
-    if (hSel) hSel.addEventListener("change", function(ev){ ev.stopPropagation(); syncCustomTime(); });
-    if (mSel) mSel.addEventListener("change", function(ev){ ev.stopPropagation(); syncCustomTime(); });
+    var hMinus = menu.querySelector("#btnRemHMinus");
+    var hPlus = menu.querySelector("#btnRemHPlus");
+    var mMinus = menu.querySelector("#btnRemMMinus");
+    var mPlus = menu.querySelector("#btnRemMPlus");
+    if (hMinus) hMinus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 23) % 24; applyHM(); });
+    if (hPlus) hPlus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 1) % 24; applyHM(); });
+    if (mMinus) mMinus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 55) % 60; applyHM(); });
+    if (mPlus) mPlus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 5) % 60; applyHM(); });
     Array.prototype.forEach.call(menu.querySelectorAll("[data-remval]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
@@ -6087,7 +6099,7 @@
     if (okRem){
       okRem.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (!input.value) syncCustomTime();
+        if (!input.value) applyHM();
         reminderDropdownOpen = false;
         updateReminderFieldState();
         syncDdBackdrop();
@@ -6284,6 +6296,9 @@
   }
 
   function closeTaskModal(){
+    var sPop = document.getElementById("subtaskCalendarPopover");
+    var subField = document.querySelector("#taskModalOverlay .subtasks-field");
+    if (sPop && subField && sPop.parentNode !== subField) subField.appendChild(sPop);
     document.getElementById("taskModalOverlay").hidden = true;
     closeAllCustomDropdowns();
     closeCalendarPopover();
@@ -7627,6 +7642,7 @@
           var opts = m ? Array.prototype.slice.call(m.querySelectorAll(".dd-item")) : [];
           if (opts.length){
             ev.preventDefault();
+            ev.stopPropagation();
             var idx = opts.indexOf(document.activeElement);
             var nextIdx = 0;
             if (ev.key === "ArrowDown") nextIdx = idx < 0 ? 0 : (idx + 1) % opts.length;
