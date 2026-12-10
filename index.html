@@ -489,8 +489,8 @@
   .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:500;}
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
-  .dd-backdrop{position:fixed;inset:0;background:rgba(12,12,14,0.45);z-index:120;}
-  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface-2);border:1.5px solid var(--select-border);border-radius:14px;box-shadow:0 18px 42px -10px rgba(0,0,0,0.65);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
+  .dd-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.08);z-index:120;}
+  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface-2);border:2px solid var(--primary);border-radius:14px;box-shadow:0 20px 44px rgba(0,0,0,0.45);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;}
   .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
   .dd-list{flex:1;min-height:0;max-height:min(64vh,408px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;}
@@ -729,7 +729,7 @@
   .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
   .color-swatch.selected{border-color:var(--ink);}
   .subtasks-field{position:relative;}
-  #subtaskCalendarPopover{top:auto;bottom:calc(100% + 6px);}
+  #subtaskCalendarPopover{top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);}
   .cal-time-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
   .cal-time-row input[type=time]{flex:1;min-width:0;width:auto;padding:5px 8px;font-size:12.5px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);font-family:var(--font-mono);}
   .cal-time-row input[type=time]:focus{border-color:var(--primary);}
@@ -5969,10 +5969,15 @@
     });
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-subedit-date]"), function(b){
       b.addEventListener("click", function(ev){
+        ev.preventDefault();
         ev.stopPropagation();
         var i = parseInt(b.getAttribute("data-subedit-date"),10);
         var pop = document.getElementById("subtaskCalendarPopover");
-        if (!pop.hidden && editingSubtaskDateIdx === i) closeSubtaskCalendarPopover();
+        var wasOpenForIdx = !pop.hidden && editingSubtaskDateIdx === i;
+        closeAllCustomDropdowns();
+        closeCalendarPopover();
+        closeDeadlineCalendarPopover();
+        if (wasOpenForIdx) closeSubtaskCalendarPopover();
         else openSubtaskCalendarPopover(i);
       });
     });
@@ -6027,9 +6032,20 @@
     btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     menu.hidden = !isOpen;
     if (!isOpen){ menu.innerHTML = ""; return; }
-    var slots = REMINDER_SLOTS.slice();
-    if (cur && slots.indexOf(cur) === -1) slots.unshift(cur);
-    var listHtml = slots.map(function(slot){
+    var parts = (cur || "08:00").split(":");
+    var hVal = pad2(Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0)));
+    var mVal = pad2(Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0)));
+    var hourOpts = [];
+    for (var hh = 0; hh < 24; hh++){
+      var hs = pad2(hh);
+      hourOpts.push('<option value="'+hs+'"'+(hs===hVal?' selected':'')+'>'+hs+' h</option>');
+    }
+    var minOpts = [];
+    for (var mm = 0; mm < 60; mm += 5){
+      var ms = pad2(mm);
+      minOpts.push('<option value="'+ms+'"'+(ms===mVal?' selected':'')+'>'+ms+' min</option>');
+    }
+    var listHtml = REMINDER_SLOTS.map(function(slot){
       var sel = slot === cur;
       return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-remval="'+esc(slot)+'">'+
         '<span class="dd-item-left"><span class="dd-item-name" style="font-family:var(--font-mono);">'+esc(slot)+'</span></span>'+
@@ -6038,12 +6054,26 @@
     }).join("");
     menu.innerHTML =
       '<div class="dd-menu-head">Rappel (heure)</div>'+
+      '<div style="display:flex;gap:8px;align-items:center;padding:4px 2px;">'+
+        '<select id="taskRemHourSel" aria-label="Heure" style="flex:1;padding:7px 9px;font-size:13.5px;font-family:var(--font-mono);border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);">'+hourOpts.join("")+'</select>'+
+        '<select id="taskRemMinSel" aria-label="Minutes" style="flex:1;padding:7px 9px;font-size:13.5px;font-family:var(--font-mono);border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);">'+minOpts.join("")+'</select>'+
+      '</div>'+
       '<div class="dd-list">'+listHtml+'</div>'+
-      '<div class="dd-foot" style="justify-content:space-between;align-items:center;">'+
-        '<label for="taskReminderCustomTime" style="margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;">Autre heure'+
-        '<input type="time" id="taskReminderCustomTime" value="'+esc(cur)+'" style="width:auto;padding:4px 7px;font-size:12.5px;font-family:var(--font-mono);border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);"></label>'+
+      '<div class="dd-foot" style="justify-content:flex-end;">'+
         '<button type="button" id="btnCloseReminderDd">OK</button>'+
       '</div>';
+    function syncCustomTime(){
+      var hS = menu.querySelector("#taskRemHourSel");
+      var mS = menu.querySelector("#taskRemMinSel");
+      if (!hS || !mS) return;
+      input.value = hS.value + ":" + mS.value;
+      document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
+      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(input.value)+'</span></span>';
+    }
+    var hSel = menu.querySelector("#taskRemHourSel");
+    var mSel = menu.querySelector("#taskRemMinSel");
+    if (hSel) hSel.addEventListener("change", function(ev){ ev.stopPropagation(); syncCustomTime(); });
+    if (mSel) mSel.addEventListener("change", function(ev){ ev.stopPropagation(); syncCustomTime(); });
     Array.prototype.forEach.call(menu.querySelectorAll("[data-remval]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
@@ -6053,23 +6083,11 @@
         syncDdBackdrop();
       });
     });
-    var custInp = menu.querySelector("#taskReminderCustomTime");
-    if (custInp){
-      custInp.addEventListener("click", function(ev){ ev.stopPropagation(); });
-      custInp.addEventListener("input", function(){
-        input.value = this.value || "";
-        document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
-        if (input.value){
-          valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(input.value)+'</span></span>';
-        } else {
-          valEl.innerHTML = '<span class="dd-placeholder">Aucune heure</span>';
-        }
-      });
-    }
     var okRem = menu.querySelector("#btnCloseReminderDd");
     if (okRem){
       okRem.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (!input.value) syncCustomTime();
         reminderDropdownOpen = false;
         updateReminderFieldState();
         syncDdBackdrop();
