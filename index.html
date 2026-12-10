@@ -1169,13 +1169,10 @@
       <label>Priorité</label>
       <div class="priority-picker" id="priorityPicker"></div>
     </div>
-    <div class="field label-dd-field" id="taskLabelField">
-      <label for="taskLabelDropdownBtn">Étiquettes</label>
-      <button type="button" class="label-dd-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
-        <span class="label-dd-selected" id="taskLabelSelectedWrap"></span>
-        <span class="label-dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </button>
-      <div class="label-dd-menu" id="taskLabelDropdownMenu" hidden></div>
+    <div class="field" id="taskLabelField">
+      <label for="taskLabelSelect">Étiquettes</label>
+      <select id="taskLabelSelect"></select>
+      <div id="taskLabelSelectedChips" class="label-picker" style="margin-top:8px;margin-bottom:0;"></div>
     </div>
     <div class="field subtasks-field">
       <label>Sous-tâches</label>
@@ -5359,33 +5356,29 @@
     sel.value = selectedSectionId || "";
   }
 
-  var labelDropdownOpen = false;
-
-  function setLabelDropdownOpen(open){
-    labelDropdownOpen = !!open;
-    renderTaskLabelPicker();
-  }
-
   function renderTaskLabelPicker(){
-    var selWrap = document.getElementById("taskLabelSelectedWrap");
-    var btn = document.getElementById("taskLabelDropdownBtn");
-    var menu = document.getElementById("taskLabelDropdownMenu");
-    if (!selWrap || !btn || !menu) return;
+    var sel = document.getElementById("taskLabelSelect");
+    var chipsWrap = document.getElementById("taskLabelSelectedChips");
+    if (!sel || !chipsWrap) return;
 
     modalLabelIds = modalLabelIds.filter(function(id){ return !!labels[id]; });
     var ids = sortedLabelIds();
+    var opts = ['<option value="">'+(ids.length ? 'Choisir une étiquette…' : 'Aucune étiquette')+'</option>'];
+    ids.forEach(function(id){
+      var isSel = modalLabelIds.indexOf(id) !== -1;
+      opts.push('<option value="'+id+'">'+esc(labels[id].name)+(isSel?' ✓':'')+'</option>');
+    });
+    sel.innerHTML = opts.join("");
+    sel.value = "";
 
-    if (!modalLabelIds.length){
-      selWrap.innerHTML = '<span class="label-dd-placeholder">Aucune étiquette</span>';
-    } else {
-      selWrap.innerHTML = modalLabelIds.map(function(id){
-        var l = labels[id];
-        return '<span class="label-dd-tag">'+lblIco(l.color,12)+'<span>'+esc(l.name)+'</span>'+
-          '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
-      }).join("");
-    }
+    chipsWrap.hidden = !modalLabelIds.length;
+    chipsWrap.innerHTML = modalLabelIds.map(function(id){
+      var l = labels[id];
+      return '<span class="label-dd-tag">'+lblIco(l.color,12)+'<span>'+esc(l.name)+'</span>'+
+        '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
+    }).join("");
 
-    Array.prototype.forEach.call(selWrap.querySelectorAll("[data-lblrem]"), function(xb){
+    Array.prototype.forEach.call(chipsWrap.querySelectorAll("[data-lblrem]"), function(xb){
       xb.addEventListener("click", function(ev){
         ev.preventDefault();
         ev.stopPropagation();
@@ -5395,61 +5388,6 @@
         renderTaskLabelPicker();
       });
     });
-
-    btn.setAttribute("aria-expanded", labelDropdownOpen ? "true" : "false");
-    menu.hidden = !labelDropdownOpen;
-    if (!labelDropdownOpen){
-      menu.innerHTML = "";
-      return;
-    }
-
-    var listHtml = "";
-    if (!ids.length){
-      listHtml = '<div class="label-dd-empty">Aucune étiquette disponible</div>';
-    } else {
-      listHtml = ids.map(function(id){
-        var l = labels[id];
-        var sel = modalLabelIds.indexOf(id) !== -1;
-        return '<button type="button" class="label-dd-item'+(sel?' selected':'')+'" data-lblpick="'+id+'">'+
-          '<span class="label-dd-item-left">'+lblIco(l.color,14)+'<span class="label-dd-item-name">'+esc(l.name)+'</span></span>'+
-          '<span class="label-dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
-        '</button>';
-      }).join("");
-    }
-
-    menu.innerHTML =
-      '<div class="label-dd-list">'+listHtml+'</div>'+
-      '<div class="label-dd-foot">'+
-        '<button type="button" class="clear-btn" id="btnClearTaskLabels">Tout effacer</button>'+
-        '<button type="button" id="btnCloseTaskLabelDd">OK</button>'+
-      '</div>';
-
-    Array.prototype.forEach.call(menu.querySelectorAll("[data-lblpick]"), function(b){
-      b.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        var id = b.getAttribute("data-lblpick");
-        var idx = modalLabelIds.indexOf(id);
-        if (idx === -1) modalLabelIds.push(id); else modalLabelIds.splice(idx, 1);
-        renderTaskLabelPicker();
-      });
-    });
-
-    var clrBtn = menu.querySelector("#btnClearTaskLabels");
-    if (clrBtn){
-      clrBtn.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        modalLabelIds = [];
-        renderTaskLabelPicker();
-      });
-    }
-
-    var okBtn = menu.querySelector("#btnCloseTaskLabelDd");
-    if (okBtn){
-      okBtn.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        setLabelDropdownOpen(false);
-      });
-    }
   }
 
   function recurrenceFromUi(){
@@ -5874,7 +5812,6 @@
     modalLabelIds = (t.labelIds || []).slice();
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
-    labelDropdownOpen = false;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5913,7 +5850,6 @@
     modalLabelIds = [];
     modalRecurrence = null;
     selectedPriority = 4;
-    labelDropdownOpen = false;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -5935,7 +5871,6 @@
 
   function closeTaskModal(){
     document.getElementById("taskModalOverlay").hidden = true;
-    labelDropdownOpen = false;
     closeCalendarPopover();
     closeDeadlineCalendarPopover();
     closeSubtaskCalendarPopover();
@@ -6701,8 +6636,6 @@
       var dPop = document.getElementById("deadlineCalendarPopover");
       var deadlineBtn = document.getElementById("taskDeadlineBtn");
       if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
-      var lField = document.getElementById("taskLabelField");
-      if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
       var sPop = document.getElementById("subtaskCalendarPopover");
       if (sPop && !sPop.hidden && !sPop.contains(ev.target) && !ev.target.closest("[data-subedit-date]")){ closeSubtaskCalendarPopover(); }
       var bulkBar = document.getElementById("bulkBar");
@@ -6986,10 +6919,14 @@
       updateRecurrenceUi();
     });
 
-    // labels multi-select dropdown
-    document.getElementById("taskLabelDropdownBtn").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      setLabelDropdownOpen(!labelDropdownOpen);
+    // labels dropdown (même style que Projet / Section)
+    document.getElementById("taskLabelSelect").addEventListener("change", function(){
+      var lid = this.value;
+      if (!lid) return;
+      var idx = modalLabelIds.indexOf(lid);
+      if (idx === -1) modalLabelIds.push(lid);
+      else modalLabelIds.splice(idx, 1);
+      renderTaskLabelPicker();
     });
 
     // due date field
