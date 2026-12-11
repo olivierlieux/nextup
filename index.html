@@ -753,11 +753,12 @@
   .subtasks-field{position:relative;}
   #subtaskCalendarPopover{width:min(320px,100%);}
   .cal-time-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
-  .cal-time-row input[type=time]{flex:1;min-width:0;width:auto;padding:5px 8px;font-size:12.5px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);font-family:var(--font-mono);}
-  .cal-time-row input[type=time]:focus{border-color:var(--primary);}
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cal-time-row input[type=time]{color-scheme:dark;} }
-  :root[data-theme="dark"] .cal-time-row input[type=time]{color-scheme:dark;}
-  .cal-time-clear{background:none;border:1px solid var(--border);color:var(--ink-soft);border-radius:6px;padding:4px 7px;font-size:11px;line-height:1;flex:none;}
+  .cal-time-lbl{font-size:12px;color:var(--ink-soft);font-weight:600;flex:none;}
+  .cal-time-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;min-height:34px;font-size:13.5px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);text-align:left;outline:none;}
+  @media (hover:hover) and (pointer:fine){ .cal-time-btn:hover{border-color:var(--select-border);} }
+  .cal-time-btn:focus,.cal-time-btn:focus-visible{outline:none;}
+  .cal-time-btn-val{display:inline-flex;align-items:center;gap:7px;min-width:0;font-weight:400;font-synthesis:none;}
+  .cal-time-clear{background:none;border:1.5px solid var(--border);color:var(--ink-soft);border-radius:8px;height:34px;padding:0 9px;font-size:12px;line-height:1;flex:none;outline:none;}
   .cal-time-clear:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
   .subtask-edit-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
   .subtask-edit-row{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;}
@@ -5508,6 +5509,8 @@
   var singleDdDraftVal = "";
   var labelDraftIds = [];
   var reminderDraftVal = "";
+  var reminderPickerMode = "task"; // "task" | "subtask"
+  var reminderSubtaskIdx = null;
 
   function getDdPortal(){
     var p = document.getElementById("ddPortal");
@@ -5697,6 +5700,8 @@
     openSingleDdKey = null;
     labelDropdownOpen = false;
     reminderDropdownOpen = false;
+    reminderPickerMode = "task";
+    reminderSubtaskIdx = null;
     editingSubtaskDateIdx = null;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){
       var cfg = SINGLE_DD_CONFIG[k];
@@ -5959,8 +5964,11 @@
       '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-grid">'+cells+'</div>'+
       '<div class="cal-time-row">'+
-        '<label for="calSubTime" style="margin:0;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-soft);">Heure</label>'+
-        '<input type="time" id="calSubTime" value="'+esc(curTime)+'">'+
+        '<span class="cal-time-lbl">Heure</span>'+
+        '<button type="button" class="cal-time-btn" id="calSubTimeBtn">'+
+          '<span class="cal-time-btn-val">'+(curTime ? '<span class="dd-dot" style="background:var(--primary)"></span><span style="font-family:var(--font-mono);">'+esc(curTime)+'</span>' : '<span class="dd-placeholder" style="font-size:13px;">Aucune heure</span>')+'</span>'+
+          '<span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>'+
+        '</button>'+
         '<button type="button" class="cal-time-clear" id="calSubTimeClear" title="Effacer l\'heure"'+(curTime?'':' hidden')+'>✕</button>'+
       '</div>'+
       '<div class="cal-footer"><button type="button" id="calSubToday">Aujourd\'hui</button><button type="button" id="calSubTomorrow">Demain</button><button type="button" id="calSubClear">Effacer</button><button type="button" id="calSubOk">OK</button></div>';
@@ -5993,29 +6001,20 @@
       closeSubtaskCalendarPopover();
       renderSubtasksEditor();
     });
-    var timeInp = pop.querySelector("#calSubTime");
+    var timeBtn = pop.querySelector("#calSubTimeBtn");
     var timeClr = pop.querySelector("#calSubTimeClear");
-    timeInp.addEventListener("click", function(ev){ ev.stopPropagation(); });
-    timeInp.addEventListener("input", function(){
+    timeBtn.addEventListener("click", function(ev){
+      ev.stopPropagation();
       if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
-      var val = this.value || null;
-      modalSubtasks[editingSubtaskDateIdx].reminderTime = val;
-      if (val && !modalSubtasks[editingSubtaskDateIdx].dueDate){
-        modalSubtasks[editingSubtaskDateIdx].dueDate = todayISO();
-        renderSubtaskCalendarPopover();
-      } else {
-        timeClr.hidden = !val;
-      }
-      renderSubtasksEditor();
+      openSubtaskTimePicker(editingSubtaskDateIdx);
     });
     timeClr.addEventListener("click", function(ev){
       ev.stopPropagation();
       if (editingSubtaskDateIdx !== null && modalSubtasks[editingSubtaskDateIdx]){
         modalSubtasks[editingSubtaskDateIdx].reminderTime = null;
       }
-      timeInp.value = "";
-      timeClr.hidden = true;
       renderSubtasksEditor();
+      renderSubtaskCalendarPopover();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-subday]"), function(b){
       b.addEventListener("click", function(ev){
@@ -6166,12 +6165,22 @@
   var reminderDropdownOpen = false;
   var REMINDER_SLOTS = ["07:30","08:00","08:30","09:00","10:00","12:00","14:00","16:00","17:30","18:00","19:00","20:00"];
 
+  function openSubtaskTimePicker(idx){
+    if (idx === null || !modalSubtasks[idx]) return;
+    closeAllCustomDropdowns();
+    reminderPickerMode = "subtask";
+    reminderSubtaskIdx = idx;
+    reminderDraftVal = modalSubtasks[idx].reminderTime || "";
+    reminderDropdownOpen = true;
+    renderReminderMenu();
+    focusActiveDdItem(true);
+  }
+
   function renderReminderUi(){
     var input = document.getElementById("taskReminderInput");
     var btn = document.getElementById("taskReminderBtn");
     var valEl = document.getElementById("taskReminderVal");
-    var menu = document.getElementById("taskReminderMenu");
-    if (!input || !btn || !valEl || !menu) return;
+    if (!input || !btn || !valEl) return;
     var enabled = !input.disabled;
     var cur = enabled ? (input.value || "") : "";
     btn.disabled = !enabled;
@@ -6180,13 +6189,28 @@
     } else {
       valEl.innerHTML = '<span class="dd-placeholder">Aucune heure</span>';
     }
-    var isOpen = enabled && reminderDropdownOpen;
-    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    var isTaskOpen = enabled && reminderDropdownOpen && reminderPickerMode === "task";
+    btn.setAttribute("aria-expanded", isTaskOpen ? "true" : "false");
+    if (reminderPickerMode === "task" || !reminderDropdownOpen){
+      renderReminderMenu();
+    }
+  }
+
+  function renderReminderMenu(){
+    var input = document.getElementById("taskReminderInput");
+    var btn = document.getElementById("taskReminderBtn");
+    var menu = document.getElementById("taskReminderMenu");
+    if (!input || !btn || !menu) return;
+    var isSub = reminderPickerMode === "subtask";
+    var subObj = isSub && reminderSubtaskIdx !== null ? modalSubtasks[reminderSubtaskIdx] : null;
+    var isOpen = isSub ? (reminderDropdownOpen && !!subObj) : (!input.disabled && reminderDropdownOpen);
+    btn.setAttribute("aria-expanded", (!isSub && isOpen) ? "true" : "false");
     if (!isOpen){
       menu.innerHTML = "";
       unmountFromPortal(menu);
       return;
     }
+    var cur = isSub ? (subObj.reminderTime || "") : (input.value || "");
     var parts = (reminderDraftVal || cur || "08:00").split(":");
     var hNum = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0));
     var mNum = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
@@ -6199,7 +6223,7 @@
       '</button>';
     }).join("");
     menu.innerHTML =
-      '<div class="dd-menu-head">Rappel (heure)</div>'+
+      '<div class="dd-menu-head">'+(isSub ? 'Heure de la sous-tâche' : 'Rappel (heure)')+'</div>'+
       '<div class="rem-stepper-row">'+
         '<div class="rem-stepper-group">'+
           '<button type="button" class="rem-step-btn" id="btnRemHMinus" aria-label="Heure précédente">−</button>'+
@@ -6258,6 +6282,18 @@
     if (clrRem){
       clrRem.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (isSub){
+          var idx = reminderSubtaskIdx;
+          if (idx !== null && modalSubtasks[idx]) modalSubtasks[idx].reminderTime = null;
+          reminderDraftVal = "";
+          reminderDropdownOpen = false;
+          reminderPickerMode = "task";
+          reminderSubtaskIdx = null;
+          unmountFromPortal(menu);
+          renderSubtasksEditor();
+          if (idx !== null && modalSubtasks[idx]) openSubtaskCalendarPopover(idx);
+          return;
+        }
         input.value = "";
         reminderDraftVal = "";
         reminderDropdownOpen = false;
@@ -6270,6 +6306,12 @@
     if (cancelRem){
       cancelRem.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (isSub){
+          var idx = reminderSubtaskIdx;
+          closeAllCustomDropdowns();
+          if (idx !== null && modalSubtasks[idx]) openSubtaskCalendarPopover(idx);
+          return;
+        }
         closeAllCustomDropdowns();
       });
     }
@@ -6278,7 +6320,22 @@
     if (okRem){
       okRem.addEventListener("click", function(ev){
         ev.stopPropagation();
-        input.value = reminderDraftVal || (pad2(hNum) + ":" + pad2(mNum));
+        var chosen = reminderDraftVal || (pad2(hNum) + ":" + pad2(mNum));
+        if (isSub){
+          var idx = reminderSubtaskIdx;
+          if (idx !== null && modalSubtasks[idx]){
+            modalSubtasks[idx].reminderTime = chosen;
+            if (!modalSubtasks[idx].dueDate) modalSubtasks[idx].dueDate = todayISO();
+          }
+          reminderDropdownOpen = false;
+          reminderPickerMode = "task";
+          reminderSubtaskIdx = null;
+          unmountFromPortal(menu);
+          renderSubtasksEditor();
+          if (idx !== null && modalSubtasks[idx]) openSubtaskCalendarPopover(idx);
+          return;
+        }
+        input.value = chosen;
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
         updateReminderFieldState();
@@ -6292,7 +6349,10 @@
     var enabled = !!modalDueDate;
     input.disabled = !enabled;
     wrap.style.opacity = enabled ? "1" : ".5";
-    if (!enabled){ input.value = ""; reminderDropdownOpen = false; }
+    if (!enabled){
+      input.value = "";
+      if (reminderPickerMode === "task") reminderDropdownOpen = false;
+    }
     document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
     renderReminderUi();
   }
@@ -7544,10 +7604,12 @@
     document.getElementById("taskReminderBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
       if (this.disabled) return;
-      var wasOpen = reminderDropdownOpen;
+      var wasOpen = reminderDropdownOpen && reminderPickerMode === "task";
       closeAllCustomDropdowns();
       if (wasOpen) return;
       var inp = document.getElementById("taskReminderInput");
+      reminderPickerMode = "task";
+      reminderSubtaskIdx = null;
       reminderDraftVal = (inp && inp.value) ? inp.value : "";
       reminderDropdownOpen = true;
       renderReminderUi();
@@ -7798,6 +7860,12 @@
         if (ev.key === "Escape"){
           ev.preventDefault();
           ev.stopPropagation();
+          if (reminderDropdownOpen && reminderPickerMode === "subtask" && reminderSubtaskIdx !== null){
+            var backIdx = reminderSubtaskIdx;
+            closeAllCustomDropdowns();
+            if (modalSubtasks[backIdx]) openSubtaskCalendarPopover(backIdx);
+            return;
+          }
           closeAllCustomDropdowns();
           return;
         }
