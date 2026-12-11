@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="apple-touch-icon" href="./icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script>
   // =========================================================================
   // CONFIGURATION NEXTUP PWA (à renseigner une seule fois)
@@ -517,9 +517,14 @@
   .dd-foot button.clear-btn:hover{color:var(--danger);background:var(--danger-soft);}
   .rem-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 4px;}
   .rem-stepper-group{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px 6px;}
-  .rem-step-btn{width:32px;height:32px;border:none;border-radius:7px;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:700;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;}
+  .rem-step-btn{width:32px;height:32px;border:none;border-radius:7px;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:400;font-family:var(--font-body);display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;}
   .rem-step-btn:hover{background:var(--select-bg);}
-  .rem-step-val{min-width:40px;text-align:center;font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--ink);}
+  .rem-step-val{min-width:40px;text-align:center;font-family:var(--font-mono);font-size:14px;font-weight:400;font-synthesis:none;color:var(--ink);}
+  #taskReminderMenu .dd-menu-head{font-weight:600;}
+  #taskReminderMenu .dd-item{font-weight:400;font-synthesis:none;}
+  #taskReminderMenu .dd-item.selected{font-weight:500;}
+  #taskReminderMenu .dd-foot button{font-weight:500;}
+  #taskReminderMenu .dd-foot button.dd-ok-btn{font-weight:600;}
   .label-dd-tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:600;max-width:100%;}
   .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12.5px;line-height:1;padding:0 2px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
   .label-dd-tag-x:hover{color:var(--danger);background:var(--danger-soft);}
@@ -858,6 +863,24 @@
     .cal-page-main{border-right:none;margin-right:0;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
     .content-scroll:has(.cal-page-layout){padding-top:0;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
     .cal-page-divider{display:none;}
+  }
+  @media (max-width:639px){
+    #taskModalOverlay{padding:0;background:var(--bg);}
+    #taskModalOverlay .modal{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));}
+    #taskModalOverlay .field input[type=text],
+    #taskModalOverlay .field input[type=time],
+    #taskModalOverlay .field textarea,
+    #taskModalOverlay .field select,
+    #taskModalOverlay #recurrenceCustomWrap input[type=number],
+    #taskModalOverlay #recurrenceCustomWrap select,
+    #taskModalOverlay .dd-btn,
+    #taskModalOverlay .date-field-btn,
+    #taskModalOverlay .reminder-time-btn,
+    #taskModalOverlay .date-clear-btn,
+    #taskModalOverlay .subtask-add-btn,
+    #taskModalOverlay .prio-btn:not(.selected),
+    #taskModalOverlay .weekday-picker button:not(.selected),
+    #taskModalOverlay .sub-date-btn:not(.has-date){background:var(--surface);}
   }
   @media (min-width:768px){
     .main{background:var(--main-bg);}
