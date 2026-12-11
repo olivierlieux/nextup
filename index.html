@@ -3359,6 +3359,49 @@
     return false;
   }
 
+  function handleStartupShortcut(){
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var action = (params.get("action") || "").trim().toLowerCase();
+      var view = (params.get("view") || "").trim();
+      var allowedViews = {
+        "inbox": true,
+        "today": true,
+        "upcoming": true,
+        "search": true,
+        "calendar": true,
+        "dashboard": true,
+        "projects-list": true,
+        "labels-list": true
+      };
+      var hasAction = (action === "new-task" || action === "new" || action === "add");
+      var hasView = !!(view && allowedViews[view]);
+      if (!hasAction && !hasView) return false;
+      if (window.history && window.history.replaceState){
+        window.history.replaceState({ nextup: true, depth: navCurrentDepth }, "", window.location.pathname + window.location.hash);
+      }
+      if (hasView){
+        if (view !== currentView){
+          setView(view);
+        }
+        if (view === "search"){
+          setTimeout(function(){
+            var sInp = document.getElementById("searchInput");
+            if (sInp){
+              try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+            }
+          }, 50);
+        }
+      }
+      if (hasAction){
+        openTaskModalCreate();
+      }
+      return true;
+    } catch(e){
+      return false;
+    }
+  }
+
   async function initDb(){
     loadLocalCache();
     loadDirtyFlag();
@@ -3368,6 +3411,7 @@
     dbReadyResolve();
     var hadShare = await handleIncomingShare();
     render();
+    if (!hadShare) handleStartupShortcut();
     updateSyncBanner();
     if (isBridgeConfigured()){
       var initSync = (driveDirty || hadShare) ? saveToDriveNow(false) : pullFromDrive(false);

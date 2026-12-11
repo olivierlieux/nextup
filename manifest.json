@@ -2,19 +2,18 @@
   "name": "NextUp",
   "short_name": "NextUp",
   "description": "Gestionnaire de tâches personnel synchronisé avec Google Drive",
-  "start_url": "./index.html",
+  "lang": "fr",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#1C1C1E",
   "theme_color": "#1C1C1E",
-  "lang": "fr",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
@@ -24,12 +23,66 @@
     }
   ],
   "share_target": {
-    "action": "./index.html",
+    "action": "./",
     "method": "GET",
     "params": {
       "title": "share_title",
       "text": "share_text",
       "url": "share_url"
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Nouvelle tâche",
+      "short_name": "Nouvelle tâche",
+      "description": "Créer rapidement une nouvelle tâche",
+      "url": "./?action=new-task",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Boîte de réception",
+      "short_name": "Réception",
+      "description": "Ouvrir la boîte de réception",
+      "url": "./?view=inbox",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Prochainement",
+      "short_name": "Prochainement",
+      "description": "Voir les tâches à venir",
+      "url": "./?view=upcoming",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Rechercher",
+      "short_name": "Rechercher",
+      "description": "Rechercher dans les tâches",
+      "url": "./?view=search",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
