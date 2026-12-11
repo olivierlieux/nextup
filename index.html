@@ -3285,9 +3285,13 @@
     refreshGoogleModalUi();
     document.getElementById("googleModalOverlay").hidden = false;
     resetModalScroll("googleModalOverlay");
+    syncNavHistory();
   }
   function closeGoogleModal(){
-    document.getElementById("googleModalOverlay").hidden = true;
+    var ov = document.getElementById("googleModalOverlay");
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    syncNavHistory();
   }
 
   function parseIncomingShare(){
@@ -3298,7 +3302,7 @@
       var sUrl = (params.get("share_url") || params.get("url") || "").trim();
       if (!sTitle && !sText && !sUrl) return null;
       if (window.history && window.history.replaceState){
-        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+        window.history.replaceState({ nextup: true, depth: navCurrentDepth }, "", window.location.pathname + window.location.hash);
       }
       if (!sUrl && /^https?:\/\/\S+$/i.test(sText)){
         sUrl = sText;
@@ -3506,6 +3510,7 @@
     });
     recordTombstone("projects", id, ts);
     delete projects[id];
+    pruneViewHistory("project:" + id);
     render();
     scheduleDriveSave();
   }
@@ -3572,6 +3577,7 @@
   async function deleteFilterForever(id){
     recordTombstone("filters", id);
     delete filters[id];
+    pruneViewHistory("filter:" + id);
     render();
     scheduleDriveSave();
   }
@@ -3602,6 +3608,7 @@
     });
     recordTombstone("labels", id, ts);
     delete labels[id];
+    pruneViewHistory("label:" + id);
     render();
     scheduleDriveSave();
   }
@@ -4074,13 +4081,192 @@
     {view:"labels-list", label:"Filtres et Étiquettes", icon:ICONS.tag}
   ];
 
-  function closeBulkPopovers(){
-    ["bulkDatePop","bulkProjectPop","bulkPrioPop"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) el.hidden = true;
+  // ---------------- Gestion du bouton / geste Retour (Android & navigateur) ----------------
+  var viewHistory = [];
+  var navCurrentDepth = 0;
+  var navTrimTimer = null;
+  var navProgrammaticTarget = null;
+  var navProgrammaticFallbackTimer = null;
+  var navHandlingPop = false;
+  var navHistoryEnabled = !!(window.history && window.history.pushState && window.history.replaceState);
+
+  function isValidHistoryView(v){
+    if (!v || v === currentView) return false;
+    if (v.indexOf("project:") === 0) return !!projects[v.slice(8)];
+    if (v.indexOf("label:") === 0) return !!labels[v.slice(6)];
+    if (v.indexOf("filter:") === 0) return !!filters[v.slice(7)];
+    return true;
+  }
+  function hasOpenPopupMenu(){
+    var ids = ["overflowMenu", "sortMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el && !el.hidden) return true;
+    }
+    return false;
+  }
+  function hasOpenBaseModal(){
+    var ids = [
+      "taskModalOverlay", "projectModalOverlay", "labelModalOverlay",
+      "createChoiceOverlay", "filterModalOverlay", "sectionModalOverlay",
+      "quickModalOverlay", "googleModalOverlay"
+    ];
+    for (var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if (el && !el.hidden) return true;
+    }
+    return false;
+  }
+  function isConfirmModalOpen(){
+    var el = document.getElementById("confirmModalOverlay");
+    return !!(el && !el.hidden);
+  }
+  function isSubtaskTimePickerOpen(){
+    return !!(reminderDropdownOpen && reminderPickerMode === "subtask" && reminderSubtaskIdx !== null);
+  }
+  function computeDesiredNavDepth(){
+    var d = viewHistory.length;
+    if (selectionMode) d += 1;
+    if (hasOpenBaseModal()) d += 1;
+    if (isConfirmModalOpen()) d += 1;
+    if (hasAnyCustomDropdownOpen()) d += 1;
+    if (isSubtaskTimePickerOpen()) d += 1;
+    if (hasOpenPopupMenu()) d += 1;
+    return d;
+  }
+  function pruneViewHistory(removedView){
+    viewHistory = viewHistory.filter(function(v){ return v !== removedView; });
+    var cleaned = [];
+    for (var i = 0; i < viewHistory.length; i++){
+      if (!cleaned.length || cleaned[cleaned.length - 1] !== viewHistory[i]){
+        cleaned.push(viewHistory[i]);
+      }
+    }
+    viewHistory = cleaned;
+    syncNavHistory();
+  }
+  function runNavHistoryTrim(){
+    navTrimTimer = null;
+    if (!navHistoryEnabled || navHandlingPop || navProgrammaticTarget !== null) return;
+    var target = computeDesiredNavDepth();
+    if (target >= navCurrentDepth) return;
+    var delta = navCurrentDepth - target;
+    navProgrammaticTarget = target;
+    clearTimeout(navProgrammaticFallbackTimer);
+    navProgrammaticFallbackTimer = setTimeout(function(){
+      navProgrammaticTarget = null;
+      syncNavHistory();
+    }, 400);
+    try { window.history.go(-delta); } catch(e){ navProgrammaticTarget = null; }
+  }
+  function syncNavHistory(){
+    if (!navHistoryEnabled || navHandlingPop) return;
+    if (navProgrammaticTarget !== null) return;
+    clearTimeout(navTrimTimer);
+    navTrimTimer = null;
+    var desired = computeDesiredNavDepth();
+    if (desired > navCurrentDepth){
+      while (navCurrentDepth < desired){
+        navCurrentDepth += 1;
+        try { window.history.pushState({ nextup: true, depth: navCurrentDepth }, ""); } catch(e){ break; }
+      }
+    } else if (desired < navCurrentDepth){
+      navTrimTimer = setTimeout(runNavHistoryTrim, 35);
+    }
+  }
+  function handleBackAction(){
+    if (isSubtaskTimePickerOpen()){
+      var backIdx = reminderSubtaskIdx;
+      closeAllCustomDropdowns();
+      if (modalSubtasks[backIdx]) openSubtaskCalendarPopover(backIdx);
+      return true;
+    }
+    if (hasAnyCustomDropdownOpen()){
+      closeAllCustomDropdowns();
+      return true;
+    }
+    if (isConfirmModalOpen()){
+      closeConfirmModal();
+      return true;
+    }
+    if (hasOpenPopupMenu()){
+      var om = document.getElementById("overflowMenu");
+      if (om) om.hidden = true;
+      var sm = document.getElementById("sortMenu");
+      if (sm) sm.hidden = true;
+      closeBulkPopovers();
+      return true;
+    }
+    if (isQuickOpen()){ closeQuickAdd(); return true; }
+    if (!document.getElementById("taskModalOverlay").hidden){ closeTaskModal(); return true; }
+    if (!document.getElementById("projectModalOverlay").hidden){ closeProjectModal(); return true; }
+    if (!document.getElementById("labelModalOverlay").hidden){ closeLabelModal(); return true; }
+    if (!document.getElementById("filterModalOverlay").hidden){ closeFilterModal(); return true; }
+    if (!document.getElementById("createChoiceOverlay").hidden){ closeCreateChoice(); return true; }
+    if (!document.getElementById("sectionModalOverlay").hidden){ closeSectionModal(); return true; }
+    if (!document.getElementById("googleModalOverlay").hidden){ closeGoogleModal(); return true; }
+    if (selectionMode){
+      exitSelectionMode();
+      return true;
+    }
+    while (viewHistory.length){
+      var prev = viewHistory.pop();
+      if (isValidHistoryView(prev)){
+        setView(prev, { fromPop: true });
+        return true;
+      }
+    }
+    if (currentView !== "today"){
+      setView("today", { fromPop: true });
+      return true;
+    }
+    return false;
+  }
+  function initNavHistory(){
+    if (!navHistoryEnabled) return;
+    navCurrentDepth = 0;
+    try { window.history.replaceState({ nextup: true, depth: 0 }, ""); } catch(e){}
+    window.addEventListener("popstate", function(ev){
+      clearTimeout(navTrimTimer);
+      navTrimTimer = null;
+      var stDepth = (ev.state && ev.state.nextup && typeof ev.state.depth === "number") ? ev.state.depth : 0;
+      if (navProgrammaticTarget !== null && stDepth === navProgrammaticTarget){
+        navProgrammaticTarget = null;
+        clearTimeout(navProgrammaticFallbackTimer);
+        navCurrentDepth = stDepth;
+        if (computeDesiredNavDepth() !== navCurrentDepth){
+          syncNavHistory();
+        }
+        return;
+      }
+      navProgrammaticTarget = null;
+      clearTimeout(navProgrammaticFallbackTimer);
+      if (stDepth > navCurrentDepth){
+        navCurrentDepth = stDepth;
+        syncNavHistory();
+        return;
+      }
+      navCurrentDepth = stDepth;
+      navHandlingPop = true;
+      try {
+        handleBackAction();
+      } finally {
+        navHandlingPop = false;
+      }
+      syncNavHistory();
     });
   }
+
+  function closeBulkPopovers(){
+    var hadOpen = false;
+    ["bulkDatePop","bulkProjectPop","bulkPrioPop"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && !el.hidden){ el.hidden = true; hadOpen = true; }
+    });
+    if (hadOpen) syncNavHistory();
+  }
   function exitSelectionMode(skipRender){
+    var wasOn = selectionMode;
     selectionMode = false;
     selectedTaskIds = {};
     closeBulkPopovers();
@@ -4088,6 +4274,7 @@
     var bar = document.getElementById("bulkBar");
     if (bar) bar.hidden = true;
     if (!skipRender) render();
+    if (wasOn) syncNavHistory();
   }
   function updateBulkBar(){
     var bar = document.getElementById("bulkBar");
@@ -4113,7 +4300,15 @@
     bar.hidden = false;
     document.body.classList.add("has-bulk-bar");
   }
-  function setView(v){
+  function setView(v, opts){
+    opts = opts || {};
+    var prevView = currentView;
+    if (!opts.fromPop && v !== prevView){
+      if (!viewHistory.length || viewHistory[viewHistory.length - 1] !== prevView){
+        viewHistory.push(prevView);
+        if (viewHistory.length > 30) viewHistory.shift();
+      }
+    }
     if (selectionMode) exitSelectionMode(true);
     if (v === "dashboard" && currentView !== "dashboard") dashWeekOffset = 0;
     currentView = v;
@@ -4121,6 +4316,7 @@
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
     render();
+    if (!opts.fromPop) syncNavHistory();
   }
 
   function renderNav(){
@@ -5548,18 +5744,21 @@
     el.hidden = false;
     p.hidden = false;
     ddPortalActiveEl = el;
+    syncNavHistory();
   }
 
   function unmountFromPortal(el){
     if (!el) return;
+    var wasActive = (ddPortalActiveEl === el);
     el.hidden = true;
     var home = el.id ? ddPortalHome[el.id] : null;
     if (home && el.parentNode !== home){
       home.appendChild(el);
     }
-    if (ddPortalActiveEl === el) ddPortalActiveEl = null;
+    if (wasActive) ddPortalActiveEl = null;
     var p = document.getElementById("ddPortal");
     if (p && !ddPortalActiveEl) p.hidden = true;
+    if (wasActive) syncNavHistory();
   }
 
   function hasAnyCustomDropdownOpen(){
@@ -6516,6 +6715,7 @@
       window.requestAnimationFrame(function(){ resetTaskModalToTop(); });
     }
     setTimeout(resetTaskModalToTop, 0);
+    syncNavHistory();
   }
 
   function openTaskModalCreate(){
@@ -6558,13 +6758,17 @@
         try { tEl.focus({ preventScroll: true }); } catch(e){ tEl.focus(); }
       }
     }, 0);
+    syncNavHistory();
   }
 
   function closeTaskModal(){
+    var ov = document.getElementById("taskModalOverlay");
+    var wasOpen = !!(ov && !ov.hidden);
     closeAllCustomDropdowns();
     resetTaskModalToTop();
-    document.getElementById("taskModalOverlay").hidden = true;
+    if (ov) ov.hidden = true;
     editingTaskId = null;
+    if (wasOpen) syncNavHistory();
   }
 
   function openProjectModal(id){
@@ -6576,8 +6780,15 @@
     renderColorPicker();
     document.getElementById("btnDeleteProject").hidden = !id;
     document.getElementById("projectModalOverlay").hidden = false;
+    syncNavHistory();
   }
-  function closeProjectModal(){ document.getElementById("projectModalOverlay").hidden = true; editingProjectId = null; }
+  function closeProjectModal(){
+    var ov = document.getElementById("projectModalOverlay");
+    if (!ov || ov.hidden){ editingProjectId = null; return; }
+    ov.hidden = true;
+    editingProjectId = null;
+    syncNavHistory();
+  }
 
   function renderColorPicker(){
     var wrap = document.getElementById("colorPicker");
@@ -6598,16 +6809,29 @@
     renderLabelColorPicker();
     document.getElementById("btnDeleteLabel").hidden = !id;
     document.getElementById("labelModalOverlay").hidden = false;
+    syncNavHistory();
   }
-  function closeLabelModal(){ document.getElementById("labelModalOverlay").hidden = true; editingLabelId = null; }
+  function closeLabelModal(){
+    var ov = document.getElementById("labelModalOverlay");
+    if (!ov || ov.hidden){ editingLabelId = null; return; }
+    ov.hidden = true;
+    editingLabelId = null;
+    syncNavHistory();
+  }
 
   // ----- Choix « étiquette ou filtre » -----
   function openCreateChoice(){
     document.getElementById("choiceIcoLabel").innerHTML = ICONS.tag;
     document.getElementById("choiceIcoFilter").innerHTML = ICONS.filter;
     document.getElementById("createChoiceOverlay").hidden = false;
+    syncNavHistory();
   }
-  function closeCreateChoice(){ document.getElementById("createChoiceOverlay").hidden = true; }
+  function closeCreateChoice(){
+    var ov = document.getElementById("createChoiceOverlay");
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    syncNavHistory();
+  }
 
   // ----- Éditeur de filtre -----
   function toggleIn(arr, v){ var i = arr.indexOf(v); if (i === -1) arr.push(v); else arr.splice(i, 1); }
@@ -6663,8 +6887,16 @@
     document.getElementById("btnDeleteFilter").hidden = !id;
     document.getElementById("filterModalOverlay").hidden = false;
     resetModalScroll("filterModalOverlay");
+    syncNavHistory();
   }
-  function closeFilterModal(){ closeAllCustomDropdowns(); document.getElementById("filterModalOverlay").hidden = true; editingFilterId = null; }
+  function closeFilterModal(){
+    var ov = document.getElementById("filterModalOverlay");
+    var wasOpen = !!(ov && !ov.hidden);
+    closeAllCustomDropdowns();
+    if (ov) ov.hidden = true;
+    editingFilterId = null;
+    if (wasOpen) syncNavHistory();
+  }
 
   function renderLabelColorPicker(){
     var wrap = document.getElementById("labelColorPicker");
@@ -6685,9 +6917,23 @@
     document.getElementById("sectionNameInput").value = sec ? sec.name : "";
     document.getElementById("btnDeleteSection").hidden = !sectionId;
     document.getElementById("sectionModalOverlay").hidden = false;
+    syncNavHistory();
   }
-  function closeSectionModal(){ document.getElementById("sectionModalOverlay").hidden = true; editingSectionId = null; editingSectionProjectId = null; }
-  function closeConfirmModal(){ document.getElementById("confirmModalOverlay").hidden = true; pendingConfirm = null; }
+  function closeSectionModal(){
+    var ov = document.getElementById("sectionModalOverlay");
+    if (!ov || ov.hidden){ editingSectionId = null; editingSectionProjectId = null; return; }
+    ov.hidden = true;
+    editingSectionId = null;
+    editingSectionProjectId = null;
+    syncNavHistory();
+  }
+  function closeConfirmModal(){
+    var ov = document.getElementById("confirmModalOverlay");
+    if (!ov || ov.hidden){ pendingConfirm = null; return; }
+    ov.hidden = true;
+    pendingConfirm = null;
+    syncNavHistory();
+  }
   // Fenêtre de confirmation réutilisable (corbeille, suppression de section…)
   var pendingConfirm = null;
   function openConfirmModal(opts){
@@ -6696,6 +6942,7 @@
     document.getElementById("confirmModalText").textContent = opts.message;
     document.getElementById("btnEmptyTrashConfirm").textContent = opts.confirmLabel || "Supprimer";
     document.getElementById("confirmModalOverlay").hidden = false;
+    syncNavHistory();
   }
   function askDeleteSection(projectId, sectionId, afterConfirm){
     var p = projects[projectId];
@@ -6935,6 +7182,7 @@
     document.getElementById("quickModalOverlay").hidden = false;
     autoGrowTitleTextarea(input);
     input.focus();
+    syncNavHistory();
   }
   function closeQuickAdd(){
     var overlay = document.getElementById("quickModalOverlay");
@@ -6947,6 +7195,7 @@
       try { quickPrevFocus.focus(); } catch(e){}
     }
     quickPrevFocus = null;
+    syncNavHistory();
   }
   async function submitQuickAdd(keepOpen){
     if (quickBusy) return;
@@ -7103,7 +7352,7 @@
     document.getElementById("btnSelectMode").addEventListener("click", function(ev){
       ev.stopPropagation();
       if (selectionMode) exitSelectionMode();
-      else { selectionMode = true; selectedTaskIds = {}; render(); }
+      else { selectionMode = true; selectedTaskIds = {}; render(); syncNavHistory(); }
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-bulk-close]"), function(b){ b.addEventListener("click", function(){ exitSelectionMode(); }); });
     document.getElementById("btnBulkAll").addEventListener("click", function(){
@@ -7179,6 +7428,7 @@
         if (this.value) applyBulkDue(this.value);
       });
       pop.hidden = false;
+      syncNavHistory();
     });
     document.getElementById("btnBulkProject").addEventListener("click", function(ev){
       ev.stopPropagation();
@@ -7210,6 +7460,7 @@
         });
       });
       pop.hidden = false;
+      syncNavHistory();
     });
     document.getElementById("btnBulkPrio").addEventListener("click", function(ev){
       ev.stopPropagation();
@@ -7239,6 +7490,7 @@
         });
       });
       pop.hidden = false;
+      syncNavHistory();
     });
 
     document.getElementById("searchInput").addEventListener("input", function(ev){
@@ -7254,6 +7506,7 @@
       ev.stopPropagation();
       var m = document.getElementById("overflowMenu");
       m.hidden = !m.hidden;
+      syncNavHistory();
     });
     document.getElementById("btnDeadlineFilter").addEventListener("click", function(ev){
       ev.stopPropagation();
@@ -7286,12 +7539,14 @@
       ev.stopPropagation();
       var m = document.getElementById("sortMenu");
       m.hidden = !m.hidden;
+      syncNavHistory();
     });
     document.getElementById("sortMenu").addEventListener("click", function(ev){
       var btn = ev.target.closest("[data-sort]");
       if (!btn) return;
       ev.stopPropagation();
       document.getElementById("sortMenu").hidden = true;
+      syncNavHistory();
       if (currentView.indexOf("project:") === 0){
         updateProject(currentView.slice(8), {sortMode: btn.getAttribute("data-sort") || null});
       } else if (currentView === "today"){
@@ -7308,10 +7563,12 @@
     });
     window.addEventListener("resize", function(){ alignOverflowBtn(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
     document.addEventListener("click", function(ev){
+      var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
-      if (!menu.hidden && !menu.contains(ev.target) && ev.target.id !== "btnOverflow"){ menu.hidden = true; }
+      if (!menu.hidden && !menu.contains(ev.target) && ev.target.id !== "btnOverflow"){ menu.hidden = true; closedMenu = true; }
       var sMenu = document.getElementById("sortMenu");
-      if (!sMenu.hidden && !sMenu.contains(ev.target) && ev.target.id !== "btnSortMenu"){ sMenu.hidden = true; }
+      if (!sMenu.hidden && !sMenu.contains(ev.target) && ev.target.id !== "btnSortMenu"){ sMenu.hidden = true; closedMenu = true; }
+      if (closedMenu) syncNavHistory();
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
     });
@@ -7379,6 +7636,7 @@
     });
     document.getElementById("btnDriveSync").addEventListener("click", function(){
       document.getElementById("overflowMenu").hidden = true;
+      syncNavHistory();
       pullFromDrive(true);
     });
     document.getElementById("tabSyncBridge").addEventListener("click", function(){ setGoogleModalTab("bridge"); });
@@ -7469,6 +7727,7 @@
     });
     document.getElementById("btnCalSync").addEventListener("click", async function(){
       document.getElementById("overflowMenu").hidden = true;
+      syncNavHistory();
       if (calSyncRunning){ showToast("Synchronisation déjà en cours…"); return; }
       calSyncRunning = true; calErrorShown = false;
       showToast("Synchronisation avec Google Agenda…");
@@ -7479,6 +7738,7 @@
 
     document.getElementById("btnExportData").addEventListener("click", async function(){
       document.getElementById("overflowMenu").hidden = true;
+      syncNavHistory();
       var backup = {
         app: "NextUp",
         version: 3,
@@ -7503,6 +7763,7 @@
 
     document.getElementById("btnImportData").addEventListener("click", function(){
       document.getElementById("overflowMenu").hidden = true;
+      syncNavHistory();
       document.getElementById("importFileInput").click();
     });
 
@@ -7925,6 +8186,7 @@
     });
   }
 
+  initNavHistory();
   wireStatic();
   render();
   initDb();
