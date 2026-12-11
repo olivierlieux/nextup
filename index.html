@@ -690,7 +690,7 @@
 
   /* ---------- Modal ---------- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.48);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
-  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow);}
+  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none;box-shadow:var(--shadow);}
   @media (min-width:640px){
     .modal-overlay{align-items:center;padding:20px;}
     .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
@@ -3284,6 +3284,7 @@
     if (secBtn){ secBtn.textContent = "Afficher"; }
     refreshGoogleModalUi();
     document.getElementById("googleModalOverlay").hidden = false;
+    resetModalScroll("googleModalOverlay");
   }
   function closeGoogleModal(){
     document.getElementById("googleModalOverlay").hidden = true;
@@ -6452,9 +6453,28 @@
     el.style.height = (el.scrollHeight + textareaBorderExtra(el)) + "px";
   }
 
+  function resetModalScroll(overlayId){
+    var ov = document.getElementById(overlayId);
+    if (!ov) return;
+    ov.scrollTop = 0;
+    var m = ov.querySelector(".modal");
+    if (m) m.scrollTop = 0;
+  }
+
+  function resetTaskModalToTop(){
+    resetModalScroll("taskModalOverlay");
+    var tEl = document.getElementById("taskTitleInput");
+    var nEl = document.getElementById("taskNotesInput");
+    if (tEl) tEl.scrollTop = 0;
+    if (nEl) nEl.scrollTop = 0;
+  }
+
   function openTaskModal(id){
     var t = tasks[id];
     if (!t) return;
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur){
+      try { document.activeElement.blur(); } catch(e){}
+    }
     editingTaskId = id;
     modalMode = "edit";
     document.getElementById("taskModalTitle").textContent = "Modifier la tâche";
@@ -6491,6 +6511,11 @@
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
+    resetTaskModalToTop();
+    if (window.requestAnimationFrame){
+      window.requestAnimationFrame(function(){ resetTaskModalToTop(); });
+    }
+    setTimeout(resetTaskModalToTop, 0);
   }
 
   function openTaskModalCreate(){
@@ -6525,11 +6550,19 @@
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
-    setTimeout(function(){ document.getElementById("taskTitleInput").focus(); }, 0);
+    resetTaskModalToTop();
+    setTimeout(function(){
+      resetTaskModalToTop();
+      var tEl = document.getElementById("taskTitleInput");
+      if (tEl){
+        try { tEl.focus({ preventScroll: true }); } catch(e){ tEl.focus(); }
+      }
+    }, 0);
   }
 
   function closeTaskModal(){
     closeAllCustomDropdowns();
+    resetTaskModalToTop();
     document.getElementById("taskModalOverlay").hidden = true;
     editingTaskId = null;
   }
@@ -6629,6 +6662,7 @@
     renderFilterPickers();
     document.getElementById("btnDeleteFilter").hidden = !id;
     document.getElementById("filterModalOverlay").hidden = false;
+    resetModalScroll("filterModalOverlay");
   }
   function closeFilterModal(){ closeAllCustomDropdowns(); document.getElementById("filterModalOverlay").hidden = true; editingFilterId = null; }
 
