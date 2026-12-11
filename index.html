@@ -484,31 +484,42 @@
   .dd-field{position:relative;}
   .dd-field.disabled{opacity:.5;pointer-events:none;}
   .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:14.5px;font-weight:500;}
-  .dd-btn:hover,.dd-btn[aria-expanded="true"]{border-color:var(--primary);}
+  @media (hover:hover) and (pointer:fine){ .dd-btn:hover{border-color:var(--select-border);} }
+  .dd-btn[aria-expanded="true"]{border-color:var(--select-border);}
+  .dd-btn:focus,.dd-btn:focus-visible{outline:none;}
   .dd-value{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1;min-width:0;}
   .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:500;}
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
-  .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--primary);}
-  .dd-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.08);z-index:120;}
-  .dd-menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));max-height:min(76vh,480px);background:var(--surface);border:1px solid var(--select-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.25);padding:12px;z-index:125;display:flex;flex-direction:column;gap:8px;filter:none;backdrop-filter:none;}
-  .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 4px;border-bottom:1px solid var(--border);}
-  .dd-list{flex:1;min-height:0;max-height:min(64vh,408px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
-  .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;}
-  .dd-item:hover,.dd-item:focus-visible{background:var(--surface-2);outline:none;}
+  .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
+  .dd-portal{position:fixed;inset:0;background:rgba(12,14,16,0.28);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .dd-menu{position:relative;width:min(380px,100%);max-height:min(76dvh,480px);background:var(--surface);border:1px solid var(--select-border);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;display:flex;flex-direction:column;gap:10px;}
+  .dd-menu-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 6px;border-bottom:1px solid var(--border);}
+  .dd-list{flex:1 1 auto;min-height:0;max-height:min(52dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;padding-right:2px;}
+  .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:10px;padding:10px 11px;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;touch-action:manipulation;outline:none;}
+  @media (hover:hover) and (pointer:fine){ .dd-item:hover{background:var(--surface-2);} }
+  .dd-item:focus,.dd-item:focus-visible{background:var(--surface-2);outline:none;}
   .dd-item.selected{background:var(--primary-soft);color:var(--primary);}
-  .dd-item.selected:focus-visible{background:var(--primary-soft);outline:none;}
-  .dd-foot button:focus-visible,.label-dd-tag-x:focus-visible,.dd-btn:focus-visible{outline:none;}
+  .dd-item.selected:focus,.dd-item.selected:focus-visible{background:var(--primary-soft);outline:none;}
+  .dd-foot button:focus,.dd-foot button:focus-visible,.label-dd-tag-x:focus,.label-dd-tag-x:focus-visible{outline:none;}
   .dd-item-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
   .dd-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dd-dot{width:9px;height:9px;border-radius:50%;flex:none;}
   .dd-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;color:transparent;flex:none;}
   .dd-item.selected .dd-check{background:var(--primary);border-color:var(--primary);color:#fff;}
   .dd-empty{padding:14px 8px;text-align:center;font-size:13px;color:var(--ink-faint);}
-  .dd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12.5px;}
-  .dd-foot button{background:none;border:none;color:var(--primary);font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:7px;}
-  .dd-foot button:hover{background:var(--surface-2);}
+  .dd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;}
+  .dd-foot-right{display:flex;align-items:center;gap:6px;margin-left:auto;}
+  .dd-foot button{background:none;border:none;color:var(--ink-soft);font-size:13px;font-weight:700;padding:7px 12px;border-radius:9px;}
+  .dd-foot button:hover{background:var(--surface-2);color:var(--ink);}
+  .dd-foot button.dd-ok-btn{background:var(--primary);color:#fff;padding:7px 16px;}
+  .dd-foot button.dd-ok-btn:hover{opacity:.92;background:var(--primary);color:#fff;}
   .dd-foot button.clear-btn{color:var(--ink-soft);}
   .dd-foot button.clear-btn:hover{color:var(--danger);background:var(--danger-soft);}
+  .rem-stepper-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 4px;}
+  .rem-stepper-group{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px 6px;}
+  .rem-step-btn{width:32px;height:32px;border:none;border-radius:7px;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:700;font-family:var(--font-mono);display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;}
+  .rem-step-btn:hover{background:var(--select-bg);}
+  .rem-step-val{min-width:40px;text-align:center;font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--ink);}
   .label-dd-tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:600;max-width:100%;}
   .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12.5px;line-height:1;padding:0 2px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
   .label-dd-tag-x:hover{color:var(--danger);background:var(--danger-soft);}
@@ -673,11 +684,11 @@
   .mobile-tabbar .tab-fab svg{width:24px;height:24px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
-  .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.48);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
-  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:0;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));height:100dvh;max-height:100dvh;overflow-y:auto;box-shadow:var(--shadow);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.48);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
+  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow);}
   @media (min-width:640px){
-    .modal-overlay{align-items:center;}
-    .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));}
+    .modal-overlay{align-items:center;padding:20px;}
+    .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
   }
   .modal h2{font-family:var(--font-body);font-size:19px;font-weight:700;margin:0 0 16px;}
   .field{margin-bottom:14px;}
@@ -691,22 +702,28 @@
     background-repeat:no-repeat;background-position:right 14px center;background-size:12px 12px;
     background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%239CA3AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
   }
-  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary);}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--select-border);}
   .field textarea{resize:vertical;min-height:60px;}
   .field textarea.title-textarea{resize:none;overflow:hidden;min-height:42px;line-height:1.4;}
   .field-hint{font-size:11.5px;color:var(--ink-faint);padding:6px 2px 0;}
   .due-date-field{position:relative;}
   .date-field-wrap{display:flex;gap:6px;}
-  .date-field-btn{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;font-size:14.5px;background:var(--bg);color:var(--ink);text-align:left;}
-  .date-field-btn:hover{border-color:var(--primary);}
+  .date-field-btn{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;font-size:14.5px;background:var(--bg);color:var(--ink);text-align:left;outline:none;}
+  @media (hover:hover) and (pointer:fine){ .date-field-btn:hover{border-color:var(--select-border);} }
   .date-field-btn svg{flex:none;color:var(--ink-faint);}
-  .date-clear-btn{flex:none;background:none;border:1.5px solid var(--border);border-radius:9px;padding:0 12px;color:var(--ink-soft);font-size:13px;}
+  .date-clear-btn{flex:none;background:none;border:1.5px solid var(--border);border-radius:9px;padding:0 12px;color:var(--ink-soft);font-size:13px;outline:none;}
   .date-clear-btn:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
-  .reminder-time-btn{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:14.5px;font-weight:500;}
-  .reminder-time-btn:hover,.reminder-time-btn[aria-expanded="true"]{border-color:var(--primary);}
+  .reminder-time-btn{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;min-height:42px;background:var(--bg);color:var(--ink);text-align:left;font-size:14.5px;font-weight:500;outline:none;}
+  @media (hover:hover) and (pointer:fine){ .reminder-time-btn:hover{border-color:var(--select-border);} }
+  .reminder-time-btn[aria-expanded="true"]{border-color:var(--select-border);}
+  .reminder-time-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
   .reminder-time-btn:disabled{opacity:.5;cursor:not-allowed;}
   .reminder-time-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
-  .calendar-popover{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--select-border);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,0.25);padding:12px;z-index:130;filter:none;backdrop-filter:none;}
+  .calendar-popover{position:relative;width:min(320px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border:1px solid var(--select-border);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;}
+  .subtask-add-row{display:flex;gap:6px;align-items:center;}
+  .subtask-add-row input{flex:1;min-width:0;}
+  .subtask-add-btn{flex:none;width:40px;height:40px;border:1.5px solid var(--border);border-radius:9px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;}
+  .subtask-add-btn:hover{background:var(--surface-2);border-color:var(--select-border);}
   .cal-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;text-transform:capitalize;}
   .cal-header button{background:none;border:none;color:var(--ink-soft);font-size:16px;padding:2px 8px;border-radius:6px;}
   .cal-header button:hover{background:var(--surface-2);}
@@ -729,7 +746,7 @@
   .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
   .color-swatch.selected{border-color:var(--ink);}
   .subtasks-field{position:relative;}
-  #subtaskCalendarPopover{top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);}
+  #subtaskCalendarPopover{width:min(320px,100%);}
   .cal-time-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
   .cal-time-row input[type=time]{flex:1;min-width:0;width:auto;padding:5px 8px;font-size:12.5px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--ink);font-family:var(--font-mono);}
   .cal-time-row input[type=time]:focus{border-color:var(--primary);}
@@ -873,8 +890,8 @@
     .mobile-tabbar{display:none;}
     .content-scroll{scrollbar-gutter:stable;}
     #btnOverflow{margin-right:15px;}
-    .calendar-popover{top:50%;left:50%;right:auto;width:300px;padding:12px;transform:translate(-50%,-50%);}
-    #subtaskCalendarPopover{width:300px;top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);}
+    .calendar-popover{width:300px;padding:12px;}
+    #subtaskCalendarPopover{width:300px;}
     .cal-header{font-size:12px;margin-bottom:6px;}
     .cal-weekdays{font-size:9.5px;margin-bottom:3px;}
     .cal-grid{gap:1px;}
@@ -907,7 +924,7 @@
   .quick-date-input:focus{border-color:var(--primary);outline:none;}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .quick-date-input{color-scheme:dark;} }
   :root[data-theme="dark"] .quick-date-input{color-scheme:dark;}
-  .quick-modal button:focus-visible,.quick-modal input:focus-visible,.quick-modal select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  .quick-modal button:focus-visible,.quick-modal input:focus-visible,.quick-modal select:focus-visible{outline:1.5px solid var(--select-border);outline-offset:1px;}
   .quick-modal .quick-title-input:focus-visible{outline:none;}
   .quick-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;}
   .quick-hint{flex:1;min-width:0;font-size:11.5px;color:var(--ink-faint);line-height:1.9;}
@@ -1193,7 +1210,10 @@
     <div class="field subtasks-field">
       <label>Sous-tâches</label>
       <div id="subtasksList" class="subtask-edit-list"></div>
-      <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140">
+      <div class="subtask-add-row">
+        <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140">
+        <button type="button" class="subtask-add-btn" id="btnAddSubtaskInline" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
+      </div>
       <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
     </div>
     <div class="modal-actions">
@@ -5459,10 +5479,65 @@
     quickProject: "Projet"
   };
 
+  var ddPortalHome = {};
+  var ddPortalActiveEl = null;
+  var ddPortalDownOnBg = false;
+  var singleDdDraftVal = "";
+  var labelDraftIds = [];
+  var reminderDraftVal = "";
+
+  function getDdPortal(){
+    var p = document.getElementById("ddPortal");
+    if (!p){
+      p = document.createElement("div");
+      p.id = "ddPortal";
+      p.className = "dd-portal";
+      p.hidden = true;
+      p.addEventListener("pointerdown", function(ev){
+        ddPortalDownOnBg = (ev.target === p);
+      });
+      p.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (ev.target === p && ddPortalDownOnBg){
+          closeAllCustomDropdowns();
+        }
+        ddPortalDownOnBg = false;
+      });
+      document.body.appendChild(p);
+    }
+    return p;
+  }
+
+  function mountInPortal(el){
+    if (!el) return;
+    var p = getDdPortal();
+    if (ddPortalActiveEl && ddPortalActiveEl !== el){
+      unmountFromPortal(ddPortalActiveEl);
+    }
+    if (el.id && !ddPortalHome[el.id] && el.parentNode && el.parentNode !== p){
+      ddPortalHome[el.id] = el.parentNode;
+    }
+    if (el.parentNode !== p) p.appendChild(el);
+    el.hidden = false;
+    p.hidden = false;
+    ddPortalActiveEl = el;
+  }
+
+  function unmountFromPortal(el){
+    if (!el) return;
+    el.hidden = true;
+    var home = el.id ? ddPortalHome[el.id] : null;
+    if (home && el.parentNode !== home){
+      home.appendChild(el);
+    }
+    if (ddPortalActiveEl === el) ddPortalActiveEl = null;
+    var p = document.getElementById("ddPortal");
+    if (p && !ddPortalActiveEl) p.hidden = true;
+  }
+
   function hasAnyCustomDropdownOpen(){
-    var sPop = document.getElementById("subtaskCalendarPopover");
-    var subPopOpen = !!(sPop && !sPop.hidden && editingSubtaskDateIdx !== null);
-    return !!openSingleDdKey || !!labelDropdownOpen || !!reminderDropdownOpen || subPopOpen;
+    var p = document.getElementById("ddPortal");
+    return !!(p && !p.hidden && ddPortalActiveEl);
   }
 
   function getActiveDdMenuEl(){
@@ -5486,33 +5561,18 @@
       }
     }
     if (!target) target = items[0];
+    var isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     setTimeout(function(){
       try {
-        target.focus({ preventScroll: true });
         target.scrollIntoView({ block: "nearest" });
+        if (!isTouch) target.focus({ preventScroll: true });
       } catch(e){}
     }, 0);
   }
 
   function syncDdBackdrop(){
-    var anyOpen = hasAnyCustomDropdownOpen();
-    var bd = document.getElementById("ddBackdrop");
-    if (anyOpen){
-      if (!bd){
-        bd = document.createElement("div");
-        bd.id = "ddBackdrop";
-        bd.className = "dd-backdrop";
-        bd.addEventListener("click", function(ev){
-          ev.preventDefault();
-          ev.stopPropagation();
-          closeAllCustomDropdowns();
-        });
-        document.body.appendChild(bd);
-      }
-      bd.hidden = false;
-    } else if (bd){
-      bd.hidden = true;
-    }
+    var p = document.getElementById("ddPortal");
+    if (p && !ddPortalActiveEl) p.hidden = true;
   }
 
   function renderSingleDd(key){
@@ -5537,14 +5597,14 @@
     }
 
     btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    menu.hidden = !isOpen;
     if (!isOpen){
       menu.innerHTML = "";
+      unmountFromPortal(menu);
       return;
     }
 
     var listHtml = items.map(function(it){
-      var sel = it.value === curVal;
+      var sel = it.value === singleDdDraftVal;
       return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-ddval="'+esc(it.value)+'">'+
         '<span class="dd-item-left">' +
           (it.dot ? '<span class="dd-dot" style="background:'+it.dot+'"></span>' : '') +
@@ -5555,41 +5615,84 @@
     }).join("");
 
     var headHtml = DD_TITLES[key] ? '<div class="dd-menu-head">'+esc(DD_TITLES[key])+'</div>' : "";
-    menu.innerHTML = headHtml + '<div class="dd-list">'+listHtml+'</div>';
+    menu.innerHTML = headHtml +
+      '<div class="dd-list">'+listHtml+'</div>'+
+      '<div class="dd-foot">'+
+        '<div class="dd-foot-right">'+
+          '<button type="button" id="btnCancelSingleDd">Annuler</button>'+
+          '<button type="button" class="dd-ok-btn" id="btnOkSingleDd">OK</button>'+
+        '</div>'+
+      '</div>';
+
+    mountInPortal(menu);
 
     Array.prototype.forEach.call(menu.querySelectorAll("[data-ddval]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        var picked = b.getAttribute("data-ddval");
+        singleDdDraftVal = b.getAttribute("data-ddval");
+        Array.prototype.forEach.call(menu.querySelectorAll("[data-ddval]"), function(itemBtn){
+          itemBtn.classList.toggle("selected", itemBtn.getAttribute("data-ddval") === singleDdDraftVal);
+        });
+      });
+    });
+
+    var cancelBtn = menu.querySelector("#btnCancelSingleDd");
+    if (cancelBtn){
+      cancelBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        closeAllCustomDropdowns();
+      });
+    }
+
+    var okBtn = menu.querySelector("#btnOkSingleDd");
+    if (okBtn){
+      okBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var picked = singleDdDraftVal;
         openSingleDdKey = null;
+        unmountFromPortal(menu);
         cfg.onSelect(picked);
         renderSingleDd(key);
         if (key === "taskProject") renderSingleDd("taskSection");
-        syncDdBackdrop();
       });
-    });
+    }
   }
 
   function toggleSingleDd(key){
     var wasOpen = (openSingleDdKey === key);
-    openSingleDdKey = wasOpen ? null : key;
-    labelDropdownOpen = false;
-    renderTaskLabelPicker();
-    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
-    syncDdBackdrop();
-    if (!wasOpen && openSingleDdKey) focusActiveDdItem(true);
+    closeAllCustomDropdowns();
+    if (wasOpen) return;
+    var cfg = SINGLE_DD_CONFIG[key];
+    if (!cfg) return;
+    openSingleDdKey = key;
+    singleDdDraftVal = cfg.getVal();
+    renderSingleDd(key);
+    focusActiveDdItem(true);
   }
 
   function closeAllCustomDropdowns(){
     openSingleDdKey = null;
     labelDropdownOpen = false;
     reminderDropdownOpen = false;
-    var sPop = document.getElementById("subtaskCalendarPopover");
-    if (sPop) sPop.hidden = true;
     editingSubtaskDateIdx = null;
-    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
-    renderTaskLabelPicker();
-    renderReminderUi();
+    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){
+      var cfg = SINGLE_DD_CONFIG[k];
+      var m = cfg && document.getElementById(cfg.menuId);
+      var b = cfg && document.getElementById(cfg.btnId);
+      if (b) b.setAttribute("aria-expanded", "false");
+      if (m){ m.innerHTML = ""; unmountFromPortal(m); }
+    });
+    var lMenu = document.getElementById("taskLabelDropdownMenu");
+    var lBtn = document.getElementById("taskLabelDropdownBtn");
+    if (lBtn) lBtn.setAttribute("aria-expanded", "false");
+    if (lMenu){ lMenu.innerHTML = ""; unmountFromPortal(lMenu); }
+    var rMenu = document.getElementById("taskReminderMenu");
+    var rBtn = document.getElementById("taskReminderBtn");
+    if (rBtn) rBtn.setAttribute("aria-expanded", "false");
+    if (rMenu){ rMenu.innerHTML = ""; unmountFromPortal(rMenu); }
+    unmountFromPortal(document.getElementById("calendarPopover"));
+    unmountFromPortal(document.getElementById("deadlineCalendarPopover"));
+    unmountFromPortal(document.getElementById("subtaskCalendarPopover"));
     syncDdBackdrop();
   }
 
@@ -5618,12 +5721,15 @@
 
   function setLabelDropdownOpen(open){
     var next = !!open;
-    labelDropdownOpen = next;
-    if (labelDropdownOpen) openSingleDdKey = null;
-    Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
+    closeAllCustomDropdowns();
+    if (!next){
+      renderTaskLabelPicker();
+      return;
+    }
+    labelDraftIds = modalLabelIds.filter(function(id){ return !!labels[id]; });
+    labelDropdownOpen = true;
     renderTaskLabelPicker();
-    syncDdBackdrop();
-    if (next) focusActiveDdItem(true);
+    focusActiveDdItem(true);
   }
 
   function renderTaskLabelPicker(){
@@ -5657,9 +5763,9 @@
     });
 
     btn.setAttribute("aria-expanded", labelDropdownOpen ? "true" : "false");
-    menu.hidden = !labelDropdownOpen;
     if (!labelDropdownOpen){
       menu.innerHTML = "";
+      unmountFromPortal(menu);
       return;
     }
 
@@ -5669,7 +5775,7 @@
     } else {
       listHtml = ids.map(function(id){
         var l = labels[id];
-        var sel = modalLabelIds.indexOf(id) !== -1;
+        var sel = labelDraftIds.indexOf(id) !== -1;
         return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-lblpick="'+id+'">'+
           '<span class="dd-item-left">'+lblIco(l.color,15)+'<span class="dd-item-name">'+esc(l.name)+'</span></span>'+
           '<span class="dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
@@ -5682,16 +5788,21 @@
       '<div class="dd-list">'+listHtml+'</div>'+
       '<div class="dd-foot">'+
         '<button type="button" class="clear-btn" id="btnClearTaskLabels">Tout effacer</button>'+
-        '<button type="button" id="btnCloseTaskLabelDd">OK</button>'+
+        '<div class="dd-foot-right">'+
+          '<button type="button" id="btnCancelTaskLabelDd">Annuler</button>'+
+          '<button type="button" class="dd-ok-btn" id="btnCloseTaskLabelDd">OK</button>'+
+        '</div>'+
       '</div>';
+
+    mountInPortal(menu);
 
     Array.prototype.forEach.call(menu.querySelectorAll("[data-lblpick]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
         var id = b.getAttribute("data-lblpick");
-        var idx = modalLabelIds.indexOf(id);
-        if (idx === -1) modalLabelIds.push(id); else modalLabelIds.splice(idx, 1);
-        renderTaskLabelPicker();
+        var idx = labelDraftIds.indexOf(id);
+        if (idx === -1) labelDraftIds.push(id); else labelDraftIds.splice(idx, 1);
+        b.classList.toggle("selected", labelDraftIds.indexOf(id) !== -1);
       });
     });
 
@@ -5699,8 +5810,18 @@
     if (clrBtn){
       clrBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
-        modalLabelIds = [];
-        renderTaskLabelPicker();
+        labelDraftIds = [];
+        Array.prototype.forEach.call(menu.querySelectorAll("[data-lblpick]"), function(b){
+          b.classList.remove("selected");
+        });
+      });
+    }
+
+    var cancelBtn = menu.querySelector("#btnCancelTaskLabelDd");
+    if (cancelBtn){
+      cancelBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        closeAllCustomDropdowns();
       });
     }
 
@@ -5708,7 +5829,10 @@
     if (okBtn){
       okBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
-        setLabelDropdownOpen(false);
+        modalLabelIds = labelDraftIds.slice();
+        labelDropdownOpen = false;
+        unmountFromPortal(menu);
+        renderTaskLabelPicker();
       });
     }
   }
@@ -5775,22 +5899,18 @@
 
   var SUB_CAL_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   function closeSubtaskCalendarPopover(){
-    var pop = document.getElementById("subtaskCalendarPopover");
-    if (pop) pop.hidden = true;
+    unmountFromPortal(document.getElementById("subtaskCalendarPopover"));
     editingSubtaskDateIdx = null;
-    syncDdBackdrop();
   }
   function openSubtaskCalendarPopover(idx){
     var s = modalSubtasks[idx];
     if (!s) return;
+    closeAllCustomDropdowns();
     editingSubtaskDateIdx = idx;
     var base = s.dueDate ? parseLocalDate(s.dueDate) : new Date();
     calendarMonthSubtask = new Date(base.getFullYear(), base.getMonth(), 1);
     renderSubtaskCalendarPopover();
-    var pop = document.getElementById("subtaskCalendarPopover");
-    if (pop.parentNode !== document.body) document.body.appendChild(pop);
-    pop.hidden = false;
-    syncDdBackdrop();
+    mountInPortal(document.getElementById("subtaskCalendarPopover"));
   }
   function renderSubtaskCalendarPopover(){
     if (editingSubtaskDateIdx === null || !modalSubtasks[editingSubtaskDateIdx]) return;
@@ -6039,19 +6159,17 @@
     }
     var isOpen = enabled && reminderDropdownOpen;
     btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    menu.hidden = !isOpen;
     if (!isOpen){
       menu.innerHTML = "";
-      var remField = document.getElementById("reminderFieldWrap");
-      if (remField && menu.parentNode !== remField) remField.appendChild(menu);
+      unmountFromPortal(menu);
       return;
     }
-    if (menu.parentNode !== document.body) document.body.appendChild(menu);
-    var parts = (cur || "08:00").split(":");
+    var parts = (reminderDraftVal || cur || "08:00").split(":");
     var hNum = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 0));
     var mNum = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
+    if (!reminderDraftVal) reminderDraftVal = pad2(hNum) + ":" + pad2(mNum);
     var listHtml = REMINDER_SLOTS.map(function(slot){
-      var sel = slot === cur;
+      var sel = slot === reminderDraftVal;
       return '<button type="button" class="dd-item'+(sel?' selected':'')+'" data-remval="'+esc(slot)+'">'+
         '<span class="dd-item-left"><span class="dd-item-name" style="font-family:var(--font-mono);">'+esc(slot)+'</span></span>'+
         '<span class="dd-check" aria-hidden="true">'+ICONS.check+'</span>'+
@@ -6059,56 +6177,88 @@
     }).join("");
     menu.innerHTML =
       '<div class="dd-menu-head">Rappel (heure)</div>'+
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px;">'+
-        '<div style="display:inline-flex;align-items:center;gap:4px;">'+
-          '<button type="button" class="btn btn-secondary" id="btnRemHMinus" style="padding:5px 10px;font-family:var(--font-mono);">−</button>'+
-          '<span id="taskRemHDisp" style="min-width:34px;text-align:center;font-family:var(--font-mono);font-weight:700;">'+pad2(hNum)+'h</span>'+
-          '<button type="button" class="btn btn-secondary" id="btnRemHPlus" style="padding:5px 10px;font-family:var(--font-mono);">+</button>'+
+      '<div class="rem-stepper-row">'+
+        '<div class="rem-stepper-group">'+
+          '<button type="button" class="rem-step-btn" id="btnRemHMinus" aria-label="Heure précédente">−</button>'+
+          '<span class="rem-step-val" id="taskRemHDisp">'+pad2(hNum)+' h</span>'+
+          '<button type="button" class="rem-step-btn" id="btnRemHPlus" aria-label="Heure suivante">+</button>'+
         '</div>'+
-        '<div style="display:inline-flex;align-items:center;gap:4px;">'+
-          '<button type="button" class="btn btn-secondary" id="btnRemMMinus" style="padding:5px 10px;font-family:var(--font-mono);">−</button>'+
-          '<span id="taskRemMDisp" style="min-width:34px;text-align:center;font-family:var(--font-mono);font-weight:700;">'+pad2(mNum)+'</span>'+
-          '<button type="button" class="btn btn-secondary" id="btnRemMPlus" style="padding:5px 10px;font-family:var(--font-mono);">+</button>'+
+        '<div class="rem-stepper-group">'+
+          '<button type="button" class="rem-step-btn" id="btnRemMMinus" aria-label="5 minutes en moins">−</button>'+
+          '<span class="rem-step-val" id="taskRemMDisp">'+pad2(mNum)+' m</span>'+
+          '<button type="button" class="rem-step-btn" id="btnRemMPlus" aria-label="5 minutes en plus">+</button>'+
         '</div>'+
       '</div>'+
-      '<div class="dd-list" style="max-height:190px;overflow-y:auto;">'+listHtml+'</div>'+
-      '<div class="dd-foot" style="justify-content:flex-end;">'+
-        '<button type="button" id="btnCloseReminderDd">OK</button>'+
+      '<div class="dd-list" style="max-height:200px;">'+listHtml+'</div>'+
+      '<div class="dd-foot">'+
+        '<button type="button" class="clear-btn" id="btnClearReminderDd">Effacer</button>'+
+        '<div class="dd-foot-right">'+
+          '<button type="button" id="btnCancelReminderDd">Annuler</button>'+
+          '<button type="button" class="dd-ok-btn" id="btnCloseReminderDd">OK</button>'+
+        '</div>'+
       '</div>';
-    function applyHM(){
-      input.value = pad2(hNum) + ":" + pad2(mNum);
+
+    mountInPortal(menu);
+
+    function syncDraftDisp(){
+      reminderDraftVal = pad2(hNum) + ":" + pad2(mNum);
       var hd = menu.querySelector("#taskRemHDisp");
       var md = menu.querySelector("#taskRemMDisp");
-      if (hd) hd.textContent = pad2(hNum) + "h";
-      if (md) md.textContent = pad2(mNum);
-      document.getElementById("taskReminderClearBtn").hidden = !enabled || !input.value;
-      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(input.value)+'</span></span>';
+      if (hd) hd.textContent = pad2(hNum) + " h";
+      if (md) md.textContent = pad2(mNum) + " m";
+      Array.prototype.forEach.call(menu.querySelectorAll("[data-remval]"), function(itemBtn){
+        itemBtn.classList.toggle("selected", itemBtn.getAttribute("data-remval") === reminderDraftVal);
+      });
     }
+
     var hMinus = menu.querySelector("#btnRemHMinus");
     var hPlus = menu.querySelector("#btnRemHPlus");
     var mMinus = menu.querySelector("#btnRemMMinus");
     var mPlus = menu.querySelector("#btnRemMPlus");
-    if (hMinus) hMinus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 23) % 24; applyHM(); });
-    if (hPlus) hPlus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 1) % 24; applyHM(); });
-    if (mMinus) mMinus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 55) % 60; applyHM(); });
-    if (mPlus) mPlus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 5) % 60; applyHM(); });
+    if (hMinus) hMinus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 23) % 24; syncDraftDisp(); });
+    if (hPlus) hPlus.addEventListener("click", function(ev){ ev.stopPropagation(); hNum = (hNum + 1) % 24; syncDraftDisp(); });
+    if (mMinus) mMinus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 55) % 60; syncDraftDisp(); });
+    if (mPlus) mPlus.addEventListener("click", function(ev){ ev.stopPropagation(); mNum = (mNum + 5) % 60; syncDraftDisp(); });
+
     Array.prototype.forEach.call(menu.querySelectorAll("[data-remval]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        input.value = b.getAttribute("data-remval");
-        reminderDropdownOpen = false;
-        updateReminderFieldState();
-        syncDdBackdrop();
+        var picked = b.getAttribute("data-remval");
+        var sp = picked.split(":");
+        hNum = parseInt(sp[0], 10) || 0;
+        mNum = parseInt(sp[1], 10) || 0;
+        syncDraftDisp();
       });
     });
+
+    var clrRem = menu.querySelector("#btnClearReminderDd");
+    if (clrRem){
+      clrRem.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        input.value = "";
+        reminderDraftVal = "";
+        reminderDropdownOpen = false;
+        unmountFromPortal(menu);
+        updateReminderFieldState();
+      });
+    }
+
+    var cancelRem = menu.querySelector("#btnCancelReminderDd");
+    if (cancelRem){
+      cancelRem.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        closeAllCustomDropdowns();
+      });
+    }
+
     var okRem = menu.querySelector("#btnCloseReminderDd");
     if (okRem){
       okRem.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (!input.value) applyHM();
+        input.value = reminderDraftVal || (pad2(hNum) + ":" + pad2(mNum));
         reminderDropdownOpen = false;
+        unmountFromPortal(menu);
         updateReminderFieldState();
-        syncDdBackdrop();
       });
     }
   }
@@ -6129,12 +6279,13 @@
     updateRecurrenceFieldState();
   }
 
-  function closeCalendarPopover(){ document.getElementById("calendarPopover").hidden = true; }
+  function closeCalendarPopover(){ unmountFromPortal(document.getElementById("calendarPopover")); }
   function openCalendarPopover(){
+    closeAllCustomDropdowns();
     var base = modalDueDate ? parseLocalDate(modalDueDate) : new Date();
     calendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
     renderCalendarPopover();
-    document.getElementById("calendarPopover").hidden = false;
+    mountInPortal(document.getElementById("calendarPopover"));
   }
   function renderCalendarPopover(){
     var y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
@@ -6165,12 +6316,13 @@
     });
   }
 
-  function closeDeadlineCalendarPopover(){ document.getElementById("deadlineCalendarPopover").hidden = true; }
+  function closeDeadlineCalendarPopover(){ unmountFromPortal(document.getElementById("deadlineCalendarPopover")); }
   function openDeadlineCalendarPopover(){
+    closeAllCustomDropdowns();
     var base = modalDeadline ? parseLocalDate(modalDeadline) : new Date();
     calendarMonthDeadline = new Date(base.getFullYear(), base.getMonth(), 1);
     renderDeadlineCalendarPopover();
-    document.getElementById("deadlineCalendarPopover").hidden = false;
+    mountInPortal(document.getElementById("deadlineCalendarPopover"));
   }
   function renderDeadlineCalendarPopover(){
     var y = calendarMonthDeadline.getFullYear(), m = calendarMonthDeadline.getMonth();
@@ -6241,11 +6393,7 @@
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
     modalRecurrencePreset = recurrenceToPreset(modalRecurrence);
-    openSingleDdKey = null;
-    labelDropdownOpen = false;
-    closeCalendarPopover();
-    closeDeadlineCalendarPopover();
-    closeSubtaskCalendarPopover();
+    closeAllCustomDropdowns();
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
       document.getElementById("recurrenceUnitSelect").value = modalRecurrence.unit || "day";
@@ -6281,11 +6429,7 @@
     modalRecurrence = null;
     selectedPriority = 4;
     modalRecurrencePreset = "none";
-    openSingleDdKey = null;
-    labelDropdownOpen = false;
-    closeCalendarPopover();
-    closeDeadlineCalendarPopover();
-    closeSubtaskCalendarPopover();
+    closeAllCustomDropdowns();
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
@@ -6302,14 +6446,8 @@
   }
 
   function closeTaskModal(){
-    var sPop = document.getElementById("subtaskCalendarPopover");
-    var subField = document.querySelector("#taskModalOverlay .subtasks-field");
-    if (sPop && subField && sPop.parentNode !== subField) subField.appendChild(sPop);
-    document.getElementById("taskModalOverlay").hidden = true;
     closeAllCustomDropdowns();
-    closeCalendarPopover();
-    closeDeadlineCalendarPopover();
-    closeSubtaskCalendarPopover();
+    document.getElementById("taskModalOverlay").hidden = true;
     editingTaskId = null;
   }
 
@@ -6409,7 +6547,7 @@
     document.getElementById("btnDeleteFilter").hidden = !id;
     document.getElementById("filterModalOverlay").hidden = false;
   }
-  function closeFilterModal(){ document.getElementById("filterModalOverlay").hidden = true; editingFilterId = null; }
+  function closeFilterModal(){ closeAllCustomDropdowns(); document.getElementById("filterModalOverlay").hidden = true; editingFilterId = null; }
 
   function renderLabelColorPicker(){
     var wrap = document.getElementById("labelColorPicker");
@@ -6684,6 +6822,7 @@
   function closeQuickAdd(){
     var overlay = document.getElementById("quickModalOverlay");
     if (overlay.hidden) return;
+    closeAllCustomDropdowns();
     overlay.hidden = true;
     var act = document.activeElement;
     if (act && act !== document.body && act.blur) act.blur();
@@ -7056,29 +7195,6 @@
       if (!menu.hidden && !menu.contains(ev.target) && ev.target.id !== "btnOverflow"){ menu.hidden = true; }
       var sMenu = document.getElementById("sortMenu");
       if (!sMenu.hidden && !sMenu.contains(ev.target) && ev.target.id !== "btnSortMenu"){ sMenu.hidden = true; }
-      var pop = document.getElementById("calendarPopover");
-      var dateBtn = document.getElementById("taskDateBtn");
-      if (!pop.hidden && !pop.contains(ev.target) && ev.target !== dateBtn && !dateBtn.contains(ev.target)){ pop.hidden = true; }
-      var dPop = document.getElementById("deadlineCalendarPopover");
-      var deadlineBtn = document.getElementById("taskDeadlineBtn");
-      if (!dPop.hidden && !dPop.contains(ev.target) && ev.target !== deadlineBtn && !deadlineBtn.contains(ev.target)){ dPop.hidden = true; }
-      var lField = document.getElementById("taskLabelField");
-      if (labelDropdownOpen && lField && !lField.contains(ev.target)){ setLabelDropdownOpen(false); }
-      var rField = document.getElementById("reminderFieldWrap");
-      if (reminderDropdownOpen && rField && !rField.contains(ev.target) && !(ev.target && ev.target.id === "ddBackdrop")){ reminderDropdownOpen = false; renderReminderUi(); syncDdBackdrop(); }
-      if (openSingleDdKey && !(ev.target && ev.target.id === "ddBackdrop")){
-        var activeDdKey = openSingleDdKey;
-        var curCfg = SINGLE_DD_CONFIG[activeDdKey];
-        var curBtn = curCfg && document.getElementById(curCfg.btnId);
-        var curMenu = curCfg && document.getElementById(curCfg.menuId);
-        if (curBtn && curMenu && !curBtn.contains(ev.target) && !curMenu.contains(ev.target)){
-          openSingleDdKey = null;
-          renderSingleDd(activeDdKey);
-          syncDdBackdrop();
-        }
-      }
-      var sPop = document.getElementById("subtaskCalendarPopover");
-      if (sPop && !sPop.hidden && !sPop.contains(ev.target) && !ev.target.closest("[data-subedit-date]")){ closeSubtaskCalendarPopover(); }
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
     });
@@ -7361,7 +7477,7 @@
       });
     });
     document.getElementById("recurrenceIntervalInput").addEventListener("input", function(){
-      if (modalRecurrence) modalRecurrence.interval = parseInt(this.value,10)||1;
+      if (modalRecurrence) modalRecurrence.interval = Math.max(1, parseInt(this.value,10)||1);
       updateRecurrenceUi();
     });
     document.getElementById("recurrenceUnitSelect").addEventListener("change", function(){
@@ -7405,15 +7521,14 @@
     document.getElementById("taskReminderBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
       if (this.disabled) return;
-      var nextOpen = !reminderDropdownOpen;
-      openSingleDdKey = null;
-      labelDropdownOpen = false;
-      reminderDropdownOpen = nextOpen;
-      Object.keys(SINGLE_DD_CONFIG).forEach(function(k){ renderSingleDd(k); });
-      renderTaskLabelPicker();
+      var wasOpen = reminderDropdownOpen;
+      closeAllCustomDropdowns();
+      if (wasOpen) return;
+      var inp = document.getElementById("taskReminderInput");
+      reminderDraftVal = (inp && inp.value) ? inp.value : "";
+      reminderDropdownOpen = true;
       renderReminderUi();
-      syncDdBackdrop();
-      if (nextOpen) focusActiveDdItem(true);
+      focusActiveDdItem(true);
     });
     document.getElementById("taskReminderInput").addEventListener("input", function(){
       document.getElementById("taskReminderClearBtn").hidden = !this.value;
@@ -7446,15 +7561,25 @@
       renderModalNotesLinks();
     });
 
-    // subtasks quick add
+    // subtasks quick add (touche Entrée ou bouton +)
+    function addInlineSubtaskFromInput(){
+      var inp = document.getElementById("subtaskNewInput");
+      if (!inp) return;
+      var v = inp.value.trim();
+      if (!v) return;
+      modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
+      inp.value = "";
+      renderSubtasksEditor();
+    }
     document.getElementById("subtaskNewInput").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter"){
-        var v = ev.target.value.trim();
-        if (!v) return;
-        modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
-        ev.target.value = "";
-        renderSubtasksEditor();
+      if (ev.key === "Enter" && !ev.isComposing){
+        ev.preventDefault();
+        addInlineSubtaskFromInput();
       }
+    });
+    document.getElementById("btnAddSubtaskInline").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      addInlineSubtaskFromInput();
     });
 
     // task modal
@@ -7462,8 +7587,14 @@
     document.getElementById("taskModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "taskModalOverlay") closeTaskModal(); });
     document.getElementById("btnSaveTask").addEventListener("click", function(){
       commitActiveSubtaskEdit();
-      var title = document.getElementById("taskTitleInput").value.trim();
-      if (!title) return;
+      addInlineSubtaskFromInput();
+      var titleEl = document.getElementById("taskTitleInput");
+      var title = titleEl.value.trim();
+      if (!title){
+        showToast("Indique un titre pour la tâche.");
+        titleEl.focus();
+        return;
+      }
       var reminderVal = document.getElementById("taskReminderInput").value || null;
       var projectIdVal = modalProjectId || INBOX_ID;
       var cleanedSubs = modalSubtasks.map(function(s){
@@ -7481,6 +7612,10 @@
           }
         });
       }
+      var finalRec = modalDueDate ? recurrenceFromUi() : null;
+      if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
+        finalRec = null;
+      }
       var payload = {
         title: title,
         notes: document.getElementById("taskNotesInput").value.trim(),
@@ -7488,7 +7623,7 @@
         sectionId: projectIdVal !== INBOX_ID ? (modalSectionId || null) : null,
         dueDate: modalDueDate || null,
         reminderTime: modalDueDate ? reminderVal : null,
-        recurrence: modalDueDate ? modalRecurrence : null,
+        recurrence: finalRec,
         deadline: modalDeadline || null,
         priority: selectedPriority,
         labelIds: modalLabelIds.slice(),
