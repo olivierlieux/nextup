@@ -51,7 +51,7 @@
       "url": "./?action=new-task",
       "icons": [
         {
-          "src": "./icon-192.png",
+          "src": "./shortcut-new.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -64,7 +64,7 @@
       "url": "./?view=inbox",
       "icons": [
         {
-          "src": "./icon-192.png",
+          "src": "./shortcut-inbox.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -77,7 +77,7 @@
       "url": "./?view=upcoming",
       "icons": [
         {
-          "src": "./icon-192.png",
+          "src": "./shortcut-upcoming.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -90,7 +90,7 @@
       "url": "./?view=search",
       "icons": [
         {
-          "src": "./icon-192.png",
+          "src": "./shortcut-search.png",
           "sizes": "192x192",
           "type": "image/png"
         }
