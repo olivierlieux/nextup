@@ -957,7 +957,7 @@
     .quick-foot{justify-content:flex-end;}
   }
 
-  /* ---------- Smartphone : texte légèrement agrandi (tâche, menus, calendriers) ---------- */
+  /* ---------- Smartphone : texte légèrement agrandi & uniformisé (tâche, menus, calendriers) ---------- */
   @media (max-width:767px){
     #taskModalOverlay .modal h2{font-size:21px;}
     #taskModalOverlay .field label,
@@ -967,16 +967,18 @@
     #taskModalOverlay .field textarea,
     #taskModalOverlay .field select,
     #taskModalOverlay #recurrenceCustomWrap input[type=number],
-    #taskModalOverlay #recurrenceCustomWrap select{font-size:16px;padding:10px 12px;}
+    #taskModalOverlay #recurrenceCustomWrap select{font-size:16px;font-weight:500;padding:10px 12px;}
+    #taskModalOverlay .field input::placeholder,
+    #taskModalOverlay .field textarea::placeholder{font-size:16px;font-weight:500;color:var(--ink-faint);}
     #taskModalOverlay .field textarea{line-height:1.48;}
-    #taskModalOverlay .field textarea.title-textarea{font-size:16.5px;min-height:46px;}
+    #taskModalOverlay .field textarea.title-textarea{font-size:16px;font-weight:500;min-height:46px;}
     #taskModalOverlay .note-link-pill{font-size:13.5px;}
     #taskModalOverlay .dd-btn,
-    #taskModalOverlay .dd-placeholder,
     #taskModalOverlay .date-field-btn,
     #taskModalOverlay .reminder-time-btn,
-    #quickModalOverlay .dd-btn,
-    #quickModalOverlay .dd-placeholder{font-size:16px;min-height:44px;}
+    #quickModalOverlay .dd-btn{font-size:16px;font-weight:500;min-height:44px;padding:10px 12px;}
+    #taskModalOverlay .dd-placeholder,
+    #quickModalOverlay .dd-placeholder{font-size:16px;font-weight:500;}
     #taskModalOverlay .date-clear-btn{font-size:14.5px;}
     #taskModalOverlay .field-hint{font-size:13px;}
     #taskModalOverlay .prio-btn{font-size:12.5px;}
@@ -984,7 +986,7 @@
     #taskModalOverlay .label-dd-tag,
     #taskModalOverlay .label-dd-tag-x{font-size:14px;}
     #taskModalOverlay .subtask-edit-row,
-    #taskModalOverlay .field textarea.sub-edit-input{font-size:15px;line-height:22px;}
+    #taskModalOverlay .field textarea.sub-edit-input{font-size:16px;font-weight:500;line-height:22px;}
     #taskModalOverlay .sub-date-btn{font-size:13px;}
     #taskModalOverlay .subtask-add-btn{width:44px;height:44px;font-size:20px;}
     #taskModalOverlay .modal-actions .btn,
