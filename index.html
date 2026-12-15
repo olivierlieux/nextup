@@ -672,11 +672,13 @@
     flex:1;min-width:0;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);
     border-radius:999px;padding:6px 10px;pointer-events:auto;
   }
-  .mobile-tabbar .row button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);padding:9px 2px;border-radius:999px;}
+  .mobile-tabbar .row button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);height:40px;padding:0 2px;border-radius:999px;}
   .mobile-tabbar .row button.active{color:var(--primary);}
-  .mobile-tabbar .row button svg{width:22px;height:22px;}
+  .mobile-tabbar .row button svg{width:24px;height:24px;stroke-width:1.83;}
+  .mobile-tabbar .row button[data-tab="projects-list"] svg{width:23.5px;height:23.5px;stroke-width:1.87;}
+  .mobile-tabbar .row button[data-tab="labels-list"] svg{width:22px;height:22px;stroke-width:2;}
   .mobile-tabbar .tab-ic{position:relative;display:inline-flex;}
-  .mobile-tabbar .tab-dot{position:absolute;top:0;right:-1px;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface);}
+  .mobile-tabbar .tab-dot{position:absolute;top:1px;right:0;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface);}
   .mobile-tabbar .tab-fab{
     width:54px;height:54px;flex:none;border-radius:50%;border:none;background:var(--primary);color:#fff;
     display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);pointer-events:auto;
@@ -1130,7 +1132,7 @@
   <nav class="mobile-tabbar">
     <div class="row" id="mobileTabbarRow"></div>
     <button type="button" class="tab-fab" id="btnMobileFabAdd" title="Ajouter une tâche" aria-label="Ajouter une tâche">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg>
     </button>
   </nav>
 
