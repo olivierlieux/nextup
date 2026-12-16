@@ -10,7 +10,7 @@
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script>
   // =========================================================================
   // CONFIGURATION NEXTUP PWA (à renseigner une seule fois)
@@ -70,7 +70,7 @@
     --select-check-border:#3A3F45;
     --select-check-ink:#FFFFFF;
     --font-brand:'Fraunces',Georgia,serif;
-    --font-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
     --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   }
   @media (prefers-color-scheme: dark){
@@ -1006,9 +1006,12 @@
     .cal-time-lbl{font-size:13.5px;}
     .cal-time-btn{font-size:15px;}
     .cal-footer{align-items:center;gap:6px;}
-    .cal-footer button{font-size:14px;padding:7px 10px;border-radius:8px;}
+    .cal-footer button{font-size:14px;padding:7px 10px;border-radius:8px;white-space:nowrap;}
     .cal-footer button.cal-ok-btn{background:var(--primary);color:#fff;padding:7px 16px;}
     .cal-footer button.cal-ok-btn:hover{opacity:.92;}
+    #subtaskCalendarPopover .cal-footer{gap:4px;}
+    #subtaskCalendarPopover .cal-footer button{font-size:13px;padding:7px 6px;}
+    #subtaskCalendarPopover .cal-footer button.cal-ok-btn{padding:7px 12px;}
   }
 </style>
 
