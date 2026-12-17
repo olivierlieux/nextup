@@ -10,7 +10,7 @@
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script>
   // =========================================================================
   // CONFIGURATION NEXTUP PWA (à renseigner une seule fois)
@@ -174,30 +174,30 @@
   }
   @media (max-width:767px){
     html[data-ui-scale="1.1"]{zoom:1!important;}
-    html[data-ui-scale="1.1"] body{font-size:16px;}
-    html[data-ui-scale="1.1"] .main-header h1{font-size:20px!important;}
+    html[data-ui-scale="1.1"] body{font-size:17px;}
+    html[data-ui-scale="1.1"] .main-header h1{font-size:21px!important;}
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
-    html[data-ui-scale="1.1"] .section-empty-hint{font-size:14px;}
-    html[data-ui-scale="1.1"] .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
-    html[data-ui-scale="1.1"] .checkbox,html[data-ui-scale="1.1"] .select-check{width:21px;height:21px;margin-top:1px;}
-    html[data-ui-scale="1.1"] .task-title{font-size:16.5px;line-height:1.42;}
-    html[data-ui-scale="1.1"] .task-notes{font-size:14px;}
-    html[data-ui-scale="1.1"] .chip{font-size:13px;padding:3.5px 9px;}
-    html[data-ui-scale="1.1"] .subtask-row{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .section-empty-hint{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .task-row{padding-top:14px;padding-bottom:14px;gap:12px;}
+    html[data-ui-scale="1.1"] .checkbox,html[data-ui-scale="1.1"] .select-check{width:22px;height:22px;margin-top:1px;}
+    html[data-ui-scale="1.1"] .task-title{font-size:17.5px;line-height:1.4;}
+    html[data-ui-scale="1.1"] .task-notes{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .chip{font-size:14px;padding:4px 10px;}
+    html[data-ui-scale="1.1"] .subtask-row{font-size:15px;}
     html[data-ui-scale="1.1"] .subtask-row .sub-title{line-height:22px;}
     html[data-ui-scale="1.1"] .sub-checkbox{width:18px;height:18px;}
     html[data-ui-scale="1.1"] .subtask-row .sub-checkbox{margin-top:2px;}
-    html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:1px;}
-    html[data-ui-scale="1.1"] .subtask-edit-row.is-editing .sub-checkbox{margin-top:8px;}
+    html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:2px;}
+    html[data-ui-scale="1.1"] .subtask-edit-row.is-editing .sub-checkbox{margin-top:9.5px;}
     html[data-ui-scale="1.1"] .project-list-row{padding:14px 0;gap:11px;}
-    html[data-ui-scale="1.1"] .project-list-row .name{font-size:16.5px;}
-    html[data-ui-scale="1.1"] .project-list-row .cnt{font-size:13.5px;}
+    html[data-ui-scale="1.1"] .project-list-row .name{font-size:17.5px;}
+    html[data-ui-scale="1.1"] .project-list-row .cnt{font-size:14px;}
     html[data-ui-scale="1.1"] .project-list-row .dot{width:11px;height:11px;}
-    html[data-ui-scale="1.1"] .empty-state .title{font-size:16.5px;}
-    html[data-ui-scale="1.1"] .empty-state .sub{font-size:14.5px;}
-    html[data-ui-scale="1.1"] .overflow-menu button{font-size:15px;padding:10px 12px;}
-    html[data-ui-scale="1.1"] .search-wrap input{font-size:16px;}
+    html[data-ui-scale="1.1"] .empty-state .title{font-size:17px;}
+    html[data-ui-scale="1.1"] .empty-state .sub{font-size:15px;}
+    html[data-ui-scale="1.1"] .overflow-menu button{font-size:15.5px;padding:10px 12px;}
+    html[data-ui-scale="1.1"] .search-wrap input{font-size:16.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
   }
   button{font-family:inherit;cursor:pointer;}
@@ -959,8 +959,21 @@
     .quick-foot{justify-content:flex-end;}
   }
 
-  /* ---------- Smartphone : texte légèrement agrandi & uniformisé (tâche, menus, calendriers) ---------- */
+  /* ---------- Smartphone : Roboto + tailles 16 px / 13 px (tâches, fiches, menus, calendriers) ---------- */
   @media (max-width:767px){
+    :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
+    .task-row{padding-top:12px;padding-bottom:12px;gap:12px;}
+    .checkbox,.select-check{width:20px;height:20px;margin-top:1px;}
+    .task-title{font-size:16px;font-weight:600;line-height:1.4;}
+    .task-notes{font-size:13.5px;}
+    .chip{font-size:13px;padding:3.5px 9px;}
+    .subtask-row{font-size:14px;}
+    .subtask-row .sub-title{line-height:21px;}
+    .sub-checkbox{width:17px;height:17px;}
+    .subtask-row .sub-checkbox{margin-top:2px;}
+    .subtask-row .sub-date-chip{font-size:12px;padding:2.5px 8px;}
+    .project-list-row .name{font-size:16px;}
+    .project-list-row .cnt{font-size:13px;}
     #taskModalOverlay .modal h2{font-size:21px;}
     #taskModalOverlay .field label,
     #quickModalOverlay .field label{font-size:13.5px;}
@@ -973,8 +986,10 @@
     #taskModalOverlay .field input::placeholder,
     #taskModalOverlay .field textarea::placeholder{font-size:16px;font-weight:500;color:var(--ink-faint);}
     #taskModalOverlay .field textarea{line-height:1.48;}
-    .task-title{font-weight:600;}
     #taskModalOverlay .field textarea.title-textarea{font-size:16px;font-weight:600;min-height:46px;}
+    #taskModalOverlay .subtask-edit-row .sub-edit-title{line-height:22px;}
+    #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:2.5px;}
+    #taskModalOverlay .subtask-edit-row.is-editing .sub-checkbox{margin-top:10px;}
     #taskModalOverlay .note-link-pill{font-size:13.5px;}
     #taskModalOverlay .dd-btn,
     #taskModalOverlay .date-field-btn,
