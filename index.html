@@ -739,8 +739,11 @@
   .cal-cell.today{font-weight:700;color:var(--primary);}
   .cal-cell.selected{background:var(--primary);color:#fff;}
   .cal-cell.empty{visibility:hidden;}
-  .cal-footer{display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;}
-  .cal-footer button{background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;}
+  .cal-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;}
+  .cal-footer button{background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;white-space:nowrap;}
+  .cal-footer button:hover{background:var(--surface-2);}
+  .cal-footer button.cal-ok-btn{background:var(--primary);color:#fff;padding:5px 14px;}
+  .cal-footer button.cal-ok-btn:hover{opacity:.92;background:var(--primary);}
   .row-inline{display:flex;gap:10px;}
   .row-inline .field{flex:1;}
   .priority-picker{display:flex;gap:8px;}
@@ -921,7 +924,11 @@
     .cal-grid{gap:1px;}
     .cal-cell{font-size:11.5px;border-radius:6px;}
     .cal-footer{margin-top:6px;padding-top:6px;}
-    .cal-footer button{font-size:11px;}
+    .cal-footer button{font-size:11.5px;padding:5px 9px;}
+    .cal-footer button.cal-ok-btn{padding:5px 14px;}
+    #subtaskCalendarPopover .cal-footer{gap:4px;}
+    #subtaskCalendarPopover .cal-footer button{font-size:11.5px;padding:5px 6px;}
+    #subtaskCalendarPopover .cal-footer button.cal-ok-btn{padding:5px 11px;}
     .cal-day-tasks-scroll{max-height:calc(100vh - 260px);min-height:200px;overflow-y:auto;padding-right:4px;}
   }
 
@@ -6680,9 +6687,6 @@
 
   var calendarDraftDate = null;
   var deadlineDraftDate = null;
-  function isMobileDatePicker(){
-    return !!(window.matchMedia && window.matchMedia("(max-width:767px)").matches);
-  }
 
   function closeCalendarPopover(){ unmountFromPortal(document.getElementById("calendarPopover")); }
   function openCalendarPopover(){
@@ -6694,8 +6698,6 @@
     mountInPortal(document.getElementById("calendarPopover"));
   }
   function renderCalendarPopover(){
-    var mobileOk = isMobileDatePicker();
-    var activeDate = mobileOk ? calendarDraftDate : modalDueDate;
     var y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
     var startOffset = (new Date(y,m,1).getDay()+6)%7;
     var total = daysInMonth(y,m);
@@ -6706,7 +6708,7 @@
       var iso = isoFromParts(y,m,d);
       var cls = "cal-cell";
       if (iso===todayIso) cls += " today";
-      if (iso===activeDate) cls += " selected";
+      if (iso===calendarDraftDate) cls += " selected";
       cells += '<button type="button" class="'+cls+'" data-day="'+iso+'">'+d+'</button>';
     }
     var monthLabel = new Intl.DateTimeFormat("fr-FR", {month:"long", year:"numeric"}).format(calendarMonth);
@@ -6714,47 +6716,32 @@
     pop.innerHTML = '<div class="cal-header"><button type="button" id="calPrev">‹</button><span>'+esc(monthLabel)+'</span><button type="button" id="calNext">›</button></div>'+
       '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-grid">'+cells+'</div>'+
-      '<div class="cal-footer"><button type="button" id="calToday">Aujourd\'hui</button><button type="button" id="calClear">Effacer</button>'+(mobileOk ? '<button type="button" class="cal-ok-btn" id="calOk">OK</button>' : '')+'</div>';
+      '<div class="cal-footer"><button type="button" id="calToday">Aujourd\'hui</button><button type="button" id="calClear">Effacer</button><button type="button" class="cal-ok-btn" id="calOk">OK</button></div>';
     pop.querySelector("#calPrev").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonth = new Date(y, m-1, 1); renderCalendarPopover(); });
     pop.querySelector("#calNext").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonth = new Date(y, m+1, 1); renderCalendarPopover(); });
     pop.querySelector("#calToday").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (mobileOk){
-        calendarDraftDate = todayISO();
-        var now = new Date();
-        calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        renderCalendarPopover();
-      } else {
-        modalDueDate = todayISO(); onDueDateChanged(); closeCalendarPopover();
-      }
+      calendarDraftDate = todayISO();
+      var now = new Date();
+      calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      renderCalendarPopover();
     });
     pop.querySelector("#calClear").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (mobileOk){
-        calendarDraftDate = null;
-        renderCalendarPopover();
-      } else {
-        modalDueDate = null; onDueDateChanged(); closeCalendarPopover();
-      }
+      calendarDraftDate = null;
+      renderCalendarPopover();
     });
-    var okBtn = pop.querySelector("#calOk");
-    if (okBtn){
-      okBtn.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        modalDueDate = calendarDraftDate;
-        onDueDateChanged();
-        closeCalendarPopover();
-      });
-    }
+    pop.querySelector("#calOk").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      modalDueDate = calendarDraftDate;
+      onDueDateChanged();
+      closeCalendarPopover();
+    });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (mobileOk){
-          calendarDraftDate = b.getAttribute("data-day");
-          renderCalendarPopover();
-        } else {
-          modalDueDate = b.getAttribute("data-day"); onDueDateChanged(); closeCalendarPopover();
-        }
+        calendarDraftDate = b.getAttribute("data-day");
+        renderCalendarPopover();
       });
     });
   }
@@ -6769,8 +6756,6 @@
     mountInPortal(document.getElementById("deadlineCalendarPopover"));
   }
   function renderDeadlineCalendarPopover(){
-    var mobileOk = isMobileDatePicker();
-    var activeDate = mobileOk ? deadlineDraftDate : modalDeadline;
     var y = calendarMonthDeadline.getFullYear(), m = calendarMonthDeadline.getMonth();
     var startOffset = (new Date(y,m,1).getDay()+6)%7;
     var total = daysInMonth(y,m);
@@ -6781,7 +6766,7 @@
       var iso = isoFromParts(y,m,d);
       var cls = "cal-cell";
       if (iso===todayIso) cls += " today";
-      if (iso===activeDate) cls += " selected";
+      if (iso===deadlineDraftDate) cls += " selected";
       cells += '<button type="button" class="'+cls+'" data-day="'+iso+'">'+d+'</button>';
     }
     var monthLabel = new Intl.DateTimeFormat("fr-FR", {month:"long", year:"numeric"}).format(calendarMonthDeadline);
@@ -6789,47 +6774,32 @@
     pop.innerHTML = '<div class="cal-header"><button type="button" id="calDeadlinePrev">‹</button><span>'+esc(monthLabel)+'</span><button type="button" id="calDeadlineNext">›</button></div>'+
       '<div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-grid">'+cells+'</div>'+
-      '<div class="cal-footer"><button type="button" id="calDeadlineToday">Aujourd\'hui</button><button type="button" id="calDeadlineClear">Effacer</button>'+(mobileOk ? '<button type="button" class="cal-ok-btn" id="calDeadlineOk">OK</button>' : '')+'</div>';
+      '<div class="cal-footer"><button type="button" id="calDeadlineToday">Aujourd\'hui</button><button type="button" id="calDeadlineClear">Effacer</button><button type="button" class="cal-ok-btn" id="calDeadlineOk">OK</button></div>';
     pop.querySelector("#calDeadlinePrev").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthDeadline = new Date(y, m-1, 1); renderDeadlineCalendarPopover(); });
     pop.querySelector("#calDeadlineNext").addEventListener("click", function(ev){ ev.stopPropagation(); calendarMonthDeadline = new Date(y, m+1, 1); renderDeadlineCalendarPopover(); });
     pop.querySelector("#calDeadlineToday").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (mobileOk){
-        deadlineDraftDate = todayISO();
-        var now = new Date();
-        calendarMonthDeadline = new Date(now.getFullYear(), now.getMonth(), 1);
-        renderDeadlineCalendarPopover();
-      } else {
-        modalDeadline = todayISO(); updateDeadlineBtnLabel(); closeDeadlineCalendarPopover();
-      }
+      deadlineDraftDate = todayISO();
+      var now = new Date();
+      calendarMonthDeadline = new Date(now.getFullYear(), now.getMonth(), 1);
+      renderDeadlineCalendarPopover();
     });
     pop.querySelector("#calDeadlineClear").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (mobileOk){
-        deadlineDraftDate = null;
-        renderDeadlineCalendarPopover();
-      } else {
-        modalDeadline = null; updateDeadlineBtnLabel(); closeDeadlineCalendarPopover();
-      }
+      deadlineDraftDate = null;
+      renderDeadlineCalendarPopover();
     });
-    var okBtn = pop.querySelector("#calDeadlineOk");
-    if (okBtn){
-      okBtn.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        modalDeadline = deadlineDraftDate;
-        updateDeadlineBtnLabel();
-        closeDeadlineCalendarPopover();
-      });
-    }
+    pop.querySelector("#calDeadlineOk").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      modalDeadline = deadlineDraftDate;
+      updateDeadlineBtnLabel();
+      closeDeadlineCalendarPopover();
+    });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (mobileOk){
-          deadlineDraftDate = b.getAttribute("data-day");
-          renderDeadlineCalendarPopover();
-        } else {
-          modalDeadline = b.getAttribute("data-day"); updateDeadlineBtnLabel(); closeDeadlineCalendarPopover();
-        }
+        deadlineDraftDate = b.getAttribute("data-day");
+        renderDeadlineCalendarPopover();
       });
     });
   }
