@@ -176,7 +176,7 @@
     html[data-ui-scale="1.1"]{zoom:1!important;}
     html[data-ui-scale="1.1"] body{font-size:17px;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:22.5px!important;}
-    html[data-ui-scale="1.1"] .group-title.upcoming-date,html[data-ui-scale="1.1"] .group-title.today-count,html[data-ui-scale="1.1"] .group-title.overdue,html[data-ui-scale="1.1"] .page-section-title{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .group-title,html[data-ui-scale="1.1"] .page-section-title{font-size:14.5px;}
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
     html[data-ui-scale="1.1"] .section-empty-hint{font-size:15px;}
@@ -311,13 +311,12 @@
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
-  .group-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 8px 10px;}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 8px 10px;}
   .group-title.today-count{text-transform:capitalize;letter-spacing:0;}
   .group-title.today-count + .group{margin-top:0;}
   .group-title.inbox-count{padding-left:11.5px;} /* compense l'espace latéral de la lettre « B » du titre */
   .group-title.overdue{color:var(--danger);}
   .group-title .g-cnt{font-family:var(--font-mono);font-weight:500;color:var(--ink-faint);text-transform:none;letter-spacing:0;}
-  .group-title.upcoming-date,.group-title.today-count,.group-title.overdue{font-size:13px;}
 
   .task-swipe{position:relative;overflow:hidden;}
   .task-swipe-bg{display:none;position:absolute;top:2px;bottom:2px;left:4px;right:4px;border-radius:10px;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;font-size:13px;font-weight:700;transition:background-color .14s ease,color .14s ease;}
@@ -975,7 +974,7 @@
   @media (max-width:767px){
     :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
     .main-header h1{font-size:21px;}
-    .group-title.upcoming-date,.group-title.today-count,.group-title.overdue,.page-section-title{font-size:13.5px;}
+    .group-title,.page-section-title{font-size:13.5px;}
     .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
     .checkbox,.select-check{width:21px;height:21px;margin-top:1.5px;}
     .task-title{font-size:17px;font-weight:400;line-height:1.4;}
