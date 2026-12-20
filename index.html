@@ -176,6 +176,7 @@
     html[data-ui-scale="1.1"]{zoom:1!important;}
     html[data-ui-scale="1.1"] body{font-size:17px;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:22.5px!important;}
+    html[data-ui-scale="1.1"] .group-title.upcoming-date,html[data-ui-scale="1.1"] .group-title.today-count,html[data-ui-scale="1.1"] .group-title.overdue,html[data-ui-scale="1.1"] .page-section-title{font-size:14.5px;}
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
     html[data-ui-scale="1.1"] .section-empty-hint{font-size:15px;}
@@ -316,6 +317,7 @@
   .group-title.inbox-count{padding-left:11.5px;} /* compense l'espace latéral de la lettre « B » du titre */
   .group-title.overdue{color:var(--danger);}
   .group-title .g-cnt{font-family:var(--font-mono);font-weight:500;color:var(--ink-faint);text-transform:none;letter-spacing:0;}
+  .group-title.upcoming-date,.group-title.today-count,.group-title.overdue{font-size:13px;}
 
   .task-swipe{position:relative;overflow:hidden;}
   .task-swipe-bg{display:none;position:absolute;top:2px;bottom:2px;left:4px;right:4px;border-radius:10px;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;font-size:13px;font-weight:700;transition:background-color .14s ease,color .14s ease;}
@@ -462,7 +464,7 @@
   .filter-list-flat{display:flex;flex-direction:column;}
   .filter-list-flat .project-list-row .fico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;margin-left:-4px;}
   .filter-list-flat .project-list-row .name{padding:0;}
-  .page-section-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 4px 10px;}
+  .page-section-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 4px 10px;}
   .page-section-title.spaced{margin-top:26px;}
   .page-section-hint{padding:10px 10px 0;font-size:13px;color:var(--ink-faint);}
   .filter-sub{padding:0 2px 12px 10px;font-size:12.5px;color:var(--ink-soft);}
@@ -708,9 +710,11 @@
     background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%239CA3AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
   }
   .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--select-border);}
-  .field textarea{resize:vertical;min-height:60px;}
+  .field textarea{display:block;resize:vertical;min-height:60px;}
+  #taskModalOverlay .field,#projectModalOverlay .field,#labelModalOverlay .field,#filterModalOverlay .field{margin-bottom:18px;}
   .field textarea.title-textarea{resize:none;overflow:hidden;min-height:42px;line-height:1.4;}
   .field-hint{font-size:11.5px;color:var(--ink-faint);padding:6px 2px 0;}
+  .field-hint:empty{display:none;}
   .due-date-field{position:relative;}
   .date-field-wrap{display:flex;gap:6px;}
   .date-field-btn{flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;font-size:14.5px;background:var(--bg);color:var(--ink);text-align:left;outline:none;}
@@ -971,6 +975,7 @@
   @media (max-width:767px){
     :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
     .main-header h1{font-size:21px;}
+    .group-title.upcoming-date,.group-title.today-count,.group-title.overdue,.page-section-title{font-size:13.5px;}
     .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
     .checkbox,.select-check{width:21px;height:21px;margin-top:1.5px;}
     .task-title{font-size:17px;font-weight:400;line-height:1.4;}
@@ -1015,8 +1020,10 @@
     #taskModalOverlay .weekday-picker button{font-size:13.5px;}
     #taskModalOverlay .label-dd-tag,
     #taskModalOverlay .label-dd-tag-x{font-size:14px;}
+    #taskModalOverlay #subtaskNewInput,
+    #taskModalOverlay #subtaskNewInput::placeholder,
     #taskModalOverlay .subtask-edit-row,
-    #taskModalOverlay .field textarea.sub-edit-input{font-size:17px;font-weight:400;line-height:23px;}
+    #taskModalOverlay .field textarea.sub-edit-input{font-size:18px;font-weight:400;line-height:24px;}
     #taskModalOverlay .sub-date-btn{font-size:13.5px;}
     #taskModalOverlay .subtask-add-btn{width:46px;height:46px;font-size:21px;}
     #taskModalOverlay .modal-actions .btn,
@@ -1043,6 +1050,10 @@
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.title-textarea::placeholder{font-size:19px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput{font-size:19px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput,
+    html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput::placeholder,
+    html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row,
+    html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.sub-edit-input{font-size:19px;line-height:25px;}
   }
 </style>
 
@@ -5458,7 +5469,7 @@
       } else {
         html = dates.map(function(d){
           var items = sortByPriorityThenCreated(byDate[d]);
-          return '<div class="group"><div class="group-title">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
+          return '<div class="group"><div class="group-title upcoming-date">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
             items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
         }).join("");
       }
