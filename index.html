@@ -1538,7 +1538,7 @@
         <option value="all">Toutes ces étiquettes</option>
       </select>
     </div>
-    <div class="field">
+    <div class="field" id="filterExcludeLabelField">
       <label>Étiquettes à exclure</label>
       <div class="label-picker" id="filterExcludePicker"></div>
     </div>
@@ -1547,8 +1547,12 @@
       <div class="label-picker" id="filterPrioPicker"></div>
     </div>
     <div class="field">
-      <label>Projet</label>
+      <label>Projets à inclure</label>
       <div class="label-picker" id="filterProjectPicker"></div>
+    </div>
+    <div class="field">
+      <label>Projets à exclure</label>
+      <div class="label-picker" id="filterExcludeProjectPicker"></div>
     </div>
     <div class="field dd-field" id="filterDueField">
       <label for="filterDueBtn">Date</label>
@@ -1744,7 +1748,7 @@
   var editingProjectId = null;
   var editingLabelId = null;
   var editingFilterId = null, selectedFilterColor = null;
-  var filterDraft = {labelIds:[], excludeLabelIds:[], priorities:[], projectIds:[]};
+  var filterDraft = {labelIds:[], excludeLabelIds:[], noLabel:false, priorities:[], projectIds:[], excludeProjectIds:[]};
   var editingSectionId = null;
   var editingSectionProjectId = null;
   var modalMode = "edit"; // "edit" | "create"
@@ -2066,19 +2070,26 @@
   }
   function existingIds(arr, store){ return (arr||[]).filter(function(id){ return !!store[id]; }); }
   function filterMatches(f, t){
-    var tl = t.labelIds || [];
-    var inc = existingIds(f.labelIds, labels);
-    if (inc.length){
-      if (f.labelMode === "all"){
-        if (!inc.every(function(id){ return tl.indexOf(id) !== -1; })) return false;
-      } else if (!inc.some(function(id){ return tl.indexOf(id) !== -1; })) return false;
+    var tl = existingIds(t.labelIds, labels);
+    if (f.noLabel){
+      if (tl.length > 0) return false;
+    } else {
+      var inc = existingIds(f.labelIds, labels);
+      if (inc.length){
+        if (f.labelMode === "all"){
+          if (!inc.every(function(id){ return tl.indexOf(id) !== -1; })) return false;
+        } else if (!inc.some(function(id){ return tl.indexOf(id) !== -1; })) return false;
+      }
+      var exc = existingIds(f.excludeLabelIds, labels);
+      if (exc.some(function(id){ return tl.indexOf(id) !== -1; })) return false;
     }
-    var exc = existingIds(f.excludeLabelIds, labels);
-    if (exc.some(function(id){ return tl.indexOf(id) !== -1; })) return false;
     var pr = f.priorities || [];
     if (pr.length && pr.indexOf(Number(t.priority) || 4) === -1) return false;
+    var tProj = t.projectId || INBOX_ID;
     var pj = (f.projectIds||[]).filter(function(id){ return id === INBOX_ID || !!projects[id]; });
-    if (pj.length && pj.indexOf(t.projectId || INBOX_ID) === -1) return false;
+    if (pj.length && pj.indexOf(tProj) === -1) return false;
+    var epj = (f.excludeProjectIds||[]).filter(function(id){ return id === INBOX_ID || !!projects[id]; });
+    if (epj.indexOf(tProj) !== -1) return false;
     return filterDueMatch(f.due || "", t);
   }
   function filterTasks(fid){
@@ -2089,13 +2100,19 @@
   function countForFilter(fid){ return filterTasks(fid).length; }
   function filterSummary(f){
     var parts = [];
-    var inc = existingIds(f.labelIds, labels).map(function(id){ return labels[id].name; });
-    if (inc.length) parts.push((f.labelMode === "all" ? "Toutes les étiquettes : " : "Étiquettes : ") + inc.join(", "));
-    var exc = existingIds(f.excludeLabelIds, labels).map(function(id){ return labels[id].name; });
-    if (exc.length) parts.push("sauf " + exc.join(", "));
+    if (f.noLabel){
+      parts.push("Sans étiquette");
+    } else {
+      var inc = existingIds(f.labelIds, labels).map(function(id){ return labels[id].name; });
+      if (inc.length) parts.push((f.labelMode === "all" ? "Toutes les étiquettes : " : "Étiquettes : ") + inc.join(", "));
+      var exc = existingIds(f.excludeLabelIds, labels).map(function(id){ return labels[id].name; });
+      if (exc.length) parts.push("sauf " + exc.join(", "));
+    }
     if ((f.priorities||[]).length) parts.push("Priorité " + f.priorities.slice().sort().map(function(n){ return "P"+n; }).join(", "));
     var pj = (f.projectIds||[]).filter(function(id){ return id === INBOX_ID || !!projects[id]; }).map(projectName);
     if (pj.length) parts.push("Projet : " + pj.join(", "));
+    var epj = (f.excludeProjectIds||[]).filter(function(id){ return id === INBOX_ID || !!projects[id]; }).map(projectName);
+    if (epj.length) parts.push("hors " + epj.join(", "));
     if (f.due) parts.push(dueOptionLabel(f.due));
     return parts.length ? parts.join(" · ") : "Toutes les tâches à faire";
   }
@@ -3794,7 +3811,7 @@
   }
   async function deleteProjectForever(id){
     var ts = nowIso();
-    await removeIdFromFilters(["projectIds"], id);
+    await removeIdFromFilters(["projectIds","excludeProjectIds"], id);
     Object.keys(tasks).forEach(function(tid){
       if (tasks[tid] && tasks[tid].projectId === id){
         tasks[tid].projectId = INBOX_ID;
@@ -3845,7 +3862,7 @@
   }
   async function addFilter(data){
     var ts = nowIso();
-    var full = Object.assign({name:"", color:COLORS[0], labelIds:[], labelMode:"any", excludeLabelIds:[], priorities:[], projectIds:[], due:"", order: Object.keys(filters).length, createdAt: ts}, data);
+    var full = Object.assign({name:"", color:COLORS[0], labelIds:[], labelMode:"any", excludeLabelIds:[], noLabel:false, priorities:[], projectIds:[], excludeProjectIds:[], due:"", order: Object.keys(filters).length, createdAt: ts}, data);
     full.updatedAt = ts;
     if (!full.name.trim()) return null;
     var id = uid();
@@ -7935,12 +7952,15 @@
   function renderFilterPickers(){
     var lids = sortedLabelIds();
     var none = '<span class="filter-hint">Aucune étiquette créée.</span>';
-    document.getElementById("filterLabelPicker").innerHTML = lids.length ? lids.map(function(id){
-      return filterChip(id, labels[id].name, labels[id].color, filterDraft.labelIds.indexOf(id) !== -1, true);
-    }).join("") : none;
+    var noLblChip = '<button type="button" class="label-chip-btn'+(filterDraft.noLabel?' selected':'')+'" data-v="__nolabel__">'+
+      '<span class="lbl-ico" style="color:'+(filterDraft.noLabel?'currentColor':'var(--ink-faint)')+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></span>Sans étiquette</button>';
+    document.getElementById("filterLabelPicker").innerHTML = noLblChip + lids.map(function(id){
+      return filterChip(id, labels[id].name, labels[id].color, !filterDraft.noLabel && filterDraft.labelIds.indexOf(id) !== -1, true);
+    }).join("");
     document.getElementById("filterExcludePicker").innerHTML = lids.length ? lids.map(function(id){
       return filterChip(id, labels[id].name, labels[id].color, filterDraft.excludeLabelIds.indexOf(id) !== -1, true);
     }).join("") : none;
+    document.getElementById("filterExcludeLabelField").hidden = !!filterDraft.noLabel;
     document.getElementById("filterPrioPicker").innerHTML = [1,2,3,4].map(function(n){
       return filterChip(n, "P"+n, "var(--p"+n+")", filterDraft.priorities.indexOf(n) !== -1);
     }).join("");
@@ -7948,7 +7968,10 @@
     document.getElementById("filterProjectPicker").innerHTML =
       filterChip(INBOX_ID, INBOX_NAME, "#9AA5AD", filterDraft.projectIds.indexOf(INBOX_ID) !== -1) +
       pids.map(function(id){ return filterChip(id, projects[id].name, projects[id].color, filterDraft.projectIds.indexOf(id) !== -1); }).join("");
-    document.getElementById("filterLabelMode").hidden = filterDraft.labelIds.length < 2;
+    document.getElementById("filterExcludeProjectPicker").innerHTML =
+      filterChip(INBOX_ID, INBOX_NAME, "#9AA5AD", filterDraft.excludeProjectIds.indexOf(INBOX_ID) !== -1) +
+      pids.map(function(id){ return filterChip(id, projects[id].name, projects[id].color, filterDraft.excludeProjectIds.indexOf(id) !== -1); }).join("");
+    document.getElementById("filterLabelMode").hidden = !!filterDraft.noLabel || filterDraft.labelIds.length < 2;
   }
   function renderFilterColorPicker(){
     var wrap = document.getElementById("filterColorPicker");
@@ -7966,10 +7989,12 @@
     document.getElementById("filterNameInput").value = f ? f.name : "";
     selectedFilterColor = f ? f.color : COLORS[0];
     filterDraft = {
-      labelIds: f ? existingIds(f.labelIds, labels) : [],
-      excludeLabelIds: f ? existingIds(f.excludeLabelIds, labels) : [],
+      labelIds: (f && !f.noLabel) ? existingIds(f.labelIds, labels) : [],
+      excludeLabelIds: (f && !f.noLabel) ? existingIds(f.excludeLabelIds, labels) : [],
+      noLabel: !!(f && f.noLabel),
       priorities: f ? (f.priorities||[]).slice() : [],
-      projectIds: f ? (f.projectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : []
+      projectIds: f ? (f.projectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : [],
+      excludeProjectIds: f ? (f.excludeProjectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : []
     };
     document.getElementById("filterLabelMode").value = (f && f.labelMode === "all") ? "all" : "any";
     filterDueValue = f ? (f.due || "") : "";
@@ -9406,13 +9431,23 @@
     document.getElementById("filterLabelPicker").addEventListener("click", function(ev){
       var b = ev.target.closest("[data-v]"); if (!b) return;
       var id = b.getAttribute("data-v");
-      toggleIn(filterDraft.labelIds, id);
-      filterDraft.excludeLabelIds = filterDraft.excludeLabelIds.filter(function(x){ return x !== id; });
+      if (id === "__nolabel__"){
+        filterDraft.noLabel = !filterDraft.noLabel;
+        if (filterDraft.noLabel){
+          filterDraft.labelIds = [];
+          filterDraft.excludeLabelIds = [];
+        }
+      } else {
+        filterDraft.noLabel = false;
+        toggleIn(filterDraft.labelIds, id);
+        filterDraft.excludeLabelIds = filterDraft.excludeLabelIds.filter(function(x){ return x !== id; });
+      }
       renderFilterPickers();
     });
     document.getElementById("filterExcludePicker").addEventListener("click", function(ev){
       var b = ev.target.closest("[data-v]"); if (!b) return;
       var id = b.getAttribute("data-v");
+      filterDraft.noLabel = false;
       toggleIn(filterDraft.excludeLabelIds, id);
       filterDraft.labelIds = filterDraft.labelIds.filter(function(x){ return x !== id; });
       renderFilterPickers();
@@ -9424,7 +9459,16 @@
     });
     document.getElementById("filterProjectPicker").addEventListener("click", function(ev){
       var b = ev.target.closest("[data-v]"); if (!b) return;
-      toggleIn(filterDraft.projectIds, b.getAttribute("data-v"));
+      var id = b.getAttribute("data-v");
+      toggleIn(filterDraft.projectIds, id);
+      filterDraft.excludeProjectIds = filterDraft.excludeProjectIds.filter(function(x){ return x !== id; });
+      renderFilterPickers();
+    });
+    document.getElementById("filterExcludeProjectPicker").addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-v]"); if (!b) return;
+      var id = b.getAttribute("data-v");
+      toggleIn(filterDraft.excludeProjectIds, id);
+      filterDraft.projectIds = filterDraft.projectIds.filter(function(x){ return x !== id; });
       renderFilterPickers();
     });
     document.getElementById("btnSaveFilter").addEventListener("click", function(){
@@ -9433,11 +9477,13 @@
       var data = {
         name: name,
         color: selectedFilterColor,
-        labelIds: filterDraft.labelIds.slice(),
+        noLabel: !!filterDraft.noLabel,
+        labelIds: filterDraft.noLabel ? [] : filterDraft.labelIds.slice(),
         labelMode: document.getElementById("filterLabelMode").value === "all" ? "all" : "any",
-        excludeLabelIds: filterDraft.excludeLabelIds.slice(),
+        excludeLabelIds: filterDraft.noLabel ? [] : filterDraft.excludeLabelIds.slice(),
         priorities: filterDraft.priorities.slice().sort(),
         projectIds: filterDraft.projectIds.slice(),
+        excludeProjectIds: filterDraft.excludeProjectIds.slice(),
         due: filterDueValue || ""
       };
       if (editingFilterId){ updateFilter(editingFilterId, data); }
