@@ -191,7 +191,7 @@
     html[data-ui-scale="1.1"] .subtask-row .sub-checkbox{margin-top:2px;}
     html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:2px;}
     html[data-ui-scale="1.1"] .subtask-edit-row.is-editing .sub-checkbox{margin-top:9.5px;}
-    html[data-ui-scale="1.1"] .project-list-row{padding:14px 0;gap:11px;}
+    html[data-ui-scale="1.1"] .project-list-row{padding-top:14px;padding-bottom:14px;gap:11px;}
     html[data-ui-scale="1.1"] .project-list-row .name{font-size:18px;}
     html[data-ui-scale="1.1"] .project-list-row .cnt{font-size:14px;}
     html[data-ui-scale="1.1"] .project-list-row .dot{width:11px;height:11px;}
@@ -291,7 +291,7 @@
   .view-meta{font-size:12.5px;color:var(--ink-soft);font-family:var(--font-mono);white-space:nowrap;}
   .header-right{display:flex;align-items:center;gap:14px;position:relative;flex:none;}
   .overflow-btn{background:none;border:none;color:var(--ink-soft);border-radius:10px;font-size:23px;line-height:1;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background-color .14s ease,color .14s ease,transform .08s ease;}
-  .overflow-btn svg{width:22px;height:22px;}
+  .overflow-btn svg{width:22px;height:22px;pointer-events:none;}
   #btnAddProjectMobile,#btnAddLabelMobile,#btnAddSectionHeader{font-size:25px;font-weight:400;}
   @media (hover:hover) and (pointer:fine){ .overflow-btn:hover{background:var(--surface-2);color:var(--ink);} }
   .overflow-btn:active{transform:scale(0.94);}
@@ -376,11 +376,15 @@
   .chip.subtask-chip{background:var(--surface-2);color:var(--ink-soft);cursor:pointer;}
   .chip.subtask-chip:hover{background:var(--border);}
   .task-actions{display:flex;align-items:center;gap:6px;flex:none;}
+  .task-actions:empty{display:none;}
   .task-drag-handle{cursor:grab;touch-action:none;color:var(--ink-faint);}
   .task-drag-handle:active{cursor:grabbing;}
   @media (hover:hover) and (pointer:fine){
-    .task-drag-handle{opacity:0;transition:opacity .12s ease;}
-    .task-row:hover .task-drag-handle,.task-drag-handle:focus-visible{opacity:1;}
+    .task-actions:not(.trash-actions){opacity:0;pointer-events:none;transition:opacity .14s ease;}
+    .task-row:hover .task-actions:not(.trash-actions),.task-row:focus-within .task-actions:not(.trash-actions){opacity:1;pointer-events:auto;}
+  }
+  @media (max-width:767px), (hover:none), (pointer:coarse){
+    .task-actions:not(.trash-actions){display:none;}
   }
   .task-swipe:has(+ .task-swipe .task-row.is-selected) .task-row{border-bottom-color:transparent;}
   .task-row.is-selected{background:var(--select-bg)!important;border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;border-bottom-color:transparent;}
@@ -459,16 +463,35 @@
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
 
   .project-list-flat{display:flex;flex-direction:column;}
+  .item-swipe{position:relative;overflow:hidden;}
+  .item-swipe-bg{display:none;position:absolute;top:2px;bottom:2px;left:4px;right:4px;border-radius:10px;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;font-size:13px;font-weight:700;transition:background-color .14s ease,color .14s ease;}
+  .item-swipe.swiping .item-swipe-bg{display:flex;}
+  .item-swipe .swipe-act{display:inline-flex;align-items:center;gap:6px;opacity:0;transition:opacity .12s ease,transform .12s ease;}
+  .item-swipe.swiping-left .item-swipe-bg{background:var(--primary-soft);color:var(--primary);}
+  .item-swipe.swiping-left.swipe-armed .item-swipe-bg{background:var(--primary);color:#fff;}
+  .item-swipe.swiping-left .swipe-act-edit{opacity:1;}
+  .item-swipe.swiping-left.swipe-armed .swipe-act-edit{transform:scale(1.05);}
   .project-list-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 10px;border-bottom:1px solid var(--border);}
-  .project-list-row:last-child{border-bottom:none;}
+  .project-list-row:last-child,.item-swipe:last-child .project-list-row{border-bottom:none;}
+  .item-swipe.swiping .project-list-row{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;border-bottom-color:transparent;will-change:transform;}
   .project-list-row .dot{width:10px;height:10px;border-radius:50%;flex:none;}
   .project-list-row .name{all:unset;flex:1;min-width:0;cursor:pointer;font-weight:400;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
-  .project-list-row .cnt{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-right:6px;}
+  .project-list-row .row-hover-acts{display:inline-flex;align-items:center;gap:2px;flex:none;}
+  .project-list-row .cnt{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-right:0;min-width:18px;text-align:right;}
   .project-list-row .edit-btn{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;}
-  .project-list-row .edit-btn:hover{background:var(--surface-2);color:var(--ink);}
+  .project-list-row .edit-btn:hover{background:var(--border);color:var(--ink);}
   .project-list-row .drag-handle{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;cursor:grab;touch-action:none;}
-  .project-list-row .drag-handle:hover{background:var(--surface-2);color:var(--ink);}
+  .project-list-row .drag-handle:hover{background:var(--border);color:var(--ink);}
   .project-list-row .drag-handle:active{cursor:grabbing;}
+  @media (hover:hover) and (pointer:fine){
+    .item-swipe:has(+ .item-swipe .project-list-row:hover) .project-list-row{border-bottom-color:transparent;}
+    .project-list-row:hover{background:var(--surface-2);border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;}
+    .project-list-row .row-hover-acts{opacity:0;pointer-events:none;transition:opacity .14s ease;}
+    .project-list-row:hover .row-hover-acts,.project-list-row:focus-within .row-hover-acts{opacity:1;pointer-events:auto;}
+  }
+  @media (max-width:767px), (hover:none), (pointer:coarse){
+    .project-list-row .row-hover-acts{display:none;}
+  }
   /* ---------- Archives (onglets + projets archivés) ---------- */
   .archives-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 18px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
   .archives-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;background:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:8px;min-width:0;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;}
@@ -510,7 +533,9 @@
   .choice-btn .choice-txt small{font-size:12.5px;color:var(--ink-soft);font-weight:500;}
   .filter-hint{font-size:12px;color:var(--ink-faint);margin:2px 0 0;}
   .drag-placeholder{background:var(--surface-2);border:1.5px dashed var(--border);border-radius:8px;box-sizing:border-box;}
-  .drag-ghost{position:fixed;z-index:1000;background:var(--surface);border-radius:8px;box-shadow:var(--shadow);opacity:0.97;pointer-events:none;list-style:none;}
+  .drag-ghost{position:fixed;z-index:1000;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);opacity:0.97;pointer-events:none;list-style:none;}
+  .drag-ghost.touch-dragging{box-shadow:0 14px 32px -6px rgba(0,0,0,0.34);border:1px solid var(--primary);transform:scale(1.015);}
+  .drag-ghost .task-row,.drag-ghost .project-list-row{border-bottom:none!important;}
 
   /* ---------- Labels ---------- */
   .label-picker{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
@@ -590,11 +615,20 @@
   }
 
   /* ---------- Sections (inside a project) ---------- */
-  .section-header{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px;margin:8px 10px 0;}
-  .section-header:first-child{border-top:none;margin-top:0;}
+  .section-swipe{margin-top:8px;}
+  .section-swipe:first-child{margin-top:0;}
+  .section-header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px;margin:0 10px;}
+  .section-swipe.swiping .section-header{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;will-change:transform;}
   .section-header .name{font-size:16.5px;font-weight:800;color:var(--ink-soft);}
   .section-header .acts{display:flex;gap:10px;}
-  .section-header + .group{margin-top:0;}
+  .section-header + .group,.section-swipe + .group{margin-top:0;}
+  @media (hover:hover) and (pointer:fine){
+    .section-header .acts{opacity:0;pointer-events:none;transition:opacity .14s ease;}
+    .section-header:hover .acts,.section-header:focus-within .acts{opacity:1;pointer-events:auto;}
+  }
+  @media (max-width:767px), (hover:none), (pointer:coarse){
+    .section-header .acts{display:none;}
+  }
   .section-empty-hint{font-size:12.5px;color:var(--ink-faint);padding:0 10px 4px;}
 
   /* ---------- Dashboard ---------- */
@@ -936,7 +970,7 @@
   }
   @media (min-width:768px){
     .main{background:var(--main-bg);}
-    .task-swipe.swiping .task-row{background:var(--main-bg);}
+    .task-swipe.swiping .task-row,.item-swipe.swiping .project-list-row,.section-swipe.swiping .section-header{background:var(--main-bg);}
     .sidebar{
       transition:width .26s cubic-bezier(.4,0,.2,1),min-width .26s cubic-bezier(.4,0,.2,1),max-width .26s cubic-bezier(.4,0,.2,1),transform .26s cubic-bezier(.4,0,.2,1),opacity .2s ease,visibility 0s linear 0s;
       will-change:width,transform,opacity;
@@ -1197,7 +1231,7 @@
           <div class="overflow-menu" id="sortMenu" hidden></div>
         </div>
         <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
-        <button class="overflow-btn" id="btnOverflow">⋯</button>
+        <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4.5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19.5" cy="12" r="2.1"/></svg></button>
         <div class="overflow-menu" id="overflowMenu" hidden>
           <button data-view="search">Rechercher</button>
           <button data-view="calendar">Calendrier</button>
@@ -4796,7 +4830,7 @@
     } else if (!opts.trashMode){
       leftBtn = '<button class="checkbox'+(t.completed?' done':'')+'" data-toggle="'+t.id+'">'+(t.completed?ICONS.check:'')+'</button>';
     }
-    return '<div class="task-swipe" data-swipe-id="'+t.id+'" data-swipe-mode="'+swipeMode+'">'+
+    return '<div class="task-swipe" data-swipe-id="'+t.id+'" data-swipe-mode="'+swipeMode+'"'+(canDrag?' data-draggable="1"':'')+'>'+
       swipeBg +
       '<div class="task-row '+pClass+(t.completed?' done':'')+(isSel?' is-selected':'')+'" data-id="'+t.id+'">'+
         leftBtn +
@@ -4806,7 +4840,7 @@
           ((dueChip||projChip||reminderChip||recurChip||deadlineChip||subChip||labelChips) ? '<div class="task-meta">'+projChip+dueChip+recurChip+reminderChip+deadlineChip+labelChips+subChip+'</div>' : '') +
           (expandedTasks[t.id] && subs.length ? renderInlineSubtasks(t) : '') +
         '</div>'+
-        '<div class="task-actions">'+actions+'</div>'+
+        '<div class="task-actions'+(opts.trashMode?' trash-actions':'')+'">'+actions+'</div>'+
       '</div>'+
     '</div>';
   }
@@ -4816,6 +4850,37 @@
   }
 
   var justSwipedUntil = 0;
+  var activeTouchDrag = false;
+
+  function createDragAutoScroller(onScrollTick){
+    var scroller = document.getElementById("contentScroll");
+    var rafId = null, lastY = null;
+    function step(){
+      if (!scroller || lastY === null){ rafId = null; return; }
+      var sr = scroller.getBoundingClientRect();
+      var edge = 64, speed = 0;
+      if (lastY < sr.top + edge){
+        speed = -Math.ceil(((sr.top + edge - lastY) / edge) * 14);
+      } else if (lastY > sr.bottom - edge){
+        speed = Math.ceil(((lastY - (sr.bottom - edge)) / edge) * 14);
+      }
+      if (speed !== 0){
+        scroller.scrollTop += speed;
+        if (onScrollTick) onScrollTick();
+      }
+      rafId = requestAnimationFrame(step);
+    }
+    return {
+      update: function(y){
+        lastY = y;
+        if (!rafId && scroller) rafId = requestAnimationFrame(step);
+      },
+      stop: function(){
+        lastY = null;
+        if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+      }
+    };
+  }
   function setupTaskSwipes(container){
     Array.prototype.forEach.call(container.querySelectorAll(".task-swipe"), function(wrap){
       var mode = wrap.getAttribute("data-swipe-mode");
@@ -4842,7 +4907,7 @@
       }
 
       wrap.addEventListener("touchstart", function(ev){
-        if (!ev.touches || ev.touches.length !== 1) return;
+        if (activeTouchDrag || !ev.touches || ev.touches.length !== 1) return;
         var touch = ev.touches[0];
         if (touch.clientX < 20 || touch.clientX > window.innerWidth - 20) return;
         tracking = true;
@@ -4856,6 +4921,7 @@
       }, { passive: true });
 
       wrap.addEventListener("touchmove", function(ev){
+        if (activeTouchDrag){ if (tracking){ tracking = false; resetSwipe(true); } return; }
         if (!tracking || locked === "v" || !ev.touches || ev.touches.length !== 1) return;
         var touch = ev.touches[0];
         var rawDx = touch.clientX - startX;
@@ -4892,6 +4958,7 @@
       }, { passive: false });
 
       function finishSwipe(ev){
+        if (activeTouchDrag){ tracking = false; resetSwipe(true); return; }
         if (!tracking) return;
         tracking = false;
         if (locked !== "h") return;
@@ -4981,160 +5048,238 @@
     });
   }
 
+  function beginTaskDragSession(container, item, tid, startX, startY, opts){
+    opts = opts || {};
+    var startZone = item && item.closest(".task-drop-zone");
+    if (!item || !startZone) return;
+    var rect = item.getBoundingClientRect();
+    var origLeft = rect.left, origTop = rect.top;
+    var curClientX = startX, curClientY = startY;
+
+    var placeholder = document.createElement("div");
+    placeholder.className = "drag-placeholder";
+    placeholder.style.height = rect.height + "px";
+    placeholder.style.margin = "2px 10px";
+    startZone.insertBefore(placeholder, item);
+
+    var ghost = item.cloneNode(true);
+    ghost.classList.add("drag-ghost");
+    if (opts.isTouch) ghost.classList.add("touch-dragging");
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.width = rect.width + "px";
+    ghost.style.margin = "0";
+    document.body.appendChild(ghost);
+
+    item.style.display = "none";
+    document.body.style.userSelect = "none";
+    document.body.style.webkitUserSelect = "none";
+
+    var zones = Array.prototype.slice.call(container.querySelectorAll(".task-drop-zone"));
+    var sidebarTargets = [];
+    if (!opts.isTouch){
+      var sidebarEl = document.querySelector(".sidebar");
+      if (sidebarEl && sidebarEl.offsetParent !== null && !document.documentElement.classList.contains("sidebar-collapsed")){
+        Array.prototype.forEach.call(sidebarEl.querySelectorAll("[data-proj]"), function(el){
+          sidebarTargets.push({ el: el, projectId: el.getAttribute("data-proj") });
+        });
+        var inboxNav = sidebarEl.querySelector('[data-nav="inbox"]');
+        if (inboxNav) sidebarTargets.push({ el: inboxNav, projectId: INBOX_ID });
+      }
+    }
+    var hoveredSidebar = null;
+    var hoveredEmptyZone = null;
+
+    function clearHover(){
+      if (hoveredSidebar){ hoveredSidebar.el.classList.remove("drop-target-hover"); hoveredSidebar = null; }
+      if (hoveredEmptyZone){ hoveredEmptyZone.classList.remove("drop-empty-hover"); hoveredEmptyZone = null; }
+    }
+
+    function updatePosition(clientX, clientY){
+      curClientX = clientX;
+      curClientY = clientY;
+      var dx = clientX - startX;
+      var dy = clientY - startY;
+      ghost.style.left = (opts.isTouch ? origLeft : (origLeft + dx)) + "px";
+      ghost.style.top = (origTop + dy) + "px";
+      clearHover();
+
+      for (var si = 0; si < sidebarTargets.length; si++){
+        var sr = sidebarTargets[si].el.getBoundingClientRect();
+        if (clientX >= sr.left && clientX <= sr.right && clientY >= sr.top && clientY <= sr.bottom){
+          hoveredSidebar = sidebarTargets[si];
+          hoveredSidebar.el.classList.add("drop-target-hover");
+          return;
+        }
+      }
+
+      var centerY = origTop + dy + rect.height / 2;
+      var activeZone = placeholder.parentElement || startZone;
+      for (var zi = 0; zi < zones.length; zi++){
+        var zr = zones[zi].getBoundingClientRect();
+        if (centerY >= zr.top - 10 && centerY <= zr.bottom + 10){
+          activeZone = zones[zi];
+          break;
+        }
+      }
+      var siblings = Array.prototype.filter.call(activeZone.children, function(el){
+        return el.classList && el.classList.contains("task-swipe") && el !== item;
+      });
+      var insertBeforeEl = null;
+      for (var i = 0; i < siblings.length; i++){
+        var r = siblings[i].getBoundingClientRect();
+        if (centerY < r.top + r.height / 2){ insertBeforeEl = siblings[i]; break; }
+      }
+      if (insertBeforeEl){
+        if (insertBeforeEl.previousElementSibling !== placeholder) activeZone.insertBefore(placeholder, insertBeforeEl);
+      } else {
+        if (activeZone.lastElementChild !== placeholder) activeZone.appendChild(placeholder);
+      }
+      if (!siblings.length){
+        hoveredEmptyZone = activeZone;
+        activeZone.classList.add("drop-empty-hover");
+      }
+    }
+
+    var autoScroll = opts.isTouch ? createDragAutoScroller(function(){ updatePosition(curClientX, curClientY); }) : null;
+
+    function finish(){
+      if (autoScroll) autoScroll.stop();
+      if (opts.isTouch){
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", finish);
+        window.removeEventListener("touchcancel", finish);
+        window.removeEventListener("contextmenu", preventCtx);
+        activeTouchDrag = false;
+        justSwipedUntil = Date.now() + 400;
+      } else {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", finish);
+        window.removeEventListener("pointercancel", finish);
+      }
+      var dropSidebar = hoveredSidebar;
+      clearHover();
+      document.body.style.userSelect = "";
+      document.body.style.webkitUserSelect = "";
+      ghost.remove();
+
+      if (dropSidebar && tasks[tid]){
+        placeholder.remove();
+        item.style.display = "";
+        var destPid = dropSidebar.projectId;
+        var prev = { projectId: tasks[tid].projectId || INBOX_ID, sectionId: tasks[tid].sectionId || null };
+        if (prev.projectId !== destPid){
+          updateTask(tid, { projectId: destPid, sectionId: null });
+          showToast("Déplacée vers « " + projectName(destPid) + " »", {
+            actionLabel: "Annuler",
+            onAction: function(){ updateTask(tid, prev); }
+          });
+        }
+        return;
+      }
+
+      var destZone = placeholder.parentElement || startZone;
+      destZone.insertBefore(item, placeholder);
+      placeholder.remove();
+      item.style.display = "";
+
+      var patches = {};
+      var zonesToSave = destZone === startZone ? [destZone] : [startZone, destZone];
+      zonesToSave.forEach(function(z){
+        var secAttr = z.getAttribute("data-section-id");
+        var hasSec = z.hasAttribute("data-section-id");
+        var rows = Array.prototype.filter.call(z.children, function(el){
+          return el.classList && el.classList.contains("task-swipe");
+        });
+        rows.forEach(function(el, idx){
+          var id = el.getAttribute("data-swipe-id");
+          if (!id || !tasks[id]) return;
+          var patch = {};
+          if (tasks[id].order !== idx) patch.order = idx;
+          if (hasSec){
+            var nextSec = secAttr || null;
+            if ((tasks[id].sectionId || null) !== nextSec) patch.sectionId = nextSec;
+          }
+          if (Object.keys(patch).length) patches[id] = patch;
+        });
+      });
+      if (Object.keys(patches).length){
+        batchUpdateTasks(patches);
+      }
+    }
+
+    function onPointerMove(mv){ updatePosition(mv.clientX, mv.clientY); }
+    function onTouchMove(ev){
+      if (!ev.touches || !ev.touches.length) return;
+      ev.preventDefault();
+      var t = ev.touches[0];
+      updatePosition(t.clientX, t.clientY);
+      if (autoScroll) autoScroll.update(t.clientY);
+    }
+    function preventCtx(ev){ ev.preventDefault(); }
+
+    if (opts.isTouch){
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", finish);
+      window.addEventListener("touchcancel", finish);
+      window.addEventListener("contextmenu", preventCtx);
+    } else {
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", finish);
+      window.addEventListener("pointercancel", finish);
+    }
+  }
+
   function setupTaskDragReorder(container){
-    var handles = container.querySelectorAll("[data-task-drag]");
-    if (!handles.length) return;
-    Array.prototype.forEach.call(handles, function(handle){
+    // PC : poignée de glisser-déposer visible au survol
+    Array.prototype.forEach.call(container.querySelectorAll("[data-task-drag]"), function(handle){
       handle.addEventListener("pointerdown", function(ev){
+        if (ev.pointerType === "touch") return;
         if (ev.button !== undefined && ev.button !== 0) return;
         ev.preventDefault();
         ev.stopPropagation();
         var item = handle.closest(".task-swipe");
-        var startZone = item && item.closest(".task-drop-zone");
-        if (!item || !startZone) return;
         var tid = handle.getAttribute("data-task-drag");
-        var rect = item.getBoundingClientRect();
-        var startX = ev.clientX, startY = ev.clientY;
-        var origLeft = rect.left, origTop = rect.top;
+        beginTaskDragSession(container, item, tid, ev.clientX, ev.clientY, { isTouch: false });
+      });
+    });
 
-        var placeholder = document.createElement("div");
-        placeholder.className = "drag-placeholder";
-        placeholder.style.height = rect.height + "px";
-        placeholder.style.margin = "2px 10px";
-        startZone.insertBefore(placeholder, item);
-
-        var ghost = item.cloneNode(true);
-        ghost.classList.add("drag-ghost");
-        ghost.style.left = rect.left + "px";
-        ghost.style.top = rect.top + "px";
-        ghost.style.width = rect.width + "px";
-        ghost.style.margin = "0";
-        document.body.appendChild(ghost);
-
-        item.style.display = "none";
-        document.body.style.userSelect = "none";
-
-        var zones = Array.prototype.slice.call(container.querySelectorAll(".task-drop-zone"));
-        var sidebarTargets = [];
-        var sidebarEl = document.querySelector(".sidebar");
-        if (sidebarEl && sidebarEl.offsetParent !== null && !document.documentElement.classList.contains("sidebar-collapsed")){
-          Array.prototype.forEach.call(sidebarEl.querySelectorAll("[data-proj]"), function(el){
-            sidebarTargets.push({ el: el, projectId: el.getAttribute("data-proj") });
-          });
-          var inboxNav = sidebarEl.querySelector('[data-nav="inbox"]');
-          if (inboxNav) sidebarTargets.push({ el: inboxNav, projectId: INBOX_ID });
+    // Smartphone / tactile : appui long (~350 ms) n'importe où sur la tâche
+    Array.prototype.forEach.call(container.querySelectorAll('.task-swipe[data-draggable="1"]'), function(item){
+      var lpTimer = null, startX = 0, startY = 0, lastX = 0, lastY = 0;
+      function cancelLp(){
+        if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; }
+      }
+      item.addEventListener("touchstart", function(ev){
+        if (activeTouchDrag || !ev.touches || ev.touches.length !== 1) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".checkbox, .sub-checkbox, .subtask-chip, a.note-link, .icon-btn")) return;
+        var t = ev.touches[0];
+        if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
+        startX = lastX = t.clientX;
+        startY = lastY = t.clientY;
+        cancelLp();
+        lpTimer = setTimeout(function(){
+          lpTimer = null;
+          if (activeTouchDrag) return;
+          activeTouchDrag = true;
+          if (navigator.vibrate){ try { navigator.vibrate(20); } catch(e){} }
+          var tid = item.getAttribute("data-swipe-id");
+          beginTaskDragSession(container, item, tid, lastX, lastY, { isTouch: true });
+        }, 350);
+      }, { passive: true });
+      item.addEventListener("touchmove", function(ev){
+        if (!lpTimer || !ev.touches || ev.touches.length !== 1) return;
+        var t = ev.touches[0];
+        lastX = t.clientX;
+        lastY = t.clientY;
+        if (Math.abs(lastX - startX) > 10 || Math.abs(lastY - startY) > 10){
+          cancelLp();
         }
-        var hoveredSidebar = null;
-        var hoveredEmptyZone = null;
-
-        function clearHover(){
-          if (hoveredSidebar){ hoveredSidebar.el.classList.remove("drop-target-hover"); hoveredSidebar = null; }
-          if (hoveredEmptyZone){ hoveredEmptyZone.classList.remove("drop-empty-hover"); hoveredEmptyZone = null; }
-        }
-
-        function onMove(mv){
-          var dx = mv.clientX - startX;
-          var dy = mv.clientY - startY;
-          ghost.style.left = (origLeft + dx) + "px";
-          ghost.style.top = (origTop + dy) + "px";
-          clearHover();
-
-          // Check sidebar project drop targets (desktop)
-          for (var si = 0; si < sidebarTargets.length; si++){
-            var sr = sidebarTargets[si].el.getBoundingClientRect();
-            if (mv.clientX >= sr.left && mv.clientX <= sr.right && mv.clientY >= sr.top && mv.clientY <= sr.bottom){
-              hoveredSidebar = sidebarTargets[si];
-              hoveredSidebar.el.classList.add("drop-target-hover");
-              return;
-            }
-          }
-
-          // Find target drop zone
-          var centerY = origTop + dy + rect.height / 2;
-          var activeZone = placeholder.parentElement || startZone;
-          for (var zi = 0; zi < zones.length; zi++){
-            var zr = zones[zi].getBoundingClientRect();
-            if (centerY >= zr.top - 10 && centerY <= zr.bottom + 10){
-              activeZone = zones[zi];
-              break;
-            }
-          }
-          var siblings = Array.prototype.filter.call(activeZone.children, function(el){
-            return el.classList && el.classList.contains("task-swipe") && el !== item;
-          });
-          var insertBeforeEl = null;
-          for (var i = 0; i < siblings.length; i++){
-            var r = siblings[i].getBoundingClientRect();
-            if (centerY < r.top + r.height / 2){ insertBeforeEl = siblings[i]; break; }
-          }
-          if (insertBeforeEl){
-            if (insertBeforeEl.previousElementSibling !== placeholder) activeZone.insertBefore(placeholder, insertBeforeEl);
-          } else {
-            if (activeZone.lastElementChild !== placeholder) activeZone.appendChild(placeholder);
-          }
-          if (!siblings.length){
-            hoveredEmptyZone = activeZone;
-            activeZone.classList.add("drop-empty-hover");
-          }
-        }
-
-        function onUp(){
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          window.removeEventListener("pointercancel", onUp);
-          var dropSidebar = hoveredSidebar;
-          clearHover();
-          document.body.style.userSelect = "";
-          ghost.remove();
-
-          if (dropSidebar && tasks[tid]){
-            placeholder.remove();
-            item.style.display = "";
-            var destPid = dropSidebar.projectId;
-            var prev = { projectId: tasks[tid].projectId || INBOX_ID, sectionId: tasks[tid].sectionId || null };
-            if (prev.projectId !== destPid){
-              updateTask(tid, { projectId: destPid, sectionId: null });
-              showToast("Déplacée vers « " + projectName(destPid) + " »", {
-                actionLabel: "Annuler",
-                onAction: function(){ updateTask(tid, prev); }
-              });
-            }
-            return;
-          }
-
-          var destZone = placeholder.parentElement || startZone;
-          destZone.insertBefore(item, placeholder);
-          placeholder.remove();
-          item.style.display = "";
-
-          var patches = {};
-          var zonesToSave = destZone === startZone ? [destZone] : [startZone, destZone];
-          zonesToSave.forEach(function(z){
-            var secAttr = z.getAttribute("data-section-id");
-            var hasSec = z.hasAttribute("data-section-id");
-            var rows = Array.prototype.filter.call(z.children, function(el){
-              return el.classList && el.classList.contains("task-swipe");
-            });
-            rows.forEach(function(el, idx){
-              var id = el.getAttribute("data-swipe-id");
-              if (!id || !tasks[id]) return;
-              var patch = {};
-              if (tasks[id].order !== idx) patch.order = idx;
-              if (hasSec){
-                var nextSec = secAttr || null;
-                if ((tasks[id].sectionId || null) !== nextSec) patch.sectionId = nextSec;
-              }
-              if (Object.keys(patch).length) patches[id] = patch;
-            });
-          });
-          if (Object.keys(patches).length){
-            batchUpdateTasks(patches);
-          }
-        }
-
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-        window.addEventListener("pointercancel", onUp);
+      }, { passive: true });
+      item.addEventListener("touchend", cancelLp, { passive: true });
+      item.addEventListener("touchcancel", cancelLp, { passive: true });
+      item.addEventListener("contextmenu", function(ev){
+        if (activeTouchDrag) ev.preventDefault();
       });
     });
   }
@@ -5398,62 +5543,233 @@
     syncCalDayPanelHeight();
   }
 
-  // Drag-and-drop reordering for the "projects-list" / "labels-list" flat views.
+  // Glissement vers la gauche -> Modifier (projets, filtres, étiquettes, sections sur smartphone)
+  function setupItemSwipes(container, onEdit){
+    if (!container) return;
+    Array.prototype.forEach.call(container.querySelectorAll(".item-swipe"), function(wrap){
+      var row = wrap.querySelector(".project-list-row, .section-header");
+      if (!row) return;
+      var tracking = false, locked = null, armed = false;
+      var startX = 0, startY = 0, dx = 0, threshold = 76;
+
+      function resetSwipe(immediate){
+        if (immediate){
+          wrap.classList.remove("swiping", "swiping-left", "swipe-armed");
+          row.style.transition = "";
+          row.style.transform = "";
+          return;
+        }
+        row.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
+        row.style.transform = "translate3d(0,0,0)";
+        setTimeout(function(){
+          wrap.classList.remove("swiping", "swiping-left", "swipe-armed");
+          row.style.transition = "";
+          row.style.transform = "";
+        }, 210);
+      }
+
+      wrap.addEventListener("touchstart", function(ev){
+        if (activeTouchDrag || !ev.touches || ev.touches.length !== 1) return;
+        var touch = ev.touches[0];
+        if (touch.clientX < 20 || touch.clientX > window.innerWidth - 20) return;
+        tracking = true;
+        locked = null;
+        armed = false;
+        dx = 0;
+        startX = touch.clientX;
+        startY = touch.clientY;
+        var w = wrap.offsetWidth || 320;
+        threshold = Math.min(92, Math.max(68, Math.round(w * 0.24)));
+      }, { passive: true });
+
+      wrap.addEventListener("touchmove", function(ev){
+        if (activeTouchDrag){ if (tracking){ tracking = false; resetSwipe(true); } return; }
+        if (!tracking || locked === "v" || !ev.touches || ev.touches.length !== 1) return;
+        var touch = ev.touches[0];
+        var rawDx = touch.clientX - startX;
+        var rawDy = touch.clientY - startY;
+        if (!locked){
+          if (Math.abs(rawDx) < 10 && Math.abs(rawDy) < 10) return;
+          if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15 || rawDx > 0){
+            locked = "v";
+            return;
+          }
+          locked = "h";
+          wrap.classList.add("swiping");
+          row.style.transition = "none";
+        }
+        ev.preventDefault();
+        if (rawDx > 0) rawDx = 0;
+        dx = rawDx;
+        var abs = Math.abs(dx);
+        var visual = abs > threshold ? -Math.min(144, threshold + (abs - threshold) * 0.35) : dx;
+        row.style.transform = "translate3d(" + visual.toFixed(1) + "px,0,0)";
+        wrap.classList.toggle("swiping-left", dx < -6);
+        var nowArmed = abs >= threshold;
+        if (nowArmed !== armed){
+          armed = nowArmed;
+          wrap.classList.toggle("swipe-armed", armed);
+          if (armed && navigator.vibrate){ try { navigator.vibrate(12); } catch(e){} }
+        }
+      }, { passive: false });
+
+      function finishSwipe(ev){
+        if (activeTouchDrag){ tracking = false; resetSwipe(true); return; }
+        if (!tracking) return;
+        tracking = false;
+        if (locked !== "h") return;
+        justSwipedUntil = Date.now() + 350;
+        var isCancel = ev.type === "touchcancel";
+        var id = wrap.getAttribute("data-id");
+        resetSwipe(false);
+        if (!isCancel && armed && id && onEdit){
+          setTimeout(function(){ onEdit(id); }, 120);
+        }
+      }
+
+      wrap.addEventListener("touchend", finishSwipe, { passive: true });
+      wrap.addEventListener("touchcancel", finishSwipe, { passive: true });
+    });
+  }
+
+  // Drag-and-drop reordering for the "projects-list" / "labels-list" flat views (PC handle + mobile long-press).
+  function beginFlatItemDrag(list, row, startY, opts){
+    opts = opts || {};
+    var rect = row.getBoundingClientRect();
+    var origTop = rect.top;
+    var curClientY = startY;
+
+    var placeholder = document.createElement("div");
+    placeholder.className = "drag-placeholder";
+    placeholder.style.height = rect.height + "px";
+    placeholder.style.margin = "2px 10px";
+    list.insertBefore(placeholder, row);
+
+    var ghost = row.cloneNode(true);
+    ghost.classList.add("drag-ghost");
+    if (opts.isTouch) ghost.classList.add("touch-dragging");
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.width = rect.width + "px";
+    ghost.style.height = rect.height + "px";
+    ghost.style.margin = "0";
+    document.body.appendChild(ghost);
+
+    row.style.display = "none";
+    document.body.style.userSelect = "none";
+    document.body.style.webkitUserSelect = "none";
+
+    function updatePos(clientY){
+      curClientY = clientY;
+      var dy = clientY - startY;
+      ghost.style.top = (origTop + dy) + "px";
+      var centerY = origTop + dy + rect.height / 2;
+      var siblings = Array.prototype.filter.call(list.children, function(el){ return el !== placeholder && el !== row; });
+      var target = null;
+      for (var i = 0; i < siblings.length; i++){
+        var r = siblings[i].getBoundingClientRect();
+        if (centerY < r.top + r.height / 2){ target = siblings[i]; break; }
+      }
+      if (target){ if (target.previousElementSibling !== placeholder) list.insertBefore(placeholder, target); }
+      else if (list.lastElementChild !== placeholder){ list.appendChild(placeholder); }
+    }
+
+    var autoScroll = opts.isTouch ? createDragAutoScroller(function(){ updatePos(curClientY); }) : null;
+
+    function finish(){
+      if (autoScroll) autoScroll.stop();
+      if (opts.isTouch){
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", finish);
+        window.removeEventListener("touchcancel", finish);
+        window.removeEventListener("contextmenu", preventCtx);
+        activeTouchDrag = false;
+        justSwipedUntil = Date.now() + 400;
+      } else {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", finish);
+        window.removeEventListener("pointercancel", finish);
+      }
+      list.insertBefore(row, placeholder);
+      list.removeChild(placeholder);
+      row.style.display = "";
+      document.body.style.userSelect = "";
+      document.body.style.webkitUserSelect = "";
+      ghost.remove();
+      var newIds = Array.prototype.map.call(list.children, function(el){ return el.getAttribute("data-id"); }).filter(Boolean);
+      if (opts.persistFn) opts.persistFn(newIds);
+    }
+
+    function onPointerMove(mv){ updatePos(mv.clientY); }
+    function onTouchMove(ev){
+      if (!ev.touches || !ev.touches.length) return;
+      ev.preventDefault();
+      var t = ev.touches[0];
+      updatePos(t.clientY);
+      if (autoScroll) autoScroll.update(t.clientY);
+    }
+    function preventCtx(ev){ ev.preventDefault(); }
+
+    if (opts.isTouch){
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", finish);
+      window.addEventListener("touchcancel", finish);
+      window.addEventListener("contextmenu", preventCtx);
+    } else {
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", finish);
+      window.addEventListener("pointercancel", finish);
+    }
+  }
+
   function setupDragReorder(container, persistFn){
     if (!container) return;
+    // PC : poignée 3 traits au survol
     Array.prototype.forEach.call(container.querySelectorAll("[data-drag]"), function(handle){
       handle.addEventListener("pointerdown", function(ev){
+        if (ev.pointerType === "touch") return;
         if (ev.button !== undefined && ev.button !== 0) return;
         ev.preventDefault();
-        var row = handle.closest(".project-list-row");
-        var list = row.parentElement;
-        var rect = row.getBoundingClientRect();
-        var startY = ev.clientY;
-        var origTop = rect.top;
+        var row = handle.closest(".item-swipe") || handle.closest(".project-list-row");
+        if (!row) return;
+        beginFlatItemDrag(row.parentElement, row, ev.clientY, { isTouch: false, persistFn: persistFn });
+      });
+    });
 
-        var placeholder = document.createElement("div");
-        placeholder.className = "drag-placeholder";
-        placeholder.style.height = rect.height + "px";
-        list.insertBefore(placeholder, row);
-
-        var ghost = row.cloneNode(true);
-        ghost.classList.add("drag-ghost");
-        ghost.style.left = rect.left + "px";
-        ghost.style.top = rect.top + "px";
-        ghost.style.width = rect.width + "px";
-        ghost.style.height = rect.height + "px";
-        ghost.style.margin = "0";
-        document.body.appendChild(ghost);
-
-        row.style.display = "none";
-        document.body.style.userSelect = "none";
-
-        function onMove(mv){
-          var dy = mv.clientY - startY;
-          ghost.style.top = (origTop + dy) + "px";
-          var centerY = origTop + dy + rect.height/2;
-          var siblings = Array.prototype.filter.call(list.children, function(el){ return el !== placeholder && el !== row; });
-          var target = null;
-          for (var i=0;i<siblings.length;i++){
-            var r = siblings[i].getBoundingClientRect();
-            if (centerY < r.top + r.height/2){ target = siblings[i]; break; }
-          }
-          if (target){ if (target.previousElementSibling !== placeholder) list.insertBefore(placeholder, target); }
-          else if (list.lastElementChild !== placeholder){ list.appendChild(placeholder); }
+    // Smartphone / tactile : appui long (~350 ms) sur la ligne
+    Array.prototype.forEach.call(container.querySelectorAll(".item-swipe"), function(item){
+      var lpTimer = null, startX = 0, startY = 0, lastY = 0;
+      function cancelLp(){
+        if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; }
+      }
+      item.addEventListener("touchstart", function(ev){
+        if (activeTouchDrag || !ev.touches || ev.touches.length !== 1) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".edit-btn, .drag-handle")) return;
+        var t = ev.touches[0];
+        if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
+        startX = t.clientX;
+        startY = lastY = t.clientY;
+        cancelLp();
+        lpTimer = setTimeout(function(){
+          lpTimer = null;
+          if (activeTouchDrag) return;
+          activeTouchDrag = true;
+          if (navigator.vibrate){ try { navigator.vibrate(20); } catch(e){} }
+          beginFlatItemDrag(item.parentElement, item, lastY, { isTouch: true, persistFn: persistFn });
+        }, 350);
+      }, { passive: true });
+      item.addEventListener("touchmove", function(ev){
+        if (!lpTimer || !ev.touches || ev.touches.length !== 1) return;
+        var t = ev.touches[0];
+        lastY = t.clientY;
+        if (Math.abs(t.clientX - startX) > 10 || Math.abs(lastY - startY) > 10){
+          cancelLp();
         }
-        function onUp(){
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          list.insertBefore(row, placeholder);
-          list.removeChild(placeholder);
-          row.style.display = "";
-          document.body.style.userSelect = "";
-          ghost.remove();
-          var newIds = Array.prototype.map.call(list.children, function(el){ return el.getAttribute("data-id"); });
-          persistFn(newIds);
-        }
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp, {once:true});
+      }, { passive: true });
+      item.addEventListener("touchend", cancelLp, { passive: true });
+      item.addEventListener("touchcancel", cancelLp, { passive: true });
+      item.addEventListener("contextmenu", function(ev){
+        if (activeTouchDrag) ev.preventDefault();
       });
     });
   }
@@ -5699,12 +6015,17 @@
         '<div class="project-list-flat">' + ids2.map(function(id){
           var p = projects[id];
           var cnt = countForProject(id);
-          return '<div class="project-list-row" data-id="'+id+'">'+
-            '<span class="dot" style="background:'+p.color+'"></span>'+
-            '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
-            (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
-            '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-            '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+          return '<div class="item-swipe" data-id="'+id+'">'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="project-list-row" data-id="'+id+'">'+
+              '<span class="dot" style="background:'+p.color+'"></span>'+
+              '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
+              '<div class="row-hover-acts">'+
+                '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+              '</div>'+
+              (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+            '</div>'+
           '</div>';
         }).join("") + '</div>';
     }
@@ -5718,12 +6039,17 @@
         '<div class="filter-list-flat">' + fids2.map(function(id){
           var f = filters[id];
           var fc = countForFilter(id);
-          return '<div class="project-list-row" data-id="'+id+'">'+
-            '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
-            '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
-            (fc>0?'<span class="cnt">'+fc+'</span>':'')+
-            '<button type="button" class="edit-btn" data-editflt="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-            '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+          return '<div class="item-swipe" data-id="'+id+'">'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="project-list-row" data-id="'+id+'">'+
+              '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
+              '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
+              '<div class="row-hover-acts">'+
+                '<button type="button" class="edit-btn" data-editflt="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+              '</div>'+
+              (fc>0?'<span class="cnt">'+fc+'</span>':'')+
+            '</div>'+
           '</div>';
         }).join("") + '</div>';
       html += '<div class="page-section-title spaced">Étiquettes</div>';
@@ -5731,12 +6057,17 @@
         '<div class="project-list-flat">' + lids2.map(function(id){
           var l = labels[id];
           var cnt = countForLabel(id);
-          return '<div class="project-list-row" data-id="'+id+'">'+
-            lblIco(l.color,16)+
-            '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
-            (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
-            '<button type="button" class="edit-btn" data-editlbl="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-            '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+          return '<div class="item-swipe" data-id="'+id+'">'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="project-list-row" data-id="'+id+'">'+
+              lblIco(l.color,16)+
+              '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
+              '<div class="row-hover-acts">'+
+                '<button type="button" class="edit-btn" data-editlbl="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+              '</div>'+
+              (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+            '</div>'+
           '</div>';
         }).join("") + '</div>';
     }
@@ -5854,7 +6185,14 @@
             '<button type="button" class="icon-btn" data-sec-edit="'+sec.id+'" title="Renommer">'+ICONS.edit+'</button>'+
             '<button type="button" class="icon-btn danger" data-sec-del="'+sec.id+'" title="Supprimer">'+ICONS.trash+'</button>'+
           '</div>');
-          parts.push('<div class="section-header"><span class="name">'+esc(sec.name)+'</span>'+secActs+'</div>');
+          if (projArchived){
+            parts.push('<div class="section-header"><span class="name">'+esc(sec.name)+'</span></div>');
+          } else {
+            parts.push('<div class="item-swipe section-swipe" data-id="'+sec.id+'">'+
+              '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+              '<div class="section-header"><span class="name">'+esc(sec.name)+'</span>'+secActs+'</div>'+
+            '</div>');
+          }
           if (secTasks.length){
             parts.push('<div class="group task-drop-zone" data-section-id="'+sec.id+'">' + sortProjGroup(secTasks).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:canDragProj});}).join("") + '</div>');
           } else {
@@ -5884,28 +6222,34 @@
     }
     if (currentView === "projects-list"){
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
-        b.addEventListener("click", function(){ setView("project:" + b.getAttribute("data-openproj")); });
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
       });
-      setupDragReorder(scroll.querySelector(".project-list-flat"), persistProjectOrder);
+      var projFlat = scroll.querySelector(".project-list-flat");
+      setupItemSwipes(projFlat, openProjectModal);
+      setupDragReorder(projFlat, persistProjectOrder);
     }
     if (currentView === "labels-list"){
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openflt]"), function(b){
-        b.addEventListener("click", function(){ setView("filter:" + b.getAttribute("data-openflt")); });
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("filter:" + b.getAttribute("data-openflt")); });
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editflt]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openFilterModal(b.getAttribute("data-editflt")); });
       });
-      setupDragReorder(scroll.querySelector(".filter-list-flat"), persistFilterOrder);
+      var fltFlat = scroll.querySelector(".filter-list-flat");
+      setupItemSwipes(fltFlat, openFilterModal);
+      setupDragReorder(fltFlat, persistFilterOrder);
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openlbl]"), function(b){
-        b.addEventListener("click", function(){ setView("label:" + b.getAttribute("data-openlbl")); });
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("label:" + b.getAttribute("data-openlbl")); });
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editlbl]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openLabelModal(b.getAttribute("data-editlbl")); });
       });
-      setupDragReorder(scroll.querySelector(".project-list-flat"), persistLabelOrder);
+      var lblFlat = scroll.querySelector(".project-list-flat");
+      setupItemSwipes(lblFlat, openLabelModal);
+      setupDragReorder(lblFlat, persistLabelOrder);
     }
     if (currentView === "completed"){
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-archtab]"), function(b){
@@ -5926,6 +6270,7 @@
     }
     if (currentView.indexOf("project:") === 0){
       var pidForSec = currentView.slice(8);
+      setupItemSwipes(scroll, function(secId){ openSectionModal(pidForSec, secId); });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-sec-edit]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openSectionModal(pidForSec, b.getAttribute("data-sec-edit")); });
       });
@@ -8366,9 +8711,11 @@
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
-      if (!menu.hidden && !menu.contains(ev.target) && ev.target.id !== "btnOverflow"){ menu.hidden = true; closedMenu = true; }
+      var btnOv = document.getElementById("btnOverflow");
+      if (!menu.hidden && !menu.contains(ev.target) && !(btnOv && btnOv.contains(ev.target))){ menu.hidden = true; closedMenu = true; }
       var sMenu = document.getElementById("sortMenu");
-      if (!sMenu.hidden && !sMenu.contains(ev.target) && ev.target.id !== "btnSortMenu"){ sMenu.hidden = true; closedMenu = true; }
+      var btnSm = document.getElementById("btnSortMenu");
+      if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; closedMenu = true; }
       if (closedMenu) syncNavHistory();
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
