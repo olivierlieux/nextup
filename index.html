@@ -195,6 +195,12 @@
     html[data-ui-scale="1.1"] .project-list-row .name{font-size:18px;}
     html[data-ui-scale="1.1"] .project-list-row .cnt{font-size:14px;}
     html[data-ui-scale="1.1"] .project-list-row .dot{width:11px;height:11px;}
+    html[data-ui-scale="1.1"] .archives-tab{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .archives-tab .tab-cnt{font-size:13px;}
+    html[data-ui-scale="1.1"] .archived-proj-main .name{font-size:18px;}
+    html[data-ui-scale="1.1"] .archived-proj-main .meta{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .archived-proj-row .dot{width:11px;height:11px;}
+    html[data-ui-scale="1.1"] .btn-unarchive{font-size:14.5px;}
     html[data-ui-scale="1.1"] .empty-state .title{font-size:17px;}
     html[data-ui-scale="1.1"] .empty-state .sub{font-size:15px;}
     html[data-ui-scale="1.1"] .overflow-menu button{font-size:15.5px;padding:10px 12px;}
@@ -460,6 +466,30 @@
   .project-list-row .drag-handle{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;cursor:grab;touch-action:none;}
   .project-list-row .drag-handle:hover{background:var(--surface-2);color:var(--ink);}
   .project-list-row .drag-handle:active{cursor:grabbing;}
+  /* ---------- Archives (onglets + projets archivés) ---------- */
+  .archives-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 18px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
+  .archives-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;background:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:8px;min-width:0;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;}
+  .archives-tab:hover{color:var(--ink);}
+  .archives-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+  .archives-tab .tab-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .archives-tab .tab-cnt{flex:none;font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--ink-faint);background:var(--bg);padding:1px 7px;border-radius:999px;}
+  .archives-tab.active .tab-cnt{background:var(--primary-soft);color:var(--primary);}
+  .archived-proj-list{display:flex;flex-direction:column;}
+  .archived-proj-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 10px;border-bottom:1px solid var(--border);}
+  .archived-proj-row:last-child{border-bottom:none;}
+  .archived-proj-row .dot{width:10px;height:10px;border-radius:50%;flex:none;}
+  .archived-proj-main{all:unset;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
+  .archived-proj-main .name{font-weight:400;font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .archived-proj-main .meta{font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .archived-proj-acts{display:inline-flex;align-items:center;gap:4px;flex:none;}
+  .btn-unarchive{display:inline-flex;align-items:center;gap:5px;flex:none;background:var(--primary-soft);color:var(--primary);border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .btn-unarchive:hover{opacity:.88;}
+  .archived-proj-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 10px 18px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+  .archived-proj-banner .apb-left{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink-soft);font-size:13px;}
+  .archived-proj-banner .apb-left svg{flex:none;color:var(--primary);}
+  .archived-proj-banner .apb-left strong{color:var(--ink);font-weight:600;}
+  .archive-action-btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;}
+  .archive-action-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft);}
   /* ---------- Filtres (page « Filtres et Étiquettes ») ---------- */
   .filter-list-flat{display:flex;flex-direction:column;}
   .filter-list-flat .project-list-row .fico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;margin-left:-4px;}
@@ -882,8 +912,9 @@
     .cal-page-divider{display:none;}
   }
   @media (max-width:639px){
-    #taskModalOverlay{padding:0;background:var(--bg);}
-    #taskModalOverlay .modal{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));}
+    #taskModalOverlay{padding:0;background:var(--bg);top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
+    #taskModalOverlay .modal{width:100%;max-width:none;height:100%;max-height:100%;border-radius:0;box-shadow:none;background:var(--bg);padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));}
+    #taskModalOverlay.kb-open .modal{padding-bottom:18px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
     #taskModalOverlay .field textarea,
@@ -997,6 +1028,12 @@
     .subtask-row .sub-date-chip{font-size:12.5px;padding:2.5px 8px;}
     .project-list-row .name{font-size:17px;}
     .project-list-row .cnt{font-size:13.5px;}
+    .archives-tab{font-size:14.5px;padding:9px 8px;}
+    .archives-tab .tab-cnt{font-size:12px;}
+    .archived-proj-main .name{font-size:17px;}
+    .archived-proj-main .meta{font-size:13.5px;}
+    .archived-proj-banner .apb-left{font-size:14px;}
+    .btn-unarchive{font-size:13.5px;padding:7px 11px;}
     #taskModalOverlay .modal h2{font-size:22px;}
     #taskModalOverlay .field{margin-bottom:20px;}
     #taskModalOverlay .field label,
@@ -1157,7 +1194,7 @@
           <button data-view="calendar">Calendrier</button>
           <button data-view="dashboard">Tableau de bord</button>
           <div style="height:1px;background:var(--border);margin:5px 2px;"></div>
-          <button data-view="completed">Tâches terminées</button>
+          <button data-view="completed">Archives</button>
           <button data-view="trash">Corbeille</button>
           <div style="height:1px;background:var(--border);margin:5px 2px;"></div>
           <div style="padding:4px 10px 2px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);">Taille de l'affichage</div>
@@ -1377,6 +1414,10 @@
     <div class="field">
       <label>Couleur</label>
       <div class="color-picker" id="colorPicker"></div>
+    </div>
+    <div class="field" id="projectArchiveField" hidden>
+      <button type="button" class="archive-action-btn" id="btnToggleArchiveProject"></button>
+      <div class="field-hint" id="projectArchiveHint"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-danger-text" id="btnDeleteProject" hidden>Supprimer</button>
@@ -1620,6 +1661,7 @@
     edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
     trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
     restore: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    archive: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
     bell: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
     repeat: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>',
     flag: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
@@ -1644,6 +1686,7 @@
   var filters = {};    // id -> data (filtres personnalisés)
   var dbOk = true;
   var currentView = "today";
+  var archivesTab = "tasks"; // "tasks" | "projects"
   var searchQuery = "";
   var searchIncludeCompleted = false;
   var selectionMode = false;
@@ -1896,11 +1939,25 @@
     if (id === INBOX_ID || !id || !projects[id]) return "#9AA5AD";
     return projects[id].color;
   }
+  function isProjectArchived(pid){
+    return !!(pid && pid !== INBOX_ID && projects[pid] && projects[pid].archived);
+  }
+  function isTaskInArchivedProject(t){
+    return !!(t && t.projectId && isProjectArchived(t.projectId));
+  }
   function activeTasksList(){
     return Object.keys(tasks).map(function(id){ return Object.assign({id:id}, tasks[id]); });
   }
-  function openTasks(){ return activeTasksList().filter(function(t){ return !t.completed && !t.deleted; }); }
+  function openTasks(){ return activeTasksList().filter(function(t){ return !t.completed && !t.deleted && !isTaskInArchivedProject(t); }); }
   function countForProject(pid){ return openTasks().filter(function(t){ return (t.projectId||INBOX_ID) === pid; }).length; }
+  function countTasksInProjectRaw(pid){
+    var openN = 0, doneN = 0;
+    activeTasksList().forEach(function(t){
+      if (t.deleted || (t.projectId || INBOX_ID) !== pid) return;
+      if (t.completed) doneN++; else openN++;
+    });
+    return { open: openN, done: doneN };
+  }
   function openDatedSubtaskItems(){
     var out = [];
     openTasks().forEach(function(t){
@@ -3643,13 +3700,39 @@
     scheduleDriveSave();
   }
   function sortedProjectIds(){
-    return Object.keys(projects).sort(function(a,b){
+    return Object.keys(projects).filter(function(id){ return !projects[id].archived; }).sort(function(a,b){
       var oa = projects[a].order, ob = projects[b].order;
       var ha = (oa!=null), hb = (ob!=null);
       if (ha && hb) return oa - ob;
       if (ha) return -1;
       if (hb) return 1;
       return (projects[a].createdAt||"").localeCompare(projects[b].createdAt||"");
+    });
+  }
+  function sortedArchivedProjectIds(){
+    return Object.keys(projects).filter(function(id){ return !!projects[id].archived; }).sort(function(a,b){
+      var ta = projects[a].archivedAt || projects[a].updatedAt || projects[a].createdAt || "";
+      var tb = projects[b].archivedAt || projects[b].updatedAt || projects[b].createdAt || "";
+      return tb.localeCompare(ta);
+    });
+  }
+  async function setProjectArchived(id, archived){
+    if (!projects[id]) return;
+    var pName = projects[id].name || "Projet";
+    var prev = { archived: !!projects[id].archived, archivedAt: projects[id].archivedAt || null };
+    var next = { archived: !!archived, archivedAt: archived ? nowIso() : null };
+    await updateProject(id, next);
+    scheduleCalSync();
+    if (archived && currentView === "project:" + id){
+      setView("today");
+    }
+    showToast(archived ? ("Projet « " + pName + " » archivé") : ("Projet « " + pName + " » désarchivé"), {
+      actionLabel: "Annuler",
+      onAction: async function(){
+        if (!projects[id]) return;
+        await updateProject(id, prev);
+        scheduleCalSync();
+      }
     });
   }
   async function persistProjectOrder(orderedIds){
@@ -3864,7 +3947,7 @@
   }
   function calSig(t){ return [t.title, t.notes || "", t.dueDate, t.reminderTime, t.projectId || ""].join("|"); }
   function calWanted(t){
-    if (t.deleted || t.completed || !t.dueDate || !t.reminderTime) return false;
+    if (t.deleted || t.completed || isTaskInArchivedProject(t) || !t.dueDate || !t.reminderTime) return false;
     return calStartParts(t).getTime() > Date.now();
   }
   function calEventResource(t){
@@ -3884,7 +3967,7 @@
     return [t.title || "", s.title || "", s.dueDate || "", s.reminderTime || "", t.projectId || ""].join("|");
   }
   function subCalWanted(t, s){
-    if (!t || !s || t.deleted || t.completed || s.completed || !s.dueDate || !s.reminderTime) return false;
+    if (!t || !s || t.deleted || t.completed || s.completed || isTaskInArchivedProject(t) || !s.dueDate || !s.reminderTime) return false;
     return calStartParts(s).getTime() > Date.now();
   }
   function subCalEventResource(t, s){
@@ -4571,7 +4654,7 @@
       if (n.action){
         return '<button class="tab-action" data-action="'+n.action+'" title="'+esc(n.label)+'" aria-label="'+esc(n.label)+'">'+n.icon+'</button>';
       }
-      var active = currentView === n.view || (n.view==="projects-list" && currentView.indexOf("project:")===0) || (n.view==="labels-list" && (currentView.indexOf("label:")===0 || currentView.indexOf("filter:")===0));
+      var active = currentView === n.view || (n.view==="projects-list" && currentView.indexOf("project:")===0 && !isProjectArchived(currentView.slice(8))) || (n.view==="labels-list" && (currentView.indexOf("label:")===0 || currentView.indexOf("filter:")===0));
       var iconHtml = n.icon;
       var dotCount = n.view === "inbox" ? countForProject(INBOX_ID) : (n.view === "today" ? countToday() : 0);
       if (dotCount > 0){
@@ -5398,13 +5481,14 @@
     document.getElementById("btnEmptyTrash").hidden = currentView !== "trash";
 
     var isProjectView = currentView.indexOf("project:") === 0;
+    var isArchivedProjectView = isProjectView && isProjectArchived(currentView.slice(8));
     var isTodayView = currentView === "today";
-    var canMultiSelect = (currentView === "inbox" || currentView === "today" || currentView === "upcoming" || currentView === "search" || isProjectView || currentView.indexOf("label:") === 0 || currentView.indexOf("filter:") === 0);
+    var canMultiSelect = (currentView === "inbox" || currentView === "today" || currentView === "upcoming" || currentView === "search" || (isProjectView && !isArchivedProjectView) || currentView.indexOf("label:") === 0 || currentView.indexOf("filter:") === 0);
     var btnSelectMode = document.getElementById("btnSelectMode");
     btnSelectMode.hidden = !canMultiSelect;
     btnSelectMode.classList.toggle("active", selectionMode && canMultiSelect);
     if (!canMultiSelect && selectionMode) exitSelectionMode(true);
-    document.getElementById("btnAddSectionHeader").hidden = !isProjectView;
+    document.getElementById("btnAddSectionHeader").hidden = !(isProjectView && !isArchivedProjectView);
     var sortBtn = document.getElementById("btnSortMenu");
     var sortBtnWrap = document.getElementById("sortBtnWrap");
     sortBtnWrap.hidden = !(isProjectView || isTodayView);
@@ -5507,7 +5591,9 @@
       } else {
         var q = normToken(searchQuery.trim());
         var pool = activeTasksList().filter(function(t){
-          return !t.deleted && (searchIncludeCompleted || !t.completed);
+          if (t.deleted) return false;
+          if (t.completed) return searchIncludeCompleted;
+          return !isTaskInArchivedProject(t);
         });
         var results = pool.filter(function(t){
           if (normToken(t.title).indexOf(q) !== -1) return true;
@@ -5537,11 +5623,50 @@
     }
 
     else if (currentView === "completed"){
-      title = "Tâches terminées";
+      title = "Archives";
       var done = activeTasksList().filter(function(t){ return t.completed && !t.deleted; })
         .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
-      html = done.length ? '<div class="group">' + done.map(function(t){return taskRowHtml(t);}).join("") + '</div>'
-        : emptyStateHtml("Aucune tâche terminée", "Les tâches que tu valides apparaissent ici.");
+      var archProjIds = sortedArchivedProjectIds();
+      var tabsHtml = '<div class="archives-tabs" role="tablist" aria-label="Archives">'+
+        '<button type="button" class="archives-tab'+(archivesTab==="tasks"?" active":"")+'" data-archtab="tasks" role="tab" aria-selected="'+(archivesTab==="tasks"?"true":"false")+'"><span class="tab-lbl">Tâches terminées</span><span class="tab-cnt">'+done.length+'</span></button>'+
+        '<button type="button" class="archives-tab'+(archivesTab==="projects"?" active":"")+'" data-archtab="projects" role="tab" aria-selected="'+(archivesTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets archivés</span><span class="tab-cnt">'+archProjIds.length+'</span></button>'+
+      '</div>';
+      if (archivesTab === "projects"){
+        if (!archProjIds.length){
+          html = tabsHtml + emptyStateHtml("Aucun projet archivé", "Archive un projet depuis son icône crayon pour le retrouver ici.");
+        } else {
+          html = tabsHtml + '<div class="archived-proj-list">' + archProjIds.map(function(id){
+            var p = projects[id];
+            var counts = countTasksInProjectRaw(id);
+            var metaParts = [];
+            if (counts.open > 0) metaParts.push(counts.open + (counts.open > 1 ? " à faire" : " à faire"));
+            if (counts.done > 0) metaParts.push(counts.done + (counts.done > 1 ? " terminées" : " terminée"));
+            if (!metaParts.length) metaParts.push("Aucune tâche");
+            if (p.archivedAt){
+              try {
+                var ad = new Date(p.archivedAt);
+                if (!isNaN(ad.getTime())){
+                  metaParts.push("Archivé le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short"}).format(ad));
+                }
+              } catch(e){}
+            }
+            return '<div class="archived-proj-row" data-id="'+id+'">'+
+              '<span class="dot" style="background:'+p.color+'"></span>'+
+              '<button type="button" class="archived-proj-main" data-openproj="'+id+'">'+
+                '<span class="name">'+esc(p.name)+'</span>'+
+                '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
+              '</button>'+
+              '<div class="archived-proj-acts">'+
+                '<button type="button" class="btn-unarchive" data-unarchiveproj="'+id+'" title="Désarchiver ce projet">'+ICONS.restore+'<span>Désarchiver</span></button>'+
+                '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier ou supprimer">'+ICONS.edit+'</button>'+
+              '</div>'+
+            '</div>';
+          }).join("") + '</div>';
+        }
+      } else {
+        html = tabsHtml + (done.length ? '<div class="group">' + done.map(function(t){return taskRowHtml(t);}).join("") + '</div>'
+          : emptyStateHtml("Aucune tâche terminée", "Les tâches que tu valides apparaissent ici."));
+      }
     }
 
     else if (currentView === "trash"){
@@ -5657,8 +5782,13 @@
     else if (currentView.indexOf("project:") === 0){
       var pid = currentView.slice(8);
       var proj = projects[pid];
+      var projArchived = !!(proj && proj.archived);
       title = projectName(pid);
-      var pTasks = openTasks().filter(function(t){ return (t.projectId||INBOX_ID) === pid; });
+      var pTasks = activeTasksList().filter(function(t){ return !t.completed && !t.deleted && (t.projectId||INBOX_ID) === pid; });
+      var pDoneTasks = projArchived
+        ? activeTasksList().filter(function(t){ return t.completed && !t.deleted && (t.projectId||INBOX_ID) === pid; })
+            .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); })
+        : [];
       var sections = (proj && proj.sections) || [];
       var sortProjGroup = function(list){
         var mode = proj && proj.sortMode;
@@ -5678,27 +5808,52 @@
         // Ordre par défaut : ordre manuel (si réorganisé), sinon ordre de création.
         return sortByManualOrder(list);
       };
-      var canDragProj = !(proj && proj.sortMode);
-      if (!pTasks.length && !sections.length){
-        html = emptyStateHtml("Ce projet n'a pas encore de tâche", "Ajoute une première tâche avec le bouton « + ».");
+      var canDragProj = !projArchived && !(proj && proj.sortMode);
+      var archBannerHtml = "";
+      if (projArchived){
+        var archDateStr = "";
+        if (proj.archivedAt){
+          try {
+            var ad2 = new Date(proj.archivedAt);
+            if (!isNaN(ad2.getTime())) archDateStr = " le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"long", year:"numeric"}).format(ad2);
+          } catch(e){}
+        }
+        archBannerHtml = '<div class="archived-proj-banner">'+
+          '<div class="apb-left">'+ICONS.archive+'<span><strong>Projet archivé</strong>'+esc(archDateStr)+'</span></div>'+
+          '<button type="button" class="btn-unarchive" data-unarchiveproj="'+pid+'">'+ICONS.restore+'<span>Désarchiver</span></button>'+
+        '</div>';
+      }
+      if (!pTasks.length && !sections.length && !pDoneTasks.length){
+        html = archBannerHtml + emptyStateHtml(
+          projArchived ? "Aucune tâche dans ce projet archivé" : "Ce projet n'a pas encore de tâche",
+          projArchived ? "Désarchive ce projet pour y ajouter de nouvelles tâches." : "Ajoute une première tâche avec le bouton « + »."
+        );
       } else {
         var noSection = pTasks.filter(function(t){ return !t.sectionId || !sections.some(function(s){ return s.id===t.sectionId; }); });
         var parts = [];
-        if (noSection.length || sections.length){
+        if (archBannerHtml) parts.push(archBannerHtml);
+        if (projArchived && pTasks.length && !sections.length){
+          parts.push('<div class="group"><div class="group-title">À faire <span class="g-cnt">('+pTasks.length+')</span></div>' + sortProjGroup(noSection).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:false});}).join("") + '</div>');
+        } else if (noSection.length || (!projArchived && sections.length)){
           parts.push('<div class="group task-drop-zone" data-section-id="">' + sortProjGroup(noSection).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:canDragProj});}).join("") + '</div>');
         }
         sections.forEach(function(sec, secIdx){
           var secTasks = pTasks.filter(function(t){ return t.sectionId === sec.id; });
-          parts.push('<div class="section-header"><span class="name">'+esc(sec.name)+'</span><div class="acts">'+
+          if (projArchived && !secTasks.length) return;
+          var secActs = projArchived ? "" : ('<div class="acts">'+
             '<button type="button" class="icon-btn" data-sec-edit="'+sec.id+'" title="Renommer">'+ICONS.edit+'</button>'+
             '<button type="button" class="icon-btn danger" data-sec-del="'+sec.id+'" title="Supprimer">'+ICONS.trash+'</button>'+
-          '</div></div>');
+          '</div>');
+          parts.push('<div class="section-header"><span class="name">'+esc(sec.name)+'</span>'+secActs+'</div>');
           if (secTasks.length){
             parts.push('<div class="group task-drop-zone" data-section-id="'+sec.id+'">' + sortProjGroup(secTasks).map(function(t){return taskRowHtml(t, {hideProject:true, draggable:canDragProj});}).join("") + '</div>');
           } else {
             parts.push('<div class="group task-drop-zone" data-section-id="'+sec.id+'"><div class="section-empty-hint">Aucune tâche dans cette section</div></div>');
           }
         });
+        if (projArchived && pDoneTasks.length){
+          parts.push('<div class="group"><div class="group-title">Terminées <span class="g-cnt">('+pDoneTasks.length+')</span></div>' + pDoneTasks.map(function(t){return taskRowHtml(t, {hideProject:true, draggable:false});}).join("") + '</div>');
+        }
         html = parts.join("");
       }
     }
@@ -5742,6 +5897,23 @@
       });
       setupDragReorder(scroll.querySelector(".project-list-flat"), persistLabelOrder);
     }
+    if (currentView === "completed"){
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-archtab]"), function(b){
+        b.addEventListener("click", function(){
+          var nextTab = b.getAttribute("data-archtab");
+          if (nextTab && nextTab !== archivesTab){ archivesTab = nextTab; render(); }
+        });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
+        b.addEventListener("click", function(){ setView("project:" + b.getAttribute("data-openproj")); });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-unarchiveproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-unarchiveproj"), false); });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
+      });
+    }
     if (currentView.indexOf("project:") === 0){
       var pidForSec = currentView.slice(8);
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-sec-edit]"), function(b){
@@ -5749,6 +5921,9 @@
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-sec-del]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteSection(pidForSec, b.getAttribute("data-sec-del")); });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-unarchiveproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-unarchiveproj"), false); });
       });
     }
     if (isQuickOpen()) fillQuickProjects();
@@ -5771,6 +5946,9 @@
       getVal: function(){ return modalProjectId || INBOX_ID; },
       getItems: function(){
         var list = [{ value: INBOX_ID, label: INBOX_NAME, dot: "#9AA5AD" }];
+        if (modalProjectId && modalProjectId !== INBOX_ID && isProjectArchived(modalProjectId)){
+          list.push({ value: modalProjectId, label: projects[modalProjectId].name + " (archivé)", dot: projects[modalProjectId].color });
+        }
         sortedProjectIds().forEach(function(id){
           list.push({ value: id, label: projects[id].name, dot: projects[id].color });
         });
@@ -6929,6 +7107,52 @@
     if (tEl) tEl.scrollTop = 0;
     if (nEl) nEl.scrollTop = 0;
   }
+  var modalBaseInnerH = window.innerHeight || 0;
+  function syncTaskModalViewport(){
+    var ov = document.getElementById("taskModalOverlay");
+    if (!ov) return;
+    var isMob = window.innerWidth <= 639;
+    if (ov.hidden || !isMob){
+      ov.style.removeProperty("--vvh");
+      ov.style.removeProperty("--vv-top");
+      ov.classList.remove("kb-open");
+      return;
+    }
+    var vv = window.visualViewport;
+    var curH = vv ? Math.round(vv.height) : window.innerHeight;
+    var curTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (curH > modalBaseInnerH) modalBaseInnerH = curH;
+    ov.style.setProperty("--vvh", curH + "px");
+    ov.style.setProperty("--vv-top", curTop + "px");
+    var kbOpen = curH < (modalBaseInnerH - 90);
+    ov.classList.toggle("kb-open", kbOpen);
+    var act = document.activeElement;
+    if (act && ov.contains(act) && (act.tagName === "INPUT" || act.tagName === "TEXTAREA")){
+      ensureModalFieldVisible(act);
+    }
+  }
+  function ensureModalFieldVisible(el){
+    var ov = document.getElementById("taskModalOverlay");
+    if (!ov || ov.hidden || !el) return;
+    var modalEl = ov.querySelector(".modal");
+    if (!modalEl || !modalEl.contains(el)) return;
+    var target = (el.id === "subtaskNewInput" && el.closest && el.closest(".subtask-add-row")) ? el.closest(".subtask-add-row") : el;
+    var mRect = modalEl.getBoundingClientRect();
+    var eRect = target.getBoundingClientRect();
+    var bottomLimit = mRect.bottom - 24;
+    var topLimit = mRect.top + 16;
+    if (eRect.bottom > bottomLimit){
+      modalEl.scrollTop += Math.ceil(eRect.bottom - bottomLimit);
+    } else if (eRect.top < topLimit){
+      modalEl.scrollTop -= Math.ceil(topLimit - eRect.top);
+    }
+  }
+  function scheduleEnsureModalFieldVisible(el){
+    ensureModalFieldVisible(el);
+    setTimeout(function(){ syncTaskModalViewport(); ensureModalFieldVisible(el); }, 100);
+    setTimeout(function(){ syncTaskModalViewport(); ensureModalFieldVisible(el); }, 280);
+    setTimeout(function(){ syncTaskModalViewport(); ensureModalFieldVisible(el); }, 460);
+  }
 
   var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, priority:false, labels:false, subtasks:false };
   var modalPendingAutoField = null;
@@ -7015,13 +7239,10 @@
       var pw = document.getElementById("priorityFieldWrap");
       if (pw && pw.scrollIntoView){ try { pw.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){} }
     } else if (key === "subtasks"){
-      var sw = document.getElementById("subtasksFieldWrap");
       var inp = document.getElementById("subtaskNewInput");
-      if (sw && sw.scrollIntoView){ try { sw.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){} }
       if (inp){
-        setTimeout(function(){
-          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
-        }, 20);
+        try { inp.focus(); } catch(e){}
+        scheduleEnsureModalFieldVisible(inp);
       }
     }
   }
@@ -7076,7 +7297,9 @@
     renderTaskLabelPicker();
     renderModalNotesLinks();
     renderTaskOptionalFields();
+    modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.getElementById("taskModalOverlay").hidden = false;
+    syncTaskModalViewport();
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
     resetTaskModalToTop();
@@ -7095,7 +7318,7 @@
     document.getElementById("btnDeleteTask").parentNode.classList.add("is-new");
     document.getElementById("taskTitleInput").value = "";
     document.getElementById("taskNotesInput").value = "";
-    var presetProject = currentView.indexOf("project:") === 0 ? currentView.slice(8) : INBOX_ID;
+    var presetProject = (currentView.indexOf("project:") === 0 && !isProjectArchived(currentView.slice(8))) ? currentView.slice(8) : INBOX_ID;
     fillProjectSelect(presetProject);
     fillSectionSelect(presetProject, "");
     modalDueDate = currentView === "today" ? todayISO() : null;
@@ -7120,7 +7343,9 @@
     renderTaskLabelPicker();
     renderModalNotesLinks();
     renderTaskOptionalFields();
+    modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.getElementById("taskModalOverlay").hidden = false;
+    syncTaskModalViewport();
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
     resetTaskModalToTop();
@@ -7142,6 +7367,7 @@
     closeAllCustomDropdowns();
     resetTaskModalToTop();
     if (ov) ov.hidden = true;
+    syncTaskModalViewport();
     editingTaskId = null;
     if (wasOpen) syncNavHistory();
   }
@@ -7154,6 +7380,21 @@
     selectedColor = p ? p.color : COLORS[0];
     renderColorPicker();
     document.getElementById("btnDeleteProject").hidden = !id;
+    var archField = document.getElementById("projectArchiveField");
+    var archBtn = document.getElementById("btnToggleArchiveProject");
+    var archHint = document.getElementById("projectArchiveHint");
+    if (archField && archBtn && archHint){
+      if (id && p){
+        var isArch = !!p.archived;
+        archBtn.innerHTML = (isArch ? ICONS.restore : ICONS.archive) + "<span>" + (isArch ? "Désarchiver le projet" : "Archiver le projet") + "</span>";
+        archHint.textContent = isArch
+          ? "Le projet et ses tâches redeviendront actifs dans ta liste de projets."
+          : "Le projet disparaîtra des projets actifs et restera consultable dans Archives.";
+        archField.hidden = false;
+      } else {
+        archField.hidden = true;
+      }
+    }
     document.getElementById("projectModalOverlay").hidden = false;
     syncNavHistory();
   }
@@ -7544,7 +7785,7 @@
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
     quickPrevFocus = document.activeElement;
-    var inProject = currentView.indexOf("project:") === 0 && projects[currentView.slice(8)];
+    var inProject = currentView.indexOf("project:") === 0 && projects[currentView.slice(8)] && !projects[currentView.slice(8)].archived;
     quickProjectId = inProject ? currentView.slice(8) : INBOX_ID;
     openSingleDdKey = null;
     fillQuickProjects();
@@ -8311,7 +8552,24 @@
         this.style.height = (this.scrollHeight + textareaBorderExtra(this)) + "px";
       }
       renderModalNotesLinks();
+      ensureModalFieldVisible(this);
     });
+    (function(){
+      var taskModalEl = document.querySelector("#taskModalOverlay .modal");
+      if (taskModalEl){
+        taskModalEl.addEventListener("focusin", function(ev){
+          var t = ev.target;
+          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")){
+            scheduleEnsureModalFieldVisible(t);
+          }
+        });
+      }
+      if (window.visualViewport){
+        window.visualViewport.addEventListener("resize", syncTaskModalViewport);
+        window.visualViewport.addEventListener("scroll", syncTaskModalViewport);
+      }
+      window.addEventListener("resize", syncTaskModalViewport);
+    })();
 
     // subtasks quick add (touche Entrée ou bouton + : garde le clavier ouvert et la fenêtre stable)
     function addInlineSubtaskFromInput(keepFocus){
@@ -8334,15 +8592,12 @@
           var newTop = inp.getBoundingClientRect().top;
           var delta = newTop - prevTop;
           if (delta > 0) modalEl.scrollTop += Math.round(delta);
-          var mRect = modalEl.getBoundingClientRect();
-          var iRect = inp.getBoundingClientRect();
-          if (iRect.bottom > mRect.bottom - 12){
-            modalEl.scrollTop += Math.round(iRect.bottom - mRect.bottom + 18);
-          }
         }
         if (document.activeElement !== inp){
           try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
         }
+        syncTaskModalViewport();
+        ensureModalFieldVisible(inp);
       }
     }
     document.getElementById("subtaskNewInput").addEventListener("keydown", function(ev){
@@ -8462,6 +8717,13 @@
       if (editingProjectId){ updateProject(editingProjectId, {name:name, color:selectedColor}); }
       else { addProject({name:name, color:selectedColor}); }
       closeProjectModal();
+    });
+    document.getElementById("btnToggleArchiveProject").addEventListener("click", function(){
+      if (!editingProjectId || !projects[editingProjectId]) return;
+      var pid = editingProjectId;
+      var nextArch = !projects[pid].archived;
+      closeProjectModal();
+      setProjectArchived(pid, nextArch);
     });
     document.getElementById("btnDeleteProject").addEventListener("click", function(){
       if (!editingProjectId) return;
