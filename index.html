@@ -292,7 +292,6 @@
   .header-right{display:flex;align-items:center;gap:14px;position:relative;flex:none;}
   .overflow-btn{background:none;border:none;color:var(--ink-soft);border-radius:10px;font-size:23px;line-height:1;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background-color .14s ease,color .14s ease,transform .08s ease;}
   .overflow-btn svg{width:22px;height:22px;pointer-events:none;}
-  #btnAddProjectMobile,#btnAddLabelMobile,#btnAddSectionHeader{font-size:25px;font-weight:400;}
   @media (hover:hover) and (pointer:fine){ .overflow-btn:hover{background:var(--surface-2);color:var(--ink);} }
   .overflow-btn:active{transform:scale(0.94);}
   .overflow-btn.active{background:var(--primary-soft);color:var(--primary);}
@@ -471,13 +470,17 @@
   .item-swipe.swiping-left.swipe-armed .item-swipe-bg{background:var(--primary);color:#fff;}
   .item-swipe.swiping-left .swipe-act-edit{opacity:1;}
   .item-swipe.swiping-left.swipe-armed .swipe-act-edit{transform:scale(1.05);}
+  .item-swipe.swiping-right .item-swipe-bg{background:var(--danger-soft);color:var(--danger);}
+  .item-swipe.swiping-right.swipe-armed .item-swipe-bg{background:var(--danger-solid);color:#fff;}
+  .item-swipe.swiping-right .swipe-act-del{opacity:1;}
+  .item-swipe.swiping-right.swipe-armed .swipe-act-del{transform:scale(1.05);}
   .project-list-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 10px;border-bottom:1px solid var(--border);}
   .project-list-row:last-child,.item-swipe:last-child .project-list-row{border-bottom:none;}
   .item-swipe.swiping .project-list-row{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;border-bottom-color:transparent;will-change:transform;}
   .project-list-row .dot{width:10px;height:10px;border-radius:50%;flex:none;}
   .project-list-row .name{all:unset;flex:1;min-width:0;cursor:pointer;font-weight:400;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
   .project-list-row .row-hover-acts{display:inline-flex;align-items:center;gap:2px;flex:none;}
-  .project-list-row .cnt{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-right:0;min-width:18px;text-align:right;}
+  .project-list-row .cnt{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-right:var(--cnt-align-r,0px);min-width:22px;text-align:center;}
   .project-list-row .edit-btn{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;}
   .project-list-row .edit-btn:hover{background:var(--border);color:var(--ink);}
   .project-list-row .drag-handle{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;cursor:grab;touch-action:none;}
@@ -739,23 +742,23 @@
   }
   .mobile-tabbar .row{
     flex:1;min-width:0;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);
-    border-radius:999px;padding:6px 10px;pointer-events:auto;
+    border-radius:999px;padding:4px 8px;pointer-events:auto;
   }
-  .mobile-tabbar .row button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);height:40px;padding:0 2px;border-radius:999px;}
+  .mobile-tabbar .row button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--ink-faint);height:38px;padding:0 2px;border-radius:999px;}
   .mobile-tabbar .row button.active{color:var(--primary);}
-  .mobile-tabbar .row button svg{width:26px;height:26px;stroke-width:1.83;}
-  .mobile-tabbar .row button[data-tab="projects-list"] svg{width:25.5px;height:25.5px;stroke-width:1.87;}
-  .mobile-tabbar .row button[data-tab="labels-list"] svg{width:24px;height:24px;stroke-width:2;}
+  .mobile-tabbar .row button svg{width:25px;height:25px;stroke-width:1.88;}
+  .mobile-tabbar .row button[data-tab="projects-list"] svg{width:24.5px;height:24.5px;stroke-width:1.92;}
+  .mobile-tabbar .row button[data-tab="labels-list"] svg{width:23px;height:23px;stroke-width:2.05;}
   .mobile-tabbar .tab-ic{position:relative;display:inline-flex;}
-  .mobile-tabbar .tab-dot{position:absolute;top:1px;right:0;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface);}
+  .mobile-tabbar .tab-dot{position:absolute;top:1px;right:0;width:8.5px;height:8.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface);}
   .mobile-tabbar .tab-fab{
-    width:54px;height:54px;flex:none;border-radius:50%;border:none;background:var(--primary);color:#fff;
+    width:48px;height:48px;flex:none;border-radius:50%;border:none;background:var(--primary);color:#fff;
     display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);pointer-events:auto;
     transition:transform .12s ease,opacity .15s ease;
   }
   .mobile-tabbar .tab-fab:hover{opacity:.92;}
   .mobile-tabbar .tab-fab:active{transform:scale(0.95);}
-  .mobile-tabbar .tab-fab svg{width:26px;height:26px;stroke-width:2.4;}
+  .mobile-tabbar .tab-fab svg{width:25px;height:25px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,24,26,0.48);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
@@ -1221,17 +1224,17 @@
       <div class="header-right">
         <span class="view-meta" id="viewMeta"></span>
         <button type="button" class="sync-pill connect" id="syncPill" title="Synchronisation Google Drive"><span class="sdot"></span><span class="stxt" id="syncPillText">Connexion Google</span></button>
-        <button class="overflow-btn" id="btnAddProjectMobile" hidden title="Nouveau projet">+</button>
-        <button class="overflow-btn" id="btnAddLabelMobile" hidden title="Nouvelle étiquette ou nouveau filtre">+</button>
-        <button class="overflow-btn" id="btnDeadlineFilter" hidden title="Tâches avec échéance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></button>
-        <button class="overflow-btn" id="btnSelectMode" hidden title="Sélection multiple" aria-label="Sélection multiple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.8 8l1.2 1.2L8 6.8"/><line x1="13" y1="8" x2="21" y2="8"/><rect x="3" y="13" width="6" height="6" rx="1.2"/><line x1="13" y1="16" x2="21" y2="16"/></svg></button>
-        <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section">+</button>
+        <button class="overflow-btn" id="btnAddProjectMobile" hidden title="Nouveau projet" aria-label="Nouveau projet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 4.6v14.8M4.6 12h14.8"/></svg></button>
+        <button class="overflow-btn" id="btnAddLabelMobile" hidden title="Nouvelle étiquette ou nouveau filtre" aria-label="Nouvelle étiquette ou nouveau filtre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 4.6v14.8M4.6 12h14.8"/></svg></button>
+        <button class="overflow-btn" id="btnDeadlineFilter" hidden title="Tâches avec échéance" aria-label="Tâches avec échéance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.6v14.8"/><path d="M6 5.2h11.6l-2.3 3.7 2.3 3.7H6"/></svg></button>
+        <button class="overflow-btn" id="btnSelectMode" hidden title="Sélection multiple" aria-label="Sélection multiple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="4.6" width="11.4" height="11.4" rx="2.3"/><path d="M7.6 10.4l1.9 1.9 3.7-3.9"/><path d="M19.4 9.2v7.9a2.3 2.3 0 0 1-2.3 2.3H9.2"/></svg></button>
+        <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section" aria-label="Ajouter une section"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 4.6v14.8M4.6 12h14.8"/></svg></button>
         <div class="btn-wrap" id="sortBtnWrap" hidden>
-          <button class="overflow-btn" id="btnSortMenu" title="Trier"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h6"/></svg></button>
+          <button class="overflow-btn" id="btnSortMenu" title="Trier" aria-label="Trier"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.8h15M4.5 12h10.5M4.5 19.2h6"/></svg></button>
           <div class="overflow-menu" id="sortMenu" hidden></div>
         </div>
-        <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
-        <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4.5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19.5" cy="12" r="2.1"/></svg></button>
+        <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille" aria-label="Vider la corbeille"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.4h14"/><path d="M9.4 7.4V5.4a0.8 0.8 0 0 1 0.8-0.8h3.6a0.8 0.8 0 0 1 0.8 0.8v2"/><path d="M6.7 7.4l0.9 11.1a0.9 0.9 0 0 0 0.9 0.9h7a0.9 0.9 0 0 0 0.9-0.9l0.9-11.1"/></svg></button>
+        <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
         <div class="overflow-menu" id="overflowMenu" hidden>
           <button data-view="search">Rechercher</button>
           <button data-view="calendar">Calendrier</button>
@@ -3640,7 +3643,9 @@
     }
     if ("serviceWorker" in navigator){
       window.addEventListener("load", function(){
-        navigator.serviceWorker.register("./sw.js").catch(function(){});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg){
+          try { reg.update(); } catch(e){}
+        }).catch(function(){});
       });
     }
   }
@@ -5543,8 +5548,8 @@
     syncCalDayPanelHeight();
   }
 
-  // Glissement vers la gauche -> Modifier (projets, filtres, étiquettes, sections sur smartphone)
-  function setupItemSwipes(container, onEdit){
+  // Glissement horizontal : gauche -> Modifier, droite -> Supprimer (projets, filtres, étiquettes, sections)
+  function setupItemSwipes(container, onEdit, onDelete){
     if (!container) return;
     Array.prototype.forEach.call(container.querySelectorAll(".item-swipe"), function(wrap){
       var row = wrap.querySelector(".project-list-row, .section-header");
@@ -5554,7 +5559,7 @@
 
       function resetSwipe(immediate){
         if (immediate){
-          wrap.classList.remove("swiping", "swiping-left", "swipe-armed");
+          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed");
           row.style.transition = "";
           row.style.transform = "";
           return;
@@ -5562,7 +5567,7 @@
         row.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
         row.style.transform = "translate3d(0,0,0)";
         setTimeout(function(){
-          wrap.classList.remove("swiping", "swiping-left", "swipe-armed");
+          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed");
           row.style.transition = "";
           row.style.transform = "";
         }, 210);
@@ -5590,7 +5595,15 @@
         var rawDy = touch.clientY - startY;
         if (!locked){
           if (Math.abs(rawDx) < 10 && Math.abs(rawDy) < 10) return;
-          if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15 || rawDx > 0){
+          if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15){
+            locked = "v";
+            return;
+          }
+          if (rawDx > 0 && !onDelete){
+            locked = "v";
+            return;
+          }
+          if (rawDx < 0 && !onEdit){
             locked = "v";
             return;
           }
@@ -5599,12 +5612,15 @@
           row.style.transition = "none";
         }
         ev.preventDefault();
-        if (rawDx > 0) rawDx = 0;
+        if (rawDx > 0 && !onDelete) rawDx = 0;
+        if (rawDx < 0 && !onEdit) rawDx = 0;
         dx = rawDx;
         var abs = Math.abs(dx);
-        var visual = abs > threshold ? -Math.min(144, threshold + (abs - threshold) * 0.35) : dx;
+        var sign = dx < 0 ? -1 : 1;
+        var visual = abs > threshold ? sign * Math.min(144, threshold + (abs - threshold) * 0.35) : dx;
         row.style.transform = "translate3d(" + visual.toFixed(1) + "px,0,0)";
         wrap.classList.toggle("swiping-left", dx < -6);
+        wrap.classList.toggle("swiping-right", dx > 6);
         var nowArmed = abs >= threshold;
         if (nowArmed !== armed){
           armed = nowArmed;
@@ -5621,9 +5637,14 @@
         justSwipedUntil = Date.now() + 350;
         var isCancel = ev.type === "touchcancel";
         var id = wrap.getAttribute("data-id");
+        var swipeDir = dx;
         resetSwipe(false);
-        if (!isCancel && armed && id && onEdit){
-          setTimeout(function(){ onEdit(id); }, 120);
+        if (!isCancel && armed && id){
+          if (swipeDir < 0 && onEdit){
+            setTimeout(function(){ onEdit(id); }, 120);
+          } else if (swipeDir > 0 && onDelete){
+            setTimeout(function(){ onDelete(id); }, 120);
+          }
         }
       }
 
@@ -5780,17 +5801,36 @@
     if (!btn || !hr) return;
     Array.prototype.forEach.call(hr.children, function(el){ if (el !== btn) el.style.marginRight = ""; });
     var isDesktop = window.matchMedia && window.matchMedia("(min-width:768px)").matches;
-    var fixedRight = isDesktop ? 15 : 7;
+    var fixedRight = isDesktop ? 15 : 4;
     btn.style.marginRight = fixedRight + "px";
-    // Champ de recherche : même bord droit que le bouton ⋯
+    // Champ de recherche aligné sur la colonne de contenu
     var sw = document.getElementById("searchWrap"), hdr = document.querySelector(".main-header");
     if (sw && hdr){
       sw.style.paddingRight = "";
-      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + fixedRight) + "px";
+      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? fixedRight : 10)) + "px";
     }
     Array.prototype.forEach.call(hr.children, function(el){
       if (el !== btn && el.offsetWidth > 0) el.style.marginRight = "-10px";
     });
+    // Aligne les compteurs (.cnt) exactement dans l'axe vertical des 3 ronds
+    var sc = document.getElementById("contentScroll");
+    if (sc && btn.offsetWidth > 0){
+      var btnRect = btn.getBoundingClientRect();
+      var scale = (btnRect.width > 0 && btn.offsetWidth > 0) ? (btnRect.width / btn.offsetWidth) : 1;
+      var btnCenterX = (btnRect.left + btnRect.width / 2) / scale;
+      var sampleRow = sc.querySelector(".project-list-row");
+      var rowRightX;
+      if (sampleRow){
+        rowRightX = sampleRow.getBoundingClientRect().right / scale;
+      } else {
+        var scRect = sc.getBoundingClientRect();
+        var scPadR = parseFloat(getComputedStyle(sc).paddingRight) || 0;
+        var sbW = Math.max(0, sc.offsetWidth - sc.clientWidth);
+        rowRightX = (scRect.right / scale) - sbW - scPadR - 10;
+      }
+      var extraR = Math.round(rowRightX - 11 - btnCenterX);
+      sc.style.setProperty("--cnt-align-r", Math.max(-8, extraR) + "px");
+    }
   }
   function render(){
     if (!selectedCalDay) selectedCalDay = todayISO();
@@ -6016,7 +6056,7 @@
           var p = projects[id];
           var cnt = countForProject(id);
           return '<div class="item-swipe" data-id="'+id+'">'+
-            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
             '<div class="project-list-row" data-id="'+id+'">'+
               '<span class="dot" style="background:'+p.color+'"></span>'+
               '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
@@ -6040,7 +6080,7 @@
           var f = filters[id];
           var fc = countForFilter(id);
           return '<div class="item-swipe" data-id="'+id+'">'+
-            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
             '<div class="project-list-row" data-id="'+id+'">'+
               '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
               '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
@@ -6058,7 +6098,7 @@
           var l = labels[id];
           var cnt = countForLabel(id);
           return '<div class="item-swipe" data-id="'+id+'">'+
-            '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
             '<div class="project-list-row" data-id="'+id+'">'+
               lblIco(l.color,16)+
               '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
@@ -6189,7 +6229,7 @@
             parts.push('<div class="section-header"><span class="name">'+esc(sec.name)+'</span></div>');
           } else {
             parts.push('<div class="item-swipe section-swipe" data-id="'+sec.id+'">'+
-              '<div class="item-swipe-bg" aria-hidden="true"><span></span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+              '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
               '<div class="section-header"><span class="name">'+esc(sec.name)+'</span>'+secActs+'</div>'+
             '</div>');
           }
@@ -6228,7 +6268,7 @@
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
       });
       var projFlat = scroll.querySelector(".project-list-flat");
-      setupItemSwipes(projFlat, openProjectModal);
+      setupItemSwipes(projFlat, openProjectModal, askDeleteProject);
       setupDragReorder(projFlat, persistProjectOrder);
     }
     if (currentView === "labels-list"){
@@ -6239,7 +6279,7 @@
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openFilterModal(b.getAttribute("data-editflt")); });
       });
       var fltFlat = scroll.querySelector(".filter-list-flat");
-      setupItemSwipes(fltFlat, openFilterModal);
+      setupItemSwipes(fltFlat, openFilterModal, askDeleteFilter);
       setupDragReorder(fltFlat, persistFilterOrder);
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openlbl]"), function(b){
         b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("label:" + b.getAttribute("data-openlbl")); });
@@ -6248,7 +6288,7 @@
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openLabelModal(b.getAttribute("data-editlbl")); });
       });
       var lblFlat = scroll.querySelector(".project-list-flat");
-      setupItemSwipes(lblFlat, openLabelModal);
+      setupItemSwipes(lblFlat, openLabelModal, askDeleteLabel);
       setupDragReorder(lblFlat, persistLabelOrder);
     }
     if (currentView === "completed"){
@@ -6270,7 +6310,7 @@
     }
     if (currentView.indexOf("project:") === 0){
       var pidForSec = currentView.slice(8);
-      setupItemSwipes(scroll, function(secId){ openSectionModal(pidForSec, secId); });
+      setupItemSwipes(scroll, function(secId){ openSectionModal(pidForSec, secId); }, function(secId){ askDeleteSection(pidForSec, secId); });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-sec-edit]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openSectionModal(pidForSec, b.getAttribute("data-sec-edit")); });
       });
@@ -6283,6 +6323,7 @@
     }
     if (isQuickOpen()) fillQuickProjects();
     alignOverflowBtn();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(alignOverflowBtn);
   }
 
   // ---------------- Task modal & Unified Dropdowns ----------------
@@ -8009,6 +8050,56 @@
       onConfirm: async function(){
         await deleteSectionForever(projectId, sectionId);
         if (afterConfirm) afterConfirm();
+      }
+    });
+  }
+  function askDeleteProject(projectId){
+    var p = projects[projectId];
+    if (!p) return;
+    var n = activeTasksList().filter(function(t){ return !t.deleted && t.projectId === projectId; }).length;
+    var msg = n > 0
+      ? "Les " + n + " tâche" + (n>1 ? "s" : "") + " de ce projet ne seront pas supprimée" + (n>1 ? "s" : "") + " : elles seront déplacées dans la Boîte de réception."
+      : "Ce projet ne contient aucune tâche.";
+    openConfirmModal({
+      title: "Supprimer le projet" + (p.name ? " « " + p.name + " »" : "") + " ?",
+      message: msg + " Cette action est irréversible.",
+      confirmLabel: "Supprimer",
+      onConfirm: async function(){
+        if (currentView === "project:" + projectId) setView("today");
+        await deleteProjectForever(projectId);
+        showToast("Projet supprimé");
+      }
+    });
+  }
+  function askDeleteFilter(filterId){
+    var f = filters[filterId];
+    if (!f) return;
+    openConfirmModal({
+      title: "Supprimer le filtre" + (f.name ? " « " + f.name + " »" : "") + " ?",
+      message: "Les tâches affichées par ce filtre ne seront pas supprimées. Cette action est irréversible.",
+      confirmLabel: "Supprimer",
+      onConfirm: async function(){
+        if (currentView === "filter:" + filterId) setView("today");
+        await deleteFilterForever(filterId);
+        showToast("Filtre supprimé");
+      }
+    });
+  }
+  function askDeleteLabel(labelId){
+    var l = labels[labelId];
+    if (!l) return;
+    var n = activeTasksList().filter(function(t){ return !t.deleted && (t.labelIds || []).indexOf(labelId) !== -1; }).length;
+    var msg = n > 0
+      ? "Cette étiquette sera retirée de " + n + " tâche" + (n>1 ? "s" : "") + ", sans supprimer aucune tâche."
+      : "Aucune tâche n'utilise cette étiquette.";
+    openConfirmModal({
+      title: "Supprimer l'étiquette" + (l.name ? " « " + l.name + " »" : "") + " ?",
+      message: msg + " Cette action est irréversible.",
+      confirmLabel: "Supprimer",
+      onConfirm: async function(){
+        if (currentView === "label:" + labelId) setView("today");
+        await deleteLabelForever(labelId);
+        showToast("Étiquette supprimée");
       }
     });
   }
