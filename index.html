@@ -754,6 +754,14 @@
   .prio-btn{flex:1;border:1.5px solid var(--border);background:var(--bg);border-radius:9px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--ink-soft);}
   .prio-btn .dot{width:9px;height:9px;border-radius:50%;}
   .prio-btn.selected{border-color:var(--sel-color,var(--primary));background:var(--sel-bg,var(--primary-soft));color:var(--ink);}
+  #taskNotesInput{min-height:42px;}
+  .add-fields-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .add-field-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink-soft);border-radius:11px;padding:11px 6px;font-size:12.5px;font-weight:500;line-height:1.2;text-align:center;transition:transform .08s ease,border-color .14s ease,background-color .14s ease,color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ .add-field-tile:hover{border-color:var(--select-border);background:var(--surface-2);color:var(--ink);} }
+  .add-field-tile:active{transform:scale(0.98);}
+  .add-field-tile .af-ico{display:inline-flex;align-items:center;justify-content:center;height:20px;color:var(--ink-soft);}
+  .add-field-tile .af-dots{display:inline-flex;align-items:center;gap:4px;}
+  .add-field-tile .af-dots span{width:7.5px;height:7.5px;border-radius:50%;display:block;}
   .color-picker{display:flex;flex-wrap:wrap;gap:8px;}
   .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
   .color-swatch.selected{border-color:var(--ink);}
@@ -889,7 +897,8 @@
     #taskModalOverlay .subtask-add-btn,
     #taskModalOverlay .prio-btn:not(.selected),
     #taskModalOverlay .weekday-picker button:not(.selected),
-    #taskModalOverlay .sub-date-btn:not(.has-date){background:var(--surface);}
+    #taskModalOverlay .sub-date-btn:not(.has-date),
+    #taskModalOverlay .add-field-tile{background:var(--surface);}
   }
   @media (min-width:768px){
     .main{background:var(--main-bg);}
@@ -1003,7 +1012,7 @@
     #taskModalOverlay .field textarea{line-height:1.48;}
     #taskModalOverlay .field textarea.title-textarea{font-size:18px;font-weight:400;min-height:49px;}
     #taskModalOverlay .field textarea.title-textarea::placeholder{font-size:18px;}
-    #taskModalOverlay #taskNotesInput{font-size:18px;}
+    #taskModalOverlay #taskNotesInput{font-size:18px;min-height:49px;}
     #taskModalOverlay #taskNotesInput::placeholder{font-size:18px;}
     #taskModalOverlay .subtask-edit-row .sub-edit-title{line-height:23px;}
     #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:2.5px;}
@@ -1028,6 +1037,10 @@
     #taskModalOverlay .field textarea.sub-edit-input{font-size:18px;font-weight:400;line-height:24px;}
     #taskModalOverlay .sub-date-btn{font-size:13.5px;}
     #taskModalOverlay .subtask-add-btn{width:48px;height:auto;min-height:46px;font-size:21px;}
+    #taskModalOverlay .add-field-tile{padding:12px 6px;gap:7px;font-size:14px;border-radius:12px;}
+    #taskModalOverlay .add-field-tile .af-ico{height:22px;}
+    #taskModalOverlay .add-field-tile .af-ico svg{width:20px;height:20px;}
+    #taskModalOverlay .add-field-tile .af-dots span{width:8.5px;height:8.5px;}
     #taskModalOverlay .modal-actions .btn,
     #quickModalOverlay .quick-foot .btn{font-size:15.5px;}
     #quickModalOverlay .quick-chip,
@@ -1050,7 +1063,8 @@
     #subtaskCalendarPopover .cal-footer button.cal-ok-btn{padding:7px 12px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.title-textarea{font-size:19px;min-height:51px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.title-textarea::placeholder{font-size:19px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput{font-size:19px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput{font-size:19px;min-height:51px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput::placeholder,
@@ -1237,7 +1251,7 @@
     </div>
     <div class="field">
       <label for="taskNotesInput">Notes</label>
-      <textarea id="taskNotesInput" maxlength="1000" placeholder="Détails, contexte…"></textarea>
+      <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…"></textarea>
       <div id="taskNotesLinks" class="note-links-bar" hidden></div>
     </div>
     <div class="field dd-field" id="taskProjectField">
@@ -1318,7 +1332,7 @@
       </div>
       <div class="field-hint" id="recurrenceHint"></div>
     </div>
-    <div class="field">
+    <div class="field" id="priorityFieldWrap">
       <label>Priorité</label>
       <div class="priority-picker" id="priorityPicker"></div>
     </div>
@@ -1330,14 +1344,18 @@
       </button>
       <div class="dd-menu" id="taskLabelDropdownMenu" hidden></div>
     </div>
-    <div class="field subtasks-field">
+    <div class="field subtasks-field" id="subtasksFieldWrap">
       <label>Sous-tâches</label>
       <div id="subtasksList" class="subtask-edit-list"></div>
       <div class="subtask-add-row">
-        <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140">
+        <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140" enterkeyhint="enter">
         <button type="button" class="subtask-add-btn" id="btnAddSubtaskInline" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
       </div>
       <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
+    </div>
+    <div class="field" id="taskAddFieldsWrap">
+      <label>Ajouter un champ</label>
+      <div class="add-fields-grid" id="taskAddFieldsGrid"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-danger-text" id="btnDeleteTask">Supprimer</button>
@@ -6018,11 +6036,25 @@
       okBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
         var picked = singleDdDraftVal;
+        if (key === "recurrencePreset"){
+          modalPendingAutoField = null;
+          if (picked === "none"){
+            modalRevealedFields.recurrence = false;
+            if (modalAutoDateSetFor === "recurrence"){
+              modalAutoDateSetFor = null;
+              modalDueDate = null;
+              onDueDateChanged();
+            }
+          } else {
+            modalAutoDateSetFor = null;
+          }
+        }
         openSingleDdKey = null;
         unmountFromPortal(menu);
         cfg.onSelect(picked);
         renderSingleDd(key);
         if (key === "taskProject") renderSingleDd("taskSection");
+        if (key === "recurrencePreset") renderTaskOptionalFields();
       });
     }
   }
@@ -6040,6 +6072,10 @@
   }
 
   function closeAllCustomDropdowns(){
+    var pendingAuto = modalPendingAutoField;
+    var autoDateFor = modalAutoDateSetFor;
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
     openSingleDdKey = null;
     labelDropdownOpen = false;
     reminderDropdownOpen = false;
@@ -6065,6 +6101,24 @@
     unmountFromPortal(document.getElementById("deadlineCalendarPopover"));
     unmountFromPortal(document.getElementById("subtaskCalendarPopover"));
     syncDdBackdrop();
+    if (pendingAuto){
+      var remInp = document.getElementById("taskReminderInput");
+      if (pendingAuto === "reminder" && !(remInp && remInp.value)){
+        modalRevealedFields.reminder = false;
+        if (autoDateFor === "reminder"){ modalDueDate = null; onDueDateChanged(); }
+        renderTaskOptionalFields();
+      } else if (pendingAuto === "deadline" && !modalDeadline){
+        modalRevealedFields.deadline = false;
+        renderTaskOptionalFields();
+      } else if (pendingAuto === "recurrence" && modalRecurrencePreset === "none"){
+        modalRevealedFields.recurrence = false;
+        if (autoDateFor === "recurrence"){ modalDueDate = null; onDueDateChanged(); }
+        renderTaskOptionalFields();
+      } else if (pendingAuto === "labels" && !modalLabelIds.length){
+        modalRevealedFields.labels = false;
+        renderTaskOptionalFields();
+      }
+    }
   }
 
   function fillProjectSelect(selectedId){
@@ -6129,6 +6183,7 @@
         var rid = xb.getAttribute("data-lblrem");
         var idx = modalLabelIds.indexOf(rid);
         if (idx !== -1) modalLabelIds.splice(idx, 1);
+        if (!modalLabelIds.length){ modalRevealedFields.labels = false; renderTaskOptionalFields(); }
         renderTaskLabelPicker();
       });
     });
@@ -6200,10 +6255,13 @@
     if (okBtn){
       okBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
+        modalPendingAutoField = null;
         modalLabelIds = labelDraftIds.slice();
+        if (!modalLabelIds.length) modalRevealedFields.labels = false;
         labelDropdownOpen = false;
         unmountFromPortal(menu);
         renderTaskLabelPicker();
+        renderTaskOptionalFields();
       });
     }
   }
@@ -6637,11 +6695,17 @@
           if (idx !== null && modalSubtasks[idx]) openSubtaskCalendarPopover(idx);
           return;
         }
+        modalPendingAutoField = null;
+        var wasAutoDate = (modalAutoDateSetFor === "reminder");
+        modalAutoDateSetFor = null;
         input.value = "";
         reminderDraftVal = "";
         reminderDropdownOpen = false;
+        modalRevealedFields.reminder = false;
         unmountFromPortal(menu);
-        updateReminderFieldState();
+        if (wasAutoDate){ modalDueDate = null; onDueDateChanged(); }
+        else { updateReminderFieldState(); }
+        renderTaskOptionalFields();
       });
     }
 
@@ -6678,6 +6742,8 @@
           if (idx !== null && modalSubtasks[idx]) openSubtaskCalendarPopover(idx);
           return;
         }
+        modalPendingAutoField = null;
+        modalAutoDateSetFor = null;
         input.value = chosen;
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
@@ -6703,6 +6769,11 @@
     updateDateBtnLabel();
     updateReminderFieldState();
     updateRecurrenceFieldState();
+    if (!modalDueDate && (modalRevealedFields.reminder || modalRevealedFields.recurrence)){
+      modalRevealedFields.reminder = false;
+      modalRevealedFields.recurrence = false;
+      renderTaskOptionalFields();
+    }
   }
 
   var calendarDraftDate = null;
@@ -6811,9 +6882,12 @@
     });
     pop.querySelector("#calDeadlineOk").addEventListener("click", function(ev){
       ev.stopPropagation();
+      modalPendingAutoField = null;
       modalDeadline = deadlineDraftDate;
+      if (!modalDeadline) modalRevealedFields.deadline = false;
       updateDeadlineBtnLabel();
       closeDeadlineCalendarPopover();
+      renderTaskOptionalFields();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
@@ -6856,6 +6930,102 @@
     if (nEl) nEl.scrollTop = 0;
   }
 
+  var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, priority:false, labels:false, subtasks:false };
+  var modalPendingAutoField = null;
+  var modalAutoDateSetFor = null;
+  var OPTIONAL_TASK_FIELDS = [
+    { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>' },
+    { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>' },
+    { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>' },
+    { key:"priority", wrapId:"priorityFieldWrap", label:"Priorité", icon:'<span class="af-dots"><span style="background:var(--p1)"></span><span style="background:var(--p2)"></span><span style="background:var(--p3)"></span></span>' },
+    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>' },
+    { key:"subtasks", wrapId:"subtasksFieldWrap", label:"Sous-tâches", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg>' }
+  ];
+
+  function openTaskReminderPicker(){
+    var btn = document.getElementById("taskReminderBtn");
+    if (!btn || btn.disabled) return;
+    var wasOpen = reminderDropdownOpen && reminderPickerMode === "task";
+    closeAllCustomDropdowns();
+    if (wasOpen) return;
+    var inp = document.getElementById("taskReminderInput");
+    reminderPickerMode = "task";
+    reminderSubtaskIdx = null;
+    reminderDraftVal = (inp && inp.value) ? inp.value : "";
+    reminderDropdownOpen = true;
+    renderReminderUi();
+    focusActiveDdItem(true);
+  }
+
+  function renderTaskOptionalFields(){
+    var grid = document.getElementById("taskAddFieldsGrid");
+    var addWrap = document.getElementById("taskAddFieldsWrap");
+    if (!grid || !addWrap) return;
+    var hiddenFields = [];
+    OPTIONAL_TASK_FIELDS.forEach(function(def){
+      var el = document.getElementById(def.wrapId);
+      var shown = !!modalRevealedFields[def.key];
+      if (el) el.hidden = !shown;
+      if (!shown) hiddenFields.push(def);
+    });
+    if (!hiddenFields.length){
+      addWrap.hidden = true;
+      grid.innerHTML = "";
+      return;
+    }
+    addWrap.hidden = false;
+    grid.innerHTML = hiddenFields.map(function(def){
+      return '<button type="button" class="add-field-tile" data-addfield="'+def.key+'">'+
+        '<span class="af-ico" aria-hidden="true">'+def.icon+'</span>'+
+        '<span>'+esc(def.label)+'</span>'+
+      '</button>';
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-addfield]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        revealTaskOptionalField(b.getAttribute("data-addfield"));
+      });
+    });
+  }
+
+  function revealTaskOptionalField(key){
+    var autoFilledDate = false;
+    if ((key === "reminder" || key === "recurrence") && !modalDueDate){
+      modalDueDate = todayISO();
+      onDueDateChanged();
+      autoFilledDate = true;
+    }
+    modalRevealedFields[key] = true;
+    renderTaskOptionalFields();
+    if (key === "reminder"){
+      openTaskReminderPicker();
+      modalPendingAutoField = "reminder";
+      if (autoFilledDate) modalAutoDateSetFor = "reminder";
+    } else if (key === "deadline"){
+      openDeadlineCalendarPopover();
+      modalPendingAutoField = "deadline";
+    } else if (key === "recurrence"){
+      toggleSingleDd("recurrencePreset");
+      modalPendingAutoField = "recurrence";
+      if (autoFilledDate) modalAutoDateSetFor = "recurrence";
+    } else if (key === "labels"){
+      setLabelDropdownOpen(true);
+      modalPendingAutoField = "labels";
+    } else if (key === "priority"){
+      var pw = document.getElementById("priorityFieldWrap");
+      if (pw && pw.scrollIntoView){ try { pw.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){} }
+    } else if (key === "subtasks"){
+      var sw = document.getElementById("subtasksFieldWrap");
+      var inp = document.getElementById("subtaskNewInput");
+      if (sw && sw.scrollIntoView){ try { sw.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){} }
+      if (inp){
+        setTimeout(function(){
+          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+        }, 20);
+      }
+    }
+  }
+
   function openTaskModal(id){
     var t = tasks[id];
     if (!t) return;
@@ -6883,7 +7053,17 @@
     modalRecurrence = t.recurrence ? Object.assign({}, t.recurrence) : null;
     selectedPriority = t.priority || 4;
     modalRecurrencePreset = recurrenceToPreset(modalRecurrence);
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
+    modalRevealedFields = {
+      reminder: !!(t.dueDate && t.reminderTime),
+      deadline: !!t.deadline,
+      recurrence: !!(t.dueDate && t.recurrence),
+      priority: (t.priority || 4) !== 4,
+      labels: (t.labelIds || []).length > 0,
+      subtasks: (t.subtasks || []).length > 0
+    };
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
       document.getElementById("recurrenceUnitSelect").value = modalRecurrence.unit || "day";
@@ -6895,6 +7075,7 @@
     renderSubtasksEditor();
     renderTaskLabelPicker();
     renderModalNotesLinks();
+    renderTaskOptionalFields();
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
@@ -6925,7 +7106,10 @@
     modalRecurrence = null;
     selectedPriority = 4;
     modalRecurrencePreset = "none";
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
+    modalRevealedFields = { reminder:false, deadline:false, recurrence:false, priority:false, labels:false, subtasks:false };
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
@@ -6935,6 +7119,7 @@
     renderSubtasksEditor();
     renderTaskLabelPicker();
     renderModalNotesLinks();
+    renderTaskOptionalFields();
     document.getElementById("taskModalOverlay").hidden = false;
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
@@ -6952,6 +7137,8 @@
   function closeTaskModal(){
     var ov = document.getElementById("taskModalOverlay");
     var wasOpen = !!(ov && !ov.hidden);
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
     resetTaskModalToTop();
     if (ov) ov.hidden = true;
@@ -8078,25 +8265,18 @@
     });
     document.getElementById("taskDeadlineClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
+      modalPendingAutoField = null;
       modalDeadline = null;
+      modalRevealedFields.deadline = false;
       updateDeadlineBtnLabel();
       closeDeadlineCalendarPopover();
+      renderTaskOptionalFields();
     });
 
     // reminder field
     document.getElementById("taskReminderBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
-      if (this.disabled) return;
-      var wasOpen = reminderDropdownOpen && reminderPickerMode === "task";
-      closeAllCustomDropdowns();
-      if (wasOpen) return;
-      var inp = document.getElementById("taskReminderInput");
-      reminderPickerMode = "task";
-      reminderSubtaskIdx = null;
-      reminderDraftVal = (inp && inp.value) ? inp.value : "";
-      reminderDropdownOpen = true;
-      renderReminderUi();
-      focusActiveDdItem(true);
+      openTaskReminderPicker();
     });
     document.getElementById("taskReminderInput").addEventListener("input", function(){
       document.getElementById("taskReminderClearBtn").hidden = !this.value;
@@ -8104,10 +8284,14 @@
     });
     document.getElementById("taskReminderClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
+      modalPendingAutoField = null;
+      modalAutoDateSetFor = null;
       var input = document.getElementById("taskReminderInput");
       input.value = "";
       document.getElementById("taskReminderClearBtn").hidden = true;
+      modalRevealedFields.reminder = false;
       renderReminderUi();
+      renderTaskOptionalFields();
     });
 
     // notes : grandit automatiquement quand le texte dépasse la hauteur actuelle
@@ -8129,33 +8313,83 @@
       renderModalNotesLinks();
     });
 
-    // subtasks quick add (touche Entrée ou bouton +)
-    function addInlineSubtaskFromInput(){
+    // subtasks quick add (touche Entrée ou bouton + : garde le clavier ouvert et la fenêtre stable)
+    function addInlineSubtaskFromInput(keepFocus){
       var inp = document.getElementById("subtaskNewInput");
       if (!inp) return;
       var v = inp.value.trim();
-      if (!v) return;
+      if (!v){
+        if (keepFocus && document.activeElement !== inp){
+          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+        }
+        return;
+      }
+      var modalEl = document.querySelector("#taskModalOverlay .modal");
+      var prevTop = keepFocus ? inp.getBoundingClientRect().top : 0;
       modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
       inp.value = "";
       renderSubtasksEditor();
+      if (keepFocus){
+        if (modalEl){
+          var newTop = inp.getBoundingClientRect().top;
+          var delta = newTop - prevTop;
+          if (delta > 0) modalEl.scrollTop += Math.round(delta);
+          var mRect = modalEl.getBoundingClientRect();
+          var iRect = inp.getBoundingClientRect();
+          if (iRect.bottom > mRect.bottom - 12){
+            modalEl.scrollTop += Math.round(iRect.bottom - mRect.bottom + 18);
+          }
+        }
+        if (document.activeElement !== inp){
+          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+        }
+      }
     }
     document.getElementById("subtaskNewInput").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){
         ev.preventDefault();
-        addInlineSubtaskFromInput();
+        addInlineSubtaskFromInput(true);
       }
     });
-    document.getElementById("btnAddSubtaskInline").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      addInlineSubtaskFromInput();
-    });
+    (function(){
+      var addSubBtn = document.getElementById("btnAddSubtaskInline");
+      var tStartX = 0, tStartY = 0, tMoved = false, tHandledAt = 0;
+      addSubBtn.addEventListener("mousedown", function(ev){
+        ev.preventDefault();
+      });
+      addSubBtn.addEventListener("touchstart", function(ev){
+        tMoved = false;
+        if (ev.touches && ev.touches.length === 1){
+          tStartX = ev.touches[0].clientX;
+          tStartY = ev.touches[0].clientY;
+        }
+      }, { passive: true });
+      addSubBtn.addEventListener("touchmove", function(ev){
+        if (!ev.touches || ev.touches.length !== 1) return;
+        if (Math.abs(ev.touches[0].clientX - tStartX) > 12 || Math.abs(ev.touches[0].clientY - tStartY) > 12){
+          tMoved = true;
+        }
+      }, { passive: true });
+      addSubBtn.addEventListener("touchend", function(ev){
+        if (tMoved) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        tHandledAt = Date.now();
+        addInlineSubtaskFromInput(true);
+      }, { passive: false });
+      addSubBtn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (Date.now() - tHandledAt < 500) return;
+        addInlineSubtaskFromInput(true);
+      });
+    })();
 
     // task modal
     document.getElementById("btnCancelTask").addEventListener("click", closeTaskModal);
     document.getElementById("taskModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "taskModalOverlay") closeTaskModal(); });
     document.getElementById("btnSaveTask").addEventListener("click", function(){
       commitActiveSubtaskEdit();
-      addInlineSubtaskFromInput();
+      addInlineSubtaskFromInput(false);
       var titleEl = document.getElementById("taskTitleInput");
       var title = titleEl.value.trim();
       if (!title){
