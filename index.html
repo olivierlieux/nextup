@@ -289,6 +289,7 @@
   .header-left{display:flex;align-items:center;gap:8px;}
   .main-header h1{font-family:var(--font-body);font-size:28px;font-weight:700;margin:0;padding-left:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .view-meta{font-size:12.5px;color:var(--ink-soft);font-family:var(--font-mono);white-space:nowrap;}
+  .view-meta:empty{display:none;}
   .header-right{display:flex;align-items:center;gap:14px;position:relative;flex:none;}
   .overflow-btn{background:none;border:none;color:var(--ink-soft);border-radius:10px;font-size:23px;line-height:1;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background-color .14s ease,color .14s ease,transform .08s ease;}
   .overflow-btn svg{width:22px;height:22px;pointer-events:none;}
@@ -937,7 +938,10 @@
     .main-header > div:first-child{flex:1;min-width:0;}
     .main-header h1{font-size:20px;line-height:1.25;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .header-right{flex:none;}
-    .header-right .overflow-btn{width:32px;}
+    .header-right .overflow-btn{width:30px;}
+    .header-right #btnDeadlineFilter{width:27px;}
+    .header-right #btnEmptyTrash{width:29px;}
+    .header-right #btnOverflow{width:28px;margin-left:-6px;}
     .mobile-tabbar{display:flex;}
     .search-wrap{padding:0 23px 0 26px;}
     .content-scroll{padding:16px 16px calc(90px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;}
@@ -1003,7 +1007,8 @@
     html.sidebar-collapsed .main-header h1{padding-left:2px;}
     .mobile-tabbar{display:none;}
     .content-scroll{scrollbar-gutter:stable;}
-    #btnOverflow{margin-right:15px;}
+    #btnOverflow{width:24px;margin-right:21px;}
+    #btnDeadlineFilter{width:33px;}
     .calendar-popover{width:300px;padding:12px;}
     #subtaskCalendarPopover{width:300px;}
     .cal-header{font-size:12px;margin-bottom:6px;}
@@ -1060,7 +1065,7 @@
   /* ---------- Smartphone : Roboto + tailles 17 px / 13,5 px (tâches, fiches, menus, calendriers) ---------- */
   @media (max-width:767px){
     :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
-    .main-header h1{font-size:25px;}
+    .main-header h1{font-size:25px;font-weight:600;}
     .group-title,.page-section-title{font-size:15px;}
     .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
     .checkbox,.select-check{width:21px;height:21px;margin-top:1.5px;}
@@ -5820,13 +5825,13 @@
     if (!btn || !hr) return;
     Array.prototype.forEach.call(hr.children, function(el){ if (el !== btn) el.style.marginRight = ""; });
     var isDesktop = window.matchMedia && window.matchMedia("(min-width:768px)").matches;
-    var fixedRight = isDesktop ? 15 : 4;
+    var fixedRight = isDesktop ? 21 : 6;
     btn.style.marginRight = fixedRight + "px";
     // Champ de recherche aligné sur la colonne de contenu
     var sw = document.getElementById("searchWrap"), hdr = document.querySelector(".main-header");
     if (sw && hdr){
       sw.style.paddingRight = "";
-      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? fixedRight : 10)) + "px";
+      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? 15 : 10)) + "px";
     }
     var itemOverlap = isDesktop ? "-10px" : "-12px";
     Array.prototype.forEach.call(hr.children, function(el){
