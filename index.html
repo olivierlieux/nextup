@@ -989,6 +989,10 @@
   .quick-title-input:focus{border-bottom-color:var(--primary);}
   .quick-parsed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-6px 0 14px;min-height:22px;}
   .quick-parsed-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);margin-right:2px;}
+  .smart-parsed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+  .smart-chip{display:inline-flex;align-items:center;gap:4px;}
+  .smart-chip-x{background:none;border:none;color:currentColor;opacity:.65;font-size:11px;line-height:1;padding:0 1px 0 3px;margin-right:-2px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
+  .smart-chip-x:hover{opacity:1;}
   .quick-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start;}
   @media (max-width:520px){ .quick-grid{grid-template-columns:minmax(0,1fr);} }
   .quick-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
@@ -1055,6 +1059,8 @@
     #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:2.5px;}
     #taskModalOverlay .subtask-edit-row.is-editing .sub-checkbox{margin-top:10px;}
     #taskModalOverlay .note-link-pill{font-size:14px;}
+    #taskModalOverlay .smart-parsed .quick-parsed-lbl{font-size:12px;}
+    #taskModalOverlay .smart-chip-x{font-size:13px;padding:0 2px 0 4px;}
     #taskModalOverlay .dd-btn,
     #taskModalOverlay .date-field-btn,
     #taskModalOverlay .reminder-time-btn,
@@ -1285,6 +1291,7 @@
     <div class="field">
       <label for="taskTitleInput">Titre</label>
       <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…"></textarea>
+      <div class="smart-parsed" id="taskParsedBar" hidden></div>
     </div>
     <div class="field">
       <label for="taskNotesInput">Notes</label>
@@ -6952,6 +6959,7 @@
       modalRevealedFields.recurrence = false;
       renderTaskOptionalFields();
     }
+    renderTaskSmartPreview();
   }
 
   var calendarDraftDate = null;
@@ -7247,6 +7255,80 @@
     }
   }
 
+  var modalSmartIgnored = {};
+  var quickSmartIgnored = {};
+
+  function smartChipsHtml(p, opts){
+    opts = opts || {};
+    var chips = [];
+    var xBtn = function(igKey, titleTxt){
+      if (!opts.dismissible || !igKey) return "";
+      return '<button type="button" class="smart-chip-x" data-smart-ignore="'+esc(igKey)+'" title="Ignorer ('+esc(titleTxt)+')" aria-label="Ignorer '+esc(titleTxt)+'">✕</button>';
+    };
+    var effectiveDue = p.dueDate || null;
+    var dueIsAuto = false;
+    if (!effectiveDue && (p.reminderTime || p.recurrence) && !opts.hasExistingDue){
+      if (p.recurrence && p.recurrence.unit === "week" && p.recurrence.weekdays && p.recurrence.weekdays.length === 1){
+        effectiveDue = nextOrTodayWeekdayISO(p.recurrence.weekdays[0]);
+      } else {
+        effectiveDue = todayISO();
+      }
+      dueIsAuto = true;
+    }
+    if (effectiveDue){
+      var dCls = dayDiff(effectiveDue) === 0 ? " today" : "";
+      chips.push('<span class="chip date-chip smart-chip'+dCls+'">'+esc(formatDueLabel(effectiveDue))+(dueIsAuto ? '' : xBtn(p.tokens.dueDate, "date"))+'</span>');
+    }
+    if (p.reminderTime){
+      chips.push('<span class="chip reminder-chip smart-chip">'+ICONS.bell+' '+esc(p.reminderTime)+xBtn(p.tokens.reminderTime, "rappel")+'</span>');
+    }
+    if (p.recurrence){
+      chips.push('<span class="chip recur-chip smart-chip">'+ICONS.repeat+' '+esc(recurrenceShortLabel(p.recurrence))+xBtn(p.tokens.recurrence, "répétition")+'</span>');
+    }
+    if (p.priority){
+      chips.push('<span class="chip project-chip smart-chip"><span class="dot" style="background:var(--p'+p.priority+')"></span>P'+p.priority+xBtn(p.tokens.priority, "priorité")+'</span>');
+    }
+    if (p.projectId){
+      chips.push('<span class="chip project-chip smart-chip"><span class="dot" style="background:'+projectColor(p.projectId)+'"></span>'+esc(projectName(p.projectId))+xBtn(p.tokens.projectId, "projet")+'</span>');
+    }
+    p.labelIds.forEach(function(lid){
+      if (labels[lid]){
+        var lKey = p.tokens.labels && p.tokens.labels[lid] ? p.tokens.labels[lid] : "";
+        chips.push('<span class="chip label-chip smart-chip">'+lblIco(labels[lid].color,12)+esc(labels[lid].name)+xBtn(lKey, labels[lid].name)+'</span>');
+      }
+    });
+    return chips;
+  }
+
+  function renderTaskSmartPreview(){
+    var bar = document.getElementById("taskParsedBar");
+    var input = document.getElementById("taskTitleInput");
+    if (!bar || !input) return;
+    if (modalMode !== "create"){
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    var p = parseQuickSmart(input.value, modalSmartIgnored);
+    var chips = smartChipsHtml(p, { dismissible: true, hasExistingDue: !!modalDueDate });
+    if (!chips.length){
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.innerHTML = '<span class="quick-parsed-lbl">Détecté :</span>' + chips.join("");
+    bar.hidden = false;
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-smart-ignore]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var key = b.getAttribute("data-smart-ignore");
+        if (key) modalSmartIgnored[key] = true;
+        renderTaskSmartPreview();
+      });
+    });
+  }
+
   function openTaskModal(id){
     var t = tasks[id];
     if (!t) return;
@@ -7295,7 +7377,9 @@
     renderPriorityPicker();
     renderSubtasksEditor();
     renderTaskLabelPicker();
+    modalSmartIgnored = {};
     renderModalNotesLinks();
+    renderTaskSmartPreview();
     renderTaskOptionalFields();
     modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.getElementById("taskModalOverlay").hidden = false;
@@ -7341,7 +7425,9 @@
     renderPriorityPicker();
     renderSubtasksEditor();
     renderTaskLabelPicker();
+    modalSmartIgnored = {};
     renderModalNotesLinks();
+    renderTaskSmartPreview();
     renderTaskOptionalFields();
     modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.getElementById("taskModalOverlay").hidden = false;
@@ -7364,6 +7450,7 @@
     var wasOpen = !!(ov && !ov.hidden);
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
+    modalSmartIgnored = {};
     closeAllCustomDropdowns();
     resetTaskModalToTop();
     if (ov) ov.hidden = true;
@@ -7616,44 +7703,59 @@
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
     return isoFromDate(d);
   }
-  function parseQuickSmart(raw){
+  function nextOrTodayWeekdayISO(targetDay){
+    var now = new Date();
+    var diff = (targetDay - now.getDay() + 7) % 7;
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+    return isoFromDate(d);
+  }
+  function parseQuickSmart(raw, ignoredMap){
     var text = String(raw || "");
-    var out = { title: text, dueDate: null, priority: null, projectId: null, labelIds: [] };
+    var ig = ignoredMap || {};
+    var out = {
+      title: text,
+      dueDate: null,
+      reminderTime: null,
+      recurrence: null,
+      priority: null,
+      projectId: null,
+      labelIds: [],
+      tokens: { dueDate:null, reminderTime:null, recurrence:null, priority:null, projectId:null, labels:{} }
+    };
     if (!text.trim()) return out;
 
     function stripSpan(str, start, len){
       return str.slice(0, start) + " " + str.slice(start + len);
     }
-
-    // 1. Priorité : p1..p4
-    var pMatch = text.match(/(?:^|\s)(p[1-4])(?=\s|$)/i);
-    if (pMatch){
-      out.priority = parseInt(pMatch[1].slice(1), 10);
-      var pIdx = pMatch.index + (pMatch[0].length - pMatch[1].length);
-      text = stripSpan(text, pIdx, pMatch[1].length);
+    function isIg(kind, tok){
+      return !!ig[kind + "::" + normToken(tok)];
     }
 
-    // 2. Projet : #Nom (multi-mots puis mot simple)
+    // 1. Projet : #Nom (multi-mots puis mot simple)
     var projEntries = sortedProjectIds().map(function(id){
       return { id: id, norm: normToken(projects[id].name) };
     }).sort(function(a,b){ return b.norm.length - a.norm.length; });
     var normText = normToken(text);
-    for (var pi = 0; pi < projEntries.length; pi++){
+    for (var pi = 0; pi < projEntries.length && !out.projectId; pi++){
       var pe = projEntries[pi];
       if (!pe.norm) continue;
-      var pRe = new RegExp("(?:^|\\s)(#" + pe.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)");
-      var pm = pRe.exec(normText);
-      if (pm){
+      var pRe = new RegExp("(?:^|\\s)(#" + pe.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)", "g");
+      var pm;
+      while ((pm = pRe.exec(normText)) !== null){
+        if (isIg("projectId", pm[1])) continue;
         var pStart = pm.index + (pm[0].length - pm[1].length);
         out.projectId = pe.id;
+        out.tokens.projectId = "projectId::" + normToken(pm[1]);
         text = stripSpan(text, pStart, pm[1].length);
         normText = normToken(text);
         break;
       }
     }
     if (!out.projectId){
-      var pSimple = /(?:^|\s)(#[^\s#@]+)(?=\s|$)/.exec(text);
-      if (pSimple){
+      var pSimpleRe = /(?:^|\s)(#[^\s#@]+)(?=\s|$)/g;
+      var pSimple;
+      while ((pSimple = pSimpleRe.exec(text)) !== null){
+        if (isIg("projectId", pSimple[1])) continue;
         var pTok = normToken(pSimple[1].slice(1));
         var pFound = null;
         if (pTok === "inbox" || pTok === "boite" || pTok === "reception") pFound = INBOX_ID;
@@ -7665,83 +7767,157 @@
         if (pFound){
           var psStart = pSimple.index + (pSimple[0].length - pSimple[1].length);
           out.projectId = pFound;
+          out.tokens.projectId = "projectId::" + normToken(pSimple[1]);
           text = stripSpan(text, psStart, pSimple[1].length);
           normText = normToken(text);
+          break;
         }
       }
     }
 
-    // 3. Étiquettes : @Nom (plusieurs possibles)
+    // 2. Étiquettes : @Nom (multi-mots puis préfixe, plusieurs possibles)
     var lblEntries = sortedLabelIds().map(function(id){
       return { id: id, norm: normToken(labels[id].name) };
     }).sort(function(a,b){ return b.norm.length - a.norm.length; });
     for (var li = 0; li < lblEntries.length; li++){
       var le = lblEntries[li];
       if (!le.norm) continue;
-      var lRe = new RegExp("(?:^|\\s)(@" + le.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)");
-      var lm = lRe.exec(normText);
-      if (lm){
+      var lRe = new RegExp("(?:^|\\s)(@" + le.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)", "g");
+      var lm;
+      while ((lm = lRe.exec(normText)) !== null){
+        if (isIg("label", lm[1])) continue;
         var lStart = lm.index + (lm[0].length - lm[1].length);
-        if (out.labelIds.indexOf(le.id) === -1) out.labelIds.push(le.id);
+        if (out.labelIds.indexOf(le.id) === -1){
+          out.labelIds.push(le.id);
+          out.tokens.labels[le.id] = "label::" + normToken(lm[1]);
+        }
         text = stripSpan(text, lStart, lm[1].length);
         normText = normToken(text);
+        lRe.lastIndex = 0;
       }
     }
-    var lGuard = 0;
-    while (lGuard++ < 8){
-      var lSimple = /(?:^|\s)(@[^\s#@]+)(?=\s|$)/.exec(text);
-      if (!lSimple) break;
+    var lSimpleRe = /(?:^|\s)(@[^\s#@]+)(?=\s|$)/g;
+    var lGuard = 0, lSimple;
+    while (lGuard++ < 16 && (lSimple = lSimpleRe.exec(text)) !== null){
+      if (isIg("label", lSimple[1])) continue;
       var lTok = normToken(lSimple[1].slice(1));
       var lFound = null;
       for (var lj = 0; lj < lblEntries.length; lj++){
         if (lblEntries[lj].norm.indexOf(lTok) === 0){ lFound = lblEntries[lj].id; break; }
       }
-      if (!lFound) break;
+      if (!lFound) continue;
       var lsStart = lSimple.index + (lSimple[0].length - lSimple[1].length);
-      if (out.labelIds.indexOf(lFound) === -1) out.labelIds.push(lFound);
+      if (out.labelIds.indexOf(lFound) === -1){
+        out.labelIds.push(lFound);
+        out.tokens.labels[lFound] = "label::" + normToken(lSimple[1]);
+      }
       text = stripSpan(text, lsStart, lSimple[1].length);
       normText = normToken(text);
+      lSimpleRe.lastIndex = 0;
     }
 
-    // 4. Dates : aujourd'hui, demain, après-demain, jours de la semaine, jj/mm(/aaaa)
-    var dateRules = [
-      { re: /(?:^|\s)(apres[- ]demain)(?=\s|$)/, fn: function(){ var d = new Date(); d.setDate(d.getDate()+2); return isoFromDate(d); } },
-      { re: /(?:^|\s)(aujourd'hui|aujourdhui|auj)(?=\s|$)/, fn: function(){ return todayISO(); } },
-      { re: /(?:^|\s)(demain)(?=\s|$)/, fn: function(){ var d = new Date(); d.setDate(d.getDate()+1); return isoFromDate(d); } },
-      { re: /(?:^|\s)(lundi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(1); } },
-      { re: /(?:^|\s)(mardi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(2); } },
-      { re: /(?:^|\s)(mercredi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(3); } },
-      { re: /(?:^|\s)(jeudi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(4); } },
-      { re: /(?:^|\s)(vendredi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(5); } },
-      { re: /(?:^|\s)(samedi)(?=\s|$)/, fn: function(){ return nextWeekdayISO(6); } },
-      { re: /(?:^|\s)(dimanche)(?=\s|$)/, fn: function(){ return nextWeekdayISO(0); } }
+    // 3. Répétition : tous les jours / semaines / mois / X jours / lundis…
+    var wdMap = { lundi:1, mardi:2, mercredi:3, jeudi:4, vendredi:5, samedi:6, dimanche:0 };
+    var recRules = [
+      { re: /(?:^|\s)(tous les (\d+) jours?)(?=\s|$)/g, fn: function(m){ var n = Math.max(1, Math.min(365, parseInt(m[2],10)||1)); return {unit:"day", interval:n, weekdays:null}; } },
+      { re: /(?:^|\s)(toutes les (\d+) semaines?)(?=\s|$)/g, fn: function(m){ var n = Math.max(1, Math.min(365, parseInt(m[2],10)||1)); return {unit:"week", interval:n, weekdays:null}; } },
+      { re: /(?:^|\s)(tous les (\d+) mois)(?=\s|$)/g, fn: function(m){ var n = Math.max(1, Math.min(365, parseInt(m[2],10)||1)); return {unit:"month", interval:n, weekdays:null}; } },
+      { re: /(?:^|\s)((?:tous les|chaque) (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?)(?=\s|$)/g, fn: function(m){ return {unit:"week", interval:1, weekdays:[wdMap[m[2]]]}; } },
+      { re: /(?:^|\s)(tous les jours|chaque jour)(?=\s|$)/g, fn: function(){ return {unit:"day", interval:1, weekdays:null}; } },
+      { re: /(?:^|\s)(toutes les semaines|chaque semaine)(?=\s|$)/g, fn: function(){ return {unit:"week", interval:1, weekdays:null}; } },
+      { re: /(?:^|\s)(tous les mois|chaque mois)(?=\s|$)/g, fn: function(){ return {unit:"month", interval:1, weekdays:null}; } }
     ];
-    for (var di = 0; di < dateRules.length; di++){
-      var dm = dateRules[di].re.exec(normText);
-      if (dm){
+    for (var ri = 0; ri < recRules.length && !out.recurrence; ri++){
+      var rRe = recRules[ri].re;
+      rRe.lastIndex = 0;
+      var rm;
+      while ((rm = rRe.exec(normText)) !== null){
+        if (isIg("recurrence", rm[1])) continue;
+        var rStart = rm.index + (rm[0].length - rm[1].length);
+        out.recurrence = recRules[ri].fn(rm);
+        out.tokens.recurrence = "recurrence::" + normToken(rm[1]);
+        text = stripSpan(text, rStart, rm[1].length);
+        normText = normToken(text);
+        break;
+      }
+    }
+
+    // 4. Priorité : p1..p4
+    var pReAll = /(?:^|\s)(p[1-4])(?=\s|$)/gi;
+    var pMatch;
+    while ((pMatch = pReAll.exec(text)) !== null){
+      if (isIg("priority", pMatch[1])) continue;
+      out.priority = parseInt(pMatch[1].slice(1), 10);
+      out.tokens.priority = "priority::" + normToken(pMatch[1]);
+      var pIdx = pMatch.index + (pMatch[0].length - pMatch[1].length);
+      text = stripSpan(text, pIdx, pMatch[1].length);
+      normText = normToken(text);
+      break;
+    }
+
+    // 5. Heure de rappel : 9h, 14h30, 14:30 (avec « à » facultatif devant)
+    var timeRe = /(?:^|\s)((?:[àa]\s+)?(\d{1,2})(?:h(\d{2})?|:(\d{2})))(?=\s|$)/gi;
+    var tm;
+    while ((tm = timeRe.exec(text)) !== null){
+      var hh = parseInt(tm[2], 10);
+      var mm = tm[3] != null ? parseInt(tm[3], 10) : (tm[4] != null ? parseInt(tm[4], 10) : 0);
+      if (isNaN(hh) || hh < 0 || hh > 23 || isNaN(mm) || mm < 0 || mm > 59) continue;
+      if (isIg("reminderTime", tm[1])) continue;
+      var tStart = tm.index + (tm[0].length - tm[1].length);
+      out.reminderTime = pad2(hh) + ":" + pad2(mm);
+      out.tokens.reminderTime = "reminderTime::" + normToken(tm[1]);
+      text = stripSpan(text, tStart, tm[1].length);
+      normText = normToken(text);
+      break;
+    }
+
+    // 6. Dates : aujourd'hui, demain, après-demain, jours de la semaine, (le) jj/mm(/aaaa)
+    var dateRules = [
+      { re: /(?:^|\s)(apres[- ]demain)(?=\s|$)/g, fn: function(){ var d = new Date(); d.setDate(d.getDate()+2); return isoFromDate(d); } },
+      { re: /(?:^|\s)(aujourd'hui|aujourdhui|auj)(?=\s|$)/g, fn: function(){ return todayISO(); } },
+      { re: /(?:^|\s)(demain)(?=\s|$)/g, fn: function(){ var d = new Date(); d.setDate(d.getDate()+1); return isoFromDate(d); } },
+      { re: /(?:^|\s)(lundi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(1); } },
+      { re: /(?:^|\s)(mardi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(2); } },
+      { re: /(?:^|\s)(mercredi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(3); } },
+      { re: /(?:^|\s)(jeudi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(4); } },
+      { re: /(?:^|\s)(vendredi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(5); } },
+      { re: /(?:^|\s)(samedi)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(6); } },
+      { re: /(?:^|\s)(dimanche)(?=\s|$)/g, fn: function(){ return nextWeekdayISO(0); } }
+    ];
+    for (var di = 0; di < dateRules.length && !out.dueDate; di++){
+      var dRe = dateRules[di].re;
+      dRe.lastIndex = 0;
+      var dm;
+      while ((dm = dRe.exec(normText)) !== null){
+        if (isIg("dueDate", dm[1])) continue;
         var dStart = dm.index + (dm[0].length - dm[1].length);
         out.dueDate = dateRules[di].fn();
+        out.tokens.dueDate = "dueDate::" + normToken(dm[1]);
         text = stripSpan(text, dStart, dm[1].length);
         normText = normToken(text);
         break;
       }
     }
     if (!out.dueDate){
-      var numDate = /(?:^|\s)(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?=\s|$)/.exec(text);
-      if (numDate){
-        var parts = numDate[1].split("/").map(Number);
-        var dd = parts[0], mm = parts[1], yy = parts[2];
+      var numDateRe = /(?:^|\s)((?:le\s+)?(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?))(?=\s|$)/gi;
+      var numDate;
+      while ((numDate = numDateRe.exec(text)) !== null){
+        if (isIg("dueDate", numDate[1])) continue;
+        var parts = numDate[2].split("/").map(Number);
+        var dd = parts[0], mm2 = parts[1], yy = parts[2];
         var now = new Date();
         if (!yy) yy = now.getFullYear();
         else if (yy < 100) yy += 2000;
-        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= daysInMonth(yy, mm - 1)){
-          var candIso = isoFromParts(yy, mm - 1, dd);
+        if (mm2 >= 1 && mm2 <= 12 && dd >= 1 && dd <= daysInMonth(yy, mm2 - 1)){
+          var candIso = isoFromParts(yy, mm2 - 1, dd);
           if (!parts[2] && candIso < todayISO()){
-            candIso = isoFromParts(yy + 1, mm - 1, dd);
+            candIso = isoFromParts(yy + 1, mm2 - 1, dd);
           }
           var ndStart = numDate.index + (numDate[0].length - numDate[1].length);
           out.dueDate = candIso;
+          out.tokens.dueDate = "dueDate::" + normToken(numDate[1]);
           text = stripSpan(text, ndStart, numDate[1].length);
+          break;
         }
       }
     }
@@ -7754,23 +7930,8 @@
     var bar = document.getElementById("quickParsedBar");
     var input = document.getElementById("quickTitleInput");
     if (!bar || !input) return;
-    var p = parseQuickSmart(input.value);
-    var chips = [];
-    if (p.dueDate){
-      var dCls = dayDiff(p.dueDate) === 0 ? " today" : "";
-      chips.push('<span class="chip date-chip'+dCls+'">'+esc(formatDueLabel(p.dueDate))+'</span>');
-    }
-    if (p.priority){
-      chips.push('<span class="chip project-chip"><span class="dot" style="background:var(--p'+p.priority+')"></span>P'+p.priority+'</span>');
-    }
-    if (p.projectId){
-      chips.push('<span class="chip project-chip"><span class="dot" style="background:'+projectColor(p.projectId)+'"></span>'+esc(projectName(p.projectId))+'</span>');
-    }
-    p.labelIds.forEach(function(lid){
-      if (labels[lid]){
-        chips.push('<span class="chip label-chip">'+lblIco(labels[lid].color,12)+esc(labels[lid].name)+'</span>');
-      }
-    });
+    var p = parseQuickSmart(input.value, quickSmartIgnored);
+    var chips = smartChipsHtml(p, { dismissible: true, hasExistingDue: !!quickDue });
     if (!chips.length){
       bar.hidden = true;
       bar.innerHTML = "";
@@ -7778,6 +7939,15 @@
     }
     bar.innerHTML = '<span class="quick-parsed-lbl">Détecté :</span>' + chips.join("");
     bar.hidden = false;
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-smart-ignore]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var key = b.getAttribute("data-smart-ignore");
+        if (key) quickSmartIgnored[key] = true;
+        renderQuickSmartPreview();
+      });
+    });
   }
 
   function openQuickAdd(){
@@ -7791,6 +7961,7 @@
     fillQuickProjects();
     quickDue = currentView === "today" ? todayISO() : null;
     quickPrio = 4;
+    quickSmartIgnored = {};
     var input = document.getElementById("quickTitleInput");
     input.value = "";
     paintQuick();
@@ -7804,6 +7975,7 @@
     var overlay = document.getElementById("quickModalOverlay");
     if (overlay.hidden) return;
     closeAllCustomDropdowns();
+    quickSmartIgnored = {};
     overlay.hidden = true;
     var act = document.activeElement;
     if (act && act !== document.body && act.blur) act.blur();
@@ -7818,19 +7990,28 @@
     var input = document.getElementById("quickTitleInput");
     var raw = input.value.trim();
     if (!raw){ input.focus(); return; }
-    var parsed = parseQuickSmart(raw);
+    var parsed = parseQuickSmart(raw, quickSmartIgnored);
     var title = parsed.title || raw;
     var pid = parsed.projectId || quickProjectId || INBOX_ID;
     var prio = parsed.priority != null ? parsed.priority : quickPrio;
     var due = parsed.dueDate != null ? parsed.dueDate : (quickDue || null);
+    var rem = parsed.reminderTime || null;
+    var rec = parsed.recurrence || null;
+    if (!due && (rem || rec)){
+      if (rec && rec.unit === "week" && rec.weekdays && rec.weekdays.length === 1){
+        due = nextOrTodayWeekdayISO(rec.weekdays[0]);
+      } else {
+        due = todayISO();
+      }
+    }
     var lbls = parsed.labelIds.slice();
     quickBusy = true;
     try {
       await Promise.race([dbReady, new Promise(function(r){ setTimeout(r, 8000); })]);
-      await addTask({title: title, projectId: pid, priority: prio, dueDate: due, labelIds: lbls});
+      await addTask({title: title, projectId: pid, priority: prio, dueDate: due, reminderTime: due ? rem : null, recurrence: due ? rec : null, labelIds: lbls});
       var shortTitle = title.length > 42 ? title.slice(0, 41) + "…" : title;
       showToast("Ajoutée à « " + projectName(pid) + " » : " + shortTitle);
-      if (keepOpen){ input.value = ""; autoGrowTitleTextarea(input); renderQuickSmartPreview(); input.focus(); }
+      if (keepOpen){ quickSmartIgnored = {}; input.value = ""; autoGrowTitleTextarea(input); renderQuickSmartPreview(); input.focus(); }
       else { closeQuickAdd(); }
     } catch(e){
       showToast("La tâche n'a pas pu être ajoutée. Réessaie.");
@@ -7850,11 +8031,12 @@
       renderQuickSmartPreview();
     });
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-qdate]"), function(b){
-      b.addEventListener("click", function(ev){ quickDue = quickChipIso(b.getAttribute("data-qdate")); paintQuick(); if (ev.detail > 0) input.focus(); });
+      b.addEventListener("click", function(ev){ quickDue = quickChipIso(b.getAttribute("data-qdate")); paintQuick(); renderQuickSmartPreview(); if (ev.detail > 0) input.focus(); });
     });
     document.getElementById("quickDateInput").addEventListener("change", function(){
       quickDue = this.value || null;
       paintQuick();
+      renderQuickSmartPreview();
     });
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-qprio]"), function(b){
       b.addEventListener("click", function(ev){ quickPrio = parseInt(b.getAttribute("data-qprio"), 10); paintQuick(); if (ev.detail > 0) input.focus(); });
@@ -8546,6 +8728,7 @@
         this.value = this.value.replace(/[\r\n]+/g, " ");
       }
       autoGrowTitleTextarea(this);
+      renderTaskSmartPreview();
     });
     document.getElementById("taskNotesInput").addEventListener("input", function(){
       if (this.scrollHeight > this.clientHeight){
@@ -8646,14 +8829,36 @@
       commitActiveSubtaskEdit();
       addInlineSubtaskFromInput(false);
       var titleEl = document.getElementById("taskTitleInput");
-      var title = titleEl.value.trim();
-      if (!title){
+      var rawTitle = titleEl.value.trim();
+      if (!rawTitle){
         showToast("Indique un titre pour la tâche.");
         titleEl.focus();
         return;
       }
-      var reminderVal = document.getElementById("taskReminderInput").value || null;
-      var projectIdVal = modalProjectId || INBOX_ID;
+      var parsed = modalMode === "create" ? parseQuickSmart(rawTitle, modalSmartIgnored) : null;
+      var title = (parsed && parsed.title) ? parsed.title : rawTitle;
+      var reminderVal = (parsed && parsed.reminderTime) ? parsed.reminderTime : (document.getElementById("taskReminderInput").value || null);
+      var projectIdVal = (parsed && parsed.projectId) ? parsed.projectId : (modalProjectId || INBOX_ID);
+      var sectionIdVal = (parsed && parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID)) ? null : (projectIdVal !== INBOX_ID ? (modalSectionId || null) : null);
+      var finalDue = (parsed && parsed.dueDate) ? parsed.dueDate : (modalDueDate || null);
+      var finalRec = (parsed && parsed.recurrence) ? parsed.recurrence : (finalDue ? recurrenceFromUi() : null);
+      if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
+        finalRec = null;
+      }
+      if (!finalDue && (reminderVal || finalRec)){
+        if (finalRec && finalRec.unit === "week" && finalRec.weekdays && finalRec.weekdays.length === 1){
+          finalDue = nextOrTodayWeekdayISO(finalRec.weekdays[0]);
+        } else {
+          finalDue = todayISO();
+        }
+      }
+      var finalPriority = (parsed && parsed.priority != null) ? parsed.priority : selectedPriority;
+      var finalLabelIds = modalLabelIds.slice();
+      if (parsed && parsed.labelIds && parsed.labelIds.length){
+        parsed.labelIds.forEach(function(lid){
+          if (finalLabelIds.indexOf(lid) === -1) finalLabelIds.push(lid);
+        });
+      }
       var cleanedSubs = modalSubtasks.map(function(s){
         return Object.assign({}, s, {
           dueDate: s.dueDate || null,
@@ -8669,21 +8874,17 @@
           }
         });
       }
-      var finalRec = modalDueDate ? recurrenceFromUi() : null;
-      if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
-        finalRec = null;
-      }
       var payload = {
         title: title,
         notes: document.getElementById("taskNotesInput").value.trim(),
         projectId: projectIdVal,
-        sectionId: projectIdVal !== INBOX_ID ? (modalSectionId || null) : null,
-        dueDate: modalDueDate || null,
-        reminderTime: modalDueDate ? reminderVal : null,
-        recurrence: finalRec,
+        sectionId: sectionIdVal,
+        dueDate: finalDue,
+        reminderTime: finalDue ? reminderVal : null,
+        recurrence: finalDue ? finalRec : null,
         deadline: modalDeadline || null,
-        priority: selectedPriority,
-        labelIds: modalLabelIds.slice(),
+        priority: finalPriority,
+        labelIds: finalLabelIds,
         subtasks: cleanedSubs
       };
       var hasAnyRem = !!payload.reminderTime || cleanedSubs.some(function(s){ return !!(s.dueDate && s.reminderTime); });
