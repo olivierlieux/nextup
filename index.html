@@ -287,7 +287,7 @@
   .main-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 28px 4px;}
   .main-header > div:first-child{flex:1;min-width:0;}
   .header-left{display:flex;align-items:center;gap:8px;}
-  .main-header h1{font-family:var(--font-body);font-size:28px;font-weight:700;margin:0;padding-left:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .main-header h1{font-family:var(--font-body);font-size:28px;font-weight:600;margin:0;padding-left:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .view-meta{font-size:12.5px;color:var(--ink-soft);font-family:var(--font-mono);white-space:nowrap;}
   .view-meta:empty{display:none;}
   .header-right{display:flex;align-items:center;gap:14px;position:relative;flex:none;}
@@ -1007,8 +1007,10 @@
     html.sidebar-collapsed .main-header h1{padding-left:2px;}
     .mobile-tabbar{display:none;}
     .content-scroll{scrollbar-gutter:stable;}
+    .header-right .overflow-btn{width:32px;}
+    .header-right .overflow-btn svg{width:22px;height:22px;}
     #btnOverflow{width:24px;margin-right:21px;}
-    #btnDeadlineFilter{width:33px;}
+    #btnDeadlineFilter{width:30px;}
     .calendar-popover{width:300px;padding:12px;}
     #subtaskCalendarPopover{width:300px;}
     .cal-header{font-size:12px;margin-bottom:6px;}
@@ -5833,7 +5835,7 @@
       sw.style.paddingRight = "";
       sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? 15 : 10)) + "px";
     }
-    var itemOverlap = isDesktop ? "-8px" : "-9px";
+    var itemOverlap = isDesktop ? "-10px" : "-9px";
     Array.prototype.forEach.call(hr.children, function(el){
       if (el !== btn && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
     });
