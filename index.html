@@ -4395,7 +4395,7 @@
     {view:"today", label:"Aujourd'hui", icon:ICONS.today},
     {view:"upcoming", label:"Bientôt", icon:ICONS.upcoming},
     {view:"projects-list", label:"Projets", icon:ICONS.projects},
-    {view:"labels-list", label:"Filtres et Étiquettes", icon:ICONS.tag}
+    {view:"labels-list", label:"Filtres & Étiquettes", icon:ICONS.tag}
   ];
 
   // ---------------- Gestion du bouton / geste Retour (Android & navigateur) ----------------
@@ -5833,7 +5833,7 @@
       sw.style.paddingRight = "";
       sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? 15 : 10)) + "px";
     }
-    var itemOverlap = isDesktop ? "-10px" : "-12px";
+    var itemOverlap = isDesktop ? "-8px" : "-9px";
     Array.prototype.forEach.call(hr.children, function(el){
       if (el !== btn && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
     });
@@ -6096,7 +6096,7 @@
     }
 
     else if (currentView === "labels-list"){
-      title = "Filtres et Étiquettes";
+      title = "Filtres & Étiquettes";
       var lids2 = sortedLabelIds();
       var fids2 = sortedFilterIds();
       html = '<div class="page-section-title">Filtres</div>';
