@@ -893,7 +893,7 @@
   .sync-pill.error{border:1px solid var(--danger);border-radius:100px;padding:4px 10px;color:var(--danger);background:var(--danger-soft);}
   .sync-pill.error .sdot{background:var(--danger);}
   @keyframes syncPulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-  @media (max-width:639px){.sync-pill:not(.connect):not(.error) .stxt{display:none;}.sync-pill:not(.connect):not(.error){padding:0;width:30px;height:36px;}.sync-pill:not(.connect):not(.error) .sdot{width:11px;height:11px;}}
+  @media (max-width:639px){.sync-pill:not(.connect):not(.error) .stxt{display:none;}.sync-pill:not(.connect):not(.error){padding:0;width:22px;height:36px;}.sync-pill:not(.connect):not(.error) .sdot{width:11px;height:11px;}}
   .banner-action{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .banner-action button{background:var(--primary);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
   .banner-action button:hover{opacity:.92;}
@@ -937,6 +937,7 @@
     .main-header > div:first-child{flex:1;min-width:0;}
     .main-header h1{font-size:20px;line-height:1.25;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .header-right{flex:none;}
+    .header-right .overflow-btn{width:32px;}
     .mobile-tabbar{display:flex;}
     .search-wrap{padding:0 23px 0 26px;}
     .content-scroll{padding:16px 16px calc(90px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;}
@@ -5827,8 +5828,9 @@
       sw.style.paddingRight = "";
       sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? fixedRight : 10)) + "px";
     }
+    var itemOverlap = isDesktop ? "-10px" : "-12px";
     Array.prototype.forEach.call(hr.children, function(el){
-      if (el !== btn && el.offsetWidth > 0) el.style.marginRight = "-10px";
+      if (el !== btn && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
     });
     // Aligne les compteurs (.cnt) exactement dans l'axe vertical des 3 ronds
     var sc = document.getElementById("contentScroll");
