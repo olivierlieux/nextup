@@ -176,8 +176,9 @@
     html[data-ui-scale="1.1"]{zoom:1!important;}
     html[data-ui-scale="1.1"] body{font-size:17px;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:26.5px!important;}
-    html[data-ui-scale="1.1"] .group-title{font-size:14.5px;}
-    html[data-ui-scale="1.1"] .page-section-title{font-size:16px;}
+    html[data-ui-scale="1.1"] .group-title{font-size:18.5px;}
+    html[data-ui-scale="1.1"] .group-title.today-count{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .page-section-title{font-size:18.5px;}
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
     html[data-ui-scale="1.1"] .section-empty-hint{font-size:15px;}
@@ -216,8 +217,10 @@
     html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
     html[data-ui-scale="1.1"] .dash-note-list li{font-size:16px;}
     html[data-ui-scale="1.1"] .overflow-menu button{font-size:16.5px;padding:11px 13px;}
+    html[data-ui-scale="1.1"] .ov-sec-lbl{font-size:14px;}
     html[data-ui-scale="1.1"] .ov-item{font-size:16.5px;padding:13px 14px;}
     html[data-ui-scale="1.1"] .ov-seg button{font-size:16px;padding:10px 0;}
+    html[data-ui-scale="1.1"] .ov-badge{font-size:14px;}
     html[data-ui-scale="1.1"] .search-wrap input{font-size:18px;}
     html[data-ui-scale="1.1"] .search-opt-chip{font-size:14.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
@@ -358,7 +361,7 @@
     .ov-menu{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:auto;background:rgba(0,0,0,0.52);z-index:95;display:flex;flex-direction:column;justify-content:flex-end;}
     .ov-sheet{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
-    .ov-sec-lbl{font-size:11.5px;}
+    .ov-sec-lbl{font-size:13px;}
     .ov-card,.ov-seg{border-radius:14px;}
     .ov-item{padding:12px 14px;font-size:15.5px;gap:13px;}
     .ov-seg button{padding:9px 0;font-size:15px;border-radius:10px;}
@@ -377,12 +380,12 @@
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
-  .group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 8px 10px;}
-  .group-title.today-count{text-transform:capitalize;letter-spacing:0;}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:700;color:var(--ink-soft);padding:0 2px 8px 10px;}
+  .group-title.today-count{font-size:13px;text-transform:capitalize;letter-spacing:0;}
   .group-title.today-count + .group{margin-top:0;}
   .group-title.inbox-count{padding-left:11.5px;} /* compense l'espace latéral de la lettre « B » du titre */
   .group-title.overdue{color:var(--danger);}
-  .group-title .g-cnt{font-family:var(--font-mono);font-weight:500;color:var(--ink-faint);text-transform:none;letter-spacing:0;}
+  .group-title .g-cnt{font-family:var(--font-mono);font-size:0.85em;font-weight:500;color:var(--ink-faint);text-transform:none;letter-spacing:0;}
 
   .task-swipe{position:relative;overflow:hidden;}
   .task-swipe-bg{display:none;position:absolute;top:2px;bottom:2px;left:4px;right:4px;border-radius:10px;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;font-size:13px;font-weight:700;transition:background-color .14s ease,color .14s ease;}
@@ -582,7 +585,7 @@
   .filter-list-flat{display:flex;flex-direction:column;}
   .filter-list-flat .project-list-row .fico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;margin-left:-4px;}
   .filter-list-flat .project-list-row .name{padding:0;}
-  .page-section-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 4px 10px;}
+  .page-section-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:700;color:var(--ink-soft);padding:0 2px 4px 10px;}
   .page-section-title.spaced{margin-top:26px;}
   .page-section-hint{padding:10px 10px 0;font-size:13px;color:var(--ink-faint);}
   .filter-sub{padding:0 2px 12px 10px;font-size:12.5px;color:var(--ink-soft);}
@@ -681,7 +684,7 @@
   .section-swipe:first-child{margin-top:0;}
   .section-header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px;margin:0 10px;}
   .section-swipe.swiping .section-header{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;will-change:transform;}
-  .section-header .name{font-size:16.5px;font-weight:800;color:var(--ink-soft);}
+  .section-header .name{font-size:16.5px;font-weight:700;color:var(--ink-soft);}
   .section-header .acts{display:flex;gap:10px;}
   .section-header + .group,.section-swipe + .group{margin-top:0;}
   @media (hover:hover) and (pointer:fine){
@@ -787,7 +790,7 @@
   .cal-page-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
   .cal-page-cell{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;color:var(--ink);padding:0;}
   .cal-page-cell:not(.empty):hover{border-color:var(--primary);}
-  .cal-page-cell.has-tasks .cal-daynum{color:color-mix(in srgb, var(--accent) 65%, white);font-weight:700;}
+  .cal-page-cell.has-tasks .cal-daynum{color:color-mix(in srgb, var(--accent) 65%, white);font-weight:400;}
   .cal-page-cell.has-deadline .cal-daynum{color:var(--danger);font-weight:700;}
   .cal-page-cell.today .cal-daynum{color:var(--primary);font-weight:700;}
   .cal-page-cell.selected{background:var(--primary-soft);border-color:var(--primary);}
@@ -1130,8 +1133,9 @@
   @media (max-width:767px){
     :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
     .main-header h1{font-size:25px;font-weight:600;}
-    .group-title{font-size:13.5px;}
-    .page-section-title{font-size:15px;}
+    .group-title{font-size:17.5px;}
+    .group-title.today-count{font-size:13.5px;}
+    .page-section-title{font-size:17.5px;}
     .filter-sub,.page-section-hint,.section-empty-hint{font-size:14px;}
     .section-header .name{font-size:17.5px;}
     .search-wrap input{font-size:17px;}
@@ -2204,11 +2208,13 @@
     var diff = dayDiff(iso);
     if (diff === 1) return "Demain";
     var d = parseLocalDate(iso);
-    return new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long"}).format(d);
+    var s = new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long"}).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function formatFullDate(iso){
     var d = parseLocalDate(iso);
-    return new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long"}).format(d);
+    var s = new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long"}).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function formatWeekLabel(weekStart){
     var end = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()+6);
@@ -7823,14 +7829,13 @@
     setTimeout(function(){ syncTaskModalViewport(); ensureModalFieldVisible(el); }, 460);
   }
 
-  var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, priority:false, labels:false, subtasks:false };
+  var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, labels:false, subtasks:false };
   var modalPendingAutoField = null;
   var modalAutoDateSetFor = null;
   var OPTIONAL_TASK_FIELDS = [
     { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>' },
     { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>' },
     { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>' },
-    { key:"priority", wrapId:"priorityFieldWrap", label:"Priorité", icon:'<span class="af-dots"><span style="background:var(--p1)"></span><span style="background:var(--p2)"></span><span style="background:var(--p3)"></span></span>' },
     { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>' },
     { key:"subtasks", wrapId:"subtasksFieldWrap", label:"Sous-tâches", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg>' }
   ];
@@ -7904,9 +7909,6 @@
     } else if (key === "labels"){
       setLabelDropdownOpen(true);
       modalPendingAutoField = "labels";
-    } else if (key === "priority"){
-      var pw = document.getElementById("priorityFieldWrap");
-      if (pw && pw.scrollIntoView){ try { pw.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){} }
     } else if (key === "subtasks"){
       var inp = document.getElementById("subtaskNewInput");
       if (inp){
@@ -8024,7 +8026,6 @@
       reminder: !!(t.dueDate && t.reminderTime),
       deadline: !!t.deadline,
       recurrence: !!(t.dueDate && t.recurrence),
-      priority: (t.priority || 4) !== 4,
       labels: (t.labelIds || []).length > 0,
       subtasks: (t.subtasks || []).length > 0
     };
@@ -8077,7 +8078,7 @@
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
-    modalRevealedFields = { reminder:false, deadline:false, recurrence:false, priority:false, labels:false, subtasks:false };
+    modalRevealedFields = { reminder:false, deadline:false, recurrence:false, labels:false, subtasks:false };
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
