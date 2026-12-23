@@ -176,7 +176,8 @@
     html[data-ui-scale="1.1"]{zoom:1!important;}
     html[data-ui-scale="1.1"] body{font-size:17px;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:26.5px!important;}
-    html[data-ui-scale="1.1"] .group-title,html[data-ui-scale="1.1"] .page-section-title{font-size:16px;}
+    html[data-ui-scale="1.1"] .group-title{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .page-section-title{font-size:16px;}
     html[data-ui-scale="1.1"] .filter-sub,
     html[data-ui-scale="1.1"] .page-section-hint,
     html[data-ui-scale="1.1"] .section-empty-hint{font-size:15px;}
@@ -215,6 +216,8 @@
     html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
     html[data-ui-scale="1.1"] .dash-note-list li{font-size:16px;}
     html[data-ui-scale="1.1"] .overflow-menu button{font-size:15.5px;padding:10px 12px;}
+    html[data-ui-scale="1.1"] .ov-item{font-size:16.5px;padding:13px 14px;}
+    html[data-ui-scale="1.1"] .ov-seg button{font-size:16px;padding:10px 0;}
     html[data-ui-scale="1.1"] .search-wrap input{font-size:16.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
   }
@@ -321,6 +324,45 @@
   .overflow-menu button.selected{background:var(--primary);color:#fff;}
   .overflow-menu button.selected:hover{background:var(--primary);}
   .overflow-menu button.selected .check-icon{color:#fff;}
+  /* ---------- Menu principal (⋮ — cartes groupées PC + tiroir du bas mobile) ---------- */
+  .ov-menu{position:absolute;top:calc(100% + 6px);right:14px;width:288px;z-index:45;}
+  .ov-sheet{background:var(--bg);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .ov-handle{display:none;}
+  .ov-sec{display:flex;flex-direction:column;gap:5px;}
+  .ov-sec-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:0 4px;}
+  .ov-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;}
+  .ov-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:9.5px 12px;font-size:13.5px;font-weight:400;color:var(--ink);transition:background-color .12s ease;}
+  .ov-item:last-child{border-bottom:none;}
+  @media (hover:hover) and (pointer:fine){ .ov-item:hover{background:var(--surface-2);} }
+  .ov-item:active{background:var(--surface-2);}
+  .ov-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;color:var(--ink-soft);}
+  .ov-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ov-chk{flex:none;display:none;align-items:center;justify-content:center;color:var(--primary);}
+  .ov-item.is-active{background:var(--primary-soft);font-weight:600;}
+  @media (hover:hover) and (pointer:fine){ .ov-item.is-active:hover{background:var(--primary-soft);} }
+  .ov-item.is-active .ov-ico{color:var(--primary);}
+  .ov-item.is-active .ov-chk{display:inline-flex;}
+  .ov-seg{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .ov-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:9px;padding:7.5px 0;font-size:13.5px;font-weight:600;text-align:center;transition:background-color .14s ease,color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ .ov-seg button:not(.selected):hover{background:var(--surface-2);color:var(--ink);} }
+  .ov-seg button.selected{background:var(--primary);color:#fff;}
+  .ov-card-danger{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 35%,transparent);}
+  .ov-card-danger .ov-item{color:var(--danger);font-weight:600;border-bottom:none;}
+  .ov-card-danger .ov-ico,.ov-card-danger .ov-chk{color:var(--danger);}
+  .ov-card-danger .ov-item.is-active{background:color-mix(in srgb,var(--danger) 14%,transparent);}
+  @media (hover:hover) and (pointer:fine){ .ov-card-danger .ov-item:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);} }
+  .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger);}
+  @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+  @media (max-width:767px){
+    .ov-menu{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:auto;background:rgba(0,0,0,0.52);z-index:95;display:flex;flex-direction:column;justify-content:flex-end;}
+    .ov-sheet{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
+    .ov-sec-lbl{font-size:11.5px;}
+    .ov-card,.ov-seg{border-radius:14px;}
+    .ov-item{padding:12px 14px;font-size:15.5px;gap:13px;}
+    .ov-seg button{padding:9px 0;font-size:15px;border-radius:10px;}
+    .ov-badge{font-size:13px;padding:2px 9px;}
+  }
 
   .content-scroll{flex:1;overflow-y:auto;padding:16px 28px 40px;}
 
@@ -334,7 +376,7 @@
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
-  .group-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 8px 10px;}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:0 2px 8px 10px;}
   .group-title.today-count{text-transform:capitalize;letter-spacing:0;}
   .group-title.today-count + .group{margin-top:0;}
   .group-title.inbox-count{padding-left:11.5px;} /* compense l'espace latéral de la lettre « B » du titre */
@@ -1083,7 +1125,8 @@
   @media (max-width:767px){
     :root{--font-body:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;}
     .main-header h1{font-size:25px;font-weight:600;}
-    .group-title,.page-section-title{font-size:15px;}
+    .group-title{font-size:13.5px;}
+    .page-section-title{font-size:15px;}
     .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
     .checkbox,.select-check{width:21px;height:21px;margin-top:1.5px;}
     .task-title{font-size:17px;font-weight:400;line-height:1.4;}
@@ -1270,25 +1313,41 @@
         </div>
         <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille" aria-label="Vider la corbeille"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.4h14"/><path d="M9.4 7.4V5.4a0.8 0.8 0 0 1 0.8-0.8h3.6a0.8 0.8 0 0 1 0.8 0.8v2"/><path d="M6.7 7.4l0.9 11.1a0.9 0.9 0 0 0 0.9 0.9h7a0.9 0.9 0 0 0 0.9-0.9l0.9-11.1"/></svg></button>
         <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
-        <div class="overflow-menu" id="overflowMenu" hidden>
-          <button data-view="search">Rechercher</button>
-          <button data-view="calendar">Calendrier</button>
-          <button data-view="dashboard">Tableau de bord</button>
-          <div style="height:1px;background:var(--border);margin:5px 2px;"></div>
-          <button data-view="completed">Archives</button>
-          <button data-view="trash">Corbeille</button>
-          <div style="height:1px;background:var(--border);margin:5px 2px;"></div>
-          <div style="padding:4px 10px 2px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);">Taille de l'affichage</div>
-          <div id="uiScaleRow" style="display:flex;gap:4px;padding:2px 4px 4px;">
-            <button data-scale="1" style="justify-content:center;white-space:nowrap;">Normal</button>
-            <button data-scale="1.1" style="justify-content:center;white-space:nowrap;">Grand</button>
+        <div class="ov-menu" id="overflowMenu" hidden>
+          <div class="ov-sheet" role="menu" aria-label="Menu principal">
+            <div class="ov-handle" aria-hidden="true"></div>
+            <div class="ov-sec">
+              <div class="ov-sec-lbl">Vues</div>
+              <div class="ov-card">
+                <button type="button" class="ov-item" data-view="search"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span class="ov-txt">Rechercher</span><span class="ov-chk" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></button>
+                <button type="button" class="ov-item" data-view="calendar"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="ov-txt">Calendrier</span><span class="ov-chk" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></button>
+                <button type="button" class="ov-item" data-view="dashboard"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M10 19V5M16 19v-7M22 19H2"/></svg></span><span class="ov-txt">Tableau de bord</span><span class="ov-chk" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></button>
+                <button type="button" class="ov-item" data-view="completed"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span><span class="ov-txt">Archives</span><span class="ov-chk" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></button>
+              </div>
+            </div>
+            <div class="ov-sec">
+              <div class="ov-sec-lbl">Taille de l'affichage</div>
+              <div class="ov-seg" id="uiScaleRow">
+                <button type="button" data-scale="1">Normal</button>
+                <button type="button" data-scale="1.1">Grand</button>
+              </div>
+            </div>
+            <div class="ov-sec">
+              <div class="ov-sec-lbl">Synchro &amp; sauvegarde</div>
+              <div class="ov-card">
+                <button type="button" class="ov-item" id="btnGoogleSettings"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span><span class="ov-txt">Synchronisation Google Drive…</span></button>
+                <button type="button" class="ov-item" id="btnDriveSync" hidden><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span><span class="ov-txt">Actualiser depuis Google Drive</span></button>
+                <button type="button" class="ov-item" id="btnCalSync" hidden><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span><span class="ov-txt">Synchroniser avec Google Agenda</span></button>
+                <button type="button" class="ov-item" id="btnExportData"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span class="ov-txt">Exporter les données</span></button>
+                <button type="button" class="ov-item" id="btnImportData"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 19h16"/></svg></span><span class="ov-txt">Importer une sauvegarde</span></button>
+              </div>
+            </div>
+            <div class="ov-sec">
+              <div class="ov-card ov-card-danger">
+                <button type="button" class="ov-item" data-view="trash"><span class="ov-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="ov-txt">Corbeille</span><span class="ov-badge" id="overflowTrashBadge" hidden></span><span class="ov-chk" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span></button>
+              </div>
+            </div>
           </div>
-          <div style="height:1px;background:var(--border);margin:5px 2px;"></div>
-          <button id="btnGoogleSettings">Synchronisation Google Drive…</button>
-          <button id="btnDriveSync" hidden>Actualiser depuis Google Drive</button>
-          <button id="btnCalSync" hidden>Synchroniser avec Google Agenda</button>
-          <button id="btnExportData">Exporter les données</button>
-          <button id="btnImportData">Importer une sauvegarde</button>
           <input type="file" id="importFileInput" accept="application/json" hidden>
         </div>
       </div>
@@ -2009,11 +2068,11 @@
     var end = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()+6);
     var dayFmt = new Intl.DateTimeFormat("fr-FR", {day:"numeric"});
     if (weekStart.getMonth() === end.getMonth() && weekStart.getFullYear() === end.getFullYear()){
-      var monthYearFmt = new Intl.DateTimeFormat("fr-FR", {month:"long", year:"numeric"});
-      return dayFmt.format(weekStart) + " – " + dayFmt.format(end) + " " + monthYearFmt.format(weekStart);
+      var monthFmt = new Intl.DateTimeFormat("fr-FR", {month:"long"});
+      return dayFmt.format(weekStart) + " – " + dayFmt.format(end) + " " + monthFmt.format(weekStart);
     }
     var startFmt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short"});
-    var endFmt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short", year:"numeric"});
+    var endFmt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short"});
     return startFmt.format(weekStart) + " – " + endFmt.format(end);
   }
 
@@ -4768,6 +4827,20 @@
     });
     var actionBtn = tabRow.querySelector('[data-action="add"]');
     if (actionBtn) actionBtn.addEventListener("click", function(){ openTaskModalCreate(); });
+    updateOverflowMenuState();
+  }
+  function updateOverflowMenuState(){
+    var ov = document.getElementById("overflowMenu");
+    if (!ov) return;
+    Array.prototype.forEach.call(ov.querySelectorAll("[data-view]"), function(b){
+      b.classList.toggle("is-active", b.getAttribute("data-view") === currentView);
+    });
+    var badge = document.getElementById("overflowTrashBadge");
+    if (badge){
+      var trashCnt = activeTasksList().filter(function(t){ return t.deleted; }).length;
+      badge.textContent = trashCnt > 0 ? String(trashCnt) : "";
+      badge.hidden = trashCnt <= 0;
+    }
   }
 
   function renderInlineSubtasks(t){
@@ -5863,7 +5936,7 @@
     }
     var itemOverlap = isDesktop ? "-10px" : "-9px";
     Array.prototype.forEach.call(hr.children, function(el){
-      if (el !== btn && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
+      if (el !== btn && el.id !== "overflowMenu" && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
     });
     // Aligne les compteurs (.cnt) exactement dans l'axe vertical des 3 ronds
     var sc = document.getElementById("contentScroll");
@@ -8803,9 +8876,53 @@
     document.getElementById("btnOverflow").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("overflowMenu");
-      m.hidden = !m.hidden;
+      var opening = m.hidden;
+      if (opening){
+        updateOverflowMenuState();
+        var sm = document.getElementById("sortMenu");
+        if (sm) sm.hidden = true;
+      }
+      m.hidden = !opening;
+      if (opening){
+        var sh = m.querySelector(".ov-sheet");
+        if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+      }
       syncNavHistory();
     });
+    (function(){
+      var ov = document.getElementById("overflowMenu");
+      var sh = ov ? ov.querySelector(".ov-sheet") : null;
+      if (!ov || !sh) return;
+      ov.addEventListener("click", function(ev){
+        if (ev.target === ov){ ov.hidden = true; syncNavHistory(); }
+      });
+      var dragY = 0, startY = 0, tracking = false;
+      sh.addEventListener("touchstart", function(ev){
+        if (window.innerWidth >= 768 || !ev.touches || ev.touches.length !== 1) return;
+        if (sh.scrollTop > 0) return;
+        startY = ev.touches[0].clientY; dragY = 0; tracking = true;
+        sh.style.transition = "none";
+      }, { passive: true });
+      sh.addEventListener("touchmove", function(ev){
+        if (!tracking || !ev.touches || ev.touches.length !== 1) return;
+        var dy = ev.touches[0].clientY - startY;
+        if (dy > 0){ dragY = dy; sh.style.transform = "translateY(" + dy + "px)"; }
+      }, { passive: true });
+      function endDrag(){
+        if (!tracking) return;
+        tracking = false;
+        if (dragY > 80){
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "translateY(100%)";
+          setTimeout(function(){ ov.hidden = true; sh.style.transform = ""; sh.style.transition = ""; syncNavHistory(); }, 155);
+        } else {
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "";
+        }
+      }
+      sh.addEventListener("touchend", endDrag, { passive: true });
+      sh.addEventListener("touchcancel", endDrag, { passive: true });
+    })();
     document.getElementById("btnDeadlineFilter").addEventListener("click", function(ev){
       ev.stopPropagation();
       upcomingDeadlineFilter = !upcomingDeadlineFilter;
@@ -9590,7 +9707,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
 
