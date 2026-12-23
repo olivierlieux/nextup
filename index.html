@@ -788,6 +788,7 @@
   .cal-page-header .cal-btn-icon svg{width:22px;height:22px;}
   .cal-page-header #calPageExpandToggle svg{width:20px;height:20px;}
   .cal-page-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px;}
+  .cal-page-weekdays span{display:flex;align-items:center;justify-content:center;min-width:0;line-height:1;}
   .cal-page-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
   .cal-page-cell{width:100%;min-width:0;aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;}
   .cal-page-cell:not(.empty):hover{border-color:var(--primary);}
@@ -5772,7 +5773,7 @@
         '<h2>'+esc(headerLabel)+'</h2>'+
         '<div class="cal-page-header-side"><button type="button" id="calPageToday" class="cal-btn-icon" title="Aujourd\'hui" aria-label="Aujourd\'hui">'+ICONS.today+'</button><button type="button" id="calPageNext" class="cal-btn-icon" aria-label="Période suivante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
       '</div>'+
-      '<div class="cal-page-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>'+
+      '<div class="cal-page-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-page-grid">'+cells+'</div>'+
       '</div>'+
       '<div class="cal-page-divider"></div>'+
