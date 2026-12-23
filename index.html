@@ -381,7 +381,7 @@
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
-  .group-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:700;color:var(--ink-soft);padding:0 2px 8px 10px;}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:600;color:var(--ink-soft);padding:0 2px 8px 10px;}
   .group-title.today-count{font-size:13px;text-transform:capitalize;letter-spacing:0;}
   .group-title.today-count + .group{margin-top:0;}
   .group-title.inbox-count{padding-left:11.5px;} /* compense l'espace latéral de la lettre « B » du titre */
@@ -429,7 +429,7 @@
   .chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:100px;font-weight:600;line-height:1.3;border:none;font-family:inherit;}
   .chip.project-chip{background:var(--surface-2);color:var(--ink-soft);}
   .chip.project-chip .dot{width:7px;height:7px;border-radius:50%;}
-  .chip.date-chip{background:var(--surface-2);color:var(--ink-soft);font-family:var(--font-mono);}
+  .chip.date-chip{background:var(--surface-2);color:var(--ink-soft);font-family:var(--font-mono);font-weight:500;}
   .chip.date-chip.today{background:var(--accent-soft);color:var(--accent);}
   .chip.date-chip.overdue{background:var(--danger-soft);color:var(--danger);}
   .chip.reminder-chip{background:var(--surface-2);color:var(--ink-soft);}
@@ -586,7 +586,7 @@
   .filter-list-flat{display:flex;flex-direction:column;}
   .filter-list-flat .project-list-row .fico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;margin-left:-4px;}
   .filter-list-flat .project-list-row .name{padding:0;}
-  .page-section-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:700;color:var(--ink-soft);padding:0 2px 4px 10px;}
+  .page-section-title{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:600;color:var(--ink-soft);padding:0 2px 4px 10px;}
   .page-section-title.spaced{margin-top:26px;}
   .page-section-hint{padding:10px 10px 0;font-size:13px;color:var(--ink-faint);}
   .filter-sub{padding:0 2px 12px 10px;font-size:12.5px;color:var(--ink-soft);}
@@ -664,7 +664,7 @@
   .label-chip-btn .lbl-ico{margin-left:-1px;}
   .project-list-flat .project-list-row .lbl-ico{width:18px;margin-left:-4px;}
   .chip.recur-chip{background:var(--surface-2);color:var(--ink-soft);}
-  .chip.deadline-chip{background:var(--surface-2);color:var(--ink-soft);}
+  .chip.deadline-chip{background:var(--surface-2);color:var(--ink-soft);font-weight:500;}
   .chip.deadline-chip.overdue{background:var(--danger-soft);color:var(--danger);}
 
   /* ---------- Recurrence picker ---------- */
@@ -685,7 +685,7 @@
   .section-swipe:first-child{margin-top:0;}
   .section-header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px;margin:0 10px;}
   .section-swipe.swiping .section-header{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;will-change:transform;}
-  .section-header .name{font-size:16.5px;font-weight:700;color:var(--ink-soft);}
+  .section-header .name{font-size:16.5px;font-weight:600;color:var(--ink-soft);}
   .section-header .acts{display:flex;gap:10px;}
   .section-header + .group,.section-swipe + .group{margin-top:0;}
   @media (hover:hover) and (pointer:fine){
@@ -781,7 +781,7 @@
   .cal-page-divider{width:1px;flex:none;align-self:stretch;background:var(--border);}
   .cal-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:4px;}
   .cal-page-header-side{display:flex;align-items:center;gap:2px;flex:none;}
-  .cal-page-header h2{font-family:var(--font-body);font-size:22px;font-weight:700;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-page-header h2{font-family:var(--font-body);font-size:22px;font-weight:600;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-page-header button{background:none;border:none;border-radius:8px;padding:0;font-size:18px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ .cal-page-header button:hover{background:var(--surface-2);color:var(--ink);} }
   .cal-page-header .cal-btn-icon{width:34px;height:34px;flex:none;}
@@ -793,8 +793,8 @@
   .cal-page-cell{width:100%;min-width:0;aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;}
   .cal-page-cell:not(.empty):hover{border-color:var(--primary);}
   .cal-page-cell.has-tasks .cal-daynum{color:color-mix(in srgb, var(--accent) 65%, white);font-weight:400;}
-  .cal-page-cell.has-deadline .cal-daynum{color:var(--danger);font-weight:700;}
-  .cal-page-cell.today .cal-daynum{color:var(--primary);font-weight:700;}
+  .cal-page-cell.has-deadline .cal-daynum{color:var(--danger);font-weight:600;}
+  .cal-page-cell.today .cal-daynum{color:var(--primary);font-weight:600;}
   .cal-page-cell.selected{background:var(--primary-soft);border-color:var(--primary);}
   .cal-page-cell.empty{visibility:hidden;border:none;}
   .cal-daynum{line-height:1;}
@@ -870,7 +870,7 @@
   .subtask-add-row input{flex:1;min-width:0;}
   .subtask-add-btn{flex:none;width:40px;height:40px;border:1.5px solid var(--border);border-radius:9px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;}
   .subtask-add-btn:hover{background:var(--surface-2);border-color:var(--select-border);}
-  .cal-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px;text-transform:capitalize;}
+  .cal-header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px;text-transform:capitalize;}
   .cal-header button{background:none;border:none;color:var(--ink-soft);font-size:16px;padding:2px 8px;border-radius:6px;}
   .cal-header button:hover{background:var(--surface-2);}
   .cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-faint);margin-bottom:4px;}
@@ -878,7 +878,7 @@
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;}
   .cal-cell{width:100%;min-width:0;aspect-ratio:1;border:none;background:none;border-radius:8px;font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;margin:0;}
   .cal-cell:not(.empty):hover{background:var(--surface-2);}
-  .cal-cell.today{font-weight:700;color:var(--primary);}
+  .cal-cell.today{font-weight:600;color:var(--primary);}
   .cal-cell.selected{background:var(--primary);color:#fff;}
   .cal-cell.empty{visibility:hidden;}
   .cal-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;}
@@ -932,7 +932,7 @@
   .sub-edit-ok:hover{opacity:.9;}
   .sub-date-btn{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);color:var(--ink-faint);border-radius:7px;padding:2px 8px;margin:0;font-size:11.5px;font-family:var(--font-body);font-weight:600;flex:none;}
   .sub-date-btn:hover{border-color:var(--primary);color:var(--ink);}
-  .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);font-family:var(--font-mono);padding:3px 8px;}
+  .sub-date-btn.has-date{background:var(--primary-soft);border-color:var(--primary-soft);color:var(--primary);font-family:var(--font-mono);font-weight:500;padding:3px 8px;}
   .sub-date-clear{background:none;border:none;color:var(--ink-faint);padding:2px 5px;font-size:11px;line-height:1;border-radius:5px;flex:none;}
   .sub-date-clear:hover{background:var(--danger-soft);color:var(--danger);}
   .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
@@ -6423,7 +6423,7 @@
         f3Dates.forEach(function(d){
           var items = sortByPriorityThenCreated(f3ByDate[d]);
           var gl = dayDiff(d) === 0 ? "Aujourd'hui" : groupHeaderLabel(d);
-          html += '<div class="group"><div class="group-title">'+esc(gl)+' <span class="g-cnt">('+items.length+')</span></div>' +
+          html += '<div class="group"><div class="group-title upcoming-date">'+esc(gl)+' <span class="g-cnt">('+items.length+')</span></div>' +
             items.map(function(t){return taskRowHtml(t, {hideDueChip:true});}).join("") + '</div>';
         });
       } else {
