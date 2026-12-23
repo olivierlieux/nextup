@@ -203,6 +203,15 @@
     html[data-ui-scale="1.1"] .btn-unarchive{font-size:14.5px;}
     html[data-ui-scale="1.1"] .empty-state .title{font-size:19px;}
     html[data-ui-scale="1.1"] .empty-state .sub{font-size:16.5px;max-width:320px;}
+    html[data-ui-scale="1.1"] .cal-page-cell{font-size:18px;}
+    html[data-ui-scale="1.1"] .dash-range{font-size:16.5px;}
+    html[data-ui-scale="1.1"] .dash-h2{font-size:20.5px;}
+    html[data-ui-scale="1.1"] .dash-sub{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .dash-kpi .label{font-size:13px;}
+    html[data-ui-scale="1.1"] .dash-kpi .delta{font-size:14px;}
+    html[data-ui-scale="1.1"] .dash-proj-name{font-size:15px;}
+    html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
+    html[data-ui-scale="1.1"] .dash-note-list li{font-size:16px;}
     html[data-ui-scale="1.1"] .overflow-menu button{font-size:15.5px;padding:10px 12px;}
     html[data-ui-scale="1.1"] .search-wrap input{font-size:16.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
@@ -644,68 +653,68 @@
   .stat-label{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-top:8px;}
 
   /* ---------- Dashboard (bilan hebdomadaire) ---------- */
-  .dash-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px;}
+  .dash-eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px;}
   .dash-top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-  .dash-range{font-size:13px;color:var(--ink-soft);}
+  .dash-range{font-size:15px;color:var(--ink-soft);}
   .dash-range strong{color:var(--ink);font-weight:700;}
   .dash-week-nav{display:inline-flex;align-items:center;gap:6px;flex:none;}
-  .dash-nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;height:30px;min-width:30px;padding:0 9px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;}
+  .dash-nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--ink-soft);border-radius:8px;height:32px;min-width:32px;padding:0 11px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;}
   .dash-nav-btn:hover:not(:disabled){background:var(--surface-2);color:var(--ink);border-color:var(--ink-faint);}
   .dash-nav-btn:disabled{opacity:.38;cursor:default;}
-  .dash-nav-btn.icon-only{padding:0;width:30px;font-size:16px;line-height:1;}
+  .dash-nav-btn.icon-only{padding:0;width:32px;font-size:18px;line-height:1;}
   #dashHistChart{width:100%;height:auto;overflow:visible;}
   .dash-hist-bar{cursor:pointer;transition:opacity .12s ease;}
   .dash-hist-bar:hover{opacity:.85;}
   .dash-section{margin:0 10px 24px;}
-  .dash-h2{font-family:var(--font-body);font-size:17px;font-weight:700;color:var(--ink);margin:0 0 12px;}
-  .dash-sub{font-size:12.5px;color:var(--ink-soft);margin:-6px 0 14px;max-width:60ch;}
+  .dash-h2{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--ink);margin:0 0 12px;}
+  .dash-sub{font-size:14px;color:var(--ink-soft);line-height:1.45;margin:-6px 0 14px;max-width:60ch;}
   .dash-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 14px;}
   .dash-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
   @media (max-width:720px){.dash-kpi-row{grid-template-columns:repeat(2,1fr);}}
   .dash-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;}
-  .dash-kpi .label{font-size:11px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
-  .dash-kpi .value{font-family:var(--font-body);font-size:26px;font-weight:700;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;}
-  .dash-kpi .value small{font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--ink-soft);}
-  .dash-kpi .delta{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;width:fit-content;}
-  .dash-kpi .delta.good{color:var(--success);background:var(--success-soft);padding:2px 7px;border-radius:999px;}
-  .dash-kpi .delta.bad{color:var(--danger);background:var(--danger-soft);padding:2px 7px;border-radius:999px;}
+  .dash-kpi .label{font-size:12.5px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .dash-kpi .value{font-family:var(--font-body);font-size:28px;font-weight:700;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;}
+  .dash-kpi .value small{font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--ink-soft);}
+  .dash-kpi .delta{font-size:13px;font-weight:600;line-height:1.35;display:inline-flex;align-items:center;gap:4px;width:fit-content;}
+  .dash-kpi .delta.good{color:var(--success);background:var(--success-soft);padding:2px 8px;border-radius:999px;}
+  .dash-kpi .delta.bad{color:var(--danger);background:var(--danger-soft);padding:2px 8px;border-radius:999px;}
   .dash-kpi .delta.neutral{color:var(--ink-faint);}
   .dash-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:4px;}
-  .dash-legend{display:flex;gap:14px;font-size:11.5px;color:var(--ink-soft);font-weight:600;}
+  .dash-legend{display:flex;gap:14px;font-size:13.5px;color:var(--ink-soft);font-weight:600;}
   .dash-legend span{display:inline-flex;align-items:center;gap:6px;}
-  .dash-swatch{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .dash-swatch{width:10px;height:10px;border-radius:3px;display:inline-block;}
   #dashChart{width:100%;height:auto;overflow:visible;}
   .dash-bar{cursor:pointer;}
   .dash-bar:hover{filter:brightness(0.92);}
-  .dash-axis-label{font-size:10.5px;fill:var(--ink-faint);font-weight:600;}
+  .dash-axis-label{font-size:12.5px;fill:var(--ink-faint);font-weight:600;}
   .dash-grid-line{stroke:var(--border);stroke-width:1;}
-  .dash-bar-value{font-size:10px;fill:var(--ink-soft);font-weight:700;font-variant-numeric:tabular-nums;}
-  .dash-day-label{font-size:11.5px;fill:var(--ink);font-weight:700;}
-  .dash-day-sub{font-size:9.5px;fill:var(--ink-faint);font-weight:500;}
+  .dash-bar-value{font-size:12px;fill:var(--ink-soft);font-weight:700;font-variant-numeric:tabular-nums;}
+  .dash-day-label{font-size:13.5px;fill:var(--ink);font-weight:700;}
+  .dash-day-sub{font-size:11.5px;fill:var(--ink-faint);font-weight:500;}
   @media (max-width:767px){
-    .dash-chart-mobile .dash-axis-label{font-size:11px;}
-    .dash-chart-mobile .dash-bar-value{font-size:12px;}
-    .dash-chart-mobile .dash-day-label{font-size:12px;}
-    .dash-chart-mobile .dash-day-sub{font-size:10px;}
-    #dashHistChart.dash-chart-mobile .dash-day-label{font-size:11px;}
+    .dash-chart-mobile .dash-axis-label{font-size:12.5px;}
+    .dash-chart-mobile .dash-bar-value{font-size:13px;}
+    .dash-chart-mobile .dash-day-label{font-size:13.5px;}
+    .dash-chart-mobile .dash-day-sub{font-size:11.5px;}
+    #dashHistChart.dash-chart-mobile .dash-day-label{font-size:12px;}
   }
-  .dash-tooltip{position:fixed;pointer-events:none;z-index:200;background:var(--ink);color:var(--surface);font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:7px;transform:translate(-50%,-130%);white-space:nowrap;opacity:0;transition:opacity .1s ease;}
+  .dash-tooltip{position:fixed;pointer-events:none;z-index:200;background:var(--ink);color:var(--surface);font-size:13px;font-weight:600;padding:6px 10px;border-radius:7px;transform:translate(-50%,-130%);white-space:nowrap;opacity:0;transition:opacity .1s ease;}
   .dash-tooltip.show{opacity:1;}
   .dash-tooltip .t2{font-weight:500;color:var(--ink-faint);}
   .dash-proj-list{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
-  .dash-proj-row{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:10px;}
-  .dash-proj-name{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dash-proj-row{display:grid;grid-template-columns:136px 1fr 76px;align-items:center;gap:10px;}
+  .dash-proj-name{font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .dash-proj-track{background:var(--surface-2);border-radius:5px;height:12px;position:relative;overflow:hidden;}
   .dash-proj-fill{height:100%;border-radius:5px;}
-  .dash-proj-stat{font-size:11.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right;}
+  .dash-proj-stat{font-size:13.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
   .dash-proj-stat b{color:var(--ink);font-weight:700;}
   .dash-grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start;}
   @media (max-width:800px){.dash-grid-2{grid-template-columns:1fr;}}
-  .dash-note-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
-  .dash-note-list li{font-size:12.5px;color:var(--ink-soft);line-height:1.5;padding-left:16px;position:relative;}
-  .dash-note-list li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:var(--primary);}
+  .dash-note-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .dash-note-list li{font-size:14.5px;color:var(--ink-soft);line-height:1.55;padding-left:17px;position:relative;}
+  .dash-note-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--primary);}
   .dash-note-list li b{color:var(--ink);}
-  @media (max-width:560px){.dash-proj-row{grid-template-columns:88px 1fr 54px;}.dash-proj-name{font-size:11.5px;}}
+  @media (max-width:560px){.dash-proj-row{grid-template-columns:98px 1fr 70px;gap:8px;}.dash-proj-name{font-size:14px;}.dash-proj-stat{font-size:13px;}}
 
   .empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 20px;color:var(--ink-soft);}
   .empty-state svg{color:var(--ink-faint);}
@@ -719,15 +728,17 @@
   .cal-page-layout{display:flex;gap:0;width:90%;max-width:900px;margin:auto;align-items:flex-start;}
   .cal-page-main{flex:1.3;min-width:0;margin-right:28px;}
   .cal-page-divider{width:1px;flex:none;align-self:stretch;background:var(--border);}
-  .cal-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:6px;}
-  .cal-page-header-side{display:flex;align-items:center;gap:6px;flex:none;}
+  .cal-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:4px;}
+  .cal-page-header-side{display:flex;align-items:center;gap:2px;flex:none;}
   .cal-page-header h2{font-family:var(--font-body);font-size:20px;font-weight:700;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .cal-page-header button{background:none;border:1px solid var(--border);border-radius:8px;font-size:15px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;}
-  .cal-page-header button:hover{background:var(--surface-2);}
-  .cal-page-header .cal-btn-icon{width:30px;height:30px;flex:none;}
+  .cal-page-header button{background:none;border:none;border-radius:8px;padding:0;font-size:18px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:background-color .14s ease,color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ .cal-page-header button:hover{background:var(--surface-2);color:var(--ink);} }
+  .cal-page-header .cal-btn-icon{width:34px;height:34px;flex:none;}
+  .cal-page-header .cal-btn-icon svg{width:22px;height:22px;}
+  .cal-page-header #calPageExpandToggle svg{width:20px;height:20px;}
   .cal-page-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px;}
   .cal-page-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
-  .cal-page-cell{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--ink);padding:0;}
+  .cal-page-cell{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;color:var(--ink);padding:0;}
   .cal-page-cell:not(.empty):hover{border-color:var(--primary);}
   .cal-page-cell.has-tasks .cal-daynum{color:color-mix(in srgb, var(--accent) 65%, white);font-weight:700;}
   .cal-page-cell.has-deadline .cal-daynum{color:var(--danger);font-weight:700;}
@@ -736,7 +747,7 @@
   .cal-page-cell.empty{visibility:hidden;border:none;}
   .cal-daynum{line-height:1;}
   .cal-day-panel{flex:1;min-width:0;margin-top:0;border-top:none;padding:2px 0 0 28px;}
-  .cal-day-panel-title{height:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:10px;}
+  .cal-day-panel-title{height:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:10px;}
 
   /* ---------- Mobile tabbar ---------- */
   .mobile-tabbar{
@@ -951,7 +962,8 @@
     .toast{bottom:calc(82px + env(safe-area-inset-bottom,0px));}
     .cal-page-layout{flex-direction:column;gap:0;width:auto;max-width:none;align-items:stretch;}
     .cal-page-header h2{font-size:16px;}
-    .cal-page-cell{font-size:13px;}
+    .cal-page-header .cal-btn-icon{width:32px;height:32px;}
+    .cal-page-cell{font-size:17px;}
     .cal-day-panel{border-left:none;padding:0;margin-top:0;border-top:none;padding-top:14px;}
     .cal-day-panel-title{justify-content:flex-start;text-align:left;}
     .cal-page-main{border-right:none;margin-right:0;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
@@ -1090,6 +1102,15 @@
     .btn-unarchive{font-size:13.5px;padding:7px 11px;}
     .empty-state .title{font-size:17.5px;}
     .empty-state .sub{font-size:15px;max-width:310px;line-height:1.45;}
+    .dash-eyebrow{font-size:13.5px;}
+    .dash-range{font-size:15.5px;}
+    .dash-nav-btn{height:34px;min-width:34px;padding:0 12px;font-size:14px;}
+    .dash-nav-btn.icon-only{width:34px;font-size:19px;}
+    .dash-h2{font-size:19.5px;}
+    .dash-sub{font-size:14.5px;}
+    .dash-kpi{padding:15px 14px 13px;}
+    .dash-note-list li{font-size:15px;}
+    .dash-note-list li::before{top:8.5px;}
     #taskModalOverlay .modal h2{font-size:22px;}
     #taskModalOverlay .field{margin-bottom:20px;}
     #taskModalOverlay .field label,
@@ -2315,7 +2336,7 @@
       '<div class="dash-section"><div class="dash-card">'+
         '<div class="dash-chart-head"><div><h2 class="dash-h2" style="margin-bottom:2px;">Rythme sur 8 semaines</h2>'+
         '<p class="dash-sub" id="dashHistSub" style="margin:0;">Clique sur une semaine pour afficher son détail.</p></div></div>'+
-        '<svg id="dashHistChart" viewBox="0 0 920 185" role="img" aria-label="Tâches terminées par semaine sur 8 semaines"></svg>'+
+        '<svg id="dashHistChart" viewBox="0 0 920 192" role="img" aria-label="Tâches terminées par semaine sur 8 semaines"></svg>'+
       '</div></div>'+
       '<div class="dash-section"><div class="dash-grid-2">'+
         '<div class="dash-card"><h2 class="dash-h2">'+projTitle+'</h2><div class="dash-proj-list" id="dashProjList"></div></div>'+
@@ -2379,13 +2400,13 @@
     var svg = scroll.querySelector("#dashChart");
     if (svg){
       var days = dashDaysOfWeek(dashWeekOffset);
-      var W = 920, H = 260, padL = 32, padR = 10, padT = 14, padB = 46;
+      var W = 920, H = 260, padL = 36, padR = 10, padT = 18, padB = 50;
       var barW = 22, gap = 3;
       var isMobileChart = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
       if (isMobileChart){
         // Smartphone : le graphique prend la largeur réelle de l'écran (échelle 1:1) au lieu d'être réduit
         W = Math.round(svg.getBoundingClientRect().width) || 300;
-        H = 280; padL = 26; padR = 4; padT = 18; padB = 50;
+        H = 285; padL = 30; padR = 4; padT = 20; padB = 52;
         barW = Math.max(9, Math.min(15, Math.floor(((W-padL-padR)/7 - 8)/2)));
         gap = 2;
         svg.setAttribute("viewBox", "0 0 "+W+" "+H);
@@ -2437,12 +2458,12 @@
           }
         });
         var dl2 = ns("text");
-        dl2.setAttribute("x", gx); dl2.setAttribute("y", H-padB+18);
+        dl2.setAttribute("x", gx); dl2.setAttribute("y", H-padB+19);
         dl2.setAttribute("text-anchor","middle"); dl2.setAttribute("class","dash-day-label");
         dl2.textContent = d.label;
         svg.appendChild(dl2);
         var ds = ns("text");
-        ds.setAttribute("x", gx); ds.setAttribute("y", H-padB+31);
+        ds.setAttribute("x", gx); ds.setAttribute("y", H-padB+35);
         ds.setAttribute("text-anchor","middle"); ds.setAttribute("class","dash-day-sub");
         ds.textContent = d.date;
         svg.appendChild(ds);
@@ -2458,12 +2479,12 @@
       if (histSub){
         histSub.textContent = "Moyenne : " + avg8 + " tâches / semaine — clique sur une barre pour afficher son détail.";
       }
-      var HW = 920, HH = 185, hPadL = 32, hPadR = 10, hPadT = 18, hPadB = 44;
+      var HW = 920, HH = 192, hPadL = 36, hPadR = 10, hPadT = 20, hPadB = 48;
       var hBarW = 34;
       var isMobHist = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
       if (isMobHist){
         HW = Math.round(histSvg.getBoundingClientRect().width) || 300;
-        HH = 205; hPadL = 28; hPadR = 6; hPadT = 18; hPadB = 48;
+        HH = 215; hPadL = 32; hPadR = 6; hPadT = 20; hPadB = 54;
         hBarW = Math.max(16, Math.min(28, Math.floor((HW - hPadL - hPadR) / weeks.length - 10)));
         histSvg.setAttribute("viewBox", "0 0 "+HW+" "+HH);
         histSvg.classList.add("dash-chart-mobile");
@@ -2515,7 +2536,7 @@
         }
         var hl = ns("text");
         if (isMobHist){
-          var lx = gx + 4, ly = HH - hPadB + 15;
+          var lx = gx + 4, ly = HH - hPadB + 17;
           hl.setAttribute("x", lx); hl.setAttribute("y", ly);
           hl.setAttribute("text-anchor", "end");
           hl.setAttribute("transform", "rotate(-40 " + lx + " " + ly + ")");
@@ -2524,13 +2545,13 @@
           hl.textContent = w.dateLabel;
           histSvg.appendChild(hl);
         } else {
-          hl.setAttribute("x", gx); hl.setAttribute("y", HH - hPadB + 16);
+          hl.setAttribute("x", gx); hl.setAttribute("y", HH - hPadB + 18);
           hl.setAttribute("text-anchor", "middle"); hl.setAttribute("class", "dash-day-label");
           if (isSel) hl.style.fill = "var(--primary)";
           hl.textContent = w.dateLabel;
           histSvg.appendChild(hl);
           var hsub = ns("text");
-          hsub.setAttribute("x", gx); hsub.setAttribute("y", HH - hPadB + 29);
+          hsub.setAttribute("x", gx); hsub.setAttribute("y", HH - hPadB + 34);
           hsub.setAttribute("text-anchor", "middle"); hsub.setAttribute("class", "dash-day-sub");
           hsub.textContent = w.shortLabel;
           histSvg.appendChild(hsub);
@@ -5516,9 +5537,9 @@
     return '<div class="cal-page-layout">'+
       '<div class="cal-page-main">'+
       '<div class="cal-page-header">'+
-        '<div class="cal-page-header-side"><button type="button" id="calPagePrev" class="cal-btn-icon">‹</button>'+expandBtn+'</div>'+
+        '<div class="cal-page-header-side"><button type="button" id="calPagePrev" class="cal-btn-icon" aria-label="Période précédente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'+expandBtn+'</div>'+
         '<h2>'+esc(headerLabel)+'</h2>'+
-        '<div class="cal-page-header-side"><button type="button" id="calPageToday" class="cal-btn-icon" title="Aujourd\'hui">'+ICONS.today+'</button><button type="button" id="calPageNext" class="cal-btn-icon">›</button></div>'+
+        '<div class="cal-page-header-side"><button type="button" id="calPageToday" class="cal-btn-icon" title="Aujourd\'hui" aria-label="Aujourd\'hui">'+ICONS.today+'</button><button type="button" id="calPageNext" class="cal-btn-icon" aria-label="Période suivante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
       '</div>'+
       '<div class="cal-page-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>'+
       '<div class="cal-page-grid">'+cells+'</div>'+
