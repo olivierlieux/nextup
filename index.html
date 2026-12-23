@@ -208,9 +208,9 @@
     html[data-ui-scale="1.1"] .cal-page-weekdays{font-size:14px;}
     html[data-ui-scale="1.1"] .cal-page-cell{font-size:18px;}
     html[data-ui-scale="1.1"] .dash-range{font-size:16.5px;}
-    html[data-ui-scale="1.1"] .dash-h2{font-size:20.5px;}
+    html[data-ui-scale="1.1"] .dash-h2{font-size:19px;}
     html[data-ui-scale="1.1"] .dash-sub{font-size:15.5px;}
-    html[data-ui-scale="1.1"] .dash-kpi .label{font-size:13px;}
+    html[data-ui-scale="1.1"] .dash-kpi .label{font-size:12px;}
     html[data-ui-scale="1.1"] .dash-kpi .delta{font-size:14px;}
     html[data-ui-scale="1.1"] .dash-proj-name{font-size:15px;}
     html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
@@ -348,9 +348,9 @@
   .ov-seg button.selected{background:var(--primary);color:#fff;}
   .ov-card-danger{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 35%,transparent);}
   .ov-card-danger .ov-item{color:var(--danger);font-weight:600;border-bottom:none;}
-  .ov-card-danger .ov-ico,.ov-card-danger .ov-chk{color:var(--danger);}
+  .ov-card-danger .ov-ico,.ov-card-danger .ov-chk,.ov-card-danger .ov-item.is-active .ov-ico,.ov-card-danger .ov-item.is-active .ov-chk{color:var(--danger);}
   .ov-card-danger .ov-item.is-active{background:color-mix(in srgb,var(--danger) 14%,transparent);}
-  @media (hover:hover) and (pointer:fine){ .ov-card-danger .ov-item:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);} }
+  @media (hover:hover) and (pointer:fine){ .ov-card-danger .ov-item:hover,.ov-card-danger .ov-item.is-active:hover{background:color-mix(in srgb,var(--danger) 14%,transparent);} }
   .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger);}
   @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
   @media (max-width:767px){
@@ -710,13 +710,13 @@
   .dash-hist-bar{cursor:pointer;transition:opacity .12s ease;}
   .dash-hist-bar:hover{opacity:.85;}
   .dash-section{margin:0 10px 24px;}
-  .dash-h2{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--ink);margin:0 0 12px;}
+  .dash-h2{font-family:var(--font-body);font-size:17.5px;font-weight:700;color:var(--ink);margin:0 0 12px;}
   .dash-sub{font-size:14px;color:var(--ink-soft);line-height:1.45;margin:-6px 0 14px;max-width:60ch;}
   .dash-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 14px;}
   .dash-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
   @media (max-width:720px){.dash-kpi-row{grid-template-columns:repeat(2,1fr);}}
   .dash-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;}
-  .dash-kpi .label{font-size:12.5px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .dash-kpi .label{font-size:11.5px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
   .dash-kpi .value{font-family:var(--font-body);font-size:28px;font-weight:700;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;}
   .dash-kpi .value small{font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--ink-soft);}
   .dash-kpi .delta{font-size:13px;font-weight:600;line-height:1.35;display:inline-flex;align-items:center;gap:4px;width:fit-content;}
@@ -1151,7 +1151,7 @@
     .dash-range{font-size:15.5px;}
     .dash-nav-btn{height:34px;min-width:34px;padding:0 12px;font-size:14px;}
     .dash-nav-btn.icon-only{width:34px;font-size:19px;}
-    .dash-h2{font-size:19.5px;}
+    .dash-h2{font-size:18px;}
     .dash-sub{font-size:14.5px;}
     .dash-kpi{padding:15px 14px 13px;}
     .dash-note-list li{font-size:15px;}
