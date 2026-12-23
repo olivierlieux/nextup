@@ -203,6 +203,8 @@
     html[data-ui-scale="1.1"] .btn-unarchive{font-size:14.5px;}
     html[data-ui-scale="1.1"] .empty-state .title{font-size:19px;}
     html[data-ui-scale="1.1"] .empty-state .sub{font-size:16.5px;max-width:320px;}
+    html[data-ui-scale="1.1"] .cal-page-header h2{font-size:19px;}
+    html[data-ui-scale="1.1"] .cal-page-weekdays{font-size:14px;}
     html[data-ui-scale="1.1"] .cal-page-cell{font-size:18px;}
     html[data-ui-scale="1.1"] .dash-range{font-size:16.5px;}
     html[data-ui-scale="1.1"] .dash-h2{font-size:20.5px;}
@@ -730,13 +732,13 @@
   .cal-page-divider{width:1px;flex:none;align-self:stretch;background:var(--border);}
   .cal-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:4px;}
   .cal-page-header-side{display:flex;align-items:center;gap:2px;flex:none;}
-  .cal-page-header h2{font-family:var(--font-body);font-size:20px;font-weight:700;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cal-page-header h2{font-family:var(--font-body);font-size:22px;font-weight:700;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cal-page-header button{background:none;border:none;border-radius:8px;padding:0;font-size:18px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ .cal-page-header button:hover{background:var(--surface-2);color:var(--ink);} }
   .cal-page-header .cal-btn-icon{width:34px;height:34px;flex:none;}
   .cal-page-header .cal-btn-icon svg{width:22px;height:22px;}
   .cal-page-header #calPageExpandToggle svg{width:20px;height:20px;}
-  .cal-page-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px;}
+  .cal-page-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px;}
   .cal-page-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
   .cal-page-cell{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;color:var(--ink);padding:0;}
   .cal-page-cell:not(.empty):hover{border-color:var(--primary);}
@@ -747,7 +749,7 @@
   .cal-page-cell.empty{visibility:hidden;border:none;}
   .cal-daynum{line-height:1;}
   .cal-day-panel{flex:1;min-width:0;margin-top:0;border-top:none;padding:2px 0 0 28px;}
-  .cal-day-panel-title{height:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:10px;}
+  .cal-day-panel-title{height:34px;padding:0 2px 0 10px;margin-bottom:10px;}
 
   /* ---------- Mobile tabbar ---------- */
   .mobile-tabbar{
@@ -961,11 +963,11 @@
     .project-card-list{grid-template-columns:1fr 1fr;}
     .toast{bottom:calc(82px + env(safe-area-inset-bottom,0px));}
     .cal-page-layout{flex-direction:column;gap:0;width:auto;max-width:none;align-items:stretch;}
-    .cal-page-header h2{font-size:16px;}
+    .cal-page-header h2{font-size:18px;}
     .cal-page-header .cal-btn-icon{width:32px;height:32px;}
     .cal-page-cell{font-size:17px;}
     .cal-day-panel{border-left:none;padding:0;margin-top:0;border-top:none;padding-top:14px;}
-    .cal-day-panel-title{justify-content:flex-start;text-align:left;}
+    .cal-day-panel-title{height:auto;padding:0 2px 8px 10px;margin-bottom:0;}
     .cal-page-main{border-right:none;margin-right:0;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
     .content-scroll:has(.cal-page-layout){padding-top:0;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
     .cal-page-divider{display:none;}
@@ -2001,7 +2003,7 @@
   }
   function formatFullDate(iso){
     var d = parseLocalDate(iso);
-    return new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(d);
+    return new Intl.DateTimeFormat("fr-FR", {weekday:"long", day:"numeric", month:"long"}).format(d);
   }
   function formatWeekLabel(weekStart){
     var end = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()+6);
@@ -5545,7 +5547,7 @@
       '<div class="cal-page-grid">'+cells+'</div>'+
       '</div>'+
       '<div class="cal-page-divider"></div>'+
-      '<div class="cal-day-panel"><div class="cal-day-panel-title">'+esc(formatFullDate(selectedCalDay))+'</div><div class="cal-day-tasks-scroll">'+listHtml+'</div></div>'+
+      '<div class="cal-day-panel"><div class="group-title upcoming-date cal-day-panel-title">'+esc(formatFullDate(selectedCalDay))+(dayTasks.length?' <span class="g-cnt">('+dayTasks.length+')</span>':'')+'</div><div class="cal-day-tasks-scroll">'+listHtml+'</div></div>'+
       '</div>';
   }
 
