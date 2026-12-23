@@ -215,10 +215,11 @@
     html[data-ui-scale="1.1"] .dash-proj-name{font-size:15px;}
     html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
     html[data-ui-scale="1.1"] .dash-note-list li{font-size:16px;}
-    html[data-ui-scale="1.1"] .overflow-menu button{font-size:15.5px;padding:10px 12px;}
+    html[data-ui-scale="1.1"] .overflow-menu button{font-size:16.5px;padding:11px 13px;}
     html[data-ui-scale="1.1"] .ov-item{font-size:16.5px;padding:13px 14px;}
     html[data-ui-scale="1.1"] .ov-seg button{font-size:16px;padding:10px 0;}
-    html[data-ui-scale="1.1"] .search-wrap input{font-size:16.5px;}
+    html[data-ui-scale="1.1"] .search-wrap input{font-size:18px;}
+    html[data-ui-scale="1.1"] .search-opt-chip{font-size:14.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
   }
   button{font-family:inherit;cursor:pointer;}
@@ -481,20 +482,22 @@
     .bulk-bar{left:12px;right:12px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch;padding:10px;gap:8px;border-radius:14px;}
     .bulk-head{display:flex;justify-content:space-between;width:100%;}
     .bulk-head-right{display:flex;align-items:center;gap:6px;}
-    .bulk-count{padding:0 2px;font-size:13px;}
+    .bulk-count{padding:0 2px;font-size:14.5px;}
     .bulk-sep,.bulk-close-desk{display:none!important;}
     .bulk-close-mob{display:inline-flex!important;width:30px;height:30px;padding:0;justify-content:center;border-radius:8px;}
     .bulk-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;}
     .bulk-actions .bulk-pop-wrap{position:static;display:flex;width:100%;}
     .bulk-actions .bulk-btn{width:100%;height:36px;padding:0;justify-content:center;}
-    .bulk-btn{padding:5px 10px;font-size:12.5px;}
+    .bulk-btn{padding:6px 11px;font-size:14px;}
     .bulk-btn .b-lbl{display:none;}
     .bulk-pop{left:0;right:0;bottom:calc(100% + 8px);transform:none;min-width:0;width:auto;max-height:55vh;padding:8px;border-radius:14px;}
-    .bulk-pop button{padding:12px 14px;font-size:15px;gap:10px;border-radius:9px;}
+    .bulk-pop button{padding:12px 14px;font-size:15.5px;gap:10px;border-radius:9px;}
     .bulk-pop .dot{width:10px;height:10px;}
-    .bulk-pop input[type=date]{padding:10px 12px;font-size:15px;margin-top:6px;}
-    html[data-ui-scale="1.1"] .bulk-pop button{font-size:16px;padding:13px 14px;}
-    html[data-ui-scale="1.1"] .bulk-pop input[type=date]{font-size:16px;}
+    .bulk-pop input[type=date]{padding:10px 12px;font-size:15.5px;margin-top:6px;}
+    html[data-ui-scale="1.1"] .bulk-count{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .bulk-btn{font-size:15px;}
+    html[data-ui-scale="1.1"] .bulk-pop button{font-size:16.5px;padding:13px 14px;}
+    html[data-ui-scale="1.1"] .bulk-pop input[type=date]{font-size:16.5px;}
     body.has-bulk-bar .mobile-tabbar{display:none!important;}
     body.has-bulk-bar .content-scroll{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));}
     body.has-bulk-bar .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px));}
@@ -588,8 +591,8 @@
   .choice-btn:hover{border-color:var(--primary);}
   .choice-btn .choice-ico{flex:none;width:36px;height:36px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;}
   .choice-btn .choice-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .choice-btn .choice-txt b{font-size:14.5px;font-weight:700;}
-  .choice-btn .choice-txt small{font-size:12.5px;color:var(--ink-soft);font-weight:500;}
+  .choice-btn .choice-txt b{font-size:15px;font-weight:700;}
+  .choice-btn .choice-txt small{font-size:13px;color:var(--ink-soft);font-weight:500;line-height:1.35;}
   .filter-hint{font-size:12px;color:var(--ink-faint);margin:2px 0 0;}
   .drag-placeholder{background:var(--surface-2);border:1.5px dashed var(--border);border-radius:8px;box-sizing:border-box;}
   .drag-ghost{position:fixed;z-index:1000;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);opacity:0.97;pointer-events:none;list-style:none;}
@@ -826,6 +829,7 @@
     .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
   }
   .modal h2{font-family:var(--font-body);font-size:19px;font-weight:700;margin:0 0 16px;}
+  .confirm-text{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;}
   .field{margin-bottom:14px;}
   .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
   .field input[type=text],.field input[type=time],.field textarea,.field select{
@@ -901,6 +905,7 @@
   @media (hover:hover) and (pointer:fine){ .cal-time-btn:hover{border-color:var(--select-border);} }
   .cal-time-btn:focus,.cal-time-btn:focus-visible{outline:none;}
   .cal-time-btn-val{display:inline-flex;align-items:center;gap:7px;min-width:0;font-weight:400;font-synthesis:none;}
+  .cal-time-btn .dd-placeholder{font-size:inherit;}
   .cal-time-clear{background:none;border:1.5px solid var(--border);color:var(--ink-soft);border-radius:8px;height:34px;padding:0 9px;font-size:12px;line-height:1;flex:none;outline:none;}
   .cal-time-clear:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft);}
   .subtask-edit-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
@@ -1127,6 +1132,15 @@
     .main-header h1{font-size:25px;font-weight:600;}
     .group-title{font-size:13.5px;}
     .page-section-title{font-size:15px;}
+    .filter-sub,.page-section-hint,.section-empty-hint{font-size:14px;}
+    .section-header .name{font-size:17.5px;}
+    .search-wrap input{font-size:17px;}
+    .search-opt-chip{font-size:13.5px;padding:6px 13px;}
+    .overflow-menu button{font-size:15.5px;padding:10px 12px;}
+    .toast{font-size:14.5px;}
+    .toast-action{font-size:14px;}
+    .banner{font-size:14px;}
+    .banner-action button{font-size:13.5px;}
     .task-row{padding-top:13px;padding-bottom:13px;gap:12px;}
     .checkbox,.select-check{width:21px;height:21px;margin-top:1.5px;}
     .task-title{font-size:17px;font-weight:400;line-height:1.4;}
@@ -1156,7 +1170,7 @@
     .dash-kpi{padding:15px 14px 13px;}
     .dash-note-list li{font-size:15px;}
     .dash-note-list li::before{top:8.5px;}
-    #taskModalOverlay .modal h2{font-size:22px;}
+    #taskModalOverlay .modal h2{font-size:21px;}
     #taskModalOverlay .field{margin-bottom:20px;}
     #taskModalOverlay .field label,
     #quickModalOverlay .field label{font-size:13.5px;}
@@ -1222,15 +1236,147 @@
     #subtaskCalendarPopover .cal-footer{gap:4px;}
     #subtaskCalendarPopover .cal-footer button{font-size:13px;padding:7px 6px;}
     #subtaskCalendarPopover .cal-footer button.cal-ok-btn{padding:7px 12px;}
+    #projectModalOverlay .modal h2,
+    #labelModalOverlay .modal h2,
+    #filterModalOverlay .modal h2,
+    #sectionModalOverlay .modal h2,
+    #createChoiceOverlay .modal h2,
+    #confirmModalOverlay .modal h2,
+    #googleModalOverlay .modal h2{font-size:21px;}
+    #confirmModalOverlay .confirm-text{font-size:15px;}
+    #projectModalOverlay .field label,
+    #labelModalOverlay .field label,
+    #filterModalOverlay .field label,
+    #sectionModalOverlay .field label,
+    #googleModalOverlay .field label{font-size:13.5px;}
+    #projectModalOverlay .field input[type=text],
+    #labelModalOverlay .field input[type=text],
+    #filterModalOverlay .field input[type=text],
+    #sectionModalOverlay .field input[type=text],
+    #googleModalOverlay .field input[type=text],
+    #googleModalOverlay .field input[type=password],
+    #googleModalOverlay .field input[type=url],
+    #filterModalOverlay .field select,
+    #filterModalOverlay .dd-btn,
+    #filterModalOverlay .dd-placeholder{font-size:17px;font-weight:400;padding:10px 12px;}
+    #filterModalOverlay .dd-placeholder{padding:0;}
+    #filterModalOverlay .dd-btn{min-height:46px;}
+    #filterModalOverlay .label-chip-btn{font-size:14px;padding:6px 13px 6px 10px;}
+    #filterModalOverlay .filter-hint,
+    #projectModalOverlay .field-hint,
+    #googleModalOverlay .field-hint{font-size:13.5px;}
+    #googleModalOverlay .status-box{font-size:14.5px;}
+    #googleModalOverlay .sync-mode-tab{font-size:14px;padding:9px 8px;}
+    #googleModalOverlay .secret-toggle-btn{font-size:14px;padding:0 13px;}
+    #googleModalOverlay .toggle-row{font-size:15px;padding:11px 12px;}
+    #googleModalOverlay .google-btn-row .btn{font-size:14.5px;}
+    #projectModalOverlay .archive-action-btn{font-size:15.5px;padding:11px 14px;}
+    #projectModalOverlay .modal-actions .btn,
+    #labelModalOverlay .modal-actions .btn,
+    #filterModalOverlay .modal-actions .btn,
+    #sectionModalOverlay .modal-actions .btn,
+    #createChoiceOverlay .modal-actions .btn,
+    #confirmModalOverlay .modal-actions .btn,
+    #googleModalOverlay .modal-actions .btn{font-size:15.5px;}
+    #createChoiceOverlay .choice-btn{padding:15px 16px;gap:14px;}
+    #createChoiceOverlay .choice-btn .choice-ico{width:40px;height:40px;}
+    #createChoiceOverlay .choice-btn .choice-txt{gap:4px;}
+    #createChoiceOverlay .choice-btn .choice-txt b{font-size:17px;}
+    #createChoiceOverlay .choice-btn .choice-txt small{font-size:14.5px;line-height:1.38;}
+    html[data-ui-scale="1.1"] .section-header .name{font-size:18.5px;}
+    html[data-ui-scale="1.1"] .toast{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .toast-action{font-size:15px;}
+    html[data-ui-scale="1.1"] .banner{font-size:15px;}
+    html[data-ui-scale="1.1"] .banner-action button{font-size:14.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #projectModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #labelModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #filterModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #sectionModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #createChoiceOverlay .modal h2,
+    html[data-ui-scale="1.1"] #confirmModalOverlay .modal h2,
+    html[data-ui-scale="1.1"] #googleModalOverlay .modal h2{font-size:22px;}
+    html[data-ui-scale="1.1"] #confirmModalOverlay .confirm-text{font-size:16px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .field label,
+    html[data-ui-scale="1.1"] #quickModalOverlay .field label,
+    html[data-ui-scale="1.1"] #projectModalOverlay .field label,
+    html[data-ui-scale="1.1"] #labelModalOverlay .field label,
+    html[data-ui-scale="1.1"] #filterModalOverlay .field label,
+    html[data-ui-scale="1.1"] #sectionModalOverlay .field label,
+    html[data-ui-scale="1.1"] #googleModalOverlay .field label{font-size:14.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #taskModalOverlay .field input[type=time],
+    html[data-ui-scale="1.1"] #taskModalOverlay .field textarea,
+    html[data-ui-scale="1.1"] #taskModalOverlay .field select,
+    html[data-ui-scale="1.1"] #taskModalOverlay #recurrenceCustomWrap input[type=number],
+    html[data-ui-scale="1.1"] #taskModalOverlay #recurrenceCustomWrap select,
+    html[data-ui-scale="1.1"] #taskModalOverlay .field input::placeholder,
+    html[data-ui-scale="1.1"] #taskModalOverlay .field textarea::placeholder,
+    html[data-ui-scale="1.1"] #taskModalOverlay .dd-btn,
+    html[data-ui-scale="1.1"] #taskModalOverlay .date-field-btn,
+    html[data-ui-scale="1.1"] #taskModalOverlay .reminder-time-btn,
+    html[data-ui-scale="1.1"] #quickModalOverlay .dd-btn,
+    html[data-ui-scale="1.1"] #taskModalOverlay .dd-placeholder,
+    html[data-ui-scale="1.1"] #quickModalOverlay .dd-placeholder,
+    html[data-ui-scale="1.1"] #projectModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #labelModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #filterModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #sectionModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #googleModalOverlay .field input[type=text],
+    html[data-ui-scale="1.1"] #googleModalOverlay .field input[type=password],
+    html[data-ui-scale="1.1"] #googleModalOverlay .field input[type=url],
+    html[data-ui-scale="1.1"] #filterModalOverlay .field select,
+    html[data-ui-scale="1.1"] #filterModalOverlay .dd-btn,
+    html[data-ui-scale="1.1"] #filterModalOverlay .dd-placeholder{font-size:18px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.title-textarea{font-size:19px;min-height:51px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.title-textarea::placeholder{font-size:19px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput{font-size:19px;min-height:51px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput::placeholder,
     html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row,
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.sub-edit-input{font-size:19px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .date-clear-btn{font-size:16px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .prio-btn{font-size:15.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag,
+    html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag-x{font-size:16.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .field-hint,
+    html[data-ui-scale="1.1"] #taskModalOverlay .weekday-picker button,
+    html[data-ui-scale="1.1"] #taskModalOverlay .sub-date-btn,
+    html[data-ui-scale="1.1"] #filterModalOverlay .filter-hint,
+    html[data-ui-scale="1.1"] #projectModalOverlay .field-hint,
+    html[data-ui-scale="1.1"] #googleModalOverlay .field-hint{font-size:14.5px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay .label-chip-btn{font-size:15px;}
+    html[data-ui-scale="1.1"] #googleModalOverlay .status-box{font-size:15.5px;}
+    html[data-ui-scale="1.1"] #googleModalOverlay .sync-mode-tab,
+    html[data-ui-scale="1.1"] #googleModalOverlay .secret-toggle-btn{font-size:15px;}
+    html[data-ui-scale="1.1"] #googleModalOverlay .toggle-row{font-size:16px;}
+    html[data-ui-scale="1.1"] #googleModalOverlay .google-btn-row .btn{font-size:15.5px;}
+    html[data-ui-scale="1.1"] #projectModalOverlay .archive-action-btn{font-size:16.5px;}
+    html[data-ui-scale="1.1"] #quickModalOverlay .quick-chip,
+    html[data-ui-scale="1.1"] #quickModalOverlay .quick-date-input{font-size:15px;}
+    html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt b{font-size:18px;}
+    html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt small{font-size:15.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #quickModalOverlay .quick-foot .btn,
+    html[data-ui-scale="1.1"] #projectModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #labelModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #filterModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #sectionModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #createChoiceOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #confirmModalOverlay .modal-actions .btn,
+    html[data-ui-scale="1.1"] #googleModalOverlay .modal-actions .btn{font-size:16.5px;}
+    html[data-ui-scale="1.1"] .dd-menu-head{font-size:14px;}
+    html[data-ui-scale="1.1"] .dd-item{font-size:18px;}
+    html[data-ui-scale="1.1"] .dd-foot button{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .rem-step-val{font-size:16px;}
+    html[data-ui-scale="1.1"] .cal-header{font-size:16px;}
+    html[data-ui-scale="1.1"] .cal-cell{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .cal-time-lbl{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .cal-time-btn{font-size:16px;}
+    html[data-ui-scale="1.1"] .cal-footer button{font-size:15px;}
+    html[data-ui-scale="1.1"] #subtaskCalendarPopover .cal-footer button{font-size:14px;}
   }
 </style>
 
@@ -1729,7 +1875,7 @@
 <div class="modal-overlay" id="confirmModalOverlay" hidden>
   <div class="modal" style="max-width:360px;">
     <h2 id="confirmModalTitle">Vider la corbeille ?</h2>
-    <p id="confirmModalText" style="font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;">Toutes les tâches de la corbeille seront supprimées définitivement. Cette action est irréversible.</p>
+    <p id="confirmModalText" class="confirm-text">Toutes les tâches de la corbeille seront supprimées définitivement. Cette action est irréversible.</p>
     <div class="modal-actions" style="justify-content:flex-end;">
       <button class="btn btn-ghost" id="btnEmptyTrashCancel">Annuler</button>
       <button class="btn btn-danger-solid" id="btnEmptyTrashConfirm">Supprimer définitivement</button>
@@ -7067,7 +7213,7 @@
       '<div class="cal-time-row">'+
         '<span class="cal-time-lbl">Heure</span>'+
         '<button type="button" class="cal-time-btn" id="calSubTimeBtn">'+
-          '<span class="cal-time-btn-val">'+(curTime ? '<span class="dd-dot" style="background:var(--primary)"></span><span style="font-family:var(--font-mono);">'+esc(curTime)+'</span>' : '<span class="dd-placeholder" style="font-size:13px;">Aucune heure</span>')+'</span>'+
+          '<span class="cal-time-btn-val">'+(curTime ? '<span class="dd-dot" style="background:var(--primary)"></span><span style="font-family:var(--font-mono);">'+esc(curTime)+'</span>' : '<span class="dd-placeholder">Aucune heure</span>')+'</span>'+
           '<span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>'+
         '</button>'+
         '<button type="button" class="cal-time-clear" id="calSubTimeClear" title="Effacer l\'heure"'+(curTime?'':' hidden')+'>✕</button>'+
