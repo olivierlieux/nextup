@@ -1404,6 +1404,102 @@
     html[data-ui-scale="1.1"] .cal-footer button{font-size:15px;}
     html[data-ui-scale="1.1"] #subtaskCalendarPopover .cal-footer button{font-size:14px;}
   }
+
+  /* ---------- Smartphone : fenêtre flottante de création de tâche (sans surimpression) ---------- */
+  .mob-add-overlay{
+    position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);
+    background:transparent;z-index:105;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
+  }
+  .mob-add-overlay.kb-open{padding-bottom:8px;}
+  body.has-mob-add .mobile-tabbar{display:none!important;}
+  .mob-add-sheet{
+    width:100%;background:var(--surface);border:1px solid var(--select-border);
+    border-radius:22px;box-shadow:0 12px 36px rgba(0,0,0,0.36);
+    padding:8px 14px 12px;display:flex;flex-direction:column;
+    max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
+  }
+  .mob-add-handle{width:36px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 10px;flex:none;}
+  .mob-add-title{
+    width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
+    font-size:19px;font-weight:500;line-height:1.35;min-height:28px;max-height:108px;
+    resize:none;overflow-y:auto;outline:none;padding:0;margin:0;
+  }
+  .mob-add-title::placeholder{color:var(--ink-faint);font-weight:400;}
+  .mob-add-parsed{margin:7px 0 0;}
+  .mob-add-desc{
+    width:100%;border:none;background:transparent;color:var(--ink-soft);font-family:inherit;
+    font-size:15.5px;font-weight:400;line-height:1.4;min-height:24px;max-height:92px;
+    resize:none;overflow-y:auto;outline:none;padding:0;margin:6px 0 0;
+  }
+  .mob-add-desc::placeholder{color:var(--ink-faint);}
+  .mob-add-recur-extra{margin-top:10px;}
+  .mob-add-recur-extra .weekday-picker{margin-top:0;}
+  .mob-add-recur-extra .mob-recur-custom{display:flex;gap:8px;align-items:center;}
+  .mob-add-recur-extra .mob-recur-custom input[type=number],
+  .mob-add-recur-extra .mob-recur-custom select{
+    border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:15px;
+    background:var(--surface-2);color:var(--ink);outline:none;
+  }
+  .mob-add-recur-extra .mob-recur-custom input[type=number]{width:76px;flex:none;text-align:center;}
+  .mob-add-recur-extra .mob-recur-custom select{flex:1;min-width:0;}
+  .mob-add-subwrap{margin-top:10px;padding-top:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+  .mob-add-sublist{display:flex;flex-direction:column;gap:7px;}
+  .mob-add-sublist:empty{display:none;}
+  .mob-add-subitem{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);}
+  .mob-add-subitem .sub-txt{flex:1;min-width:0;word-break:break-word;line-height:1.35;}
+  .mob-add-subitem.done .sub-txt{color:var(--ink-faint);text-decoration:line-through;}
+  .mob-add-subrow{display:flex;gap:6px;align-items:center;}
+  .mob-add-subrow input{
+    flex:1;min-width:0;border:1px solid var(--border);border-radius:10px;padding:8px 10px;
+    font-size:15px;background:var(--surface-2);color:var(--ink);outline:none;
+  }
+  .mob-add-subrow input::placeholder{color:var(--ink-faint);}
+  .mob-add-subbtn{
+    flex:none;width:36px;height:36px;border:1px solid var(--border);border-radius:10px;
+    background:var(--surface-2);color:var(--ink);font-size:19px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;
+  }
+  .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .mob-add-pills{
+    flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0;
+  }
+  .mob-add-pills::-webkit-scrollbar{display:none;}
+  .mob-add-pill{
+    flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
+    border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
+    font-size:14.5px;font-weight:400;white-space:nowrap;
+    transition:background-color .12s ease,border-color .12s ease,transform .08s ease;
+  }
+  .mob-add-pill:active{transform:scale(0.97);}
+  .mob-add-pill svg{flex:none;width:16px;height:16px;color:var(--ink-soft);}
+  .mob-add-pill .p-dot{width:8.5px;height:8.5px;border-radius:50%;flex:none;}
+  .mob-add-pill.is-active{
+    background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 45%,transparent);
+    color:var(--primary);font-weight:500;
+  }
+  .mob-add-pill.is-active svg{color:var(--primary);}
+  .mob-add-pill.is-prio{font-weight:500;}
+  .mob-add-send{
+    width:46px;height:46px;flex:none;border-radius:50%;border:none;
+    background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);transition:transform .1s ease,opacity .14s ease;
+  }
+  .mob-add-send:active{transform:scale(0.94);}
+  .mob-add-send svg{width:24px;height:24px;stroke-width:2.4;}
+  @media (min-width:768px){
+    .mob-add-overlay{display:none!important;}
+  }
+  @media (max-width:767px){
+    html[data-ui-scale="1.1"] .mob-add-title{font-size:20px;}
+    html[data-ui-scale="1.1"] .mob-add-desc{font-size:16.5px;}
+    html[data-ui-scale="1.1"] .mob-add-pill{font-size:15.5px;height:40px;}
+    html[data-ui-scale="1.1"] .mob-add-subitem,
+    html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
+  }
 </style>
 
 
@@ -1588,6 +1684,30 @@
       </button>
     </div>
     <button type="button" class="bulk-btn close-btn bulk-close-desk" id="btnBulkClose" data-bulk-close title="Quitter la sélection" aria-label="Quitter la sélection">✕</button>
+  </div>
+</div>
+
+<div class="mob-add-overlay" id="mobileAddOverlay" hidden>
+  <div class="mob-add-sheet" id="mobileAddSheet" role="dialog" aria-modal="true" aria-label="Nouvelle tâche">
+    <div class="mob-add-handle" aria-hidden="true"></div>
+    <textarea id="mobAddTitle" class="mob-add-title" rows="1" maxlength="200" placeholder="Nom de la tâche" enterkeyhint="done"></textarea>
+    <div class="smart-parsed mob-add-parsed" id="mobAddParsedBar" hidden></div>
+    <textarea id="mobAddDesc" class="mob-add-desc" rows="1" maxlength="1000" placeholder="Description"></textarea>
+    <div class="mob-add-recur-extra" id="mobAddRecurExtra" hidden></div>
+    <div class="mob-add-subwrap" id="mobAddSubWrap" hidden>
+      <div class="mob-add-sublist" id="mobAddSubList"></div>
+      <div class="mob-add-subrow">
+        <input type="text" id="mobAddSubInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140" enterkeyhint="enter">
+        <button type="button" class="mob-add-subbtn" id="btnMobAddSub" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
+      </div>
+    </div>
+    <div class="mob-add-bar">
+      <div class="mob-add-pills" id="mobAddPills"></div>
+      <button type="button" class="mob-add-send" id="btnMobAddSave" title="Ajouter la tâche" aria-label="Ajouter la tâche">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg>
+      </button>
+    </div>
+    <div class="dd-menu" id="mobPrioMenu" hidden></div>
   </div>
 </div>
 
@@ -4691,7 +4811,7 @@
   }
   function hasOpenBaseModal(){
     var ids = [
-      "taskModalOverlay", "projectModalOverlay", "labelModalOverlay",
+      "mobileAddOverlay", "taskModalOverlay", "projectModalOverlay", "labelModalOverlay",
       "createChoiceOverlay", "filterModalOverlay", "sectionModalOverlay",
       "quickModalOverlay", "googleModalOverlay"
     ];
@@ -4782,6 +4902,7 @@
       return true;
     }
     if (isQuickOpen()){ closeQuickAdd(); return true; }
+    if (isMobileAddOpen()){ closeMobileAddSheet(); return true; }
     if (!document.getElementById("taskModalOverlay").hidden){ closeTaskModal(); return true; }
     if (!document.getElementById("projectModalOverlay").hidden){ closeProjectModal(); return true; }
     if (!document.getElementById("labelModalOverlay").hidden){ closeLabelModal(); return true; }
@@ -6740,6 +6861,24 @@
       onSelect: function(v){
         quickProjectId = v || INBOX_ID;
       }
+    },
+    mobPriority: {
+      btnId: null,
+      valId: null,
+      menuId: "mobPrioMenu",
+      getVal: function(){ return String(selectedPriority || 4); },
+      getItems: function(){
+        return [
+          { value: "1", label: "Priorité P1", dot: "var(--p1)" },
+          { value: "2", label: "Priorité P2", dot: "var(--p2)" },
+          { value: "3", label: "Priorité P3", dot: "var(--p3)" },
+          { value: "4", label: "Priorité P4 (aucune)", dot: "var(--p4)" }
+        ];
+      },
+      onSelect: function(v){
+        selectedPriority = parseInt(v, 10) || 4;
+        renderPriorityPicker();
+      }
     }
   };
 
@@ -6748,7 +6887,8 @@
     taskSection: "Section",
     recurrencePreset: "Répétition",
     filterDue: "Date",
-    quickProject: "Projet"
+    quickProject: "Projet",
+    mobPriority: "Priorité"
   };
 
   var ddPortalHome = {};
@@ -6855,25 +6995,27 @@
   function renderSingleDd(key){
     var cfg = SINGLE_DD_CONFIG[key];
     if (!cfg) return;
-    var btn = document.getElementById(cfg.btnId);
-    var valEl = document.getElementById(cfg.valId);
+    var btn = cfg.btnId ? document.getElementById(cfg.btnId) : null;
+    var valEl = cfg.valId ? document.getElementById(cfg.valId) : null;
     var menu = document.getElementById(cfg.menuId);
-    if (!btn || !valEl || !menu) return;
+    if (!menu) return;
 
     var curVal = cfg.getVal();
     var items = cfg.getItems();
     var curItem = items.filter(function(it){ return it.value === curVal; })[0] || items[0];
     var isOpen = openSingleDdKey === key;
 
-    if (curItem){
-      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' +
-        (curItem.dot ? '<span class="dd-dot" style="background:'+curItem.dot+'"></span>' : '') +
-        '<span class="dd-item-name">'+esc(curItem.label)+'</span></span>';
-    } else {
-      valEl.innerHTML = '<span class="dd-placeholder">Choisir…</span>';
+    if (valEl){
+      if (curItem){
+        valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' +
+          (curItem.dot ? '<span class="dd-dot" style="background:'+curItem.dot+'"></span>' : '') +
+          '<span class="dd-item-name">'+esc(curItem.label)+'</span></span>';
+      } else {
+        valEl.innerHTML = '<span class="dd-placeholder">Choisir…</span>';
+      }
     }
 
-    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     if (!isOpen){
       menu.innerHTML = "";
       unmountFromPortal(menu);
@@ -6945,6 +7087,7 @@
         renderSingleDd(key);
         if (key === "taskProject") renderSingleDd("taskSection");
         if (key === "recurrencePreset") renderTaskOptionalFields();
+        if (isMobileAddOpen()) renderMobileAddPills();
       });
     }
   }
@@ -6974,8 +7117,8 @@
     editingSubtaskDateIdx = null;
     Object.keys(SINGLE_DD_CONFIG).forEach(function(k){
       var cfg = SINGLE_DD_CONFIG[k];
-      var m = cfg && document.getElementById(cfg.menuId);
-      var b = cfg && document.getElementById(cfg.btnId);
+      var m = cfg && cfg.menuId && document.getElementById(cfg.menuId);
+      var b = cfg && cfg.btnId && document.getElementById(cfg.btnId);
       if (b) b.setAttribute("aria-expanded", "false");
       if (m){ m.innerHTML = ""; unmountFromPortal(m); }
     });
@@ -7008,6 +7151,7 @@
         modalRevealedFields.labels = false;
         renderTaskOptionalFields();
       }
+      if (isMobileAddOpen()) renderMobileAddPills();
     }
   }
 
@@ -7152,6 +7296,7 @@
         unmountFromPortal(menu);
         renderTaskLabelPicker();
         renderTaskOptionalFields();
+        if (isMobileAddOpen()) renderMobileAddPills();
       });
     }
   }
@@ -7596,6 +7741,7 @@
         if (wasAutoDate){ modalDueDate = null; onDueDateChanged(); }
         else { updateReminderFieldState(); }
         renderTaskOptionalFields();
+        if (isMobileAddOpen()) renderMobileAddPills();
       });
     }
 
@@ -7638,6 +7784,7 @@
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
         updateReminderFieldState();
+        if (isMobileAddOpen()) renderMobileAddPills();
       });
     }
   }
@@ -7665,6 +7812,10 @@
       renderTaskOptionalFields();
     }
     renderTaskSmartPreview();
+    if (isMobileAddOpen()){
+      renderMobileAddPills();
+      renderMobileAddSmartPreview();
+    }
   }
 
   var calendarDraftDate = null;
@@ -7779,6 +7930,7 @@
       updateDeadlineBtnLabel();
       closeDeadlineCalendarPopover();
       renderTaskOptionalFields();
+      if (isMobileAddOpen()) renderMobileAddPills();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
@@ -8094,7 +8246,449 @@
     syncNavHistory();
   }
 
+
+  // ---------------- Fenêtre flottante de création sur smartphone ----------------
+  var mobAddBaseInnerH = window.innerHeight || 0;
+  var mobAddSubOpen = false;
+
+  function isSmartphoneViewport(){
+    return !!(window.matchMedia && window.matchMedia("(max-width:767px)").matches);
+  }
+  function isMobileAddOpen(){
+    var ov = document.getElementById("mobileAddOverlay");
+    return !!(ov && !ov.hidden);
+  }
+  function syncMobileAddViewport(){
+    var ov = document.getElementById("mobileAddOverlay");
+    if (!ov) return;
+    if (ov.hidden){
+      ov.style.removeProperty("--vvh");
+      ov.style.removeProperty("--vv-top");
+      ov.classList.remove("kb-open");
+      return;
+    }
+    var vv = window.visualViewport;
+    var curH = vv ? Math.round(vv.height) : window.innerHeight;
+    var curTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (curH > mobAddBaseInnerH) mobAddBaseInnerH = curH;
+    ov.style.setProperty("--vvh", curH + "px");
+    ov.style.setProperty("--vv-top", curTop + "px");
+    var kbOpen = curH < (mobAddBaseInnerH - 90);
+    ov.classList.toggle("kb-open", kbOpen);
+  }
+  function renderMobileAddSmartPreview(){
+    var bar = document.getElementById("mobAddParsedBar");
+    var input = document.getElementById("mobAddTitle");
+    if (!bar || !input) return;
+    if (!isMobileAddOpen()){
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    var p = parseQuickSmart(input.value, modalSmartIgnored);
+    var chips = smartChipsHtml(p, { dismissible: true, hasExistingDue: !!modalDueDate });
+    if (!chips.length){
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.innerHTML = '<span class="quick-parsed-lbl">Détecté :</span>' + chips.join("");
+    bar.hidden = false;
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-smart-ignore]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var key = b.getAttribute("data-smart-ignore");
+        if (key) modalSmartIgnored[key] = true;
+        renderMobileAddSmartPreview();
+      });
+    });
+  }
+  function renderMobileAddRecurrenceExtra(){
+    var wrap = document.getElementById("mobAddRecurExtra");
+    if (!wrap) return;
+    if (!isMobileAddOpen() || !modalDueDate || (modalRecurrencePreset !== "weekdays" && modalRecurrencePreset !== "custom")){
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.hidden = false;
+    if (modalRecurrencePreset === "weekdays"){
+      var wd = (modalRecurrence && modalRecurrence.weekdays) || [];
+      var days = [{v:1,l:"L"},{v:2,l:"M"},{v:3,l:"M"},{v:4,l:"J"},{v:5,l:"V"},{v:6,l:"S"},{v:0,l:"D"}];
+      wrap.innerHTML = '<div class="weekday-picker">' + days.map(function(d){
+        var sel = wd.indexOf(d.v) !== -1;
+        return '<button type="button" class="'+(sel?'selected':'')+'" data-mobwd="'+d.v+'">'+d.l+'</button>';
+      }).join("") + '</div>';
+      Array.prototype.forEach.call(wrap.querySelectorAll("[data-mobwd]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var v = parseInt(b.getAttribute("data-mobwd"), 10);
+          if (!modalRecurrence) modalRecurrence = {unit:"week", interval:1, weekdays:[]};
+          var arr = modalRecurrence.weekdays || [];
+          var idx = arr.indexOf(v);
+          if (idx === -1) arr.push(v); else arr.splice(idx, 1);
+          modalRecurrence.weekdays = arr;
+          updateRecurrenceUi();
+          renderMobileAddRecurrenceExtra();
+          renderMobileAddPills();
+        });
+      });
+    } else {
+      var curInt = (modalRecurrence && modalRecurrence.interval) || parseInt(document.getElementById("recurrenceIntervalInput").value, 10) || 1;
+      var curUnit = (modalRecurrence && modalRecurrence.unit) || document.getElementById("recurrenceUnitSelect").value || "day";
+      wrap.innerHTML = '<div class="mob-recur-custom">'+
+        '<input type="number" id="mobRecurInt" min="1" max="365" value="'+curInt+'" aria-label="Intervalle">'+
+        '<select id="mobRecurUnit" aria-label="Unité">'+
+          '<option value="day"'+(curUnit==="day"?' selected':'')+'>Jour(s)</option>'+
+          '<option value="week"'+(curUnit==="week"?' selected':'')+'>Semaine(s)</option>'+
+          '<option value="month"'+(curUnit==="month"?' selected':'')+'>Mois</option>'+
+        '</select>'+
+      '</div>';
+      var intEl = wrap.querySelector("#mobRecurInt");
+      var unitEl = wrap.querySelector("#mobRecurUnit");
+      intEl.addEventListener("input", function(){
+        var n = Math.max(1, parseInt(this.value, 10) || 1);
+        document.getElementById("recurrenceIntervalInput").value = n;
+        if (modalRecurrence) modalRecurrence.interval = n;
+        updateRecurrenceUi();
+        renderMobileAddPills();
+      });
+      unitEl.addEventListener("change", function(){
+        document.getElementById("recurrenceUnitSelect").value = this.value;
+        if (modalRecurrence) modalRecurrence.unit = this.value;
+        updateRecurrenceUi();
+        renderMobileAddPills();
+      });
+    }
+  }
+  function renderMobileAddSubtasks(){
+    var wrap = document.getElementById("mobAddSubWrap");
+    var list = document.getElementById("mobAddSubList");
+    if (!wrap || !list) return;
+    wrap.hidden = !mobAddSubOpen && !modalSubtasks.length;
+    if (wrap.hidden){ list.innerHTML = ""; return; }
+    list.innerHTML = modalSubtasks.map(function(s, idx){
+      return '<div class="mob-add-subitem'+(s.completed?' done':'')+'">'+
+        '<button type="button" class="sub-checkbox'+(s.completed?' done':'')+'" data-mobsub-toggle="'+idx+'">'+(s.completed?ICONS.check:'')+'</button>'+
+        '<span class="sub-txt">'+esc(s.title)+'</span>'+
+        '<button type="button" class="icon-btn danger" data-mobsub-del="'+idx+'" title="Supprimer">'+ICONS.trash+'</button>'+
+      '</div>';
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll("[data-mobsub-toggle]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var i = parseInt(b.getAttribute("data-mobsub-toggle"), 10);
+        if (modalSubtasks[i]) modalSubtasks[i].completed = !modalSubtasks[i].completed;
+        renderMobileAddSubtasks();
+        renderMobileAddPills();
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-mobsub-del]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var i = parseInt(b.getAttribute("data-mobsub-del"), 10);
+        modalSubtasks.splice(i, 1);
+        renderMobileAddSubtasks();
+        renderMobileAddPills();
+      });
+    });
+  }
+  function addMobileInlineSubtask(keepFocus){
+    var inp = document.getElementById("mobAddSubInput");
+    if (!inp) return;
+    var v = inp.value.trim();
+    if (!v){
+      if (keepFocus && document.activeElement !== inp){
+        try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+      }
+      return;
+    }
+    modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
+    inp.value = "";
+    renderMobileAddSubtasks();
+    renderMobileAddPills();
+    if (keepFocus){
+      try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+    }
+  }
+  function renderMobileAddPills(){
+    var wrap = document.getElementById("mobAddPills");
+    if (!wrap) return;
+    var pid = modalProjectId || INBOX_ID;
+    var isInbox = pid === INBOX_ID || !projects[pid];
+    var projIco = isInbox
+      ? ICONS.inbox
+      : '<span class="p-dot" style="background:'+projectColor(pid)+'"></span>';
+    var pills = [];
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(isInbox?'':' is-active')+'" data-mobpill="project">'+
+        projIco + '<span>'+esc(projectName(pid))+'</span>'+
+      '</button>'
+    );
+    var projSecs = (!isInbox && projects[pid] && projects[pid].sections) ? projects[pid].sections : [];
+    if (projSecs.length){
+      var curSec = projSecs.filter(function(s){ return s.id === modalSectionId; })[0];
+      pills.push(
+        '<button type="button" class="mob-add-pill'+(curSec?' is-active':'')+'" data-mobpill="section">'+
+          '<span>'+esc(curSec ? curSec.name : "Section")+'</span>'+
+        '</button>'
+      );
+    }
+    var dateTxt = modalDueDate ? formatDueLabel(modalDueDate) : "Date";
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(modalDueDate?' is-active':'')+'" data-mobpill="date">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+
+        '<span>'+esc(dateTxt)+'</span>'+
+      '</button>'
+    );
+    var prioHas = selectedPriority && selectedPriority !== 4;
+    var prioStyle = prioHas ? ' style="border-color:color-mix(in srgb,var(--p'+selectedPriority+') 55%,transparent);color:var(--p'+selectedPriority+');"' : '';
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':'')+'" data-mobpill="priority"'+prioStyle+'>'+
+        '<span class="p-dot" style="background:var(--p'+(selectedPriority||4)+')"></span>'+
+        '<span>'+(prioHas ? ('P'+selectedPriority) : 'Priorité')+'</span>'+
+      '</button>'
+    );
+    var activeLabels = (modalLabelIds || []).filter(function(id){ return !!labels[id]; });
+    var lblTxt = "Étiquette";
+    var lblIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>';
+    if (activeLabels.length === 1){
+      lblTxt = labels[activeLabels[0]].name;
+      lblIcon = lblIco(labels[activeLabels[0]].color, 15);
+    } else if (activeLabels.length > 1){
+      lblTxt = activeLabels.length + " étiquettes";
+    }
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(activeLabels.length?' is-active':'')+'" data-mobpill="labels">'+
+        lblIcon + '<span>'+esc(lblTxt)+'</span>'+
+      '</button>'
+    );
+    var remVal = (modalDueDate && document.getElementById("taskReminderInput").value) ? document.getElementById("taskReminderInput").value : "";
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(remVal?' is-active':'')+'" data-mobpill="reminder">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'+
+        '<span>'+esc(remVal || "Rappel")+'</span>'+
+      '</button>'
+    );
+    var dlTxt = modalDeadline ? formatDueLabel(modalDeadline) : "Échéance";
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(modalDeadline?' is-active':'')+'" data-mobpill="deadline">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>'+
+        '<span>'+esc(dlTxt)+'</span>'+
+      '</button>'
+    );
+    var recObj = modalDueDate ? recurrenceFromUi() : null;
+    var recTxt = (recObj && recurrenceShortLabel(recObj)) ? recurrenceShortLabel(recObj) : "Répétition";
+    var recActive = !!(modalDueDate && modalRecurrencePreset && modalRecurrencePreset !== "none");
+    pills.push(
+      '<button type="button" class="mob-add-pill'+(recActive?' is-active':'')+'" data-mobpill="recurrence">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>'+
+        '<span>'+esc(recTxt)+'</span>'+
+      '</button>'
+    );
+    var subCnt = modalSubtasks.length;
+    pills.push(
+      '<button type="button" class="mob-add-pill'+((mobAddSubOpen || subCnt)?' is-active':'')+'" data-mobpill="subtasks">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg>'+
+        '<span>'+(subCnt ? ('Sous-tâches ('+subCnt+')') : 'Sous-tâches')+'</span>'+
+      '</button>'
+    );
+
+    wrap.innerHTML = pills.join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-mobpill]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var kind = b.getAttribute("data-mobpill");
+        if (kind !== "subtasks" && document.activeElement && document.activeElement.blur){
+          try { document.activeElement.blur(); } catch(e){}
+        }
+        if (kind === "project"){
+          toggleSingleDd("taskProject");
+        } else if (kind === "section"){
+          toggleSingleDd("taskSection");
+        } else if (kind === "date"){
+          openCalendarPopover();
+        } else if (kind === "priority"){
+          toggleSingleDd("mobPriority");
+        } else if (kind === "labels"){
+          setLabelDropdownOpen(true);
+        } else if (kind === "reminder"){
+          var autoD = false;
+          if (!modalDueDate){
+            modalDueDate = todayISO();
+            onDueDateChanged();
+            autoD = true;
+          }
+          openTaskReminderPicker();
+          modalPendingAutoField = "reminder";
+          if (autoD) modalAutoDateSetFor = "reminder";
+        } else if (kind === "deadline"){
+          openDeadlineCalendarPopover();
+        } else if (kind === "recurrence"){
+          var autoR = false;
+          if (!modalDueDate){
+            modalDueDate = todayISO();
+            onDueDateChanged();
+            autoR = true;
+          }
+          toggleSingleDd("recurrencePreset");
+          modalPendingAutoField = "recurrence";
+          if (autoR) modalAutoDateSetFor = "recurrence";
+        } else if (kind === "subtasks"){
+          mobAddSubOpen = !mobAddSubOpen;
+          renderMobileAddSubtasks();
+          renderMobileAddPills();
+          if (mobAddSubOpen){
+            var sInp = document.getElementById("mobAddSubInput");
+            if (sInp){
+              try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+            }
+          }
+        }
+      });
+    });
+    renderMobileAddRecurrenceExtra();
+  }
+  function openMobileAddSheet(){
+    editingTaskId = null;
+    modalMode = "create";
+    document.getElementById("overflowMenu").hidden = true;
+    document.getElementById("sortMenu").hidden = true;
+    var presetProject = (currentView.indexOf("project:") === 0 && !isProjectArchived(currentView.slice(8))) ? currentView.slice(8) : INBOX_ID;
+    fillProjectSelect(presetProject);
+    fillSectionSelect(presetProject, "");
+    modalDueDate = currentView === "today"
+      ? todayISO()
+      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : null);
+    modalDeadline = null;
+    document.getElementById("taskReminderInput").value = "";
+    modalSubtasks = [];
+    var presetLabel = (currentView.indexOf("label:") === 0 && labels[currentView.slice(6)]) ? currentView.slice(6) : null;
+    modalLabelIds = presetLabel ? [presetLabel] : [];
+    modalRecurrence = null;
+    selectedPriority = 4;
+    modalRecurrencePreset = "none";
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
+    modalSmartIgnored = {};
+    mobAddSubOpen = false;
+    closeAllCustomDropdowns();
+    document.getElementById("recurrenceIntervalInput").value = 1;
+    document.getElementById("recurrenceUnitSelect").value = "day";
+    onDueDateChanged();
+    updateDeadlineBtnLabel();
+    updateRecurrenceUi();
+
+    var titleEl = document.getElementById("mobAddTitle");
+    var descEl = document.getElementById("mobAddDesc");
+    var subEl = document.getElementById("mobAddSubInput");
+    titleEl.value = "";
+    descEl.value = "";
+    if (subEl) subEl.value = "";
+    titleEl.style.height = "auto";
+    descEl.style.height = "auto";
+
+    var sheet = document.getElementById("mobileAddSheet");
+    if (sheet){ sheet.style.transform = ""; sheet.style.transition = ""; sheet.scrollTop = 0; }
+    var ov = document.getElementById("mobileAddOverlay");
+    mobAddBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    document.body.classList.add("has-mob-add");
+    ov.hidden = false;
+    renderMobileAddPills();
+    renderMobileAddSubtasks();
+    renderMobileAddSmartPreview();
+    syncMobileAddViewport();
+    // Focus synchrone dans le geste tactile pour ouvrir le clavier immédiatement sur Android / iOS
+    try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
+    setTimeout(syncMobileAddViewport, 80);
+    setTimeout(syncMobileAddViewport, 220);
+    setTimeout(syncMobileAddViewport, 400);
+    syncNavHistory();
+  }
+  function closeMobileAddSheet(){
+    var ov = document.getElementById("mobileAddOverlay");
+    var wasOpen = !!(ov && !ov.hidden);
+    modalPendingAutoField = null;
+    modalAutoDateSetFor = null;
+    modalSmartIgnored = {};
+    mobAddSubOpen = false;
+    closeAllCustomDropdowns();
+    var act = document.activeElement;
+    if (act && ov && ov.contains(act) && act.blur){
+      try { act.blur(); } catch(e){}
+    }
+    if (ov) ov.hidden = true;
+    document.body.classList.remove("has-mob-add");
+    syncMobileAddViewport();
+    if (wasOpen) syncNavHistory();
+  }
+  function submitMobileAdd(){
+    addMobileInlineSubtask(false);
+    var titleEl = document.getElementById("mobAddTitle");
+    var rawTitle = titleEl.value.trim();
+    if (!rawTitle){
+      showToast("Indique un titre pour la tâche.");
+      try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
+      return;
+    }
+    var parsed = parseQuickSmart(rawTitle, modalSmartIgnored);
+    var title = (parsed && parsed.title) ? parsed.title : rawTitle;
+    var reminderVal = (parsed && parsed.reminderTime) ? parsed.reminderTime : (document.getElementById("taskReminderInput").value || null);
+    var projectIdVal = (parsed && parsed.projectId) ? parsed.projectId : (modalProjectId || INBOX_ID);
+    var sectionIdVal = (parsed && parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID)) ? null : (projectIdVal !== INBOX_ID ? (modalSectionId || null) : null);
+    var finalDue = (parsed && parsed.dueDate) ? parsed.dueDate : (modalDueDate || null);
+    var finalRec = (parsed && parsed.recurrence) ? parsed.recurrence : (finalDue ? recurrenceFromUi() : null);
+    if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
+      finalRec = null;
+    }
+    if (!finalDue && (reminderVal || finalRec)){
+      if (finalRec && finalRec.unit === "week" && finalRec.weekdays && finalRec.weekdays.length === 1){
+        finalDue = nextOrTodayWeekdayISO(finalRec.weekdays[0]);
+      } else {
+        finalDue = todayISO();
+      }
+    }
+    var finalPriority = (parsed && parsed.priority != null) ? parsed.priority : selectedPriority;
+    var finalLabelIds = modalLabelIds.slice();
+    if (parsed && parsed.labelIds && parsed.labelIds.length){
+      parsed.labelIds.forEach(function(lid){
+        if (finalLabelIds.indexOf(lid) === -1) finalLabelIds.push(lid);
+      });
+    }
+    var cleanedSubs = modalSubtasks.map(function(s){
+      return Object.assign({}, s, {
+        dueDate: s.dueDate || null,
+        reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null
+      });
+    });
+    var payload = {
+      title: title,
+      notes: document.getElementById("mobAddDesc").value.trim(),
+      projectId: projectIdVal,
+      sectionId: sectionIdVal,
+      dueDate: finalDue,
+      reminderTime: finalDue ? reminderVal : null,
+      recurrence: finalDue ? finalRec : null,
+      deadline: modalDeadline || null,
+      priority: finalPriority,
+      labelIds: finalLabelIds,
+      subtasks: cleanedSubs
+    };
+    var hasAnyRem = !!payload.reminderTime || cleanedSubs.some(function(s){ return !!(s.dueDate && s.reminderTime); });
+    if (hasAnyRem && typeof Notification !== "undefined" && Notification.permission === "default"){
+      try { Notification.requestPermission(); } catch(e){}
+    }
+    addTask(payload);
+    closeMobileAddSheet();
+    showToast("Ajoutée à « " + projectName(projectIdVal) + " »");
+  }
+
   function openTaskModalCreate(){
+    if (isSmartphoneViewport()){
+      openMobileAddSheet();
+      return;
+    }
     editingTaskId = null;
     modalMode = "create";
     document.getElementById("taskModalTitle").textContent = "Nouvelle tâche";
@@ -8431,7 +9025,7 @@
   var quickDue = null, quickPrio = 4, quickPrevFocus = null, quickBusy = false;
 
   function anyModalOpen(){
-    return Array.prototype.some.call(document.querySelectorAll(".modal-overlay"), function(o){ return !o.hidden; });
+    return Array.prototype.some.call(document.querySelectorAll(".modal-overlay, .mob-add-overlay"), function(o){ return !o.hidden; });
   }
   function isQuickOpen(){ return !document.getElementById("quickModalOverlay").hidden; }
   function quickChipIso(kind){
@@ -9614,6 +10208,128 @@
       window.addEventListener("resize", syncTaskModalViewport);
     })();
 
+    // Fenêtre flottante de création sur smartphone
+    (function(){
+      var ov = document.getElementById("mobileAddOverlay");
+      var sh = document.getElementById("mobileAddSheet");
+      var titleEl = document.getElementById("mobAddTitle");
+      var descEl = document.getElementById("mobAddDesc");
+      var saveBtn = document.getElementById("btnMobAddSave");
+      var subInp = document.getElementById("mobAddSubInput");
+      var subBtn = document.getElementById("btnMobAddSub");
+      if (!ov || !sh) return;
+
+      ov.addEventListener("click", function(ev){
+        if (ev.target === ov) closeMobileAddSheet();
+      });
+      sh.addEventListener("click", function(ev){ ev.stopPropagation(); });
+
+      titleEl.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter" && !ev.isComposing){
+          ev.preventDefault();
+          submitMobileAdd();
+        }
+      });
+      titleEl.addEventListener("input", function(){
+        if (/[\r\n]/.test(this.value)){
+          this.value = this.value.replace(/[\r\n]+/g, " ");
+        }
+        autoGrowTitleTextarea(this);
+        renderMobileAddSmartPreview();
+      });
+      descEl.addEventListener("input", function(){
+        this.style.height = "auto";
+        this.style.height = (this.scrollHeight + textareaBorderExtra(this)) + "px";
+      });
+
+      // Validation au tap même lorsque le clavier virtuel est ouvert
+      function bindInstantTap(btn, fn){
+        if (!btn) return;
+        var sx = 0, sy = 0, moved = false, handledAt = 0;
+        btn.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+        btn.addEventListener("touchstart", function(ev){
+          moved = false;
+          if (ev.touches && ev.touches.length === 1){
+            sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
+          }
+        }, { passive: true });
+        btn.addEventListener("touchmove", function(ev){
+          if (!ev.touches || ev.touches.length !== 1) return;
+          if (Math.abs(ev.touches[0].clientX - sx) > 12 || Math.abs(ev.touches[0].clientY - sy) > 12) moved = true;
+        }, { passive: true });
+        btn.addEventListener("touchend", function(ev){
+          if (moved) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          handledAt = Date.now();
+          fn();
+        }, { passive: false });
+        btn.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if (Date.now() - handledAt < 500) return;
+          fn();
+        });
+      }
+      bindInstantTap(saveBtn, submitMobileAdd);
+      bindInstantTap(subBtn, function(){ addMobileInlineSubtask(true); });
+
+      if (subInp){
+        subInp.addEventListener("keydown", function(ev){
+          if (ev.key === "Enter" && !ev.isComposing){
+            ev.preventDefault();
+            addMobileInlineSubtask(true);
+          }
+        });
+      }
+
+      // Glisser vers le bas pour fermer la fenêtre flottante
+      var dragY = 0, startY = 0, startX = 0, tracking = false;
+      sh.addEventListener("touchstart", function(ev){
+        if (!ev.touches || ev.touches.length !== 1) return;
+        if (ev.target && ev.target.closest && ev.target.closest("#mobAddPills")) return;
+        if (sh.scrollTop > 0) return;
+        startY = ev.touches[0].clientY;
+        startX = ev.touches[0].clientX;
+        dragY = 0;
+        tracking = true;
+        sh.style.transition = "none";
+      }, { passive: true });
+      sh.addEventListener("touchmove", function(ev){
+        if (!tracking || !ev.touches || ev.touches.length !== 1) return;
+        var dy = ev.touches[0].clientY - startY;
+        var dx = Math.abs(ev.touches[0].clientX - startX);
+        if (dy > 8 && dy > dx){
+          dragY = dy;
+          sh.style.transform = "translateY(" + dy + "px)";
+        }
+      }, { passive: true });
+      function endSheetDrag(){
+        if (!tracking) return;
+        tracking = false;
+        if (dragY > 72){
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "translateY(105%)";
+          setTimeout(function(){
+            sh.style.transform = "";
+            sh.style.transition = "";
+            closeMobileAddSheet();
+          }, 155);
+        } else {
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "";
+        }
+      }
+      sh.addEventListener("touchend", endSheetDrag, { passive: true });
+      sh.addEventListener("touchcancel", endSheetDrag, { passive: true });
+
+      if (window.visualViewport){
+        window.visualViewport.addEventListener("resize", syncMobileAddViewport);
+        window.visualViewport.addEventListener("scroll", syncMobileAddViewport);
+      }
+      window.addEventListener("resize", syncMobileAddViewport);
+    })();
+
+
     // subtasks quick add (touche Entrée ou bouton + : garde le clavier ouvert et la fenêtre stable)
     function addInlineSubtaskFromInput(keepFocus){
       var inp = document.getElementById("subtaskNewInput");
@@ -9970,7 +10686,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
 
