@@ -946,9 +946,9 @@
   .sub-date-clear{background:none;border:none;color:var(--ink-faint);padding:2px 5px;font-size:11px;line-height:1;border-radius:5px;flex:none;}
   .sub-date-clear:hover{background:var(--danger-soft);color:var(--danger);}
   .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
-  .modal-actions.modal-actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:18px;padding:4px;background:var(--bg);border:1.5px solid var(--border);border-radius:13px;}
+  .modal-actions.modal-actions-grid{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:4px;margin-top:18px;height:38px;padding:3px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;}
   .modal-actions.modal-actions-grid.is-new{grid-template-columns:repeat(2,1fr);}
-  .modal-actions-grid .btn{width:100%;min-width:0;min-height:36px;padding:7px 10px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
+  .modal-actions-grid .btn{width:100%;height:100%;min-width:0;min-height:0;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
   .modal-actions-grid .btn:active{transform:scale(0.98);}
   .modal-actions-grid .btn .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .modal-actions-grid .btn-danger-text{background:var(--danger-soft);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger);}
@@ -1256,8 +1256,8 @@
     #taskModalOverlay .add-field-tile .af-ico{height:22px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:20px;height:20px;}
     #taskModalOverlay .add-field-tile .af-dots span{width:8.5px;height:8.5px;}
-    .modal-actions.modal-actions-grid{border-radius:14px;padding:4px;gap:4px;}
-    .modal-actions-grid .btn{min-height:40px;padding:8px 6px;font-size:14.5px;border-radius:10px;gap:0;}
+    .modal-actions.modal-actions-grid{height:42px;border-radius:11px;padding:3px;gap:4px;}
+    .modal-actions-grid .btn{padding:0 6px;font-size:14.5px;border-radius:8px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
     #quickModalOverlay .quick-foot .btn{font-size:15.5px;}
     #quickModalOverlay .quick-chip,
@@ -1415,7 +1415,8 @@
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-date-input{font-size:15px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt b{font-size:18px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt small{font-size:15.5px;}
-    html[data-ui-scale="1.1"] .modal-actions-grid .btn{min-height:42px;font-size:15.5px;}
+    html[data-ui-scale="1.1"] .modal-actions.modal-actions-grid{height:44px;}
+    html[data-ui-scale="1.1"] .modal-actions-grid .btn{font-size:15.5px;}
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-foot .btn,
     html[data-ui-scale="1.1"] #createChoiceOverlay .modal-actions .btn,
     html[data-ui-scale="1.1"] #confirmModalOverlay .modal-actions .btn,
