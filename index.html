@@ -1552,8 +1552,61 @@
   }
   .mob-add-send:active{transform:scale(0.94);}
   .mob-add-send svg{width:24px;height:24px;stroke-width:2.4;}
+  @keyframes mobSheetInDesktop{
+    from{opacity:0;transform:translateY(-10px) scale(0.985);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
   @media (min-width:768px){
-    .mob-add-overlay{display:none!important;}
+    .mob-add-overlay{
+      inset:0;top:0;height:auto;
+      align-items:center;justify-content:flex-start;
+      padding:15vh 20px 24px;
+      background:rgba(20,24,26,0.34);
+    }
+    .mob-add-sheet{
+      max-width:580px;
+      background:var(--surface);
+      border:1px solid var(--select-border);
+      border-radius:18px;
+      box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
+      padding:16px 18px 14px;
+      max-height:74vh;
+      animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
+    }
+    .mob-add-handle{display:none;}
+    .mob-add-title-hl,
+    .mob-add-title{
+      font-size:17px;font-weight:500;line-height:1.4;min-height:26px;
+    }
+    .mob-add-desc{
+      font-size:14px;line-height:1.45;min-height:22px;color:var(--ink-soft);margin-top:6px;
+    }
+    .mob-add-bar{margin-top:16px;gap:10px;}
+    .mob-add-pill{
+      height:34px;padding:0 10px;border-radius:10px;font-size:13px;
+      background:var(--surface-2);
+    }
+    .mob-add-pill.icon-only{width:34px;padding:0;}
+    .mob-add-pill svg{width:15.5px;height:15.5px;}
+    .mob-add-pill.icon-only svg{width:16.5px;height:16.5px;}
+    .mob-add-send{width:38px;height:38px;}
+    .mob-add-send svg{width:20px;height:20px;}
+    .mob-add-subitem,
+    .mob-add-subrow input{font-size:13.5px;}
+    .mob-add-subbtn{width:34px;height:34px;font-size:17px;}
+    .mob-add-recur-extra .mob-recur-custom input[type=number],
+    .mob-add-recur-extra .mob-recur-custom select{font-size:13.5px;padding:6px 9px;}
+    :root[data-theme="dark"] .mob-add-overlay{background:rgba(0,0,0,0.46);}
+    :root[data-theme="dark"] .mob-add-sheet{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+  }
+  @media (prefers-color-scheme: dark) and (min-width:768px){
+    :root:not([data-theme="light"]) .mob-add-overlay{background:rgba(0,0,0,0.46);}
+    :root:not([data-theme="light"]) .mob-add-sheet{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+  }
+  @media (hover:hover) and (pointer:fine){
+    .mob-add-pill:hover{border-color:var(--select-border);background:var(--select-bg);}
+    .mob-add-pill.is-active:hover{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 65%,transparent);}
+    .mob-add-send:hover{opacity:.92;}
   }
   @media (max-width:767px){
     html[data-ui-scale="1.1"] .mob-add-title,
@@ -6855,8 +6908,15 @@
         return list;
       },
       onSelect: function(v){
-        modalProjectId = v || INBOX_ID;
-        syncSmartIgnoreOnManualPick("projectId", modalProjectId);
+        var chosenPid = v || INBOX_ID;
+        if (isMobileAddOpen()){
+          var syncedP = syncMobileAddTokenInTitle("project", chosenPid);
+          modalProjectId = syncedP ? INBOX_ID : chosenPid;
+          modalSectionId = "";
+          fillSectionSelect(chosenPid, "");
+          return;
+        }
+        modalProjectId = chosenPid;
         fillSectionSelect(modalProjectId, "");
       }
     },
@@ -6899,13 +6959,48 @@
       },
       onSelect: function(v){
         var preset = v || "none";
-        var prevEffRec = isMobileAddOpen() ? getMobileAddEffective().recurrence : null;
+        if (isMobileAddOpen()){
+          var prevEffRec = getMobileAddEffective().recurrence;
+          if (preset === "none"){
+            mobRecurPanelMode = null;
+            syncMobileAddTokenInTitle("recurrence", null);
+            modalRecurrencePreset = "none";
+            modalRecurrence = null;
+          } else if (preset === "weekdays"){
+            mobRecurPanelMode = "weekdays";
+            var wds = (prevEffRec && prevEffRec.weekdays && prevEffRec.weekdays.length) ? prevEffRec.weekdays.slice() : [];
+            if (wds.length === 1){
+              var sw = syncMobileAddTokenInTitle("recurrence", {unit:"week", interval:1, weekdays:wds});
+              modalRecurrencePreset = sw ? "none" : "weekdays";
+              modalRecurrence = sw ? null : {unit:"week", interval:1, weekdays:wds};
+            } else {
+              syncMobileAddTokenInTitle("recurrence", null);
+              modalRecurrencePreset = "weekdays";
+              modalRecurrence = {unit:"week", interval:1, weekdays:wds};
+            }
+          } else if (preset === "custom"){
+            mobRecurPanelMode = "custom";
+            var cInt = Math.max(1, parseInt(document.getElementById("recurrenceIntervalInput").value, 10) || 1);
+            var cUnit = document.getElementById("recurrenceUnitSelect").value || "day";
+            var cRec = {unit: cUnit, interval: cInt, weekdays: null};
+            var sc = syncMobileAddTokenInTitle("recurrence", cRec);
+            modalRecurrencePreset = sc ? "none" : "custom";
+            modalRecurrence = sc ? null : cRec;
+          } else {
+            mobRecurPanelMode = null;
+            var sRec = {unit: preset, interval: 1, weekdays: null};
+            var ss = syncMobileAddTokenInTitle("recurrence", sRec);
+            modalRecurrencePreset = ss ? "none" : preset;
+            modalRecurrence = ss ? null : sRec;
+          }
+          updateRecurrenceUi();
+          return;
+        }
         modalRecurrencePreset = preset;
         if (preset === "none") modalRecurrence = null;
-        else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:(prevEffRec && prevEffRec.weekdays && prevEffRec.weekdays.length) ? prevEffRec.weekdays.slice() : []};
+        else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:[]};
         else if (preset === "custom") modalRecurrence = {unit: document.getElementById("recurrenceUnitSelect").value, interval: parseInt(document.getElementById("recurrenceIntervalInput").value,10)||1, weekdays:null};
         else modalRecurrence = {unit: preset, interval:1, weekdays:null};
-        syncSmartIgnoreOnManualPick("recurrence", preset);
         updateRecurrenceUi();
       }
     },
@@ -6951,8 +7046,14 @@
         ];
       },
       onSelect: function(v){
-        selectedPriority = parseInt(v, 10) || 4;
-        syncSmartIgnoreOnManualPick("priority", selectedPriority);
+        var pVal = parseInt(v, 10) || 4;
+        if (isMobileAddOpen()){
+          var syncedPr = syncMobileAddTokenInTitle("priority", pVal);
+          selectedPriority = syncedPr ? 4 : pVal;
+          renderPriorityPicker();
+          return;
+        }
+        selectedPriority = pVal;
         renderPriorityPicker();
       }
     }
@@ -7148,15 +7249,16 @@
         var picked = singleDdDraftVal;
         if (key === "recurrencePreset"){
           modalPendingAutoField = null;
+          var wasAutoRecDate = (modalAutoDateSetFor === "recurrence");
+          modalAutoDateSetFor = null;
           if (picked === "none"){
             modalRevealedFields.recurrence = false;
-            if (modalAutoDateSetFor === "recurrence"){
-              modalAutoDateSetFor = null;
+            if (wasAutoRecDate){
               modalDueDate = null;
               onDueDateChanged();
             }
-          } else {
-            modalAutoDateSetFor = null;
+          } else if (isMobileAddOpen() && wasAutoRecDate){
+            modalDueDate = null;
           }
         }
         openSingleDdKey = null;
@@ -7376,14 +7478,23 @@
       okBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
         modalPendingAutoField = null;
+        if (isMobileAddOpen()){
+          var pickedLbls = labelDraftIds.slice();
+          var remainingLbls = syncMobileAddTokenInTitle("labels", pickedLbls);
+          modalLabelIds = Array.isArray(remainingLbls) ? remainingLbls : [];
+          labelDropdownOpen = false;
+          unmountFromPortal(menu);
+          renderTaskLabelPicker();
+          renderMobileAddPills();
+          restoreMobileAddFocus();
+          return;
+        }
         modalLabelIds = labelDraftIds.slice();
-        syncSmartIgnoreOnManualPick("labels", modalLabelIds);
         if (!modalLabelIds.length) modalRevealedFields.labels = false;
         labelDropdownOpen = false;
         unmountFromPortal(menu);
         renderTaskLabelPicker();
         renderTaskOptionalFields();
-        if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
       });
     }
   }
@@ -7420,7 +7531,7 @@
 
   function updateRecurrenceFieldState(){
     var wrap = document.getElementById("recurrenceFieldWrap");
-    var enabled = !!modalDueDate;
+    var enabled = isMobileAddOpen() ? !!getMobileAddEffective().dueDate : !!modalDueDate;
     document.getElementById("recurrencePresetBtn").disabled = !enabled;
     wrap.classList.toggle("disabled", !enabled);
     if (!enabled){
@@ -7821,7 +7932,7 @@
         var wasAutoDate = (modalAutoDateSetFor === "reminder");
         modalAutoDateSetFor = null;
         input.value = "";
-        syncSmartIgnoreOnManualPick("reminderTime", "");
+        if (isMobileAddOpen()) syncMobileAddTokenInTitle("reminder", "");
         reminderDraftVal = "";
         reminderDropdownOpen = false;
         modalRevealedFields.reminder = false;
@@ -7868,13 +7979,23 @@
           return;
         }
         modalPendingAutoField = null;
+        var wasAutoRemDate = (modalAutoDateSetFor === "reminder");
         modalAutoDateSetFor = null;
+        if (isMobileAddOpen()){
+          var syncedR = syncMobileAddTokenInTitle("reminder", chosen);
+          input.value = syncedR ? "" : chosen;
+          if (wasAutoRemDate && syncedR) modalDueDate = null;
+          reminderDropdownOpen = false;
+          unmountFromPortal(menu);
+          updateReminderFieldState();
+          renderMobileAddPills();
+          restoreMobileAddFocus();
+          return;
+        }
         input.value = chosen;
-        syncSmartIgnoreOnManualPick("reminderTime", chosen);
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
         updateReminderFieldState();
-        if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
       });
     }
   }
@@ -7882,7 +8003,7 @@
   function updateReminderFieldState(){
     var input = document.getElementById("taskReminderInput");
     var wrap = document.getElementById("reminderFieldWrap");
-    var enabled = !!modalDueDate;
+    var enabled = isMobileAddOpen() ? !!getMobileAddEffective().dueDate : !!modalDueDate;
     input.disabled = !enabled;
     wrap.style.opacity = enabled ? "1" : ".5";
     if (!enabled){
@@ -7956,11 +8077,28 @@
     });
     pop.querySelector("#calOk").addEventListener("click", function(ev){
       ev.stopPropagation();
+      if (isMobileAddOpen()){
+        if (!calendarDraftDate){
+          syncMobileAddTokenInTitle("date", null);
+          syncMobileAddTokenInTitle("reminder", "");
+          syncMobileAddTokenInTitle("recurrence", null);
+          modalDueDate = null;
+          document.getElementById("taskReminderInput").value = "";
+          modalRecurrence = null;
+          modalRecurrencePreset = "none";
+          mobRecurPanelMode = null;
+        } else {
+          var syncedD = syncMobileAddTokenInTitle("date", calendarDraftDate);
+          modalDueDate = syncedD ? null : calendarDraftDate;
+        }
+        onDueDateChanged();
+        closeCalendarPopover();
+        restoreMobileAddFocus();
+        return;
+      }
       modalDueDate = calendarDraftDate;
-      syncSmartIgnoreOnManualPick("dueDate", modalDueDate);
       onDueDateChanged();
       closeCalendarPopover();
-      if (isMobileAddOpen()) restoreMobileAddFocus();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
@@ -8339,9 +8477,11 @@
   }
 
 
-  // ---------------- Fenêtre flottante de création sur smartphone ----------------
+  // ---------------- Fenêtre flottante de création (smartphone & PC) ----------------
   var mobAddBaseInnerH = window.innerHeight || 0;
   var mobAddSubOpen = false;
+  var mobRecurPanelMode = null;
+  var mobAddPrevFocus = null;
 
   function isSmartphoneViewport(){
     return !!(window.matchMedia && window.matchMedia("(max-width:767px)").matches);
@@ -8353,7 +8493,7 @@
   function syncMobileAddViewport(){
     var ov = document.getElementById("mobileAddOverlay");
     if (!ov) return;
-    if (ov.hidden){
+    if (ov.hidden || !isSmartphoneViewport()){
       ov.style.removeProperty("--vvh");
       ov.style.removeProperty("--vv-top");
       ov.classList.remove("kb-open");
@@ -8367,6 +8507,127 @@
     ov.style.setProperty("--vv-top", curTop + "px");
     var kbOpen = curH < (mobAddBaseInnerH - 90);
     ov.classList.toggle("kb-open", kbOpen);
+  }
+  function clearIgnoredKind(prefix){
+    Object.keys(modalSmartIgnored).forEach(function(k){
+      if (k.indexOf(prefix + "::") === 0) delete modalSmartIgnored[k];
+    });
+  }
+  function formatDateSmartToken(iso){
+    if (!iso) return "";
+    var diff = dayDiff(iso);
+    if (diff === 0) return "aujourd'hui";
+    if (diff === 1) return "demain";
+    if (diff === 2) return "après-demain";
+    var dObj = parseLocalDate(iso);
+    var dd = dObj.getDate(), mm = dObj.getMonth() + 1, yy = dObj.getFullYear();
+    var nowY = new Date().getFullYear();
+    var testIso = isoFromParts(nowY, mm - 1, dd);
+    if (testIso < todayISO()) testIso = isoFromParts(nowY + 1, mm - 1, dd);
+    if (testIso === iso) return pad2(dd) + "/" + pad2(mm);
+    return pad2(dd) + "/" + pad2(mm) + "/" + yy;
+  }
+  function formatReminderSmartToken(hhmm){
+    if (!hhmm) return "";
+    var sp = String(hhmm).split(":");
+    var hh = parseInt(sp[0], 10);
+    var mm = sp[1] || "00";
+    if (isNaN(hh)) return "";
+    return hh + "h" + (mm === "00" ? "" : mm);
+  }
+  function formatRecurrenceSmartToken(rec){
+    if (!rec) return "";
+    if (rec.unit === "week" && rec.weekdays && rec.weekdays.length){
+      if (rec.weekdays.length === 1){
+        var wdNames = ["dimanches","lundis","mardis","mercredis","jeudis","vendredis","samedis"];
+        return "tous les " + wdNames[rec.weekdays[0]];
+      }
+      return "";
+    }
+    var n = Math.max(1, parseInt(rec.interval, 10) || 1);
+    if (rec.unit === "day") return n === 1 ? "tous les jours" : ("tous les " + n + " jours");
+    if (rec.unit === "week") return n === 1 ? "toutes les semaines" : ("toutes les " + n + " semaines");
+    if (rec.unit === "month") return n === 1 ? "tous les mois" : ("tous les " + n + " mois");
+    return "";
+  }
+  function spliceTitleSpans(raw, removeSpans, addTokens, replaceSingleToken){
+    var txt = String(raw || "");
+    var toRem = (removeSpans || []).slice().sort(function(a, b){ return a.start - b.start; });
+    if (replaceSingleToken && toRem.length === 1 && (!addTokens || !addTokens.length)){
+      var sp0 = toRem[0];
+      return txt.slice(0, sp0.start) + replaceSingleToken + txt.slice(sp0.end);
+    }
+    for (var i = toRem.length - 1; i >= 0; i--){
+      var sp = toRem[i];
+      var before = txt.slice(0, sp.start);
+      var after = txt.slice(sp.end);
+      if (before.length && after.length && /\s$/.test(before) && /^\s/.test(after)){
+        txt = before + after.replace(/^\s+/, "");
+      } else {
+        txt = before + after;
+      }
+    }
+    txt = txt.replace(/^[ \t]+/, "").replace(/[ \t]{2,}/g, " ");
+    var toAdd = [];
+    if (replaceSingleToken) toAdd.push(replaceSingleToken);
+    if (addTokens && addTokens.length) toAdd = toAdd.concat(addTokens);
+    if (toAdd.length){
+      var joined = toAdd.join(" ");
+      if (!txt.trim()) txt = joined + " ";
+      else if (/\s$/.test(txt)) txt = txt + joined + " ";
+      else txt = txt + " " + joined + " ";
+    } else {
+      txt = txt.trim() ? txt.replace(/[ \t]+$/, "") : "";
+    }
+    return txt;
+  }
+  function syncMobileAddTokenInTitle(kind, val){
+    var titleEl = document.getElementById("mobAddTitle");
+    if (!titleEl) return kind === "labels" ? (Array.isArray(val) ? val : []) : false;
+    var raw = titleEl.value || "";
+    var rawParsed = parseQuickSmart(raw, {});
+    var existingSpans = (rawParsed.spans || []).filter(function(sp){ return sp.kind === kind; });
+
+    if (kind === "labels"){
+      clearIgnoredKind("label");
+      var pickedIds = (Array.isArray(val) ? val : []).filter(function(id){ return !!labels[id]; });
+      var toRemove = existingSpans.filter(function(sp){ return pickedIds.indexOf(sp.labelId) === -1; });
+      var keptIds = existingSpans.filter(function(sp){ return pickedIds.indexOf(sp.labelId) !== -1; }).map(function(sp){ return sp.labelId; });
+      var toAdd = pickedIds.filter(function(id){ return keptIds.indexOf(id) === -1; }).map(function(id){ return "@" + labels[id].name; });
+      titleEl.value = spliceTitleSpans(raw, toRemove, toAdd, "");
+      autoGrowTitleTextarea(titleEl);
+      var chkLbl = parseQuickSmart(titleEl.value, modalSmartIgnored);
+      return pickedIds.filter(function(id){ return chkLbl.labelIds.indexOf(id) === -1; });
+    }
+
+    var token = "";
+    if (kind === "priority"){
+      clearIgnoredKind("priority");
+      token = (val >= 1 && val <= 3) ? ("p" + val) : "";
+    } else if (kind === "project"){
+      clearIgnoredKind("projectId");
+      token = (val && val !== INBOX_ID && projects[val]) ? ("#" + projects[val].name) : "";
+    } else if (kind === "date"){
+      clearIgnoredKind("dueDate");
+      token = val ? formatDateSmartToken(val) : "";
+    } else if (kind === "reminder"){
+      clearIgnoredKind("reminderTime");
+      token = val ? formatReminderSmartToken(val) : "";
+    } else if (kind === "recurrence"){
+      clearIgnoredKind("recurrence");
+      token = val ? formatRecurrenceSmartToken(val) : "";
+    }
+
+    titleEl.value = spliceTitleSpans(raw, existingSpans, null, token);
+    autoGrowTitleTextarea(titleEl);
+    var chk = parseQuickSmart(titleEl.value, modalSmartIgnored);
+    if (!token) return true;
+    if (kind === "priority") return chk.priority === val;
+    if (kind === "project") return chk.projectId === val;
+    if (kind === "date") return chk.dueDate === val;
+    if (kind === "reminder") return chk.reminderTime === val;
+    if (kind === "recurrence") return !!chk.recurrence;
+    return false;
   }
   function getMobileAddEffective(){
     var titleEl = document.getElementById("mobAddTitle");
@@ -8486,14 +8747,15 @@
   function renderMobileAddRecurrenceExtra(){
     var wrap = document.getElementById("mobAddRecurExtra");
     if (!wrap) return;
-    if (!isMobileAddOpen() || !modalDueDate || (modalRecurrencePreset !== "weekdays" && modalRecurrencePreset !== "custom")){
+    var eff = getMobileAddEffective();
+    if (!isMobileAddOpen() || (mobRecurPanelMode !== "weekdays" && mobRecurPanelMode !== "custom")){
       wrap.hidden = true;
       wrap.innerHTML = "";
       return;
     }
     wrap.hidden = false;
-    if (modalRecurrencePreset === "weekdays"){
-      var wd = (modalRecurrence && modalRecurrence.weekdays) || [];
+    if (mobRecurPanelMode === "weekdays"){
+      var wd = (eff.recurrence && eff.recurrence.weekdays) ? eff.recurrence.weekdays.slice() : ((modalRecurrence && modalRecurrence.weekdays) ? modalRecurrence.weekdays.slice() : []);
       var days = [{v:1,l:"L"},{v:2,l:"M"},{v:3,l:"M"},{v:4,l:"J"},{v:5,l:"V"},{v:6,l:"S"},{v:0,l:"D"}];
       wrap.innerHTML = '<div class="weekday-picker">' + days.map(function(d){
         var sel = wd.indexOf(d.v) !== -1;
@@ -8503,19 +8765,26 @@
         b.addEventListener("click", function(ev){
           ev.stopPropagation();
           var v = parseInt(b.getAttribute("data-mobwd"), 10);
-          if (!modalRecurrence) modalRecurrence = {unit:"week", interval:1, weekdays:[]};
-          var arr = modalRecurrence.weekdays || [];
+          var arr = wd.slice();
           var idx = arr.indexOf(v);
           if (idx === -1) arr.push(v); else arr.splice(idx, 1);
-          modalRecurrence.weekdays = arr;
+          if (arr.length === 1){
+            var sw = syncMobileAddTokenInTitle("recurrence", {unit:"week", interval:1, weekdays:arr});
+            modalRecurrence = sw ? null : {unit:"week", interval:1, weekdays:arr};
+            modalRecurrencePreset = sw ? "none" : "weekdays";
+          } else {
+            syncMobileAddTokenInTitle("recurrence", null);
+            modalRecurrence = {unit:"week", interval:1, weekdays:arr};
+            modalRecurrencePreset = "weekdays";
+          }
           updateRecurrenceUi();
-          renderMobileAddRecurrenceExtra();
           renderMobileAddPills();
         });
       });
     } else {
-      var curInt = (modalRecurrence && modalRecurrence.interval) || parseInt(document.getElementById("recurrenceIntervalInput").value, 10) || 1;
-      var curUnit = (modalRecurrence && modalRecurrence.unit) || document.getElementById("recurrenceUnitSelect").value || "day";
+      if (wrap.querySelector("#mobRecurInt")) return;
+      var curInt = (eff.recurrence && eff.recurrence.interval) || parseInt(document.getElementById("recurrenceIntervalInput").value, 10) || 1;
+      var curUnit = (eff.recurrence && eff.recurrence.unit) || document.getElementById("recurrenceUnitSelect").value || "day";
       wrap.innerHTML = '<div class="mob-recur-custom">'+
         '<input type="number" id="mobRecurInt" min="1" max="365" value="'+curInt+'" aria-label="Intervalle">'+
         '<select id="mobRecurUnit" aria-label="Unité">'+
@@ -8526,19 +8795,20 @@
       '</div>';
       var intEl = wrap.querySelector("#mobRecurInt");
       var unitEl = wrap.querySelector("#mobRecurUnit");
-      intEl.addEventListener("input", function(){
-        var n = Math.max(1, parseInt(this.value, 10) || 1);
+      function applyCustomRecur(){
+        var n = Math.max(1, Math.min(365, parseInt(intEl.value, 10) || 1));
+        var u = unitEl.value || "day";
         document.getElementById("recurrenceIntervalInput").value = n;
-        if (modalRecurrence) modalRecurrence.interval = n;
+        document.getElementById("recurrenceUnitSelect").value = u;
+        var nextR = {unit: u, interval: n, weekdays: null};
+        var sc = syncMobileAddTokenInTitle("recurrence", nextR);
+        modalRecurrence = sc ? null : nextR;
+        modalRecurrencePreset = sc ? "none" : "custom";
         updateRecurrenceUi();
         renderMobileAddPills();
-      });
-      unitEl.addEventListener("change", function(){
-        document.getElementById("recurrenceUnitSelect").value = this.value;
-        if (modalRecurrence) modalRecurrence.unit = this.value;
-        updateRecurrenceUi();
-        renderMobileAddPills();
-      });
+      }
+      intEl.addEventListener("input", applyCustomRecur);
+      unitEl.addEventListener("change", applyCustomRecur);
     }
   }
   function renderMobileAddSubtasks(){
@@ -8721,11 +8991,11 @@
           setLabelDropdownOpen(true);
         } else if (kind === "reminder"){
           var autoD = false;
-          if (!modalDueDate){
-            modalDueDate = effCur.dueDate || todayISO();
-            onDueDateChanged();
-            autoD = !effCur.dueDate;
+          if (!effCur.dueDate){
+            modalDueDate = todayISO();
+            autoD = true;
           }
+          updateReminderFieldState();
           openTaskReminderPicker();
           modalPendingAutoField = "reminder";
           if (autoD) modalAutoDateSetFor = "reminder";
@@ -8733,11 +9003,11 @@
           openDeadlineCalendarPopover();
         } else if (kind === "recurrence"){
           var autoR = false;
-          if (!modalDueDate){
-            modalDueDate = effCur.dueDate || todayISO();
-            onDueDateChanged();
-            autoR = !effCur.dueDate;
+          if (!effCur.dueDate){
+            modalDueDate = todayISO();
+            autoR = true;
           }
+          updateRecurrenceFieldState();
           toggleSingleDd("recurrencePreset");
           modalPendingAutoField = "recurrence";
           if (autoR) modalAutoDateSetFor = "recurrence";
@@ -8758,11 +9028,9 @@
     });
     renderMobileAddRecurrenceExtra();
   }
-  function openMobileAddSheet(){
+  function resetMobileAddDraft(){
     editingTaskId = null;
     modalMode = "create";
-    document.getElementById("overflowMenu").hidden = true;
-    document.getElementById("sortMenu").hidden = true;
     var presetProject = (currentView.indexOf("project:") === 0 && !isProjectArchived(currentView.slice(8))) ? currentView.slice(8) : INBOX_ID;
     fillProjectSelect(presetProject);
     fillSectionSelect(presetProject, "");
@@ -8781,6 +9049,7 @@
     modalAutoDateSetFor = null;
     modalSmartIgnored = {};
     mobAddSubOpen = false;
+    mobRecurPanelMode = null;
     closeAllCustomDropdowns();
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
@@ -8796,10 +9065,16 @@
     if (subEl) subEl.value = "";
     titleEl.style.height = "auto";
     descEl.style.height = "auto";
-
     mobAddLastFieldId = "mobAddTitle";
     var pillsWrap = document.getElementById("mobAddPills");
     if (pillsWrap) pillsWrap.scrollLeft = 0;
+  }
+  function openMobileAddSheet(){
+    document.getElementById("overflowMenu").hidden = true;
+    document.getElementById("sortMenu").hidden = true;
+    mobAddPrevFocus = isSmartphoneViewport() ? null : document.activeElement;
+    resetMobileAddDraft();
+
     var sheet = document.getElementById("mobileAddSheet");
     if (sheet){ sheet.style.transform = ""; sheet.style.transition = ""; sheet.scrollTop = 0; }
     var ov = document.getElementById("mobileAddOverlay");
@@ -8810,11 +9085,14 @@
     renderMobileAddSubtasks();
     renderMobileAddSmartPreview();
     syncMobileAddViewport();
-    // Focus synchrone dans le geste tactile pour ouvrir le clavier immédiatement sur Android / iOS
+    // Focus synchrone pour ouvrir le clavier immédiatement sur smartphone (et placer le curseur sur PC)
+    var titleEl = document.getElementById("mobAddTitle");
     try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
-    setTimeout(syncMobileAddViewport, 80);
-    setTimeout(syncMobileAddViewport, 220);
-    setTimeout(syncMobileAddViewport, 400);
+    if (isSmartphoneViewport()){
+      setTimeout(syncMobileAddViewport, 80);
+      setTimeout(syncMobileAddViewport, 220);
+      setTimeout(syncMobileAddViewport, 400);
+    }
     syncNavHistory();
   }
   function closeMobileAddSheet(){
@@ -8824,6 +9102,7 @@
     modalAutoDateSetFor = null;
     modalSmartIgnored = {};
     mobAddSubOpen = false;
+    mobRecurPanelMode = null;
     closeAllCustomDropdowns();
     var act = document.activeElement;
     if (act && ov && ov.contains(act) && act.blur){
@@ -8833,41 +9112,37 @@
     if (ov) ov.hidden = true;
     document.body.classList.remove("has-mob-add");
     syncMobileAddViewport();
+    if (!isSmartphoneViewport() && mobAddPrevFocus && document.body.contains(mobAddPrevFocus) && mobAddPrevFocus.offsetParent !== null && mobAddPrevFocus.focus){
+      try { mobAddPrevFocus.focus(); } catch(e){}
+    }
+    mobAddPrevFocus = null;
     if (wasOpen) syncNavHistory();
   }
-  function submitMobileAdd(){
+  function submitMobileAdd(keepOpen){
     addMobileInlineSubtask(false);
     var titleEl = document.getElementById("mobAddTitle");
     var rawTitle = titleEl.value.trim();
-    if (!rawTitle){
+    var eff = getMobileAddEffective();
+    var parsed = eff.parsed;
+    var hasSmartSpans = !!(parsed && parsed.spans && parsed.spans.length);
+    var title = (parsed && parsed.title) ? parsed.title : (hasSmartSpans ? "" : rawTitle);
+    if (!title){
       showToast("Indique un titre pour la tâche.");
       try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
       return;
     }
-    var parsed = parseQuickSmart(rawTitle, modalSmartIgnored);
-    var title = (parsed && parsed.title) ? parsed.title : rawTitle;
-    var reminderVal = (parsed && parsed.reminderTime) ? parsed.reminderTime : (document.getElementById("taskReminderInput").value || null);
-    var projectIdVal = (parsed && parsed.projectId) ? parsed.projectId : (modalProjectId || INBOX_ID);
-    var sectionIdVal = (parsed && parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID)) ? null : (projectIdVal !== INBOX_ID ? (modalSectionId || null) : null);
-    var finalDue = (parsed && parsed.dueDate) ? parsed.dueDate : (modalDueDate || null);
-    var finalRec = (parsed && parsed.recurrence) ? parsed.recurrence : (finalDue ? recurrenceFromUi() : null);
+    var projectIdVal = eff.projectId || INBOX_ID;
+    var projObj = (projectIdVal !== INBOX_ID && projects[projectIdVal]) ? projects[projectIdVal] : null;
+    var validSec = !!(projObj && modalSectionId && (projObj.sections || []).some(function(s){ return s.id === modalSectionId; }));
+    var sectionIdVal = validSec ? modalSectionId : null;
+    var finalDue = eff.dueDate || null;
+    var reminderVal = eff.reminderTime || null;
+    var finalRec = eff.recurrence || null;
     if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
       finalRec = null;
     }
-    if (!finalDue && (reminderVal || finalRec)){
-      if (finalRec && finalRec.unit === "week" && finalRec.weekdays && finalRec.weekdays.length === 1){
-        finalDue = nextOrTodayWeekdayISO(finalRec.weekdays[0]);
-      } else {
-        finalDue = todayISO();
-      }
-    }
-    var finalPriority = (parsed && parsed.priority != null) ? parsed.priority : selectedPriority;
-    var finalLabelIds = modalLabelIds.slice();
-    if (parsed && parsed.labelIds && parsed.labelIds.length){
-      parsed.labelIds.forEach(function(lid){
-        if (finalLabelIds.indexOf(lid) === -1) finalLabelIds.push(lid);
-      });
-    }
+    var finalPriority = eff.priority || 4;
+    var finalLabelIds = (eff.labelIds || []).slice();
     var cleanedSubs = modalSubtasks.map(function(s){
       return Object.assign({}, s, {
         dueDate: s.dueDate || null,
@@ -8892,15 +9167,21 @@
       try { Notification.requestPermission(); } catch(e){}
     }
     addTask(payload);
-    closeMobileAddSheet();
+    if (keepOpen){
+      resetMobileAddDraft();
+      renderMobileAddPills();
+      renderMobileAddSubtasks();
+      renderMobileAddTitleHighlight(null);
+      try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
+    } else {
+      closeMobileAddSheet();
+    }
     showToast("Ajoutée à « " + projectName(projectIdVal) + " »");
   }
 
   function openTaskModalCreate(){
-    if (isSmartphoneViewport()){
-      openMobileAddSheet();
-      return;
-    }
+    openMobileAddSheet();
+    return;
     editingTaskId = null;
     modalMode = "create";
     document.getElementById("taskModalTitle").textContent = "Nouvelle tâche";
@@ -9385,7 +9666,7 @@
           out.labelIds.push(le.id);
           out.tokens.labels[le.id] = "label::" + normToken(lm[1]);
         }
-        out.spans.push({ start: lOrig.start, end: lOrig.end, kind: "label", color: labels[le.id].color, isHex: true });
+        out.spans.push({ start: lOrig.start, end: lOrig.end, kind: "label", labelId: le.id, color: labels[le.id].color, isHex: true });
         text = stripSpan(text, lOrig.start, lOrig.end);
         nm = buildNormMap(text);
         normText = nm.norm;
@@ -9408,7 +9689,7 @@
         out.labelIds.push(lFound);
         out.tokens.labels[lFound] = "label::" + normToken(lSimple[1]);
       }
-      out.spans.push({ start: lsStart, end: lsEnd, kind: "label", color: labels[lFound].color, isHex: true });
+      out.spans.push({ start: lsStart, end: lsEnd, kind: "label", labelId: lFound, color: labels[lFound].color, isHex: true });
       text = stripSpan(text, lsStart, lsEnd);
       nm = buildNormMap(text);
       normText = nm.norm;
@@ -9682,8 +9963,12 @@
       var combo = ev.ctrlKey && ev.altKey && !ev.metaKey && key === "a";
       if (!combo) return;
       ev.preventDefault();
-      if (isQuickOpen()){ input.focus(); return; }
-      openQuickAdd();
+      if (isMobileAddOpen()){
+        var mTitle = document.getElementById("mobAddTitle");
+        if (mTitle) mTitle.focus();
+        return;
+      }
+      if (!anyModalOpen()) openMobileAddSheet();
     });
   }
 
@@ -10504,10 +10789,24 @@
           }
         }, { passive: true });
       }
+      if (pillsEl){
+        pillsEl.addEventListener("wheel", function(ev){
+          if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && pillsEl.scrollWidth > pillsEl.clientWidth){
+            ev.preventDefault();
+            pillsEl.scrollLeft += ev.deltaY;
+          }
+        }, { passive: false });
+      }
+      sh.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){
+          ev.preventDefault();
+          submitMobileAdd(false);
+        }
+      });
       titleEl.addEventListener("keydown", function(ev){
         if (ev.key === "Enter" && !ev.isComposing){
           ev.preventDefault();
-          submitMobileAdd();
+          submitMobileAdd(!!ev.shiftKey);
         }
       });
       titleEl.addEventListener("scroll", function(){
@@ -10569,7 +10868,7 @@
       // Glisser vers le bas pour fermer la fenêtre flottante
       var dragY = 0, startY = 0, startX = 0, tracking = false;
       sh.addEventListener("touchstart", function(ev){
-        if (!ev.touches || ev.touches.length !== 1) return;
+        if (!isSmartphoneViewport() || !ev.touches || ev.touches.length !== 1) return;
         if (ev.target && ev.target.closest && ev.target.closest(".mob-add-bar, #mobAddPills")) return;
         if (sh.scrollTop > 0) return;
         startY = ev.touches[0].clientY;
@@ -10950,6 +11249,7 @@
             return;
           }
           closeAllCustomDropdowns();
+          if (isMobileAddOpen()) restoreMobileAddFocus();
           return;
         }
         if (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "Home" || ev.key === "End"){
