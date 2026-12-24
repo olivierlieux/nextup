@@ -1430,12 +1430,62 @@
     animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
   }
   .mob-add-handle{width:36px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 10px;flex:none;}
+  .mob-add-title-wrap{position:relative;width:100%;}
+  .mob-add-title-hl,
   .mob-add-title{
-    width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
-    font-size:18px;font-weight:400;line-height:1.4;min-height:28px;max-height:108px;
-    resize:none;overflow-y:auto;outline:none;padding:0;margin:0;
+    display:block;width:100%;border:none;background:transparent;
+    font-family:inherit;font-size:18px;font-weight:400;line-height:1.4;
+    letter-spacing:normal;word-spacing:normal;
+    min-height:28px;max-height:108px;
+    padding:0;margin:0;
+    white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;
+    scrollbar-width:none;
   }
-  .mob-add-title::placeholder{color:var(--ink-faint);font-weight:400;}
+  .mob-add-title-hl::-webkit-scrollbar,
+  .mob-add-title::-webkit-scrollbar{display:none;}
+  .mob-add-title-hl{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    color:var(--ink);overflow:hidden;
+    user-select:none;-webkit-user-select:none;
+  }
+  .mob-add-title{
+    position:relative;z-index:1;color:var(--ink);caret-color:var(--ink);
+    resize:none;overflow-y:auto;outline:none;
+  }
+  .mob-add-title-wrap.has-hl .mob-add-title{
+    color:transparent;-webkit-text-fill-color:transparent;
+  }
+  .mob-add-title-wrap.has-hl .mob-add-title::selection{
+    background:color-mix(in srgb,var(--primary) 34%,transparent);
+    color:transparent;-webkit-text-fill-color:transparent;
+  }
+  .mob-add-title::placeholder{
+    color:var(--ink-faint);-webkit-text-fill-color:var(--ink-faint);font-weight:400;
+  }
+  .mob-smart-tok{
+    color:var(--hl-c);
+    background:color-mix(in srgb,var(--hl-c) 18%,transparent);
+    border-radius:4px;
+    box-shadow:0 0 0 1.5px color-mix(in srgb,var(--hl-c) 18%,transparent);
+    font-weight:inherit;
+  }
+  .mob-smart-tok.is-p4{
+    color:color-mix(in srgb,var(--p4) 72%,var(--ink));
+    background:color-mix(in srgb,var(--p4) 22%,transparent);
+    box-shadow:0 0 0 1.5px color-mix(in srgb,var(--p4) 22%,transparent);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .mob-smart-tok.is-hex{
+      color:color-mix(in srgb,var(--hl-c) 80%,#ffffff);
+      background:color-mix(in srgb,var(--hl-c) 24%,transparent);
+      box-shadow:0 0 0 1.5px color-mix(in srgb,var(--hl-c) 24%,transparent);
+    }
+  }
+  :root[data-theme="dark"] .mob-smart-tok.is-hex{
+    color:color-mix(in srgb,var(--hl-c) 80%,#ffffff);
+    background:color-mix(in srgb,var(--hl-c) 24%,transparent);
+    box-shadow:0 0 0 1.5px color-mix(in srgb,var(--hl-c) 24%,transparent);
+  }
   .mob-add-desc{
     width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
     font-size:18px;font-weight:400;line-height:1.48;min-height:28px;max-height:96px;
@@ -1506,7 +1556,8 @@
     .mob-add-overlay{display:none!important;}
   }
   @media (max-width:767px){
-    html[data-ui-scale="1.1"] .mob-add-title{font-size:19px;}
+    html[data-ui-scale="1.1"] .mob-add-title,
+    html[data-ui-scale="1.1"] .mob-add-title-hl{font-size:19px;}
     html[data-ui-scale="1.1"] .mob-add-desc{font-size:19px;}
     html[data-ui-scale="1.1"] .mob-add-pill{font-size:15.5px;height:40px;}
     html[data-ui-scale="1.1"] .mob-add-pill.icon-only{width:40px;}
@@ -1703,7 +1754,10 @@
 <div class="mob-add-overlay" id="mobileAddOverlay" hidden>
   <div class="mob-add-sheet" id="mobileAddSheet" role="dialog" aria-modal="true" aria-label="Nouvelle tâche">
     <div class="mob-add-handle" aria-hidden="true"></div>
-    <textarea id="mobAddTitle" class="mob-add-title" rows="1" maxlength="200" placeholder="Nom de la tâche" enterkeyhint="done"></textarea>
+    <div class="mob-add-title-wrap" id="mobAddTitleWrap">
+      <div class="mob-add-title-hl" id="mobAddTitleHl" aria-hidden="true"></div>
+      <textarea id="mobAddTitle" class="mob-add-title" rows="1" maxlength="200" placeholder="Nom de la tâche" enterkeyhint="done"></textarea>
+    </div>
     <textarea id="mobAddDesc" class="mob-add-desc" rows="1" maxlength="1000" placeholder="Description"></textarea>
     <div class="mob-add-recur-extra" id="mobAddRecurExtra" hidden></div>
     <div class="mob-add-subwrap" id="mobAddSubWrap" hidden>
@@ -8398,6 +8452,34 @@
       }
     }
   }
+  function renderMobileAddTitleHighlight(parsed){
+    var wrap = document.getElementById("mobAddTitleWrap");
+    var hl = document.getElementById("mobAddTitleHl");
+    var titleEl = document.getElementById("mobAddTitle");
+    if (!wrap || !hl || !titleEl) return;
+    var raw = titleEl.value || "";
+    var spans = (parsed && parsed.spans) ? parsed.spans : [];
+    if (!raw || !spans.length){
+      wrap.classList.remove("has-hl");
+      hl.innerHTML = "";
+      return;
+    }
+    var outHtml = "";
+    var pos = 0;
+    for (var i = 0; i < spans.length; i++){
+      var sp = spans[i];
+      if (sp.start < pos || sp.end <= sp.start || sp.end > raw.length) continue;
+      if (sp.start > pos) outHtml += esc(raw.slice(pos, sp.start));
+      var cls = "mob-smart-tok" + (sp.isHex ? " is-hex" : "") + (sp.kind === "priority" && sp.priority === 4 ? " is-p4" : "");
+      outHtml += '<span class="' + cls + '" style="--hl-c:' + esc(sp.color) + '">' + esc(raw.slice(sp.start, sp.end)) + '</span>';
+      pos = sp.end;
+    }
+    if (pos < raw.length) outHtml += esc(raw.slice(pos));
+    if (raw.charAt(raw.length - 1) === "\n") outHtml += "\u200b";
+    hl.innerHTML = outHtml;
+    wrap.classList.add("has-hl");
+    hl.scrollTop = titleEl.scrollTop;
+  }
   function renderMobileAddSmartPreview(){
     if (isMobileAddOpen()) renderMobileAddPills();
   }
@@ -8534,6 +8616,7 @@
     if (!wrap) return;
     var prevScrollLeft = wrap.scrollLeft;
     var eff = getMobileAddEffective();
+    renderMobileAddTitleHighlight(eff.parsed);
     var pid = eff.projectId || INBOX_ID;
     var isInbox = pid === INBOX_ID || !projects[pid];
     var projIco = isInbox
@@ -8746,6 +8829,7 @@
     if (act && ov && ov.contains(act) && act.blur){
       try { act.blur(); } catch(e){}
     }
+    renderMobileAddTitleHighlight(null);
     if (ov) ov.hidden = true;
     document.body.classList.remove("has-mob-add");
     syncMobileAddViewport();
@@ -9203,12 +9287,30 @@
       priority: null,
       projectId: null,
       labelIds: [],
+      spans: [],
       tokens: { dueDate:null, reminderTime:null, recurrence:null, priority:null, projectId:null, labels:{} }
     };
     if (!text.trim()) return out;
 
-    function stripSpan(str, start, len){
-      return str.slice(0, start) + " " + str.slice(start + len);
+    function buildNormMap(str){
+      var norm = "", map = [];
+      for (var i = 0; i < str.length; i++){
+        var n = normToken(str.charAt(i));
+        for (var j = 0; j < n.length; j++){
+          norm += n.charAt(j);
+          map.push(i);
+        }
+      }
+      return { norm: norm, map: map };
+    }
+    function normToOrig(nm, nStart, nLen, totalLen){
+      var oStart = nm.map[nStart];
+      var oEnd = (nStart + nLen < nm.map.length) ? nm.map[nStart + nLen] : totalLen;
+      return { start: oStart, end: oEnd };
+    }
+    function stripSpan(str, start, end){
+      var len = Math.max(0, end - start);
+      return str.slice(0, start) + (len ? new Array(len + 1).join(" ") : "") + str.slice(end);
     }
     function isIg(kind, tok){
       return !!ig[kind + "::" + normToken(tok)];
@@ -9218,7 +9320,8 @@
     var projEntries = sortedProjectIds().map(function(id){
       return { id: id, norm: normToken(projects[id].name) };
     }).sort(function(a,b){ return b.norm.length - a.norm.length; });
-    var normText = normToken(text);
+    var nm = buildNormMap(text);
+    var normText = nm.norm;
     for (var pi = 0; pi < projEntries.length && !out.projectId; pi++){
       var pe = projEntries[pi];
       if (!pe.norm) continue;
@@ -9226,11 +9329,14 @@
       var pm;
       while ((pm = pRe.exec(normText)) !== null){
         if (isIg("projectId", pm[1])) continue;
-        var pStart = pm.index + (pm[0].length - pm[1].length);
+        var pNStart = pm.index + (pm[0].length - pm[1].length);
+        var pOrig = normToOrig(nm, pNStart, pm[1].length, text.length);
         out.projectId = pe.id;
         out.tokens.projectId = "projectId::" + normToken(pm[1]);
-        text = stripSpan(text, pStart, pm[1].length);
-        normText = normToken(text);
+        out.spans.push({ start: pOrig.start, end: pOrig.end, kind: "project", color: projectColor(pe.id), isHex: true });
+        text = stripSpan(text, pOrig.start, pOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
         break;
       }
     }
@@ -9249,10 +9355,14 @@
         }
         if (pFound){
           var psStart = pSimple.index + (pSimple[0].length - pSimple[1].length);
+          var psEnd = psStart + pSimple[1].length;
+          var pIsCustom = (pFound !== INBOX_ID && !!projects[pFound]);
           out.projectId = pFound;
           out.tokens.projectId = "projectId::" + normToken(pSimple[1]);
-          text = stripSpan(text, psStart, pSimple[1].length);
-          normText = normToken(text);
+          out.spans.push({ start: psStart, end: psEnd, kind: "project", color: pIsCustom ? projectColor(pFound) : "var(--primary)", isHex: pIsCustom });
+          text = stripSpan(text, psStart, psEnd);
+          nm = buildNormMap(text);
+          normText = nm.norm;
           break;
         }
       }
@@ -9269,13 +9379,16 @@
       var lm;
       while ((lm = lRe.exec(normText)) !== null){
         if (isIg("label", lm[1])) continue;
-        var lStart = lm.index + (lm[0].length - lm[1].length);
+        var lNStart = lm.index + (lm[0].length - lm[1].length);
+        var lOrig = normToOrig(nm, lNStart, lm[1].length, text.length);
         if (out.labelIds.indexOf(le.id) === -1){
           out.labelIds.push(le.id);
           out.tokens.labels[le.id] = "label::" + normToken(lm[1]);
         }
-        text = stripSpan(text, lStart, lm[1].length);
-        normText = normToken(text);
+        out.spans.push({ start: lOrig.start, end: lOrig.end, kind: "label", color: labels[le.id].color, isHex: true });
+        text = stripSpan(text, lOrig.start, lOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
         lRe.lastIndex = 0;
       }
     }
@@ -9290,12 +9403,15 @@
       }
       if (!lFound) continue;
       var lsStart = lSimple.index + (lSimple[0].length - lSimple[1].length);
+      var lsEnd = lsStart + lSimple[1].length;
       if (out.labelIds.indexOf(lFound) === -1){
         out.labelIds.push(lFound);
         out.tokens.labels[lFound] = "label::" + normToken(lSimple[1]);
       }
-      text = stripSpan(text, lsStart, lSimple[1].length);
-      normText = normToken(text);
+      out.spans.push({ start: lsStart, end: lsEnd, kind: "label", color: labels[lFound].color, isHex: true });
+      text = stripSpan(text, lsStart, lsEnd);
+      nm = buildNormMap(text);
+      normText = nm.norm;
       lSimpleRe.lastIndex = 0;
     }
 
@@ -9316,11 +9432,14 @@
       var rm;
       while ((rm = rRe.exec(normText)) !== null){
         if (isIg("recurrence", rm[1])) continue;
-        var rStart = rm.index + (rm[0].length - rm[1].length);
+        var rNStart = rm.index + (rm[0].length - rm[1].length);
+        var rOrig = normToOrig(nm, rNStart, rm[1].length, text.length);
         out.recurrence = recRules[ri].fn(rm);
         out.tokens.recurrence = "recurrence::" + normToken(rm[1]);
-        text = stripSpan(text, rStart, rm[1].length);
-        normText = normToken(text);
+        out.spans.push({ start: rOrig.start, end: rOrig.end, kind: "recurrence", color: "var(--primary)", isHex: false });
+        text = stripSpan(text, rOrig.start, rOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
         break;
       }
     }
@@ -9333,8 +9452,11 @@
       out.priority = parseInt(pMatch[1].slice(1), 10);
       out.tokens.priority = "priority::" + normToken(pMatch[1]);
       var pIdx = pMatch.index + (pMatch[0].length - pMatch[1].length);
-      text = stripSpan(text, pIdx, pMatch[1].length);
-      normText = normToken(text);
+      var pEnd = pIdx + pMatch[1].length;
+      out.spans.push({ start: pIdx, end: pEnd, kind: "priority", priority: out.priority, color: "var(--p" + out.priority + ")", isHex: false });
+      text = stripSpan(text, pIdx, pEnd);
+      nm = buildNormMap(text);
+      normText = nm.norm;
       break;
     }
 
@@ -9347,10 +9469,13 @@
       if (isNaN(hh) || hh < 0 || hh > 23 || isNaN(mm) || mm < 0 || mm > 59) continue;
       if (isIg("reminderTime", tm[1])) continue;
       var tStart = tm.index + (tm[0].length - tm[1].length);
+      var tEnd = tStart + tm[1].length;
       out.reminderTime = pad2(hh) + ":" + pad2(mm);
       out.tokens.reminderTime = "reminderTime::" + normToken(tm[1]);
-      text = stripSpan(text, tStart, tm[1].length);
-      normText = normToken(text);
+      out.spans.push({ start: tStart, end: tEnd, kind: "reminder", color: "var(--primary)", isHex: false });
+      text = stripSpan(text, tStart, tEnd);
+      nm = buildNormMap(text);
+      normText = nm.norm;
       break;
     }
 
@@ -9373,11 +9498,14 @@
       var dm;
       while ((dm = dRe.exec(normText)) !== null){
         if (isIg("dueDate", dm[1])) continue;
-        var dStart = dm.index + (dm[0].length - dm[1].length);
+        var dNStart = dm.index + (dm[0].length - dm[1].length);
+        var dOrig = normToOrig(nm, dNStart, dm[1].length, text.length);
         out.dueDate = dateRules[di].fn();
         out.tokens.dueDate = "dueDate::" + normToken(dm[1]);
-        text = stripSpan(text, dStart, dm[1].length);
-        normText = normToken(text);
+        out.spans.push({ start: dOrig.start, end: dOrig.end, kind: "date", color: "var(--primary)", isHex: false });
+        text = stripSpan(text, dOrig.start, dOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
         break;
       }
     }
@@ -9397,14 +9525,17 @@
             candIso = isoFromParts(yy + 1, mm2 - 1, dd);
           }
           var ndStart = numDate.index + (numDate[0].length - numDate[1].length);
+          var ndEnd = ndStart + numDate[1].length;
           out.dueDate = candIso;
           out.tokens.dueDate = "dueDate::" + normToken(numDate[1]);
-          text = stripSpan(text, ndStart, numDate[1].length);
+          out.spans.push({ start: ndStart, end: ndEnd, kind: "date", color: "var(--primary)", isHex: false });
+          text = stripSpan(text, ndStart, ndEnd);
           break;
         }
       }
     }
 
+    out.spans.sort(function(a, b){ return a.start - b.start; });
     out.title = text.replace(/\s{2,}/g, " ").trim();
     return out;
   }
@@ -10378,6 +10509,10 @@
           ev.preventDefault();
           submitMobileAdd();
         }
+      });
+      titleEl.addEventListener("scroll", function(){
+        var hl = document.getElementById("mobAddTitleHl");
+        if (hl) hl.scrollTop = this.scrollTop;
       });
       titleEl.addEventListener("input", function(){
         if (/[\r\n]/.test(this.value)){
