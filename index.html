@@ -1011,6 +1011,7 @@
 
   /* ---------- Modale Tâche : cartes groupées (Option A, priorités pleine largeur) ---------- */
   #taskModalOverlay .tm-handle{display:none;}
+  #taskModalOverlay .modal h2{padding-left:14px;}
   #taskModalOverlay .tm-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:12px;overflow:hidden;transition:border-color .14s ease;}
   #taskModalOverlay .tm-hero-card:focus-within{border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #taskModalOverlay .tm-hero-card textarea{background:transparent;border:none;border-radius:0;resize:none;overflow:hidden;width:100%;}
@@ -1023,7 +1024,7 @@
   #taskModalOverlay .tm-row-wrap{position:relative;}
   #taskModalOverlay .tm-card > .tm-row-wrap:not([hidden]) ~ .tm-row-wrap:not([hidden]){border-top:1px solid var(--tm-sep);}
   #taskModalOverlay .tm-row{display:flex;align-items:center;min-height:38px;}
-  #taskModalOverlay .tm-row-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;transition:background-color .14s ease;}
+  #taskModalOverlay .tm-row-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;cursor:pointer;transition:background-color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-btn:hover{background:var(--field-bg-hover);} }
   #taskModalOverlay .tm-row-btn[aria-expanded="true"]{background:var(--field-bg-hover);}
   #taskModalOverlay .tm-row-btn[aria-expanded="true"] .dd-caret{transform:none;color:var(--ink);}
@@ -1033,6 +1034,11 @@
   #taskModalOverlay .tm-row-lbl{font-weight:400;color:var(--ink-soft);}
   #taskModalOverlay .tm-row-val{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;text-align:right;color:var(--ink);}
   #taskModalOverlay .tm-row-val.is-empty{color:var(--ink-faint);}
+  #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay #taskLabelSelectedWrap::-webkit-scrollbar{display:none;}
+  #taskModalOverlay #taskLabelSelectedWrap > :first-child{margin-left:auto;}
+  #taskModalOverlay #taskLabelSelectedWrap .label-dd-tag{flex:none;white-space:nowrap;max-width:none;}
+  #taskModalOverlay #taskLabelSelectedWrap .dd-placeholder{flex:none;white-space:nowrap;}
   #taskModalOverlay .tm-row-btn .dd-caret{margin-left:-3px;}
   #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;padding:0 13px 0 6px;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
@@ -1138,7 +1144,7 @@
     #taskModalOverlay{padding:0;background:rgba(0,0,0,0.52);align-items:flex-end;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
     #taskModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     #taskModalOverlay .tm-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
-    #taskModalOverlay .modal h2{margin-bottom:14px;}
+    #taskModalOverlay .modal h2{margin-bottom:14px;padding-left:15px;}
     #taskModalOverlay.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
@@ -2099,11 +2105,11 @@
 
       <div class="tm-row-wrap dd-field" id="taskLabelField">
         <div class="tm-row">
-          <button type="button" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
+          <div role="button" tabindex="0" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
             <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="tm-row-lbl">Étiquettes</span></span>
             <span class="dd-value tm-row-val" id="taskLabelSelectedWrap"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
-          </button>
+          </div>
         </div>
         <div class="dd-menu" id="taskLabelDropdownMenu" hidden></div>
       </div>
@@ -7534,6 +7540,7 @@
   }
 
   var labelDropdownOpen = false;
+  var taskLabelsSwipedUntil = 0;
 
   function setLabelDropdownOpen(open){
     var next = !!open;
@@ -7567,10 +7574,12 @@
       }).join("");
     }
 
+    selWrap.scrollLeft = 0;
     Array.prototype.forEach.call(selWrap.querySelectorAll("[data-lblrem]"), function(xb){
       xb.addEventListener("click", function(ev){
         ev.preventDefault();
         ev.stopPropagation();
+        if (Date.now() < taskLabelsSwipedUntil) return;
         var rid = xb.getAttribute("data-lblrem");
         var idx = modalLabelIds.indexOf(rid);
         if (idx !== -1) modalLabelIds.splice(idx, 1);
@@ -10830,11 +10839,48 @@
       updateRecurrenceUi();
     });
 
-    // labels multi-select dropdown
-    document.getElementById("taskLabelDropdownBtn").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      setLabelDropdownOpen(!labelDropdownOpen);
-    });
+    // labels multi-select dropdown (avec défilement horizontal au doigt / molette)
+    (function(){
+      var lblBtn = document.getElementById("taskLabelDropdownBtn");
+      var lblWrap = document.getElementById("taskLabelSelectedWrap");
+      if (lblWrap){
+        var lStartX = 0, lStartY = 0;
+        lblWrap.addEventListener("touchstart", function(ev){
+          if (lblWrap.scrollWidth > lblWrap.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            lStartX = ev.touches[0].clientX;
+            lStartY = ev.touches[0].clientY;
+          }
+        }, { passive: true });
+        lblWrap.addEventListener("touchmove", function(ev){
+          if (lblWrap.scrollWidth > lblWrap.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            if (Math.abs(ev.touches[0].clientX - lStartX) > 8 || Math.abs(ev.touches[0].clientY - lStartY) > 12){
+              taskLabelsSwipedUntil = Date.now() + 300;
+            }
+          }
+        }, { passive: true });
+        lblWrap.addEventListener("wheel", function(ev){
+          if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && lblWrap.scrollWidth > lblWrap.clientWidth){
+            ev.preventDefault();
+            lblWrap.scrollLeft += ev.deltaY;
+          }
+        }, { passive: false });
+      }
+      if (lblBtn){
+        lblBtn.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if (Date.now() < taskLabelsSwipedUntil) return;
+          setLabelDropdownOpen(!labelDropdownOpen);
+        });
+        lblBtn.addEventListener("keydown", function(ev){
+          if (ev.target === lblBtn && (ev.key === "Enter" || ev.key === " ")){
+            ev.preventDefault();
+            setLabelDropdownOpen(!labelDropdownOpen);
+          }
+        });
+      }
+    })();
 
     // due date field
     document.getElementById("taskDateBtn").addEventListener("click", function(ev){
