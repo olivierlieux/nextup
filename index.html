@@ -108,6 +108,10 @@
       --select-check-bg:#48484D;
       --select-check-border:#6C6C72;
       --select-check-ink:#F2F2F7;
+      --mob-sheet-bg:#1E1F22;
+      --mob-sheet-border:#36373C;
+      --mob-pill-bg:#2C2D31;
+      --mob-overlay-bg:rgba(0,0,0,0.48);
     }
     .field select{
       background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236B7378" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
@@ -153,6 +157,10 @@
     --select-check-bg:#48484D;
     --select-check-border:#6C6C72;
     --select-check-ink:#F2F2F7;
+    --mob-sheet-bg:#1E1F22;
+    --mob-sheet-border:#36373C;
+    --mob-pill-bg:#2C2D31;
+    --mob-overlay-bg:rgba(0,0,0,0.48);
   }
   :root[data-theme="dark"] .field select{
     background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236B7378" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
@@ -1408,15 +1416,15 @@
   /* ---------- Smartphone : fenêtre flottante de création de tâche ---------- */
   .mob-add-overlay{
     position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);
-    background:rgba(0,0,0,0.28);z-index:105;
+    background:var(--mob-overlay-bg,rgba(0,0,0,0.28));z-index:105;
     display:flex;flex-direction:column;justify-content:flex-end;
     padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
   }
-  .mob-add-overlay.kb-open{padding-bottom:8px;}
+  .mob-add-overlay.kb-open{padding-bottom:6px;}
   body.has-mob-add .mobile-tabbar{display:none!important;}
   .mob-add-sheet{
-    width:100%;background:var(--surface);border:1px solid var(--select-border);
-    border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,0.42);
+    width:100%;background:var(--mob-sheet-bg,var(--surface));border:1px solid var(--mob-sheet-border,var(--select-border));
+    border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,0.46);
     padding:8px 14px 12px;display:flex;flex-direction:column;
     max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;
     animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
@@ -1428,7 +1436,6 @@
     resize:none;overflow-y:auto;outline:none;padding:0;margin:0;
   }
   .mob-add-title::placeholder{color:var(--ink-faint);font-weight:400;}
-  .mob-add-parsed{margin:7px 0 0;}
   .mob-add-desc{
     width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
     font-size:18px;font-weight:400;line-height:1.48;min-height:28px;max-height:96px;
@@ -1473,7 +1480,7 @@
   .mob-add-pills::-webkit-scrollbar{display:none;}
   .mob-add-pill{
     flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
-    border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
+    border-radius:12px;border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));color:var(--ink);
     font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x;
     transition:background-color .12s ease,border-color .12s ease,transform .08s ease;
   }
@@ -1697,7 +1704,6 @@
   <div class="mob-add-sheet" id="mobileAddSheet" role="dialog" aria-modal="true" aria-label="Nouvelle tâche">
     <div class="mob-add-handle" aria-hidden="true"></div>
     <textarea id="mobAddTitle" class="mob-add-title" rows="1" maxlength="200" placeholder="Nom de la tâche" enterkeyhint="done"></textarea>
-    <div class="smart-parsed mob-add-parsed" id="mobAddParsedBar" hidden></div>
     <textarea id="mobAddDesc" class="mob-add-desc" rows="1" maxlength="1000" placeholder="Description"></textarea>
     <div class="mob-add-recur-extra" id="mobAddRecurExtra" hidden></div>
     <div class="mob-add-subwrap" id="mobAddSubWrap" hidden>
@@ -6783,7 +6789,7 @@
       btnId: "taskProjectBtn",
       valId: "taskProjectVal",
       menuId: "taskProjectMenu",
-      getVal: function(){ return modalProjectId || INBOX_ID; },
+      getVal: function(){ return isMobileAddOpen() ? getMobileAddEffective().projectId : (modalProjectId || INBOX_ID); },
       getItems: function(){
         var list = [{ value: INBOX_ID, label: INBOX_NAME, dot: "#9AA5AD" }];
         if (modalProjectId && modalProjectId !== INBOX_ID && isProjectArchived(modalProjectId)){
@@ -6796,6 +6802,7 @@
       },
       onSelect: function(v){
         modalProjectId = v || INBOX_ID;
+        syncSmartIgnoreOnManualPick("projectId", modalProjectId);
         fillSectionSelect(modalProjectId, "");
       }
     },
@@ -6803,9 +6810,10 @@
       btnId: "taskSectionBtn",
       valId: "taskSectionVal",
       menuId: "taskSectionMenu",
-      getVal: function(){ return modalSectionId || ""; },
+      getVal: function(){ return isMobileAddOpen() ? getMobileAddEffective().sectionId : (modalSectionId || ""); },
       getItems: function(){
-        var proj = projects[modalProjectId];
+        var effPid = isMobileAddOpen() ? getMobileAddEffective().projectId : modalProjectId;
+        var proj = projects[effPid];
         var list = [{ value: "", label: "Aucune section", dot: null }];
         ((proj && proj.sections) || []).forEach(function(s){
           list.push({ value: s.id, label: s.name, dot: null });
@@ -6813,6 +6821,10 @@
         return list;
       },
       onSelect: function(v){
+        if (isMobileAddOpen()){
+          var effPid = getMobileAddEffective().projectId;
+          if (effPid && effPid !== INBOX_ID) modalProjectId = effPid;
+        }
         modalSectionId = v || "";
       }
     },
@@ -6820,7 +6832,7 @@
       btnId: "recurrencePresetBtn",
       valId: "recurrencePresetVal",
       menuId: "recurrencePresetMenu",
-      getVal: function(){ return modalRecurrencePreset || "none"; },
+      getVal: function(){ return isMobileAddOpen() ? getMobileAddEffective().recurrencePreset : (modalRecurrencePreset || "none"); },
       getItems: function(){
         return [
           { value: "none", label: "Aucune", dot: null },
@@ -6833,11 +6845,13 @@
       },
       onSelect: function(v){
         var preset = v || "none";
+        var prevEffRec = isMobileAddOpen() ? getMobileAddEffective().recurrence : null;
         modalRecurrencePreset = preset;
         if (preset === "none") modalRecurrence = null;
-        else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:[]};
+        else if (preset === "weekdays") modalRecurrence = {unit:"week", interval:1, weekdays:(prevEffRec && prevEffRec.weekdays && prevEffRec.weekdays.length) ? prevEffRec.weekdays.slice() : []};
         else if (preset === "custom") modalRecurrence = {unit: document.getElementById("recurrenceUnitSelect").value, interval: parseInt(document.getElementById("recurrenceIntervalInput").value,10)||1, weekdays:null};
         else modalRecurrence = {unit: preset, interval:1, weekdays:null};
+        syncSmartIgnoreOnManualPick("recurrence", preset);
         updateRecurrenceUi();
       }
     },
@@ -6873,7 +6887,7 @@
       btnId: null,
       valId: null,
       menuId: "mobPrioMenu",
-      getVal: function(){ return String(selectedPriority || 4); },
+      getVal: function(){ return String(isMobileAddOpen() ? getMobileAddEffective().priority : (selectedPriority || 4)); },
       getItems: function(){
         return [
           { value: "1", label: "Priorité P1", dot: "var(--p1)" },
@@ -6884,6 +6898,7 @@
       },
       onSelect: function(v){
         selectedPriority = parseInt(v, 10) || 4;
+        syncSmartIgnoreOnManualPick("priority", selectedPriority);
         renderPriorityPicker();
       }
     }
@@ -7201,7 +7216,7 @@
       renderTaskLabelPicker();
       return;
     }
-    labelDraftIds = modalLabelIds.filter(function(id){ return !!labels[id]; });
+    labelDraftIds = (isMobileAddOpen() ? getMobileAddEffective().labelIds : modalLabelIds).filter(function(id){ return !!labels[id]; });
     labelDropdownOpen = true;
     renderTaskLabelPicker();
     focusActiveDdItem(true);
@@ -7308,6 +7323,7 @@
         ev.stopPropagation();
         modalPendingAutoField = null;
         modalLabelIds = labelDraftIds.slice();
+        syncSmartIgnoreOnManualPick("labels", modalLabelIds);
         if (!modalLabelIds.length) modalRevealedFields.labels = false;
         labelDropdownOpen = false;
         unmountFromPortal(menu);
@@ -7751,6 +7767,7 @@
         var wasAutoDate = (modalAutoDateSetFor === "reminder");
         modalAutoDateSetFor = null;
         input.value = "";
+        syncSmartIgnoreOnManualPick("reminderTime", "");
         reminderDraftVal = "";
         reminderDropdownOpen = false;
         modalRevealedFields.reminder = false;
@@ -7799,6 +7816,7 @@
         modalPendingAutoField = null;
         modalAutoDateSetFor = null;
         input.value = chosen;
+        syncSmartIgnoreOnManualPick("reminderTime", chosen);
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
         updateReminderFieldState();
@@ -7842,7 +7860,7 @@
   function closeCalendarPopover(){ unmountFromPortal(document.getElementById("calendarPopover")); }
   function openCalendarPopover(){
     closeAllCustomDropdowns();
-    calendarDraftDate = modalDueDate || null;
+    calendarDraftDate = isMobileAddOpen() ? (getMobileAddEffective().dueDate || null) : (modalDueDate || null);
     var base = calendarDraftDate ? parseLocalDate(calendarDraftDate) : new Date();
     calendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
     renderCalendarPopover();
@@ -7885,6 +7903,7 @@
     pop.querySelector("#calOk").addEventListener("click", function(ev){
       ev.stopPropagation();
       modalDueDate = calendarDraftDate;
+      syncSmartIgnoreOnManualPick("dueDate", modalDueDate);
       onDueDateChanged();
       closeCalendarPopover();
       if (isMobileAddOpen()) restoreMobileAddFocus();
@@ -8058,7 +8077,7 @@
     var inp = document.getElementById("taskReminderInput");
     reminderPickerMode = "task";
     reminderSubtaskIdx = null;
-    reminderDraftVal = (inp && inp.value) ? inp.value : "";
+    reminderDraftVal = isMobileAddOpen() ? (getMobileAddEffective().reminderTime || "") : ((inp && inp.value) ? inp.value : "");
     reminderDropdownOpen = true;
     renderReminderUi();
     focusActiveDdItem(true);
@@ -8295,33 +8314,92 @@
     var kbOpen = curH < (mobAddBaseInnerH - 90);
     ov.classList.toggle("kb-open", kbOpen);
   }
-  function renderMobileAddSmartPreview(){
-    var bar = document.getElementById("mobAddParsedBar");
-    var input = document.getElementById("mobAddTitle");
-    if (!bar || !input) return;
-    if (!isMobileAddOpen()){
-      bar.hidden = true;
-      bar.innerHTML = "";
-      return;
+  function getMobileAddEffective(){
+    var titleEl = document.getElementById("mobAddTitle");
+    var parsed = parseQuickSmart(titleEl ? titleEl.value : "", modalSmartIgnored);
+    var projectId = parsed.projectId || modalProjectId || INBOX_ID;
+    var sectionId = (parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID))
+      ? ""
+      : (projectId !== INBOX_ID ? (modalSectionId || "") : "");
+    var dueDate = parsed.dueDate || modalDueDate || null;
+    var remInputEl = document.getElementById("taskReminderInput");
+    var reminderTime = parsed.reminderTime || (dueDate && remInputEl ? (remInputEl.value || "") : "");
+    var recurrence = parsed.recurrence || (dueDate ? recurrenceFromUi() : null);
+    var recurrencePreset = parsed.recurrence
+      ? recurrenceToPreset(parsed.recurrence)
+      : (dueDate ? (modalRecurrencePreset || "none") : "none");
+    if (!dueDate && (reminderTime || recurrence)){
+      if (recurrence && recurrence.unit === "week" && recurrence.weekdays && recurrence.weekdays.length === 1){
+        dueDate = nextOrTodayWeekdayISO(recurrence.weekdays[0]);
+      } else {
+        dueDate = todayISO();
+      }
     }
-    var p = parseQuickSmart(input.value, modalSmartIgnored);
-    var chips = smartChipsHtml(p, { dismissible: true, hasExistingDue: !!modalDueDate });
-    if (!chips.length){
-      bar.hidden = true;
-      bar.innerHTML = "";
-      return;
-    }
-    bar.innerHTML = '<span class="quick-parsed-lbl">Détecté :</span>' + chips.join("");
-    bar.hidden = false;
-    Array.prototype.forEach.call(bar.querySelectorAll("[data-smart-ignore]"), function(b){
-      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
-      b.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        var key = b.getAttribute("data-smart-ignore");
-        if (key) modalSmartIgnored[key] = true;
-        renderMobileAddSmartPreview();
-      });
+    var priority = (parsed.priority != null) ? parsed.priority : (selectedPriority || 4);
+    var labelIds = (modalLabelIds || []).filter(function(id){ return !!labels[id]; });
+    (parsed.labelIds || []).forEach(function(lid){
+      if (labels[lid] && labelIds.indexOf(lid) === -1) labelIds.push(lid);
     });
+    return {
+      parsed: parsed,
+      projectId: projectId,
+      sectionId: sectionId,
+      dueDate: dueDate,
+      reminderTime: reminderTime,
+      recurrence: recurrence,
+      recurrencePreset: recurrencePreset,
+      priority: priority,
+      labelIds: labelIds
+    };
+  }
+  function syncSmartIgnoreOnManualPick(kind, chosenVal){
+    if (!isMobileAddOpen()) return;
+    var titleEl = document.getElementById("mobAddTitle");
+    if (!titleEl || !titleEl.value.trim()) return;
+    var rawParsed = parseQuickSmart(titleEl.value, {});
+    if (kind === "labels"){
+      var pickedArr = Array.isArray(chosenVal) ? chosenVal : [];
+      (rawParsed.labelIds || []).forEach(function(lid){
+        var tok = rawParsed.tokens && rawParsed.tokens.labels && rawParsed.tokens.labels[lid];
+        if (!tok) return;
+        if (pickedArr.indexOf(lid) === -1) modalSmartIgnored[tok] = true;
+        else delete modalSmartIgnored[tok];
+      });
+    } else if (kind === "priority"){
+      var pTok = rawParsed.tokens && rawParsed.tokens.priority;
+      if (pTok){
+        if (rawParsed.priority !== chosenVal) modalSmartIgnored[pTok] = true;
+        else delete modalSmartIgnored[pTok];
+      }
+    } else if (kind === "projectId"){
+      var prTok = rawParsed.tokens && rawParsed.tokens.projectId;
+      if (prTok){
+        if (rawParsed.projectId !== chosenVal) modalSmartIgnored[prTok] = true;
+        else delete modalSmartIgnored[prTok];
+      }
+    } else if (kind === "dueDate"){
+      var dTok = rawParsed.tokens && rawParsed.tokens.dueDate;
+      if (dTok){
+        if (rawParsed.dueDate !== chosenVal) modalSmartIgnored[dTok] = true;
+        else delete modalSmartIgnored[dTok];
+      }
+    } else if (kind === "reminderTime"){
+      var rTok = rawParsed.tokens && rawParsed.tokens.reminderTime;
+      if (rTok){
+        if ((rawParsed.reminderTime || "") !== (chosenVal || "")) modalSmartIgnored[rTok] = true;
+        else delete modalSmartIgnored[rTok];
+      }
+    } else if (kind === "recurrence"){
+      var recTok = rawParsed.tokens && rawParsed.tokens.recurrence;
+      if (recTok){
+        var rawPreset = rawParsed.recurrence ? recurrenceToPreset(rawParsed.recurrence) : "none";
+        if (rawPreset !== (chosenVal || "none")) modalSmartIgnored[recTok] = true;
+        else delete modalSmartIgnored[recTok];
+      }
+    }
+  }
+  function renderMobileAddSmartPreview(){
+    if (isMobileAddOpen()) renderMobileAddPills();
   }
   function renderMobileAddRecurrenceExtra(){
     var wrap = document.getElementById("mobAddRecurExtra");
@@ -8455,7 +8533,8 @@
     var wrap = document.getElementById("mobAddPills");
     if (!wrap) return;
     var prevScrollLeft = wrap.scrollLeft;
-    var pid = modalProjectId || INBOX_ID;
+    var eff = getMobileAddEffective();
+    var pid = eff.projectId || INBOX_ID;
     var isInbox = pid === INBOX_ID || !projects[pid];
     var projIco = isInbox
       ? ICONS.inbox
@@ -8468,7 +8547,7 @@
     );
     var projSecs = (!isInbox && projects[pid] && projects[pid].sections) ? projects[pid].sections : [];
     if (projSecs.length){
-      var curSec = projSecs.filter(function(s){ return s.id === modalSectionId; })[0];
+      var curSec = projSecs.filter(function(s){ return s.id === eff.sectionId; })[0];
       pills.push(
         '<button type="button" class="mob-add-pill'+(curSec?' is-active':' icon-only')+'" data-mobpill="section" title="Section" aria-label="'+(curSec ? ('Section : '+esc(curSec.name)) : 'Section')+'">'+
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+
@@ -8477,22 +8556,23 @@
       );
     }
     pills.push(
-      '<button type="button" class="mob-add-pill'+(modalDueDate?' is-active':' icon-only')+'" data-mobpill="date" title="Date" aria-label="'+(modalDueDate ? ('Date : '+esc(formatDueLabel(modalDueDate))) : 'Date')+'">'+
+      '<button type="button" class="mob-add-pill'+(eff.dueDate?' is-active':' icon-only')+'" data-mobpill="date" title="Date" aria-label="'+(eff.dueDate ? ('Date : '+esc(formatDueLabel(eff.dueDate))) : 'Date')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+
-        (modalDueDate ? '<span>'+esc(formatDueLabel(modalDueDate))+'</span>' : '')+
+        (eff.dueDate ? '<span>'+esc(formatDueLabel(eff.dueDate))+'</span>' : '')+
       '</button>'
     );
-    var prioHas = selectedPriority && selectedPriority !== 4;
-    var prioStyle = prioHas ? ' style="border-color:color-mix(in srgb,var(--p'+selectedPriority+') 55%,transparent);color:var(--p'+selectedPriority+');"' : '';
+    var effPrio = eff.priority || 4;
+    var prioHas = effPrio !== 4;
+    var prioStyle = prioHas ? ' style="background:color-mix(in srgb,var(--p'+effPrio+') 18%,transparent);border-color:color-mix(in srgb,var(--p'+effPrio+') 55%,transparent);color:var(--p'+effPrio+');"' : '';
     var prioIco = prioHas
-      ? '<span class="p-dot" style="background:var(--p'+selectedPriority+')"></span>'
+      ? '<span class="p-dot" style="background:var(--p'+effPrio+')"></span>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16.2" r="0.9" fill="currentColor" stroke="none"/></svg>';
     pills.push(
-      '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':' icon-only')+'" data-mobpill="priority"'+prioStyle+' title="Priorité" aria-label="'+(prioHas ? ('Priorité P'+selectedPriority) : 'Priorité')+'">'+
-        prioIco + (prioHas ? '<span>P'+selectedPriority+'</span>' : '')+
+      '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':' icon-only')+'" data-mobpill="priority"'+prioStyle+' title="Priorité" aria-label="'+(prioHas ? ('Priorité P'+effPrio) : 'Priorité')+'">'+
+        prioIco + (prioHas ? '<span>P'+effPrio+'</span>' : '')+
       '</button>'
     );
-    var activeLabels = (modalLabelIds || []).filter(function(id){ return !!labels[id]; });
+    var activeLabels = eff.labelIds || [];
     var lblTxt = "";
     var lblIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>';
     if (activeLabels.length === 1){
@@ -8506,7 +8586,7 @@
         lblIcon + (lblTxt ? '<span>'+esc(lblTxt)+'</span>' : '')+
       '</button>'
     );
-    var remVal = (modalDueDate && document.getElementById("taskReminderInput").value) ? document.getElementById("taskReminderInput").value : "";
+    var remVal = eff.reminderTime || "";
     pills.push(
       '<button type="button" class="mob-add-pill'+(remVal?' is-active':' icon-only')+'" data-mobpill="reminder" title="Rappel" aria-label="'+(remVal ? ('Rappel : '+esc(remVal)) : 'Rappel')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'+
@@ -8519,9 +8599,8 @@
         (modalDeadline ? '<span>'+esc(formatDueLabel(modalDeadline))+'</span>' : '')+
       '</button>'
     );
-    var recObj = modalDueDate ? recurrenceFromUi() : null;
-    var recTxt = (recObj && recurrenceShortLabel(recObj)) ? recurrenceShortLabel(recObj) : "";
-    var recActive = !!(modalDueDate && modalRecurrencePreset && modalRecurrencePreset !== "none");
+    var recTxt = (eff.recurrence && recurrenceShortLabel(eff.recurrence)) ? recurrenceShortLabel(eff.recurrence) : "";
+    var recActive = !!(eff.dueDate && eff.recurrencePreset && eff.recurrencePreset !== "none");
     pills.push(
       '<button type="button" class="mob-add-pill'+(recActive?' is-active':' icon-only')+'" data-mobpill="recurrence" title="Répétition" aria-label="'+(recTxt ? ('Répétition : '+esc(recTxt)) : 'Répétition')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>'+
@@ -8543,6 +8622,7 @@
         ev.stopPropagation();
         if (Date.now() < mobAddPillsSwipedUntil) return;
         var kind = b.getAttribute("data-mobpill");
+        var effCur = getMobileAddEffective();
         if (kind !== "subtasks" && document.activeElement && document.activeElement.blur){
           try { document.activeElement.blur(); } catch(e){}
         }
@@ -8559,9 +8639,9 @@
         } else if (kind === "reminder"){
           var autoD = false;
           if (!modalDueDate){
-            modalDueDate = todayISO();
+            modalDueDate = effCur.dueDate || todayISO();
             onDueDateChanged();
-            autoD = true;
+            autoD = !effCur.dueDate;
           }
           openTaskReminderPicker();
           modalPendingAutoField = "reminder";
@@ -8571,9 +8651,9 @@
         } else if (kind === "recurrence"){
           var autoR = false;
           if (!modalDueDate){
-            modalDueDate = todayISO();
+            modalDueDate = effCur.dueDate || todayISO();
             onDueDateChanged();
-            autoR = true;
+            autoR = !effCur.dueDate;
           }
           toggleSingleDd("recurrencePreset");
           modalPendingAutoField = "recurrence";
