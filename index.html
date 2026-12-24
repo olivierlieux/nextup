@@ -946,17 +946,17 @@
   .sub-date-clear{background:none;border:none;color:var(--ink-faint);padding:2px 5px;font-size:11px;line-height:1;border-radius:5px;flex:none;}
   .sub-date-clear:hover{background:var(--danger-soft);color:var(--danger);}
   .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
-  .modal-actions.modal-actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;}
+  .modal-actions.modal-actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:18px;padding:4px;background:var(--bg);border:1.5px solid var(--border);border-radius:13px;}
   .modal-actions.modal-actions-grid.is-new{grid-template-columns:repeat(2,1fr);}
-  .modal-actions-grid .btn{width:100%;min-width:0;min-height:38px;padding:8px 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
+  .modal-actions-grid .btn{width:100%;min-width:0;min-height:36px;padding:7px 10px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
   .modal-actions-grid .btn:active{transform:scale(0.98);}
   .modal-actions-grid .btn .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
-  .modal-actions-grid .btn-danger-text{background:var(--danger-soft);border:1.5px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger);}
+  .modal-actions-grid .btn-danger-text{background:var(--danger-soft);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger);}
   .modal-actions-grid .btn-danger-text:hover{text-decoration:none;}
   @media (hover:hover) and (pointer:fine){ .modal-actions-grid .btn-danger-text:hover{background:color-mix(in srgb,var(--danger) 18%,var(--danger-soft));border-color:color-mix(in srgb,var(--danger) 55%,transparent);} }
-  .modal-actions-grid .btn-ghost{background:var(--surface-2);border:1.5px solid var(--border);color:var(--ink);}
-  @media (hover:hover) and (pointer:fine){ .modal-actions-grid .btn-ghost:hover{background:var(--select-bg);border-color:var(--select-border);color:var(--ink);} }
-  .modal-actions-grid .btn-primary{border:1.5px solid transparent;font-weight:700;}
+  .modal-actions-grid .btn-ghost{background:transparent;border:1px solid transparent;color:var(--ink-soft);}
+  @media (hover:hover) and (pointer:fine){ .modal-actions-grid .btn-ghost:hover{background:var(--surface-2);color:var(--ink);} }
+  .modal-actions-grid .btn-primary{border:1px solid transparent;font-weight:700;}
   .btn{border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;}
   .btn-primary{background:var(--primary);color:#fff;}
   .btn-primary:hover{opacity:.92;}
@@ -1060,7 +1060,8 @@
     #taskModalOverlay .prio-btn:not(.selected),
     #taskModalOverlay .weekday-picker button:not(.selected),
     #taskModalOverlay .sub-date-btn:not(.has-date),
-    #taskModalOverlay .add-field-tile{background:var(--surface);}
+    #taskModalOverlay .add-field-tile,
+    #taskModalOverlay .modal-actions.modal-actions-grid{background:var(--surface);}
   }
   @media (min-width:768px){
     .main{background:var(--main-bg);}
@@ -1255,7 +1256,8 @@
     #taskModalOverlay .add-field-tile .af-ico{height:22px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:20px;height:20px;}
     #taskModalOverlay .add-field-tile .af-dots span{width:8.5px;height:8.5px;}
-    .modal-actions-grid .btn{min-height:42px;padding:8px 6px;font-size:14.5px;border-radius:11px;gap:0;}
+    .modal-actions.modal-actions-grid{border-radius:14px;padding:4px;gap:4px;}
+    .modal-actions-grid .btn{min-height:40px;padding:8px 6px;font-size:14.5px;border-radius:10px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
     #quickModalOverlay .quick-foot .btn{font-size:15.5px;}
     #quickModalOverlay .quick-chip,
@@ -1413,7 +1415,7 @@
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-date-input{font-size:15px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt b{font-size:18px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt small{font-size:15.5px;}
-    html[data-ui-scale="1.1"] .modal-actions-grid .btn{min-height:44px;font-size:15.5px;}
+    html[data-ui-scale="1.1"] .modal-actions-grid .btn{min-height:42px;font-size:15.5px;}
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-foot .btn,
     html[data-ui-scale="1.1"] #createChoiceOverlay .modal-actions .btn,
     html[data-ui-scale="1.1"] #confirmModalOverlay .modal-actions .btn,
@@ -1966,7 +1968,7 @@
     </div>
     <div class="modal-actions modal-actions-grid">
       <button type="button" class="btn btn-danger-text" id="btnDeleteTask"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelTask"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span>Annuler</span></button>
+      <button type="button" class="btn btn-ghost" id="btnCancelTask">Annuler</button>
       <button type="button" class="btn btn-primary" id="btnSaveTask"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -1989,7 +1991,7 @@
     </div>
     <div class="modal-actions modal-actions-grid is-new">
       <button type="button" class="btn btn-danger-text" id="btnDeleteProject" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelProject"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span>Annuler</span></button>
+      <button type="button" class="btn btn-ghost" id="btnCancelProject">Annuler</button>
       <button type="button" class="btn btn-primary" id="btnSaveProject"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2008,7 +2010,7 @@
     </div>
     <div class="modal-actions modal-actions-grid is-new">
       <button type="button" class="btn btn-danger-text" id="btnDeleteLabel" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelLabel"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span>Annuler</span></button>
+      <button type="button" class="btn btn-ghost" id="btnCancelLabel">Annuler</button>
       <button type="button" class="btn btn-primary" id="btnSaveLabel"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2081,7 +2083,7 @@
     <p class="filter-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
     <div class="modal-actions modal-actions-grid is-new">
       <button type="button" class="btn btn-danger-text" id="btnDeleteFilter" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelFilter"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span>Annuler</span></button>
+      <button type="button" class="btn btn-ghost" id="btnCancelFilter">Annuler</button>
       <button type="button" class="btn btn-primary" id="btnSaveFilter"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2096,7 +2098,7 @@
     </div>
     <div class="modal-actions modal-actions-grid is-new">
       <button type="button" class="btn btn-danger-text" id="btnDeleteSection" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelSection"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span>Annuler</span></button>
+      <button type="button" class="btn btn-ghost" id="btnCancelSection">Annuler</button>
       <button type="button" class="btn btn-primary" id="btnSaveSection"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
