@@ -1405,10 +1405,10 @@
     html[data-ui-scale="1.1"] #subtaskCalendarPopover .cal-footer button{font-size:14px;}
   }
 
-  /* ---------- Smartphone : fenêtre flottante de création de tâche (sans surimpression) ---------- */
+  /* ---------- Smartphone : fenêtre flottante de création de tâche ---------- */
   .mob-add-overlay{
     position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);
-    background:transparent;z-index:105;
+    background:rgba(0,0,0,0.28);z-index:105;
     display:flex;flex-direction:column;justify-content:flex-end;
     padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
   }
@@ -1416,7 +1416,7 @@
   body.has-mob-add .mobile-tabbar{display:none!important;}
   .mob-add-sheet{
     width:100%;background:var(--surface);border:1px solid var(--select-border);
-    border-radius:22px;box-shadow:0 12px 36px rgba(0,0,0,0.36);
+    border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,0.42);
     padding:8px 14px 12px;display:flex;flex-direction:column;
     max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;
     animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
@@ -1424,17 +1424,17 @@
   .mob-add-handle{width:36px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 10px;flex:none;}
   .mob-add-title{
     width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
-    font-size:19px;font-weight:500;line-height:1.35;min-height:28px;max-height:108px;
+    font-size:18px;font-weight:400;line-height:1.4;min-height:28px;max-height:108px;
     resize:none;overflow-y:auto;outline:none;padding:0;margin:0;
   }
   .mob-add-title::placeholder{color:var(--ink-faint);font-weight:400;}
   .mob-add-parsed{margin:7px 0 0;}
   .mob-add-desc{
-    width:100%;border:none;background:transparent;color:var(--ink-soft);font-family:inherit;
-    font-size:15.5px;font-weight:400;line-height:1.4;min-height:24px;max-height:92px;
+    width:100%;border:none;background:transparent;color:var(--ink);font-family:inherit;
+    font-size:18px;font-weight:400;line-height:1.48;min-height:28px;max-height:96px;
     resize:none;overflow-y:auto;outline:none;padding:0;margin:6px 0 0;
   }
-  .mob-add-desc::placeholder{color:var(--ink-faint);}
+  .mob-add-desc::placeholder{color:var(--ink-faint);font-weight:400;}
   .mob-add-recur-extra{margin-top:10px;}
   .mob-add-recur-extra .weekday-picker{margin-top:0;}
   .mob-add-recur-extra .mob-recur-custom{display:flex;gap:8px;align-items:center;}
@@ -1462,20 +1462,25 @@
     background:var(--surface-2);color:var(--ink);font-size:19px;font-weight:600;
     display:inline-flex;align-items:center;justify-content:center;padding:0;
   }
-  .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:2;}
   .mob-add-pills{
     flex:1;min-width:0;display:flex;align-items:center;gap:7px;
-    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    padding:6px 0;margin:-4px 0;
+    touch-action:pan-x;overscroll-behavior-x:contain;
+    user-select:none;-webkit-user-select:none;
   }
   .mob-add-pills::-webkit-scrollbar{display:none;}
   .mob-add-pill{
     flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
     border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
-    font-size:14.5px;font-weight:400;white-space:nowrap;
+    font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x;
     transition:background-color .12s ease,border-color .12s ease,transform .08s ease;
   }
-  .mob-add-pill:active{transform:scale(0.97);}
-  .mob-add-pill svg{flex:none;width:16px;height:16px;color:var(--ink-soft);}
+  .mob-add-pill.icon-only{width:38px;padding:0;justify-content:center;}
+  .mob-add-pill:active{transform:scale(0.96);}
+  .mob-add-pill svg{flex:none;width:17px;height:17px;color:var(--ink-soft);}
+  .mob-add-pill.icon-only svg{width:18px;height:18px;}
   .mob-add-pill .p-dot{width:8.5px;height:8.5px;border-radius:50%;flex:none;}
   .mob-add-pill.is-active{
     background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 45%,transparent);
@@ -1494,9 +1499,10 @@
     .mob-add-overlay{display:none!important;}
   }
   @media (max-width:767px){
-    html[data-ui-scale="1.1"] .mob-add-title{font-size:20px;}
-    html[data-ui-scale="1.1"] .mob-add-desc{font-size:16.5px;}
+    html[data-ui-scale="1.1"] .mob-add-title{font-size:19px;}
+    html[data-ui-scale="1.1"] .mob-add-desc{font-size:19px;}
     html[data-ui-scale="1.1"] .mob-add-pill{font-size:15.5px;height:40px;}
+    html[data-ui-scale="1.1"] .mob-add-pill.icon-only{width:40px;}
     html[data-ui-scale="1.1"] .mob-add-subitem,
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
   }
@@ -4887,6 +4893,7 @@
     }
     if (hasAnyCustomDropdownOpen()){
       closeAllCustomDropdowns();
+      if (isMobileAddOpen()) restoreMobileAddFocus();
       return true;
     }
     if (isConfirmModalOpen()){
@@ -6914,6 +6921,7 @@
         ev.stopPropagation();
         if (ev.target === p && ddPortalDownOnBg){
           closeAllCustomDropdowns();
+          if (isMobileAddOpen()) restoreMobileAddFocus();
         }
         ddPortalDownOnBg = false;
       });
@@ -7060,6 +7068,7 @@
       cancelBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
         closeAllCustomDropdowns();
+        if (isMobileAddOpen()) restoreMobileAddFocus();
       });
     }
 
@@ -7087,7 +7096,14 @@
         renderSingleDd(key);
         if (key === "taskProject") renderSingleDd("taskSection");
         if (key === "recurrencePreset") renderTaskOptionalFields();
-        if (isMobileAddOpen()) renderMobileAddPills();
+        if (isMobileAddOpen()){
+          renderMobileAddPills();
+          if (key === "recurrencePreset" && picked === "custom"){
+            restoreMobileAddFocus("mobRecurInt");
+          } else {
+            restoreMobileAddFocus();
+          }
+        }
       });
     }
   }
@@ -7282,6 +7298,7 @@
       cancelBtn.addEventListener("click", function(ev){
         ev.stopPropagation();
         closeAllCustomDropdowns();
+        if (isMobileAddOpen()) restoreMobileAddFocus();
       });
     }
 
@@ -7296,7 +7313,7 @@
         unmountFromPortal(menu);
         renderTaskLabelPicker();
         renderTaskOptionalFields();
-        if (isMobileAddOpen()) renderMobileAddPills();
+        if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
       });
     }
   }
@@ -7741,7 +7758,7 @@
         if (wasAutoDate){ modalDueDate = null; onDueDateChanged(); }
         else { updateReminderFieldState(); }
         renderTaskOptionalFields();
-        if (isMobileAddOpen()) renderMobileAddPills();
+        if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
       });
     }
 
@@ -7756,6 +7773,7 @@
           return;
         }
         closeAllCustomDropdowns();
+        if (isMobileAddOpen()) restoreMobileAddFocus();
       });
     }
 
@@ -7784,7 +7802,7 @@
         reminderDropdownOpen = false;
         unmountFromPortal(menu);
         updateReminderFieldState();
-        if (isMobileAddOpen()) renderMobileAddPills();
+        if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
       });
     }
   }
@@ -7869,6 +7887,7 @@
       modalDueDate = calendarDraftDate;
       onDueDateChanged();
       closeCalendarPopover();
+      if (isMobileAddOpen()) restoreMobileAddFocus();
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
@@ -7930,7 +7949,7 @@
       updateDeadlineBtnLabel();
       closeDeadlineCalendarPopover();
       renderTaskOptionalFields();
-      if (isMobileAddOpen()) renderMobileAddPills();
+      if (isMobileAddOpen()){ renderMobileAddPills(); restoreMobileAddFocus(); }
     });
     Array.prototype.forEach.call(pop.querySelectorAll("[data-day]"), function(b){
       b.addEventListener("click", function(ev){
@@ -8412,9 +8431,30 @@
       try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
     }
   }
+  var mobAddLastFieldId = "mobAddTitle";
+  var mobAddPillsSwipedUntil = 0;
+
+  function restoreMobileAddFocus(targetId){
+    if (!isMobileAddOpen()) return;
+    syncMobileAddViewport();
+    var el = document.getElementById(targetId || mobAddLastFieldId || "mobAddTitle") || document.getElementById("mobAddTitle");
+    if (el){
+      try { el.focus({ preventScroll: true }); } catch(e){ el.focus(); }
+      if (el.tagName === "TEXTAREA" || el.type === "text"){
+        try {
+          var len = el.value.length;
+          el.setSelectionRange(len, len);
+        } catch(e){}
+      }
+    }
+    setTimeout(syncMobileAddViewport, 60);
+    setTimeout(syncMobileAddViewport, 180);
+    setTimeout(syncMobileAddViewport, 360);
+  }
   function renderMobileAddPills(){
     var wrap = document.getElementById("mobAddPills");
     if (!wrap) return;
+    var prevScrollLeft = wrap.scrollLeft;
     var pid = modalProjectId || INBOX_ID;
     var isInbox = pid === INBOX_ID || !projects[pid];
     var projIco = isInbox
@@ -8422,7 +8462,7 @@
       : '<span class="p-dot" style="background:'+projectColor(pid)+'"></span>';
     var pills = [];
     pills.push(
-      '<button type="button" class="mob-add-pill'+(isInbox?'':' is-active')+'" data-mobpill="project">'+
+      '<button type="button" class="mob-add-pill'+(isInbox?'':' is-active')+'" data-mobpill="project" title="Projet" aria-label="Projet : '+esc(projectName(pid))+'">'+
         projIco + '<span>'+esc(projectName(pid))+'</span>'+
       '</button>'
     );
@@ -8430,75 +8470,78 @@
     if (projSecs.length){
       var curSec = projSecs.filter(function(s){ return s.id === modalSectionId; })[0];
       pills.push(
-        '<button type="button" class="mob-add-pill'+(curSec?' is-active':'')+'" data-mobpill="section">'+
-          '<span>'+esc(curSec ? curSec.name : "Section")+'</span>'+
+        '<button type="button" class="mob-add-pill'+(curSec?' is-active':' icon-only')+'" data-mobpill="section" title="Section" aria-label="'+(curSec ? ('Section : '+esc(curSec.name)) : 'Section')+'">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+
+          (curSec ? '<span>'+esc(curSec.name)+'</span>' : '')+
         '</button>'
       );
     }
-    var dateTxt = modalDueDate ? formatDueLabel(modalDueDate) : "Date";
     pills.push(
-      '<button type="button" class="mob-add-pill'+(modalDueDate?' is-active':'')+'" data-mobpill="date">'+
+      '<button type="button" class="mob-add-pill'+(modalDueDate?' is-active':' icon-only')+'" data-mobpill="date" title="Date" aria-label="'+(modalDueDate ? ('Date : '+esc(formatDueLabel(modalDueDate))) : 'Date')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+
-        '<span>'+esc(dateTxt)+'</span>'+
+        (modalDueDate ? '<span>'+esc(formatDueLabel(modalDueDate))+'</span>' : '')+
       '</button>'
     );
     var prioHas = selectedPriority && selectedPriority !== 4;
     var prioStyle = prioHas ? ' style="border-color:color-mix(in srgb,var(--p'+selectedPriority+') 55%,transparent);color:var(--p'+selectedPriority+');"' : '';
+    var prioIco = prioHas
+      ? '<span class="p-dot" style="background:var(--p'+selectedPriority+')"></span>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16.2" r="0.9" fill="currentColor" stroke="none"/></svg>';
     pills.push(
-      '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':'')+'" data-mobpill="priority"'+prioStyle+'>'+
-        '<span class="p-dot" style="background:var(--p'+(selectedPriority||4)+')"></span>'+
-        '<span>'+(prioHas ? ('P'+selectedPriority) : 'Priorité')+'</span>'+
+      '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':' icon-only')+'" data-mobpill="priority"'+prioStyle+' title="Priorité" aria-label="'+(prioHas ? ('Priorité P'+selectedPriority) : 'Priorité')+'">'+
+        prioIco + (prioHas ? '<span>P'+selectedPriority+'</span>' : '')+
       '</button>'
     );
     var activeLabels = (modalLabelIds || []).filter(function(id){ return !!labels[id]; });
-    var lblTxt = "Étiquette";
+    var lblTxt = "";
     var lblIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>';
     if (activeLabels.length === 1){
       lblTxt = labels[activeLabels[0]].name;
-      lblIcon = lblIco(labels[activeLabels[0]].color, 15);
+      lblIcon = lblIco(labels[activeLabels[0]].color, 16);
     } else if (activeLabels.length > 1){
-      lblTxt = activeLabels.length + " étiquettes";
+      lblTxt = String(activeLabels.length);
     }
     pills.push(
-      '<button type="button" class="mob-add-pill'+(activeLabels.length?' is-active':'')+'" data-mobpill="labels">'+
-        lblIcon + '<span>'+esc(lblTxt)+'</span>'+
+      '<button type="button" class="mob-add-pill'+(activeLabels.length?' is-active':' icon-only')+'" data-mobpill="labels" title="Étiquettes" aria-label="'+(activeLabels.length ? ('Étiquettes : '+esc(lblTxt)) : 'Étiquettes')+'">'+
+        lblIcon + (lblTxt ? '<span>'+esc(lblTxt)+'</span>' : '')+
       '</button>'
     );
     var remVal = (modalDueDate && document.getElementById("taskReminderInput").value) ? document.getElementById("taskReminderInput").value : "";
     pills.push(
-      '<button type="button" class="mob-add-pill'+(remVal?' is-active':'')+'" data-mobpill="reminder">'+
+      '<button type="button" class="mob-add-pill'+(remVal?' is-active':' icon-only')+'" data-mobpill="reminder" title="Rappel" aria-label="'+(remVal ? ('Rappel : '+esc(remVal)) : 'Rappel')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'+
-        '<span>'+esc(remVal || "Rappel")+'</span>'+
+        (remVal ? '<span>'+esc(remVal)+'</span>' : '')+
       '</button>'
     );
-    var dlTxt = modalDeadline ? formatDueLabel(modalDeadline) : "Échéance";
     pills.push(
-      '<button type="button" class="mob-add-pill'+(modalDeadline?' is-active':'')+'" data-mobpill="deadline">'+
+      '<button type="button" class="mob-add-pill'+(modalDeadline?' is-active':' icon-only')+'" data-mobpill="deadline" title="Échéance" aria-label="'+(modalDeadline ? ('Échéance : '+esc(formatDueLabel(modalDeadline))) : 'Échéance')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>'+
-        '<span>'+esc(dlTxt)+'</span>'+
+        (modalDeadline ? '<span>'+esc(formatDueLabel(modalDeadline))+'</span>' : '')+
       '</button>'
     );
     var recObj = modalDueDate ? recurrenceFromUi() : null;
-    var recTxt = (recObj && recurrenceShortLabel(recObj)) ? recurrenceShortLabel(recObj) : "Répétition";
+    var recTxt = (recObj && recurrenceShortLabel(recObj)) ? recurrenceShortLabel(recObj) : "";
     var recActive = !!(modalDueDate && modalRecurrencePreset && modalRecurrencePreset !== "none");
     pills.push(
-      '<button type="button" class="mob-add-pill'+(recActive?' is-active':'')+'" data-mobpill="recurrence">'+
+      '<button type="button" class="mob-add-pill'+(recActive?' is-active':' icon-only')+'" data-mobpill="recurrence" title="Répétition" aria-label="'+(recTxt ? ('Répétition : '+esc(recTxt)) : 'Répétition')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>'+
-        '<span>'+esc(recTxt)+'</span>'+
+        (recTxt ? '<span>'+esc(recTxt)+'</span>' : '')+
       '</button>'
     );
     var subCnt = modalSubtasks.length;
     pills.push(
-      '<button type="button" class="mob-add-pill'+((mobAddSubOpen || subCnt)?' is-active':'')+'" data-mobpill="subtasks">'+
+      '<button type="button" class="mob-add-pill'+((mobAddSubOpen || subCnt)?' is-active':'')+(subCnt?'':' icon-only')+'" data-mobpill="subtasks" title="Sous-tâches" aria-label="'+(subCnt ? ('Sous-tâches ('+subCnt+')') : 'Sous-tâches')+'">'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg>'+
-        '<span>'+(subCnt ? ('Sous-tâches ('+subCnt+')') : 'Sous-tâches')+'</span>'+
+        (subCnt ? '<span>'+subCnt+'</span>' : '')+
       '</button>'
     );
 
     wrap.innerHTML = pills.join("");
+    wrap.scrollLeft = prevScrollLeft;
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-mobpill]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (Date.now() < mobAddPillsSwipedUntil) return;
         var kind = b.getAttribute("data-mobpill");
         if (kind !== "subtasks" && document.activeElement && document.activeElement.blur){
           try { document.activeElement.blur(); } catch(e){}
@@ -8544,6 +8587,8 @@
             if (sInp){
               try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
             }
+          } else {
+            restoreMobileAddFocus();
           }
         }
       });
@@ -8589,6 +8634,9 @@
     titleEl.style.height = "auto";
     descEl.style.height = "auto";
 
+    mobAddLastFieldId = "mobAddTitle";
+    var pillsWrap = document.getElementById("mobAddPills");
+    if (pillsWrap) pillsWrap.scrollLeft = 0;
     var sheet = document.getElementById("mobileAddSheet");
     if (sheet){ sheet.style.transform = ""; sheet.style.transition = ""; sheet.scrollTop = 0; }
     var ov = document.getElementById("mobileAddOverlay");
@@ -10224,6 +10272,27 @@
       });
       sh.addEventListener("click", function(ev){ ev.stopPropagation(); });
 
+      titleEl.addEventListener("focus", function(){ mobAddLastFieldId = "mobAddTitle"; });
+      descEl.addEventListener("focus", function(){ mobAddLastFieldId = "mobAddDesc"; });
+      var pillsEl = document.getElementById("mobAddPills");
+      if (pillsEl){
+        var pStartX = 0, pStartY = 0;
+        pillsEl.addEventListener("touchstart", function(ev){
+          ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            pStartX = ev.touches[0].clientX;
+            pStartY = ev.touches[0].clientY;
+          }
+        }, { passive: true });
+        pillsEl.addEventListener("touchmove", function(ev){
+          ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            if (Math.abs(ev.touches[0].clientX - pStartX) > 8 || Math.abs(ev.touches[0].clientY - pStartY) > 12){
+              mobAddPillsSwipedUntil = Date.now() + 300;
+            }
+          }
+        }, { passive: true });
+      }
       titleEl.addEventListener("keydown", function(ev){
         if (ev.key === "Enter" && !ev.isComposing){
           ev.preventDefault();
@@ -10286,7 +10355,7 @@
       var dragY = 0, startY = 0, startX = 0, tracking = false;
       sh.addEventListener("touchstart", function(ev){
         if (!ev.touches || ev.touches.length !== 1) return;
-        if (ev.target && ev.target.closest && ev.target.closest("#mobAddPills")) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".mob-add-bar, #mobAddPills")) return;
         if (sh.scrollTop > 0) return;
         startY = ev.touches[0].clientY;
         startX = ev.touches[0].clientX;
