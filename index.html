@@ -84,6 +84,8 @@
     --tm-pill-bg-hover:#DCD8CE;
     --tm-pill-bg-mob:#F0EEE9;
     --tm-sep:rgba(35,39,43,0.09);
+    --menu-pop-bg:#EFECE6;
+    --menu-pop-shadow:0 12px 28px -6px rgba(35,39,43,0.22),0 0 0 1px var(--tm-sep);
     --font-brand:'Fraunces',Georgia,serif;
     --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
     --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -143,6 +145,8 @@
       --tm-pill-bg-hover:#3E3E40;
       --tm-pill-bg-mob:#343436;
       --tm-sep:rgba(255,255,255,0.08);
+      --menu-pop-bg:#151517;
+      --menu-pop-shadow:0 14px 34px rgba(0,0,0,0.72),0 0 0 1px rgba(255,255,255,0.08);
     }
     .field select{
       background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236B7378" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
@@ -208,6 +212,8 @@
     --tm-pill-bg-hover:#3E3E40;
     --tm-pill-bg-mob:#343436;
     --tm-sep:rgba(255,255,255,0.08);
+    --menu-pop-bg:#151517;
+    --menu-pop-shadow:0 14px 34px rgba(0,0,0,0.72),0 0 0 1px rgba(255,255,255,0.08);
   }
   :root[data-theme="light"]{color-scheme:light;}
   :root[data-theme="dark"] .field select{
@@ -279,6 +285,7 @@
     html[data-ui-scale="1.1"] .dash-proj-stat{font-size:13.5px;}
     html[data-ui-scale="1.1"] .dash-note-list li{font-size:16px;}
     html[data-ui-scale="1.1"] .overflow-menu button{font-size:16.5px;padding:11px 13px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-more-menu,html[data-ui-scale="1.1"] .modal-more-menu{min-width:184px;}
     html[data-ui-scale="1.1"] .ov-sec-lbl{font-size:14px;}
     html[data-ui-scale="1.1"] .ov-item{font-size:16.5px;padding:13px 14px;}
     html[data-ui-scale="1.1"] .ov-seg button{font-size:16px;padding:10px 0;}
@@ -399,7 +406,8 @@
   .menu-dim-backdrop{position:fixed;inset:0;background:var(--backdrop);z-index:90;}
   .overflow-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:none;border-radius:10px;box-shadow:var(--shadow);min-width:180px;padding:6px;z-index:95;}
   .overflow-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:13.5px;color:var(--ink);}
-  .overflow-menu button:hover{background:var(--surface-2);}
+  @media (hover:hover) and (pointer:fine){ .overflow-menu button:hover{background:var(--surface-2);} }
+  .overflow-menu button:active{background:var(--surface-2);}
   .overflow-menu button .check-icon{flex:none;display:inline-flex;color:var(--ink-faint);}
   .overflow-menu button.selected{background:var(--primary);color:#fff;}
   .overflow-menu button.selected:hover{background:var(--primary);}
@@ -657,7 +665,7 @@
   .archived-proj-banner .apb-left{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink-soft);font-size:13px;}
   .archived-proj-banner .apb-left svg{flex:none;color:var(--primary);}
   .archived-proj-banner .apb-left strong{color:var(--ink);font-weight:600;}
-  .archive-action-btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;background:var(--field-bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;transition:background-color .14s ease,color .14s ease;}
+  .archive-action-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid transparent;background:var(--field-bg);color:var(--ink);border-radius:10px;padding:0 22px;height:38px;font-size:14px;font-weight:600;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ .archive-action-btn:hover{color:var(--primary);background:var(--primary-soft);} }
   /* ---------- Filtres (page « Filtres et Étiquettes ») ---------- */
   .filter-list-flat{display:flex;flex-direction:column;}
@@ -921,15 +929,19 @@
   .modal-menu-wrap{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
   .modal-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
   .modal-more-btn svg{width:22px;height:22px;}
-  .modal-more-menu{top:calc(100% + 6px);right:0;min-width:210px;border-radius:12px;padding:6px;z-index:60;}
-  .modal-more-menu button{gap:10px;font-weight:400;}
+  .modal-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;}
+  .modal-more-menu button{gap:10px;font-weight:400;white-space:nowrap;}
   .modal-more-menu button svg{flex:none;width:16px;height:16px;}
+  @media (hover:hover) and (pointer:fine){ .modal-more-menu button:hover{background:var(--field-bg-hover);} }
+  .modal-more-menu button:active{background:var(--field-bg-hover);}
   .modal-more-menu button.tm-menu-danger{color:var(--danger);font-weight:500;}
   @media (hover:hover) and (pointer:fine){ .modal-more-menu button.tm-menu-danger:hover{background:var(--danger-soft);color:var(--danger);} }
-  .modal-actions.modal-actions-single{display:flex;justify-content:center;margin-top:18px;}
-  .modal-actions-single .btn-primary{width:100%;height:38px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;transition:opacity .14s ease,transform .08s ease;}
-  .modal-actions-single .btn-primary:active{transform:scale(0.98);}
-  .modal-actions-single .btn-primary .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .modal-more-menu button.tm-menu-danger:active{background:var(--danger-soft);color:var(--danger);}
+  .tm-menu-sep{height:1px;background:var(--tm-sep);margin:4px 2px;}
+  .modal-actions.modal-actions-single{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:18px;}
+  .modal-actions-single .btn{width:auto;min-width:148px;height:38px;padding:0 22px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;transition:background-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
+  .modal-actions-single .btn:active{transform:scale(0.98);}
+  .modal-actions-single .btn .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .confirm-text{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;}
   .field{margin-bottom:14px;}
   .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
@@ -944,7 +956,7 @@
   }
   .field input:focus,.field textarea:focus,.field select:focus{border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   .field textarea{display:block;resize:vertical;min-height:60px;}
-  #taskModalOverlay .field,#projectModalOverlay .field,#labelModalOverlay .field,#filterModalOverlay .field{margin-bottom:18px;}
+  #taskModalOverlay .field,#projectModalOverlay .field,#labelModalOverlay .field,#filterModalOverlay .field,#sectionModalOverlay .field{margin-bottom:18px;}
   .field textarea.title-textarea{resize:none;overflow:hidden;min-height:38px;line-height:21px;}
   .field-hint{font-size:11.5px;color:var(--ink-faint);padding:6px 2px 0;}
   .field-hint:empty{display:none;}
@@ -999,8 +1011,8 @@
   .add-field-tile .af-ico{display:inline-flex;align-items:center;justify-content:center;height:20px;color:var(--ink-soft);}
   .add-field-tile .af-dots{display:inline-flex;align-items:center;gap:4px;}
   .add-field-tile .af-dots span{width:7.5px;height:7.5px;border-radius:50%;display:block;}
-  .color-picker{display:flex;flex-wrap:wrap;gap:10px;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;padding:10px 12px;}
-  .color-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;}
+  .color-picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:38px;background:var(--field-bg);border:1.5px solid transparent;border-radius:10px;padding:5.5px 11px;}
+  .color-swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;flex:none;}
   .color-swatch.selected{border-color:var(--ink);}
   .subtasks-field{position:relative;}
   #subtaskCalendarPopover{width:min(320px,100%);}
@@ -1063,12 +1075,14 @@
   #taskModalOverlay .tm-menu-wrap{position:absolute;right:6.5px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
   #taskModalOverlay .tm-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
   #taskModalOverlay .tm-more-btn svg{width:22px;height:22px;}
-  #taskModalOverlay .tm-more-menu{top:calc(100% + 6px);right:0;min-width:220px;border-radius:12px;padding:6px;z-index:60;}
-  #taskModalOverlay .tm-more-menu button{gap:10px;font-weight:400;}
+  #taskModalOverlay .tm-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;}
+  #taskModalOverlay .tm-more-menu button{gap:10px;font-weight:400;white-space:nowrap;}
   #taskModalOverlay .tm-more-menu button svg{flex:none;width:16px;height:16px;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-more-menu button:hover{background:var(--field-bg-hover);} }
+  #taskModalOverlay .tm-more-menu button:active{background:var(--field-bg-hover);}
   #taskModalOverlay .tm-more-menu button.tm-menu-danger{color:var(--danger);font-weight:500;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-more-menu button.tm-menu-danger:hover{background:var(--danger-soft);color:var(--danger);} }
-  #taskModalOverlay .tm-menu-sep{height:1px;background:var(--border);margin:4px 2px;}
+  #taskModalOverlay .tm-more-menu button.tm-menu-danger:active{background:var(--danger-soft);color:var(--danger);}
   #taskModalOverlay .tm-card{position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:11px;overflow:hidden;transition:border-color .14s ease;}
   #taskModalOverlay .tm-hero-card:has(textarea:focus){border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #taskModalOverlay .tm-hero-card textarea{background:transparent;border:none;border-radius:0;resize:none;overflow:hidden;width:100%;}
@@ -1240,11 +1254,7 @@
     #googleModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     #taskModalOverlay .tm-handle,
     .sheet-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
-    #projectModalOverlay .modal h2,
-    #labelModalOverlay .modal h2,
     #createChoiceOverlay .modal h2,
-    #filterModalOverlay .modal h2,
-    #sectionModalOverlay .modal h2,
     #googleModalOverlay .modal h2{margin:0 0 14px;text-align:center;}
     #projectModalOverlay .field input[type=text],
     #labelModalOverlay .field input[type=text],
@@ -1272,7 +1282,10 @@
     #sectionModalOverlay .modal-actions.modal-actions-grid{background:var(--field-bg-mob);}
     #projectModalOverlay .color-picker,
     #labelModalOverlay .color-picker,
-    #filterModalOverlay .color-picker{border-radius:14px;padding:11px 13px;}
+    #filterModalOverlay .color-picker{min-height:42px;border-radius:11px;padding:6.5px 12px;gap:9px;}
+    #projectModalOverlay .color-swatch,
+    #labelModalOverlay .color-swatch,
+    #filterModalOverlay .color-swatch{width:26px;height:26px;border-width:2.5px;}
     #confirmModalOverlay .modal{background:var(--bg);border-radius:18px;}
     #taskModalOverlay .tm-head,.modal-head{margin:0 0 14px;min-height:32px;}
     #taskModalOverlay .tm-head h2,.modal-head h2{margin:0;padding:0 40px;text-align:center;}
@@ -1280,7 +1293,7 @@
     .modal-menu-wrap{right:3px;}
     #taskModalOverlay .tm-more-btn,.modal-more-btn{width:32px;height:32px;}
     #taskModalOverlay .tm-more-btn svg,.modal-more-btn svg{width:25px;height:25px;}
-    #taskModalOverlay .tm-more-menu,.modal-more-menu{min-width:230px;}
+    #taskModalOverlay .tm-more-menu,.modal-more-menu{min-width:172px;}
     #taskModalOverlay.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
@@ -1543,8 +1556,8 @@
     .modal-actions.modal-actions-grid{height:42px;border-radius:11px;padding:3px;gap:4px;}
     .modal-actions-grid .btn{padding:0 6px;font-size:14.5px;border-radius:8px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
-    .modal-actions-single .btn-primary{height:42px;border-radius:11px;font-size:15.5px;gap:0;}
-    .modal-actions-single .btn-primary .btn-ico{display:none;}
+    .modal-actions-single .btn{min-width:min(140px,calc(50% - 5px));height:42px;padding:0 22px;border-radius:11px;font-size:15.5px;gap:0;}
+    .modal-actions-single .btn .btn-ico{display:none;}
     #quickModalOverlay .quick-foot .btn{font-size:15.5px;}
     #quickModalOverlay .quick-chip,
     #quickModalOverlay .quick-date-input{font-size:14px;}
@@ -1596,7 +1609,6 @@
     #googleModalOverlay .secret-toggle-btn{font-size:14px;padding:0 13px;min-height:42px;}
     #googleModalOverlay .toggle-row{font-size:15px;padding:11px 12px;}
     #googleModalOverlay .google-btn-row .btn{font-size:14.5px;}
-    #projectModalOverlay .archive-action-btn{font-size:15.5px;padding:11px 14px;}
     #createChoiceOverlay .modal-actions .btn,
     #confirmModalOverlay .modal-actions .btn,
     #googleModalOverlay .modal-actions .btn{font-size:15.5px;}
@@ -1710,14 +1722,16 @@
     html[data-ui-scale="1.1"] #googleModalOverlay .secret-toggle-btn{font-size:15px;}
     html[data-ui-scale="1.1"] #googleModalOverlay .toggle-row{font-size:16px;}
     html[data-ui-scale="1.1"] #googleModalOverlay .google-btn-row .btn{font-size:15.5px;}
-    html[data-ui-scale="1.1"] #projectModalOverlay .archive-action-btn{font-size:16.5px;}
+    html[data-ui-scale="1.1"] #projectModalOverlay .color-picker,
+    html[data-ui-scale="1.1"] #labelModalOverlay .color-picker,
+    html[data-ui-scale="1.1"] #filterModalOverlay .color-picker{min-height:44px;padding:7.5px 12px;}
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-chip,
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-date-input{font-size:15px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt b{font-size:18px;}
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt small{font-size:15.5px;}
     html[data-ui-scale="1.1"] .modal-actions.modal-actions-grid{height:44px;}
     html[data-ui-scale="1.1"] .modal-actions-grid .btn{font-size:15.5px;}
-    html[data-ui-scale="1.1"] .modal-actions-single .btn-primary{height:44px;font-size:16.5px;}
+    html[data-ui-scale="1.1"] .modal-actions-single .btn{min-width:min(146px,calc(50% - 5px));height:44px;font-size:16.5px;}
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-foot .btn,
     html[data-ui-scale="1.1"] #createChoiceOverlay .modal-actions .btn,
     html[data-ui-scale="1.1"] #confirmModalOverlay .modal-actions .btn,
@@ -2164,9 +2178,9 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg>
         </button>
         <div class="overflow-menu tm-more-menu" id="taskModalMenu" hidden>
-          <button type="button" id="btnCancelTaskChanges"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Annuler les modifications</span></button>
+          <button type="button" id="btnCancelTaskChanges"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Annuler</span></button>
           <div class="tm-menu-sep" id="taskModalMenuSep"></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteTask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer la tâche</span></button>
+          <button type="button" class="tm-menu-danger" id="btnDeleteTask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
         </div>
       </div>
     </div>
@@ -2319,7 +2333,7 @@
         <div class="overflow-menu modal-more-menu" id="projectModalMenu" hidden>
           <button type="button" id="btnCancelProject"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
           <div class="tm-menu-sep" id="projectModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteProject" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer le projet</span></button>
+          <button type="button" class="tm-menu-danger" id="btnDeleteProject" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
         </div>
       </div>
     </div>
@@ -2331,11 +2345,8 @@
       <label>Couleur</label>
       <div class="color-picker" id="colorPicker"></div>
     </div>
-    <div class="field" id="projectArchiveField" hidden>
-      <button type="button" class="archive-action-btn" id="btnToggleArchiveProject"></button>
-      <div class="field-hint" id="projectArchiveHint"></div>
-    </div>
     <div class="modal-actions modal-actions-single">
+      <button type="button" class="btn archive-action-btn" id="btnToggleArchiveProject" hidden></button>
       <button type="button" class="btn btn-primary" id="btnSaveProject"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2351,7 +2362,7 @@
         <div class="overflow-menu modal-more-menu" id="labelModalMenu" hidden>
           <button type="button" id="btnCancelLabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
           <div class="tm-menu-sep" id="labelModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteLabel" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer l'étiquette</span></button>
+          <button type="button" class="tm-menu-danger" id="btnDeleteLabel" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
         </div>
       </div>
     </div>
@@ -2401,7 +2412,7 @@
         <div class="overflow-menu modal-more-menu" id="filterModalMenu" hidden>
           <button type="button" id="btnCancelFilter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
           <div class="tm-menu-sep" id="filterModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteFilter" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer le filtre</span></button>
+          <button type="button" class="tm-menu-danger" id="btnDeleteFilter" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
         </div>
       </div>
     </div>
@@ -2455,14 +2466,22 @@
 <div class="modal-overlay" id="sectionModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <h2 id="sectionModalTitle">Nouvelle section</h2>
+    <div class="modal-head">
+      <h2 id="sectionModalTitle">Nouvelle section</h2>
+      <div class="modal-menu-wrap">
+        <button type="button" class="overflow-btn modal-more-btn" id="btnSectionModalMenu" title="Actions" aria-label="Actions de la section" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
+        <div class="overflow-menu modal-more-menu" id="sectionModalMenu" hidden>
+          <button type="button" id="btnCancelSection"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
+          <div class="tm-menu-sep" id="sectionModalMenuSep" hidden></div>
+          <button type="button" class="tm-menu-danger" id="btnDeleteSection" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
+        </div>
+      </div>
+    </div>
     <div class="field">
       <label for="sectionNameInput">Nom</label>
       <input type="text" id="sectionNameInput" maxlength="60">
     </div>
-    <div class="modal-actions modal-actions-grid is-new">
-      <button type="button" class="btn btn-danger-text" id="btnDeleteSection" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelSection">Annuler</button>
+    <div class="modal-actions modal-actions-single">
       <button type="button" class="btn btn-primary" id="btnSaveSection"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -5306,7 +5325,8 @@
       ["taskModalMenu", "btnTaskModalMenu"],
       ["projectModalMenu", "btnProjectModalMenu"],
       ["labelModalMenu", "btnLabelModalMenu"],
-      ["filterModalMenu", "btnFilterModalMenu"]
+      ["filterModalMenu", "btnFilterModalMenu"],
+      ["sectionModalMenu", "btnSectionModalMenu"]
     ];
     var closed = false;
     pairs.forEach(function(p){
@@ -5319,7 +5339,7 @@
     return closed;
   }
   function hasOpenPopupMenu(){
-    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "projectModalMenu", "labelModalMenu", "filterModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
+    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "projectModalMenu", "labelModalMenu", "filterModalMenu", "sectionModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
       if (el && !el.hidden) return true;
@@ -9947,19 +9967,14 @@
     delProjBtn.hidden = !id;
     if (delProjSep) delProjSep.hidden = !id;
     closeAllModalMoreMenus(true);
-    var archField = document.getElementById("projectArchiveField");
     var archBtn = document.getElementById("btnToggleArchiveProject");
-    var archHint = document.getElementById("projectArchiveHint");
-    if (archField && archBtn && archHint){
+    if (archBtn){
       if (id && p){
         var isArch = !!p.archived;
-        archBtn.innerHTML = (isArch ? ICONS.restore : ICONS.archive) + "<span>" + (isArch ? "Désarchiver le projet" : "Archiver le projet") + "</span>";
-        archHint.textContent = isArch
-          ? "Le projet et ses tâches redeviendront actifs dans ta liste de projets."
-          : "Le projet disparaîtra des projets actifs et restera consultable dans Archives.";
-        archField.hidden = false;
+        archBtn.innerHTML = '<span class="btn-ico" aria-hidden="true">' + (isArch ? ICONS.restore : ICONS.archive) + '</span><span>' + (isArch ? "Désarchiver" : "Archiver") + '</span>';
+        archBtn.hidden = false;
       } else {
-        archField.hidden = true;
+        archBtn.hidden = true;
       }
     }
     document.getElementById("projectModalOverlay").hidden = false;
@@ -10121,14 +10136,17 @@
     document.getElementById("sectionModalTitle").textContent = sectionId ? "Modifier la section" : "Nouvelle section";
     document.getElementById("sectionNameInput").value = sec ? sec.name : "";
     var delSecBtn = document.getElementById("btnDeleteSection");
+    var delSecSep = document.getElementById("sectionModalMenuSep");
     delSecBtn.hidden = !sectionId;
-    delSecBtn.parentNode.classList.toggle("is-new", !sectionId);
+    if (delSecSep) delSecSep.hidden = !sectionId;
+    closeAllModalMoreMenus(true);
     document.getElementById("sectionModalOverlay").hidden = false;
     resetModalScroll("sectionModalOverlay");
     syncNavHistory();
   }
   function closeSectionModal(){
     var ov = document.getElementById("sectionModalOverlay");
+    closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingSectionId = null; editingSectionProjectId = null; return; }
     ov.hidden = true;
     editingSectionId = null;
@@ -11201,7 +11219,8 @@
         ["taskModalMenu", "btnTaskModalMenu"],
         ["projectModalMenu", "btnProjectModalMenu"],
         ["labelModalMenu", "btnLabelModalMenu"],
-        ["filterModalMenu", "btnFilterModalMenu"]
+        ["filterModalMenu", "btnFilterModalMenu"],
+        ["sectionModalMenu", "btnSectionModalMenu"]
       ];
       modalMenus.forEach(function(p){
         var mm = document.getElementById(p[0]);
@@ -11994,7 +12013,7 @@
     wireDrawerSwipeClose("labelModalOverlay", ".modal", closeLabelModal, function(){ var m=document.getElementById("labelModalMenu"); return !!(m && !m.hidden); });
     wireDrawerSwipeClose("createChoiceOverlay", ".modal", closeCreateChoice);
     wireDrawerSwipeClose("filterModalOverlay", ".modal", closeFilterModal, function(){ var m=document.getElementById("filterModalMenu"); return !!(m && !m.hidden); });
-    wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal);
+    wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal, function(){ var m=document.getElementById("sectionModalMenu"); return !!(m && !m.hidden); });
     wireDrawerSwipeClose("googleModalOverlay", ".modal", closeGoogleModal);
 
     function wireModalMoreBtn(btnId, menuId){
@@ -12013,6 +12032,7 @@
     wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu");
     wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu");
     wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu");
+    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu");
 
     // project modal
     document.getElementById("btnCancelProject").addEventListener("click", function(ev){ ev.stopPropagation(); closeProjectModal(); });
@@ -12181,8 +12201,14 @@
     });
 
     // section modal
-    document.getElementById("btnCancelSection").addEventListener("click", closeSectionModal);
-    document.getElementById("sectionModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "sectionModalOverlay") closeSectionModal(); });
+    document.getElementById("btnCancelSection").addEventListener("click", function(ev){ ev.stopPropagation(); closeSectionModal(); });
+    document.getElementById("sectionModalOverlay").addEventListener("click", function(ev){
+      if (ev.target.id === "sectionModalOverlay"){
+        var m = document.getElementById("sectionModalMenu");
+        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
+        closeSectionModal();
+      }
+    });
     document.getElementById("btnSaveSection").addEventListener("click", function(){
       var name = document.getElementById("sectionNameInput").value.trim();
       if (!name || !editingSectionProjectId) return;
@@ -12190,7 +12216,7 @@
       else { addSection(editingSectionProjectId, name); }
       closeSectionModal();
     });
-    document.getElementById("btnDeleteSection").addEventListener("click", function(){
+    document.getElementById("btnDeleteSection").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingSectionId || !editingSectionProjectId) return;
       askDeleteSection(editingSectionProjectId, editingSectionId, closeSectionModal);
     });
