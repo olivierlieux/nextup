@@ -64,6 +64,7 @@
     --p3-soft:#E3EEF6;
     --p4-soft:#DFDDD6;
     --shadow:0 8px 24px -8px rgba(35,39,43,0.18);
+    --backdrop:rgba(20,24,26,0.34);
     --toast-bg:#23272B;
     --toast-ink:#F7F6F3;
     --toast-border:transparent;
@@ -130,7 +131,8 @@
       --mob-sheet-bg:#1C1C1E;
       --mob-sheet-border:#38383A;
       --mob-pill-bg:#28282A;
-      --mob-overlay-bg:rgba(0,0,0,0.58);
+      --backdrop:rgba(0,0,0,0.44);
+      --mob-overlay-bg:var(--backdrop);
       --field-bg:#2C2C2E;
       --field-bg-hover:#343436;
       --field-bg-mob:#28282A;
@@ -194,7 +196,8 @@
     --mob-sheet-bg:#1C1C1E;
     --mob-sheet-border:#38383A;
     --mob-pill-bg:#28282A;
-    --mob-overlay-bg:rgba(0,0,0,0.58);
+    --backdrop:rgba(0,0,0,0.44);
+    --mob-overlay-bg:var(--backdrop);
     --field-bg:#2C2C2E;
     --field-bg-hover:#343436;
     --field-bg-mob:#28282A;
@@ -288,15 +291,24 @@
   input,textarea,select{font-family:inherit;}
   ::selection{background:var(--primary-soft);}
 
-  /* ---------- Barres de défilement : masquées au repos, visibles uniquement pendant le défilement ---------- */
+  /* ---------- Barres de défilement : masquées au repos (PC & mobile), visibles uniquement pendant la navigation ---------- */
   @media (hover:hover) and (pointer:fine){
-    *{scrollbar-width:thin;scrollbar-color:transparent transparent;}
-    .is-scrolling{scrollbar-color:var(--border) transparent;}
-    ::-webkit-scrollbar{width:8px;height:8px;}
-    ::-webkit-scrollbar-track{background:transparent;}
-    ::-webkit-scrollbar-thumb{background:transparent;border-radius:8px;border:2px solid transparent;background-clip:padding-box;}
-    .is-scrolling::-webkit-scrollbar-thumb{background:var(--border);background-clip:padding-box;}
-    .is-scrolling::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);background-clip:padding-box;}
+    @supports selector(::-webkit-scrollbar){
+      ::-webkit-scrollbar{width:8px;height:8px;}
+      ::-webkit-scrollbar-track{background:transparent;}
+      ::-webkit-scrollbar-thumb{background:transparent;border-radius:8px;border:2px solid transparent;background-clip:padding-box;}
+      .is-scrolling::-webkit-scrollbar-thumb{background:var(--border);background-clip:padding-box;}
+      .is-scrolling::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);background-clip:padding-box;}
+    }
+    @supports not selector(::-webkit-scrollbar){
+      *{scrollbar-width:thin;scrollbar-color:transparent transparent;}
+      .is-scrolling{scrollbar-color:var(--border) transparent;}
+    }
+  }
+  @media (hover:none), (pointer:coarse){
+    *{scrollbar-width:none;}
+    ::-webkit-scrollbar{display:none;}
+    .is-scrolling{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
   }
 
   /* ---------- Sidebar (desktop) ---------- */
@@ -384,16 +396,17 @@
   .overflow-btn.sidebar-add-btn svg{width:19px;height:19px;}
   @media (hover:hover) and (pointer:fine){ .overflow-btn.sidebar-add-btn:hover{background:var(--primary);color:#fff;opacity:.9;} }
   .btn-wrap{position:relative;display:inline-flex;flex:none;}
-  .overflow-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:none;border-radius:10px;box-shadow:var(--shadow);min-width:180px;padding:6px;z-index:40;}
+  .menu-dim-backdrop{position:fixed;inset:0;background:var(--backdrop);z-index:90;}
+  .overflow-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:none;border-radius:10px;box-shadow:var(--shadow);min-width:180px;padding:6px;z-index:95;}
   .overflow-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:13.5px;color:var(--ink);}
   .overflow-menu button:hover{background:var(--surface-2);}
   .overflow-menu button .check-icon{flex:none;display:inline-flex;color:var(--ink-faint);}
   .overflow-menu button.selected{background:var(--primary);color:#fff;}
   .overflow-menu button.selected:hover{background:var(--primary);}
   .overflow-menu button.selected .check-icon{color:#fff;}
-  /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche) ---------- */
-  .ov-menu{position:absolute;top:calc(100% + 6px);right:14px;width:288px;z-index:45;}
-  .ov-sheet{background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche, avec voile assombri PC & mobile) ---------- */
+  .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;}
+  .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .ov-handle{display:none;}
   .ov-sec{display:flex;flex-direction:column;gap:5px;}
   .ov-sec-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:0 4px;}
@@ -421,8 +434,8 @@
   .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger);}
   @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
   @media (max-width:767px){
-    .ov-menu{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:auto;background:rgba(0,0,0,0.58);z-index:95;display:flex;flex-direction:column;justify-content:flex-end;}
-    .ov-sheet{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    .ov-menu{display:flex;flex-direction:column;justify-content:flex-end;}
+    .ov-sheet{position:relative;top:auto;right:auto;width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
     .ov-sec-lbl{font-size:13px;}
     .ov-card,.ov-seg{border-radius:14px;background:var(--field-bg-mob);}
@@ -895,7 +908,7 @@
   .mobile-tabbar .tab-fab svg{width:26px;height:26px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.58);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
+  .modal-overlay{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
   .sheet-handle{display:none;}
   .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none;box-shadow:var(--shadow);}
   @media (min-width:640px){
@@ -903,6 +916,20 @@
     .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
   }
   .modal h2{font-family:var(--font-body);font-size:19px;font-weight:600;margin:0 0 16px;text-align:center;}
+  .modal-head{position:relative;display:flex;align-items:center;justify-content:center;margin:0 0 16px;min-height:30px;}
+  .modal-head h2{margin:0;padding:0 38px;text-align:center;}
+  .modal-menu-wrap{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
+  .modal-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
+  .modal-more-btn svg{width:22px;height:22px;}
+  .modal-more-menu{top:calc(100% + 6px);right:0;min-width:210px;border-radius:12px;padding:6px;z-index:60;}
+  .modal-more-menu button{gap:10px;font-weight:400;}
+  .modal-more-menu button svg{flex:none;width:16px;height:16px;}
+  .modal-more-menu button.tm-menu-danger{color:var(--danger);font-weight:500;}
+  @media (hover:hover) and (pointer:fine){ .modal-more-menu button.tm-menu-danger:hover{background:var(--danger-soft);color:var(--danger);} }
+  .modal-actions.modal-actions-single{display:flex;justify-content:center;margin-top:18px;}
+  .modal-actions-single .btn-primary{width:100%;height:38px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;transition:opacity .14s ease,transform .08s ease;}
+  .modal-actions-single .btn-primary:active{transform:scale(0.98);}
+  .modal-actions-single .btn-primary .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .confirm-text{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;}
   .field{margin-bottom:14px;}
   .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
@@ -1078,7 +1105,7 @@
   #taskModalOverlay #deadlineFieldWrap.is-overdue .tm-row-ico{color:var(--danger);}
   #taskModalOverlay .tm-row-val{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left;color:var(--ink);}
   #taskModalOverlay .tm-row-val.is-empty{color:var(--ink-faint);}
-  #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay #taskLabelSelectedWrap::-webkit-scrollbar{display:none;}
   #taskModalOverlay #taskLabelSelectedWrap .label-dd-tag{flex:none;white-space:nowrap;max-width:none;}
   #taskModalOverlay #taskLabelSelectedWrap .dd-placeholder{flex:none;white-space:nowrap;}
@@ -1099,7 +1126,7 @@
   #taskModalOverlay #priorityFieldWrap .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--sel-color,var(--ink));}
   #taskModalOverlay #priorityFieldWrap .prio-btn[data-p="4"].selected{color:var(--ink);}
   #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;background:transparent;border:none;border-radius:0;}
-  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay .add-fields-grid::-webkit-scrollbar{display:none;}
   #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:34px;height:34px;border-radius:10px;background:var(--field-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x;outline:none;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--field-bg-hover);color:var(--ink);} }
@@ -1195,7 +1222,7 @@
     .cal-page-divider{display:none;}
   }
   @media (max-width:767px){
-    .modal-overlay{background:rgba(0,0,0,0.58);}
+    .modal-overlay{background:var(--backdrop);}
     #taskModalOverlay{top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
     #taskModalOverlay,
     #projectModalOverlay,
@@ -1203,7 +1230,7 @@
     #createChoiceOverlay,
     #filterModalOverlay,
     #sectionModalOverlay,
-    #googleModalOverlay{padding:0;background:rgba(0,0,0,0.58);align-items:flex-end;}
+    #googleModalOverlay{padding:0;background:var(--backdrop);align-items:flex-end;}
     #taskModalOverlay .modal,
     #projectModalOverlay .modal,
     #labelModalOverlay .modal,
@@ -1247,12 +1274,13 @@
     #labelModalOverlay .color-picker,
     #filterModalOverlay .color-picker{border-radius:14px;padding:11px 13px;}
     #confirmModalOverlay .modal{background:var(--bg);border-radius:18px;}
-    #taskModalOverlay .tm-head{margin:0 0 14px;min-height:32px;}
-    #taskModalOverlay .tm-head h2{margin:0;padding:0 40px;text-align:center;}
+    #taskModalOverlay .tm-head,.modal-head{margin:0 0 14px;min-height:32px;}
+    #taskModalOverlay .tm-head h2,.modal-head h2{margin:0;padding:0 40px;text-align:center;}
     #taskModalOverlay .tm-menu-wrap{right:6.5px;}
-    #taskModalOverlay .tm-more-btn{width:32px;height:32px;}
-    #taskModalOverlay .tm-more-btn svg{width:25px;height:25px;}
-    #taskModalOverlay .tm-more-menu{min-width:236px;}
+    .modal-menu-wrap{right:3px;}
+    #taskModalOverlay .tm-more-btn,.modal-more-btn{width:32px;height:32px;}
+    #taskModalOverlay .tm-more-btn svg,.modal-more-btn svg{width:25px;height:25px;}
+    #taskModalOverlay .tm-more-menu,.modal-more-menu{min-width:230px;}
     #taskModalOverlay.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
@@ -1515,6 +1543,8 @@
     .modal-actions.modal-actions-grid{height:42px;border-radius:11px;padding:3px;gap:4px;}
     .modal-actions-grid .btn{padding:0 6px;font-size:14.5px;border-radius:8px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
+    .modal-actions-single .btn-primary{height:42px;border-radius:11px;font-size:15.5px;gap:0;}
+    .modal-actions-single .btn-primary .btn-ico{display:none;}
     #quickModalOverlay .quick-foot .btn{font-size:15.5px;}
     #quickModalOverlay .quick-chip,
     #quickModalOverlay .quick-date-input{font-size:14px;}
@@ -1687,6 +1717,7 @@
     html[data-ui-scale="1.1"] #createChoiceOverlay .choice-btn .choice-txt small{font-size:15.5px;}
     html[data-ui-scale="1.1"] .modal-actions.modal-actions-grid{height:44px;}
     html[data-ui-scale="1.1"] .modal-actions-grid .btn{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .modal-actions-single .btn-primary{height:44px;font-size:16.5px;}
     html[data-ui-scale="1.1"] #quickModalOverlay .quick-foot .btn,
     html[data-ui-scale="1.1"] #createChoiceOverlay .modal-actions .btn,
     html[data-ui-scale="1.1"] #confirmModalOverlay .modal-actions .btn,
@@ -1813,7 +1844,7 @@
   .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:2;}
   .mob-add-pills{
     flex:1;min-width:0;display:flex;align-items:center;gap:7px;
-    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
     padding:6px 0;margin:-4px 0;
     touch-action:pan-x;overscroll-behavior-x:contain;
     user-select:none;-webkit-user-select:none;
@@ -1852,7 +1883,7 @@
       inset:0;top:0;height:auto;
       align-items:center;justify-content:flex-start;
       padding:15vh 20px 24px;
-      background:rgba(20,24,26,0.34);
+      background:var(--backdrop);
     }
     .mob-add-sheet{
       max-width:580px;
@@ -1887,11 +1918,11 @@
     .mob-add-subbtn{width:34px;height:34px;font-size:17px;}
     .mob-add-recur-extra .mob-recur-custom input[type=number],
     .mob-add-recur-extra .mob-recur-custom select{font-size:13.5px;padding:6px 9px;}
-    :root[data-theme="dark"] .mob-add-overlay{background:rgba(0,0,0,0.46);}
+    :root[data-theme="dark"] .mob-add-overlay{background:var(--backdrop);}
     :root[data-theme="dark"] .mob-add-sheet{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
   }
   @media (prefers-color-scheme: dark) and (min-width:768px){
-    :root:not([data-theme="light"]) .mob-add-overlay{background:rgba(0,0,0,0.46);}
+    :root:not([data-theme="light"]) .mob-add-overlay{background:var(--backdrop);}
     :root:not([data-theme="light"]) .mob-add-sheet{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
   }
   @media (hover:hover) and (pointer:fine){
@@ -2121,6 +2152,8 @@
   </div>
 </div>
 
+<div class="menu-dim-backdrop" id="menuDimBackdrop" hidden></div>
+
 <div class="modal-overlay" id="taskModalOverlay" hidden>
   <div class="modal">
     <div class="tm-handle" aria-hidden="true"></div>
@@ -2279,7 +2312,17 @@
 <div class="modal-overlay" id="projectModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <h2 id="projectModalTitle">Nouveau projet</h2>
+    <div class="modal-head">
+      <h2 id="projectModalTitle">Nouveau projet</h2>
+      <div class="modal-menu-wrap">
+        <button type="button" class="overflow-btn modal-more-btn" id="btnProjectModalMenu" title="Actions" aria-label="Actions du projet" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
+        <div class="overflow-menu modal-more-menu" id="projectModalMenu" hidden>
+          <button type="button" id="btnCancelProject"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
+          <div class="tm-menu-sep" id="projectModalMenuSep" hidden></div>
+          <button type="button" class="tm-menu-danger" id="btnDeleteProject" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer le projet</span></button>
+        </div>
+      </div>
+    </div>
     <div class="field">
       <label for="projectNameInput">Nom</label>
       <input type="text" id="projectNameInput" maxlength="60">
@@ -2292,9 +2335,7 @@
       <button type="button" class="archive-action-btn" id="btnToggleArchiveProject"></button>
       <div class="field-hint" id="projectArchiveHint"></div>
     </div>
-    <div class="modal-actions modal-actions-grid is-new">
-      <button type="button" class="btn btn-danger-text" id="btnDeleteProject" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelProject">Annuler</button>
+    <div class="modal-actions modal-actions-single">
       <button type="button" class="btn btn-primary" id="btnSaveProject"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2303,7 +2344,17 @@
 <div class="modal-overlay" id="labelModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <h2 id="labelModalTitle">Nouvelle étiquette</h2>
+    <div class="modal-head">
+      <h2 id="labelModalTitle">Nouvelle étiquette</h2>
+      <div class="modal-menu-wrap">
+        <button type="button" class="overflow-btn modal-more-btn" id="btnLabelModalMenu" title="Actions" aria-label="Actions de l'étiquette" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
+        <div class="overflow-menu modal-more-menu" id="labelModalMenu" hidden>
+          <button type="button" id="btnCancelLabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
+          <div class="tm-menu-sep" id="labelModalMenuSep" hidden></div>
+          <button type="button" class="tm-menu-danger" id="btnDeleteLabel" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer l'étiquette</span></button>
+        </div>
+      </div>
+    </div>
     <div class="field">
       <label for="labelNameInput2">Nom</label>
       <input type="text" id="labelNameInput2" maxlength="40">
@@ -2312,9 +2363,7 @@
       <label>Couleur</label>
       <div class="color-picker" id="labelColorPicker"></div>
     </div>
-    <div class="modal-actions modal-actions-grid is-new">
-      <button type="button" class="btn btn-danger-text" id="btnDeleteLabel" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelLabel">Annuler</button>
+    <div class="modal-actions modal-actions-single">
       <button type="button" class="btn btn-primary" id="btnSaveLabel"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2345,7 +2394,17 @@
 <div class="modal-overlay" id="filterModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <h2 id="filterModalTitle">Nouveau filtre</h2>
+    <div class="modal-head">
+      <h2 id="filterModalTitle">Nouveau filtre</h2>
+      <div class="modal-menu-wrap">
+        <button type="button" class="overflow-btn modal-more-btn" id="btnFilterModalMenu" title="Actions" aria-label="Actions du filtre" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
+        <div class="overflow-menu modal-more-menu" id="filterModalMenu" hidden>
+          <button type="button" id="btnCancelFilter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
+          <div class="tm-menu-sep" id="filterModalMenuSep" hidden></div>
+          <button type="button" class="tm-menu-danger" id="btnDeleteFilter" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer le filtre</span></button>
+        </div>
+      </div>
+    </div>
     <div class="field">
       <label for="filterNameInput">Nom</label>
       <input type="text" id="filterNameInput" maxlength="40">
@@ -2387,9 +2446,7 @@
       <div class="dd-menu" id="filterDueMenu" hidden></div>
     </div>
     <p class="filter-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
-    <div class="modal-actions modal-actions-grid is-new">
-      <button type="button" class="btn btn-danger-text" id="btnDeleteFilter" hidden><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelFilter">Annuler</button>
+    <div class="modal-actions modal-actions-single">
       <button type="button" class="btn btn-primary" id="btnSaveFilter"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -5238,8 +5295,31 @@
     if (v.indexOf("filter:") === 0) return !!filters[v.slice(7)];
     return true;
   }
+  function syncMenuDimBackdrop(){
+    var bd = document.getElementById("menuDimBackdrop");
+    if (!bd) return;
+    var sm = document.getElementById("sortMenu");
+    bd.hidden = !(sm && !sm.hidden);
+  }
+  function closeAllModalMoreMenus(skipNavSync){
+    var pairs = [
+      ["taskModalMenu", "btnTaskModalMenu"],
+      ["projectModalMenu", "btnProjectModalMenu"],
+      ["labelModalMenu", "btnLabelModalMenu"],
+      ["filterModalMenu", "btnFilterModalMenu"]
+    ];
+    var closed = false;
+    pairs.forEach(function(p){
+      var m = document.getElementById(p[0]);
+      var b = document.getElementById(p[1]);
+      if (m && !m.hidden){ m.hidden = true; closed = true; }
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+    if (closed && !skipNavSync) syncNavHistory();
+    return closed;
+  }
   function hasOpenPopupMenu(){
-    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
+    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "projectModalMenu", "labelModalMenu", "filterModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
       if (el && !el.hidden) return true;
@@ -5336,7 +5416,8 @@
       if (om) om.hidden = true;
       var sm = document.getElementById("sortMenu");
       if (sm) sm.hidden = true;
-      closeTaskModalMenu(true);
+      syncMenuDimBackdrop();
+      closeAllModalMoreMenus(true);
       closeBulkPopovers();
       return true;
     }
@@ -5461,6 +5542,9 @@
     if (sInp) sInp.value = "";
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
+    syncMenuDimBackdrop();
+    var _sc = document.getElementById("contentScroll");
+    if (_sc){ _sc.classList.remove("is-scrolling"); _sc.scrollTop = 0; }
     render();
     if (v === "search" && sInp){
       setTimeout(function(){
@@ -9859,8 +9943,10 @@
     selectedColor = p ? p.color : COLORS[0];
     renderColorPicker();
     var delProjBtn = document.getElementById("btnDeleteProject");
+    var delProjSep = document.getElementById("projectModalMenuSep");
     delProjBtn.hidden = !id;
-    delProjBtn.parentNode.classList.toggle("is-new", !id);
+    if (delProjSep) delProjSep.hidden = !id;
+    closeAllModalMoreMenus(true);
     var archField = document.getElementById("projectArchiveField");
     var archBtn = document.getElementById("btnToggleArchiveProject");
     var archHint = document.getElementById("projectArchiveHint");
@@ -9882,6 +9968,7 @@
   }
   function closeProjectModal(){
     var ov = document.getElementById("projectModalOverlay");
+    closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingProjectId = null; return; }
     ov.hidden = true;
     editingProjectId = null;
@@ -9906,14 +9993,17 @@
     selectedLabelColor = l ? l.color : COLORS[0];
     renderLabelColorPicker();
     var delLblBtn = document.getElementById("btnDeleteLabel");
+    var delLblSep = document.getElementById("labelModalMenuSep");
     delLblBtn.hidden = !id;
-    delLblBtn.parentNode.classList.toggle("is-new", !id);
+    if (delLblSep) delLblSep.hidden = !id;
+    closeAllModalMoreMenus(true);
     document.getElementById("labelModalOverlay").hidden = false;
     resetModalScroll("labelModalOverlay");
     syncNavHistory();
   }
   function closeLabelModal(){
     var ov = document.getElementById("labelModalOverlay");
+    closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingLabelId = null; return; }
     ov.hidden = true;
     editingLabelId = null;
@@ -9995,8 +10085,10 @@
     renderFilterColorPicker();
     renderFilterPickers();
     var delFltBtn = document.getElementById("btnDeleteFilter");
+    var delFltSep = document.getElementById("filterModalMenuSep");
     delFltBtn.hidden = !id;
-    delFltBtn.parentNode.classList.toggle("is-new", !id);
+    if (delFltSep) delFltSep.hidden = !id;
+    closeAllModalMoreMenus(true);
     document.getElementById("filterModalOverlay").hidden = false;
     resetModalScroll("filterModalOverlay");
     syncNavHistory();
@@ -10004,6 +10096,7 @@
   function closeFilterModal(){
     var ov = document.getElementById("filterModalOverlay");
     var wasOpen = !!(ov && !ov.hidden);
+    closeAllModalMoreMenus(true);
     closeAllCustomDropdowns();
     if (ov) ov.hidden = true;
     editingFilterId = null;
@@ -10655,35 +10748,62 @@
   function wireAutoHideScrollbars(){
     var timers = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
     var pointerHeld = false;
+    var scrollbarDragging = false;
+    var lastUserScrollIntent = 0;
     var heldTargets = [];
+    function noteIntent(){ lastUserScrollIntent = Date.now(); }
     function scheduleHide(el){
       if (!el || !el.classList) return;
       var prev = timers ? timers.get(el) : el._scrollHideTimer;
       if (prev) clearTimeout(prev);
       var tid = setTimeout(function(){
-        if (pointerHeld){
+        if (pointerHeld && scrollbarDragging){
           if (heldTargets.indexOf(el) === -1) heldTargets.push(el);
           return;
         }
         el.classList.remove("is-scrolling");
         if (timers) timers.delete(el);
         else el._scrollHideTimer = null;
-      }, 950);
+      }, 700);
       if (timers) timers.set(el, tid);
       else el._scrollHideTimer = tid;
     }
     function markScrolling(target){
+      if (!scrollbarDragging && (Date.now() - lastUserScrollIntent > 1000)) return;
       var el = (target === document || target === window) ? document.documentElement : target;
       if (!el || !el.classList) return;
       el.classList.add("is-scrolling");
       scheduleHide(el);
     }
+    window.addEventListener("wheel", noteIntent, { capture: true, passive: true });
+    window.addEventListener("touchmove", noteIntent, { capture: true, passive: true });
+    window.addEventListener("keydown", function(ev){
+      var k = ev.key;
+      if (k === "ArrowUp" || k === "ArrowDown" || k === "PageUp" || k === "PageDown" || k === "Home" || k === "End" || k === " "){
+        var tag = ev.target && ev.target.tagName;
+        if (k !== " " || (tag !== "INPUT" && tag !== "TEXTAREA")) noteIntent();
+      }
+    }, { capture: true, passive: true });
     document.addEventListener("scroll", function(ev){ markScrolling(ev.target); }, true);
     window.addEventListener("scroll", function(){ markScrolling(document.documentElement); }, { passive: true });
-    window.addEventListener("pointerdown", function(){ pointerHeld = true; }, { passive: true });
+    window.addEventListener("pointerdown", function(ev){
+      pointerHeld = true;
+      scrollbarDragging = false;
+      var t = ev.target;
+      if (t && t.getBoundingClientRect && t.scrollHeight > t.clientHeight + 1){
+        var r = t.getBoundingClientRect();
+        if (ev.clientX >= r.right - 16 && ev.clientX <= r.right + 2){
+          scrollbarDragging = true;
+          noteIntent();
+          t.classList.add("is-scrolling");
+          scheduleHide(t);
+        }
+      }
+    }, { capture: true, passive: true });
     function releasePointer(){
       if (!pointerHeld) return;
       pointerHeld = false;
+      scrollbarDragging = false;
       var pending = heldTargets.slice();
       heldTargets.length = 0;
       pending.forEach(scheduleHide);
@@ -10935,6 +11055,21 @@
       render();
     });
 
+    function positionOverflowSheet(){
+      var m = document.getElementById("overflowMenu");
+      var sh = m ? m.querySelector(".ov-sheet") : null;
+      var btn = document.getElementById("btnOverflow");
+      if (!m || !sh || !btn) return;
+      if (window.innerWidth < 768){
+        sh.style.top = "";
+        sh.style.right = "";
+        return;
+      }
+      var r = btn.getBoundingClientRect();
+      var scale = (r.width > 0 && btn.offsetWidth > 0) ? (r.width / btn.offsetWidth) : 1;
+      sh.style.top = Math.round((r.bottom / scale) + 6) + "px";
+      sh.style.right = Math.max(12, Math.round((window.innerWidth / scale) - (r.right / scale))) + "px";
+    }
     document.getElementById("btnOverflow").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("overflowMenu");
@@ -10943,11 +11078,13 @@
         updateOverflowMenuState();
         var sm = document.getElementById("sortMenu");
         if (sm) sm.hidden = true;
+        syncMenuDimBackdrop();
       }
       m.hidden = !opening;
       if (opening){
         var sh = m.querySelector(".ov-sheet");
         if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+        positionOverflowSheet();
       }
       syncNavHistory();
     });
@@ -11012,10 +11149,18 @@
         openSectionModal(currentView.slice(8), null);
       }
     });
+    document.getElementById("menuDimBackdrop").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var sm = document.getElementById("sortMenu");
+      if (sm) sm.hidden = true;
+      syncMenuDimBackdrop();
+      syncNavHistory();
+    });
     document.getElementById("btnSortMenu").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("sortMenu");
       m.hidden = !m.hidden;
+      syncMenuDimBackdrop();
       syncNavHistory();
     });
     document.getElementById("sortMenu").addEventListener("click", function(ev){
@@ -11023,6 +11168,7 @@
       if (!btn) return;
       ev.stopPropagation();
       document.getElementById("sortMenu").hidden = true;
+      syncMenuDimBackdrop();
       syncNavHistory();
       if (currentView.indexOf("project:") === 0){
         updateProject(currentView.slice(8), {sortMode: btn.getAttribute("data-sort") || null});
@@ -11042,7 +11188,7 @@
       if (nowMobileCal !== lastCalMobileState){ lastCalMobileState = nowMobileCal; render(); }
       else syncCalDayPanelHeight();
     });
-    window.addEventListener("resize", function(){ alignOverflowBtn(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
+    window.addEventListener("resize", function(){ alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
@@ -11050,10 +11196,22 @@
       if (!menu.hidden && !menu.contains(ev.target) && !(btnOv && btnOv.contains(ev.target))){ menu.hidden = true; closedMenu = true; }
       var sMenu = document.getElementById("sortMenu");
       var btnSm = document.getElementById("btnSortMenu");
-      if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; closedMenu = true; }
-      var tmMenu = document.getElementById("taskModalMenu");
-      var tmBtn = document.getElementById("btnTaskModalMenu");
-      if (tmMenu && !tmMenu.hidden && !tmMenu.contains(ev.target) && !(tmBtn && tmBtn.contains(ev.target))){ closeTaskModalMenu(true); closedMenu = true; }
+      if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; syncMenuDimBackdrop(); closedMenu = true; }
+      var modalMenus = [
+        ["taskModalMenu", "btnTaskModalMenu"],
+        ["projectModalMenu", "btnProjectModalMenu"],
+        ["labelModalMenu", "btnLabelModalMenu"],
+        ["filterModalMenu", "btnFilterModalMenu"]
+      ];
+      modalMenus.forEach(function(p){
+        var mm = document.getElementById(p[0]);
+        var mb = document.getElementById(p[1]);
+        if (mm && !mm.hidden && !mm.contains(ev.target) && !(mb && mb.contains(ev.target))){
+          mm.hidden = true;
+          if (mb) mb.setAttribute("aria-expanded", "false");
+          closedMenu = true;
+        }
+      });
       if (closedMenu) syncNavHistory();
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
@@ -11832,16 +11990,39 @@
       });
     });
 
-    wireDrawerSwipeClose("projectModalOverlay", ".modal", closeProjectModal);
-    wireDrawerSwipeClose("labelModalOverlay", ".modal", closeLabelModal);
+    wireDrawerSwipeClose("projectModalOverlay", ".modal", closeProjectModal, function(){ var m=document.getElementById("projectModalMenu"); return !!(m && !m.hidden); });
+    wireDrawerSwipeClose("labelModalOverlay", ".modal", closeLabelModal, function(){ var m=document.getElementById("labelModalMenu"); return !!(m && !m.hidden); });
     wireDrawerSwipeClose("createChoiceOverlay", ".modal", closeCreateChoice);
-    wireDrawerSwipeClose("filterModalOverlay", ".modal", closeFilterModal);
+    wireDrawerSwipeClose("filterModalOverlay", ".modal", closeFilterModal, function(){ var m=document.getElementById("filterModalMenu"); return !!(m && !m.hidden); });
     wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal);
     wireDrawerSwipeClose("googleModalOverlay", ".modal", closeGoogleModal);
 
+    function wireModalMoreBtn(btnId, menuId){
+      var b = document.getElementById(btnId);
+      if (!b) return;
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var m = document.getElementById(menuId);
+        var opening = !!(m && m.hidden);
+        closeAllModalMoreMenus(true);
+        if (m) m.hidden = !opening;
+        b.setAttribute("aria-expanded", opening ? "true" : "false");
+        syncNavHistory();
+      });
+    }
+    wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu");
+    wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu");
+    wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu");
+
     // project modal
-    document.getElementById("btnCancelProject").addEventListener("click", closeProjectModal);
-    document.getElementById("projectModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "projectModalOverlay") closeProjectModal(); });
+    document.getElementById("btnCancelProject").addEventListener("click", function(ev){ ev.stopPropagation(); closeProjectModal(); });
+    document.getElementById("projectModalOverlay").addEventListener("click", function(ev){
+      if (ev.target.id === "projectModalOverlay"){
+        var m = document.getElementById("projectModalMenu");
+        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
+        closeProjectModal();
+      }
+    });
     document.getElementById("btnSaveProject").addEventListener("click", function(){
       var name = document.getElementById("projectNameInput").value.trim();
       if (!name) return;
@@ -11856,7 +12037,7 @@
       closeProjectModal();
       setProjectArchived(pid, nextArch);
     });
-    document.getElementById("btnDeleteProject").addEventListener("click", function(){
+    document.getElementById("btnDeleteProject").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingProjectId) return;
       var pid = editingProjectId;
       closeProjectModal();
@@ -11870,8 +12051,14 @@
     });
 
     // label modal
-    document.getElementById("btnCancelLabel").addEventListener("click", closeLabelModal);
-    document.getElementById("labelModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "labelModalOverlay") closeLabelModal(); });
+    document.getElementById("btnCancelLabel").addEventListener("click", function(ev){ ev.stopPropagation(); closeLabelModal(); });
+    document.getElementById("labelModalOverlay").addEventListener("click", function(ev){
+      if (ev.target.id === "labelModalOverlay"){
+        var m = document.getElementById("labelModalMenu");
+        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
+        closeLabelModal();
+      }
+    });
     document.getElementById("btnSaveLabel").addEventListener("click", function(){
       var name = document.getElementById("labelNameInput2").value.trim();
       if (!name) return;
@@ -11879,7 +12066,7 @@
       else { addLabel({name:name, color:selectedLabelColor}); }
       closeLabelModal();
     });
-    document.getElementById("btnDeleteLabel").addEventListener("click", function(){
+    document.getElementById("btnDeleteLabel").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingLabelId) return;
       var lid = editingLabelId;
       closeLabelModal();
@@ -11899,8 +12086,14 @@
     document.getElementById("btnChoiceFilter").addEventListener("click", function(){ closeCreateChoice(); openFilterModal(null); });
 
     // filter modal
-    document.getElementById("btnCancelFilter").addEventListener("click", closeFilterModal);
-    document.getElementById("filterModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "filterModalOverlay") closeFilterModal(); });
+    document.getElementById("btnCancelFilter").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterModal(); });
+    document.getElementById("filterModalOverlay").addEventListener("click", function(ev){
+      if (ev.target.id === "filterModalOverlay"){
+        var m = document.getElementById("filterModalMenu");
+        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
+        closeFilterModal();
+      }
+    });
     document.getElementById("filterLabelPicker").addEventListener("click", function(ev){
       var b = ev.target.closest("[data-v]"); if (!b) return;
       var id = b.getAttribute("data-v");
@@ -11971,7 +12164,7 @@
     document.getElementById("filterModalOverlay").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); document.getElementById("btnSaveFilter").click(); }
     });
-    document.getElementById("btnDeleteFilter").addEventListener("click", function(){
+    document.getElementById("btnDeleteFilter").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingFilterId) return;
       var fid = editingFilterId;
       var fname = filters[fid] ? filters[fid].name : "";
@@ -12041,7 +12234,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"), _tm=document.getElementById("taskModalMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || (_tm && !_tm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; closeTaskModalMenu(true); syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || closeAllModalMoreMenus(true)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncMenuDimBackdrop(); syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
 
