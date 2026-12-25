@@ -945,9 +945,10 @@
   .modal-actions-single .btn{width:auto;min-width:148px;height:38px;padding:0 22px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;transition:background-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
   .modal-actions-single .btn:active{transform:scale(0.98);}
   .modal-actions-single .btn .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .modal-actions-single .btn .btn-ico-plus{display:none;}
   .confirm-text{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;}
   .field{margin-bottom:14px;}
-  .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+  .field label:not(.toggle-row){display:block;font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
   .field input[type=text],.field input[type=time],.field textarea,.field select{
     width:100%;border:1.5px solid transparent;border-radius:10px;padding:7px 11px;min-height:38px;line-height:21px;font-size:14.5px;background:var(--field-bg);color:var(--ink);outline:none;transition:background-color .14s ease,border-color .14s ease;
   }
@@ -1314,6 +1315,9 @@
     #taskModalOverlay .tm-card,
     #taskModalOverlay .add-field-tile,
     #taskModalOverlay .modal-actions.modal-actions-grid{background:var(--field-bg-mob);}
+    #taskModalOverlay .tm-hero-card:has(textarea:focus){border-color:transparent;}
+    #taskModalOverlay .tm-hero-card textarea:focus,
+    #taskModalOverlay .tm-hero-card textarea:focus-visible{border-color:transparent;outline:none;}
     #taskModalOverlay .tm-hero-card textarea,
     #taskModalOverlay .tm-row-btn,
     #taskModalOverlay .tm-row-clear,
@@ -1479,8 +1483,8 @@
     .dash-note-list li::before{top:8.5px;}
     #taskModalOverlay .modal h2{font-size:21px;}
     #taskModalOverlay .field{margin-bottom:20px;}
-    #taskModalOverlay .field label,
-    #quickModalOverlay .field label{font-size:13.5px;}
+    #taskModalOverlay .field label:not(.toggle-row),
+    #quickModalOverlay .field label:not(.toggle-row){font-size:13px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
     #taskModalOverlay .field textarea,
@@ -1588,11 +1592,11 @@
     #confirmModalOverlay .modal h2,
     #googleModalOverlay .modal h2{font-size:21px;}
     #confirmModalOverlay .confirm-text{font-size:15px;}
-    #projectModalOverlay .field label,
-    #labelModalOverlay .field label,
-    #filterModalOverlay .field label,
-    #sectionModalOverlay .field label,
-    #googleModalOverlay .field label{font-size:13.5px;}
+    #projectModalOverlay .field label:not(.toggle-row),
+    #labelModalOverlay .field label:not(.toggle-row),
+    #filterModalOverlay .field label:not(.toggle-row),
+    #sectionModalOverlay .field label:not(.toggle-row),
+    #googleModalOverlay .field label:not(.toggle-row){font-size:13px;}
     #projectModalOverlay .field input[type=text],
     #labelModalOverlay .field input[type=text],
     #filterModalOverlay .field input[type=text],
@@ -1634,13 +1638,13 @@
     html[data-ui-scale="1.1"] #confirmModalOverlay .modal h2,
     html[data-ui-scale="1.1"] #googleModalOverlay .modal h2{font-size:22px;}
     html[data-ui-scale="1.1"] #confirmModalOverlay .confirm-text{font-size:16px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .field label,
-    html[data-ui-scale="1.1"] #quickModalOverlay .field label,
-    html[data-ui-scale="1.1"] #projectModalOverlay .field label,
-    html[data-ui-scale="1.1"] #labelModalOverlay .field label,
-    html[data-ui-scale="1.1"] #filterModalOverlay .field label,
-    html[data-ui-scale="1.1"] #sectionModalOverlay .field label,
-    html[data-ui-scale="1.1"] #googleModalOverlay .field label{font-size:14.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #quickModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #projectModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #labelModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #filterModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #sectionModalOverlay .field label:not(.toggle-row),
+    html[data-ui-scale="1.1"] #googleModalOverlay .field label:not(.toggle-row){font-size:14px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field input[type=text],
     html[data-ui-scale="1.1"] #taskModalOverlay .field input[type=time],
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea,
@@ -1955,6 +1959,121 @@
     html[data-ui-scale="1.1"] .mob-add-pill.icon-only{width:40px;}
     html[data-ui-scale="1.1"] .mob-add-subitem,
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
+  }
+
+  /* ---------- Smartphone : création/modification projet & étiquette en fenêtre flottante (style création de tâche) ---------- */
+  @media (max-width:767px){
+    body.has-mob-float .mobile-tabbar{display:none!important;}
+    #projectModalOverlay.mob-float-modal,
+    #labelModalOverlay.mob-float-modal{
+      position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;
+      background:var(--mob-overlay-bg,var(--backdrop));
+      display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;
+      padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
+    }
+    #projectModalOverlay.mob-float-modal.kb-open,
+    #labelModalOverlay.mob-float-modal.kb-open{padding-bottom:6px;}
+    #projectModalOverlay.mob-float-modal .modal,
+    #labelModalOverlay.mob-float-modal .modal{
+      position:relative;width:100%;max-width:none;height:auto;max-height:calc(100% - 14px);
+      background:var(--mob-sheet-bg,var(--surface));border:none;border-radius:22px;
+      box-shadow:0 14px 38px rgba(0,0,0,0.46);
+      padding:8px 14px 12px;overflow:visible;
+      display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;
+      animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
+    }
+    #projectModalOverlay.mob-float-modal .sheet-handle,
+    #labelModalOverlay.mob-float-modal .sheet-handle{
+      grid-column:1 / -1;grid-row:1;width:36px;height:4px;margin:0 auto 10px;
+    }
+    #projectModalOverlay.mob-float-modal .modal-head,
+    #labelModalOverlay.mob-float-modal .modal-head{
+      grid-column:2;grid-row:2;justify-self:end;margin:0;min-height:0;display:flex;align-items:center;
+    }
+    #projectModalOverlay.mob-float-modal .modal-head h2,
+    #labelModalOverlay.mob-float-modal .modal-head h2{display:none;}
+    #projectModalOverlay.mob-float-modal .modal-menu-wrap,
+    #labelModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
+    #projectModalOverlay.mob-float-modal .modal-more-btn,
+    #labelModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
+    #projectModalOverlay.mob-float-modal .modal-more-menu,
+    #labelModalOverlay.mob-float-modal .modal-more-menu{top:auto;bottom:calc(100% + 10px);right:0;}
+    #projectModalOverlay.mob-float-modal .mf-name-field,
+    #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
+    #projectModalOverlay.mob-float-modal .mf-name-field label,
+    #labelModalOverlay.mob-float-modal .mf-name-field label,
+    #projectModalOverlay.mob-float-modal .mf-color-field label,
+    #labelModalOverlay.mob-float-modal .mf-color-field label{display:none;}
+    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text],
+    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]{
+      background:transparent;border:none;border-radius:0;padding:0;
+      min-height:28px;line-height:1.4;font-size:18px;font-weight:400;color:var(--ink);outline:none;
+    }
+    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus,
+    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus-visible,
+    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus,
+    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus-visible{border-color:transparent;outline:none;}
+    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]::placeholder,
+    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]::placeholder{color:var(--ink-faint);font-weight:400;}
+    #projectModalOverlay.mob-float-modal .mf-color-field,
+    #labelModalOverlay.mob-float-modal .mf-color-field{grid-column:1;grid-row:3;margin:14px 0 0;min-width:0;}
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
+      display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;
+      height:38px;min-height:38px;padding:0 9px;border-radius:12px;
+      border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));
+      overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+    }
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar{display:none;}
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{width:23px;height:23px;border-width:2px;flex:none;}
+    #projectModalOverlay.mob-float-modal .mf-actions,
+    #labelModalOverlay.mob-float-modal .mf-actions{
+      grid-column:2;grid-row:3;margin:14px 0 0;justify-content:flex-end;gap:8px;
+    }
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{
+      width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;
+      box-shadow:var(--shadow);gap:0;
+    }
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico),
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico){display:none;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check{display:inline-flex;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus{display:none;}
+    #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check,
+    #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check{display:none;}
+    #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus,
+    #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus{display:inline-flex;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:22px;height:22px;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:24px;height:24px;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field{grid-column:1 / -1;grid-row:3;margin:12px 0 0;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-picker{padding:0 12px;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-swatch{width:25px;height:25px;border-width:2.5px;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-actions{grid-column:1 / -1;grid-row:4;margin:12px 0 0;width:100%;justify-content:space-between;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn{
+      height:38px;min-width:0;padding:0 13px;border-radius:12px;
+      border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));
+      color:var(--ink);font-size:14.5px;font-weight:400;gap:6px;
+    }
+    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn .btn-ico{display:inline-flex;}
+    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn .btn-ico svg{width:16px;height:16px;color:var(--ink-soft);}
+    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-name-field input[type=text],
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]{
+      font-size:19px;min-height:28px;line-height:1.4;
+    }
+    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
+      height:40px;min-height:40px;padding:0 9px;
+    }
+    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-picker{padding:0 12px;}
+    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn{
+      height:40px;font-size:15.5px;
+    }
   }
 </style>
 
@@ -2331,7 +2450,7 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="projectModalOverlay" hidden>
+<div class="modal-overlay mob-float-modal" id="projectModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="modal-head">
@@ -2345,22 +2464,22 @@
         </div>
       </div>
     </div>
-    <div class="field">
+    <div class="field mf-name-field">
       <label for="projectNameInput">Nom</label>
-      <input type="text" id="projectNameInput" maxlength="60">
+      <input type="text" id="projectNameInput" maxlength="60" placeholder="Nom du projet" enterkeyhint="done">
     </div>
-    <div class="field">
+    <div class="field mf-color-field">
       <label>Couleur</label>
       <div class="color-picker" id="colorPicker"></div>
     </div>
-    <div class="modal-actions modal-actions-single">
+    <div class="modal-actions modal-actions-single mf-actions">
       <button type="button" class="btn archive-action-btn" id="btnToggleArchiveProject" hidden></button>
-      <button type="button" class="btn btn-primary" id="btnSaveProject"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
+      <button type="button" class="btn btn-primary" id="btnSaveProject" aria-label="Enregistrer le projet"><span class="btn-ico btn-ico-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span class="btn-ico btn-ico-plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
 </div>
 
-<div class="modal-overlay" id="labelModalOverlay" hidden>
+<div class="modal-overlay mob-float-modal" id="labelModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="modal-head">
@@ -2374,16 +2493,16 @@
         </div>
       </div>
     </div>
-    <div class="field">
+    <div class="field mf-name-field">
       <label for="labelNameInput2">Nom</label>
-      <input type="text" id="labelNameInput2" maxlength="40">
+      <input type="text" id="labelNameInput2" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done">
     </div>
-    <div class="field">
+    <div class="field mf-color-field">
       <label>Couleur</label>
       <div class="color-picker" id="labelColorPicker"></div>
     </div>
-    <div class="modal-actions modal-actions-single">
-      <button type="button" class="btn btn-primary" id="btnSaveLabel"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
+    <div class="modal-actions modal-actions-single mf-actions">
+      <button type="button" class="btn btn-primary" id="btnSaveLabel" aria-label="Enregistrer l'étiquette"><span class="btn-ico btn-ico-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span class="btn-ico btn-ico-plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
 </div>
@@ -6625,7 +6744,7 @@
         resetSwipe(false);
         if (!isCancel && armed && id){
           if (swipeDir < 0 && onEdit){
-            setTimeout(function(){ onEdit(id); }, 120);
+            onEdit(id);
           } else if (swipeDir > 0 && onDelete){
             setTimeout(function(){ onDelete(id); }, 120);
           }
@@ -9974,11 +10093,53 @@
     if (wasOpen) syncNavHistory();
   }
 
+  var mobFloatBaseInnerH = window.innerHeight || 0;
+  function syncFloatModalViewport(ovId){
+    var ids = ovId ? [ovId] : ["projectModalOverlay", "labelModalOverlay"];
+    var isMob = isSmartphoneViewport();
+    var vv = window.visualViewport;
+    var curH = vv ? Math.round(vv.height) : window.innerHeight;
+    var curTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (isMob && curH > mobFloatBaseInnerH) mobFloatBaseInnerH = curH;
+    var kbOpen = isMob && curH < (mobFloatBaseInnerH - 90);
+    ids.forEach(function(id){
+      var ov = document.getElementById(id);
+      if (!ov) return;
+      if (ov.hidden || !isMob){
+        ov.style.removeProperty("--vvh");
+        ov.style.removeProperty("--vv-top");
+        ov.classList.remove("kb-open");
+        return;
+      }
+      ov.style.setProperty("--vvh", curH + "px");
+      ov.style.setProperty("--vv-top", curTop + "px");
+      ov.classList.toggle("kb-open", kbOpen);
+    });
+  }
+  function syncBodyMobFloatClass(){
+    var pOv = document.getElementById("projectModalOverlay");
+    var lOv = document.getElementById("labelModalOverlay");
+    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden);
+    document.body.classList.toggle("has-mob-float", !!(anyOpen && isSmartphoneViewport()));
+  }
+  function focusFloatInput(inp){
+    if (!inp) return;
+    try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+    try {
+      var len = inp.value.length;
+      inp.setSelectionRange(len, len);
+    } catch(e){}
+  }
+
   function openProjectModal(id){
     editingProjectId = id || null;
     var p = id ? projects[id] : null;
+    var ov = document.getElementById("projectModalOverlay");
+    var sh = ov ? ov.querySelector(".modal") : null;
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
     document.getElementById("projectModalTitle").textContent = id ? "Modifier le projet" : "Nouveau projet";
-    document.getElementById("projectNameInput").value = p ? p.name : "";
+    var nameInp = document.getElementById("projectNameInput");
+    nameInp.value = p ? p.name : "";
     selectedColor = p ? p.color : COLORS[0];
     renderColorPicker();
     var delProjBtn = document.getElementById("btnDeleteProject");
@@ -9987,8 +10148,9 @@
     if (delProjSep) delProjSep.hidden = !id;
     closeAllModalMoreMenus(true);
     var archBtn = document.getElementById("btnToggleArchiveProject");
+    var hasArch = !!(id && p);
     if (archBtn){
-      if (id && p){
+      if (hasArch){
         var isArch = !!p.archived;
         archBtn.innerHTML = '<span class="btn-ico" aria-hidden="true">' + (isArch ? ICONS.restore : ICONS.archive) + '</span><span>' + (isArch ? "Désarchiver" : "Archiver") + '</span>';
         archBtn.hidden = false;
@@ -9996,16 +10158,33 @@
         archBtn.hidden = true;
       }
     }
-    document.getElementById("projectModalOverlay").hidden = false;
+    var saveBtn = document.getElementById("btnSaveProject");
+    if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer le projet" : "Créer le projet");
+    ov.classList.toggle("is-creating", !id);
+    ov.classList.toggle("has-archive", hasArch);
+    mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    ov.hidden = false;
     resetModalScroll("projectModalOverlay");
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("projectModalOverlay");
+    focusFloatInput(nameInp);
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("projectModalOverlay"); }, 80);
+      setTimeout(function(){ syncFloatModalViewport("projectModalOverlay"); }, 220);
+      setTimeout(function(){ syncFloatModalViewport("projectModalOverlay"); }, 400);
+    }
     syncNavHistory();
   }
   function closeProjectModal(){
     var ov = document.getElementById("projectModalOverlay");
     closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingProjectId = null; return; }
+    var act = document.activeElement;
+    if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
     ov.hidden = true;
     editingProjectId = null;
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("projectModalOverlay");
     syncNavHistory();
   }
 
@@ -10015,6 +10194,7 @@
       return '<button type="button" class="color-swatch'+(c===selectedColor?' selected':'')+'" data-c="'+c+'" style="background:'+c+'"></button>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-c]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
       b.addEventListener("click", function(){ selectedColor = b.getAttribute("data-c"); renderColorPicker(); });
     });
   }
@@ -10022,8 +10202,12 @@
   function openLabelModal(id){
     editingLabelId = id || null;
     var l = id ? labels[id] : null;
+    var ov = document.getElementById("labelModalOverlay");
+    var sh = ov ? ov.querySelector(".modal") : null;
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
     document.getElementById("labelModalTitle").textContent = id ? "Modifier l'étiquette" : "Nouvelle étiquette";
-    document.getElementById("labelNameInput2").value = l ? l.name : "";
+    var nameInp = document.getElementById("labelNameInput2");
+    nameInp.value = l ? l.name : "";
     selectedLabelColor = l ? l.color : COLORS[0];
     renderLabelColorPicker();
     var delLblBtn = document.getElementById("btnDeleteLabel");
@@ -10031,16 +10215,32 @@
     delLblBtn.hidden = !id;
     if (delLblSep) delLblSep.hidden = !id;
     closeAllModalMoreMenus(true);
-    document.getElementById("labelModalOverlay").hidden = false;
+    var saveBtn = document.getElementById("btnSaveLabel");
+    if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer l'étiquette" : "Créer l'étiquette");
+    ov.classList.toggle("is-creating", !id);
+    mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    ov.hidden = false;
     resetModalScroll("labelModalOverlay");
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("labelModalOverlay");
+    focusFloatInput(nameInp);
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("labelModalOverlay"); }, 80);
+      setTimeout(function(){ syncFloatModalViewport("labelModalOverlay"); }, 220);
+      setTimeout(function(){ syncFloatModalViewport("labelModalOverlay"); }, 400);
+    }
     syncNavHistory();
   }
   function closeLabelModal(){
     var ov = document.getElementById("labelModalOverlay");
     closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingLabelId = null; return; }
+    var act = document.activeElement;
+    if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
     ov.hidden = true;
     editingLabelId = null;
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("labelModalOverlay");
     syncNavHistory();
   }
 
@@ -10143,6 +10343,7 @@
       return '<button type="button" class="color-swatch'+(c===selectedLabelColor?' selected':'')+'" data-lc="'+c+'" style="background:'+c+'"></button>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-lc]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
       b.addEventListener("click", function(){ selectedLabelColor = b.getAttribute("data-lc"); renderLabelColorPicker(); });
     });
   }
@@ -11862,8 +12063,11 @@
       if (window.visualViewport){
         window.visualViewport.addEventListener("resize", syncMobileAddViewport);
         window.visualViewport.addEventListener("scroll", syncMobileAddViewport);
+        window.visualViewport.addEventListener("resize", function(){ syncFloatModalViewport(); });
+        window.visualViewport.addEventListener("scroll", function(){ syncFloatModalViewport(); });
       }
       window.addEventListener("resize", syncMobileAddViewport);
+      window.addEventListener("resize", function(){ syncBodyMobFloatClass(); syncFloatModalViewport(); });
     })();
 
 
