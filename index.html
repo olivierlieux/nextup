@@ -84,8 +84,8 @@
     --tm-pill-bg-hover:#DCD8CE;
     --tm-pill-bg-mob:#F0EEE9;
     --tm-sep:rgba(35,39,43,0.09);
-    --menu-pop-bg:#EFECE6;
-    --menu-pop-shadow:0 12px 28px -6px rgba(35,39,43,0.22),0 0 0 1px var(--tm-sep);
+    --menu-pop-bg:#F4F2ED;
+    --menu-pop-shadow:0 12px 28px -6px rgba(35,39,43,0.18),0 0 0 1px var(--tm-sep);
     --font-brand:'Fraunces',Georgia,serif;
     --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
     --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -145,8 +145,8 @@
       --tm-pill-bg-hover:#3E3E40;
       --tm-pill-bg-mob:#343436;
       --tm-sep:rgba(255,255,255,0.08);
-      --menu-pop-bg:#151517;
-      --menu-pop-shadow:0 14px 34px rgba(0,0,0,0.72),0 0 0 1px rgba(255,255,255,0.08);
+      --menu-pop-bg:#1E1E20;
+      --menu-pop-shadow:0 12px 28px rgba(0,0,0,0.62),0 0 0 1px rgba(255,255,255,0.09);
     }
     .field select{
       background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236B7378" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
@@ -212,8 +212,8 @@
     --tm-pill-bg-hover:#3E3E40;
     --tm-pill-bg-mob:#343436;
     --tm-sep:rgba(255,255,255,0.08);
-    --menu-pop-bg:#151517;
-    --menu-pop-shadow:0 14px 34px rgba(0,0,0,0.72),0 0 0 1px rgba(255,255,255,0.08);
+    --menu-pop-bg:#1E1E20;
+    --menu-pop-shadow:0 12px 28px rgba(0,0,0,0.62),0 0 0 1px rgba(255,255,255,0.09);
   }
   :root[data-theme="light"]{color-scheme:light;}
   :root[data-theme="dark"] .field select{
@@ -415,6 +415,8 @@
   /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche, avec voile assombri PC & mobile) ---------- */
   .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;}
   .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .ov-sheet-sort{width:244px;}
+  #sortMenuBody{display:contents;}
   .ov-handle{display:none;}
   .ov-sec{display:flex;flex-direction:column;gap:5px;}
   .ov-sec-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:0 4px;}
@@ -444,6 +446,7 @@
   @media (max-width:767px){
     .ov-menu{display:flex;flex-direction:column;justify-content:flex-end;}
     .ov-sheet{position:relative;top:auto;right:auto;width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    .ov-sheet-sort{width:100%;}
     .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
     .ov-sec-lbl{font-size:13px;}
     .ov-card,.ov-seg{border-radius:14px;background:var(--field-bg-mob);}
@@ -2030,7 +2033,12 @@
         <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section" aria-label="Ajouter une section"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 4.6v14.8M4.6 12h14.8"/></svg></button>
         <div class="btn-wrap" id="sortBtnWrap" hidden>
           <button class="overflow-btn" id="btnSortMenu" title="Trier" aria-label="Trier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.8h15M4.5 12h10.5M4.5 19.2h6"/></svg></button>
-          <div class="overflow-menu" id="sortMenu" hidden></div>
+          <div class="ov-menu" id="sortMenu" hidden>
+            <div class="ov-sheet ov-sheet-sort" role="menu" aria-label="Trier les tâches">
+              <div class="ov-handle" aria-hidden="true"></div>
+              <div id="sortMenuBody"></div>
+            </div>
+          </div>
         </div>
         <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille" aria-label="Vider la corbeille"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.4h14"/><path d="M9.4 7.4V5.4a0.8 0.8 0 0 1 0.8-0.8h3.6a0.8 0.8 0 0 1 0.8 0.8v2"/><path d="M6.7 7.4l0.9 11.1a0.9 0.9 0 0 0 0.9 0.9h7a0.9 0.9 0 0 0 0.9-0.9l0.9-11.1"/></svg></button>
         <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
@@ -5316,9 +5324,7 @@
   }
   function syncMenuDimBackdrop(){
     var bd = document.getElementById("menuDimBackdrop");
-    if (!bd) return;
-    var sm = document.getElementById("sortMenu");
-    bd.hidden = !(sm && !sm.hidden);
+    if (bd) bd.hidden = true;
   }
   function closeAllModalMoreMenus(skipNavSync){
     var pairs = [
@@ -6842,18 +6848,31 @@
     var activeSortMode = isProjectView ? (currentProjForSort ? (currentProjForSort.sortMode || "") : "") : (isTodayView ? (todaySortMode || "") : "");
     sortBtn.classList.toggle("active", !!activeSortMode);
     if (isProjectView || isTodayView){
+      var sortIcos = {
+        priority: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16.2" r="0.9" fill="currentColor" stroke="none"/></svg>',
+        date: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+        deadline: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h14l-2.6 4.5L19 13H5"/></svg>',
+        def: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>'
+      };
+      var sortChk = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>';
       var sortOptions = isProjectView ? [
-        {v:"priority", label:"Trier par priorité"},
-        {v:"date", label:"Trier par date"},
-        {v:"deadline", label:"Trier par échéance"}
+        {v:"priority", label:"Priorité", ico:sortIcos.priority},
+        {v:"date", label:"Date", ico:sortIcos.date},
+        {v:"deadline", label:"Échéance", ico:sortIcos.deadline}
       ] : [
-        {v:"priority", label:"Trier par priorité"}
+        {v:"priority", label:"Priorité", ico:sortIcos.priority}
       ];
-      var sortMenuHtml = sortOptions.map(function(o){
-        return '<button type="button" class="'+(activeSortMode===o.v?"selected":"")+'" data-sort="'+o.v+'"><span class="check-icon">'+ICONS.check+'</span>'+o.label+'</button>';
-      }).join("") + '<div style="height:1px;background:var(--border);margin:5px 2px;"></div>' +
-        '<button type="button" class="'+(activeSortMode===""?"selected":"")+'" data-sort=""><span class="check-icon">'+ICONS.check+'</span>Ordre par défaut</button>';
-      document.getElementById("sortMenu").innerHTML = sortMenuHtml;
+      var sortMenuHtml =
+        '<div class="ov-sec"><div class="ov-sec-lbl">Trier par</div><div class="ov-card">' +
+        sortOptions.map(function(o){
+          return '<button type="button" class="ov-item'+(activeSortMode===o.v?" is-active":"")+'" data-sort="'+o.v+'"><span class="ov-ico">'+o.ico+'</span><span class="ov-txt">'+o.label+'</span><span class="ov-chk" aria-hidden="true">'+sortChk+'</span></button>';
+        }).join("") +
+        '</div></div>' +
+        '<div class="ov-sec"><div class="ov-card">' +
+        '<button type="button" class="ov-item'+(activeSortMode===""?" is-active":"")+'" data-sort=""><span class="ov-ico">'+sortIcos.def+'</span><span class="ov-txt">Ordre par défaut</span><span class="ov-chk" aria-hidden="true">'+sortChk+'</span></button>' +
+        '</div></div>';
+      var sortBody = document.getElementById("sortMenuBody");
+      if (sortBody) sortBody.innerHTML = sortMenuHtml;
     }
 
     var html = "";
@@ -11073,10 +11092,10 @@
       render();
     });
 
-    function positionOverflowSheet(){
-      var m = document.getElementById("overflowMenu");
+    function positionHeaderSheet(menuId, btnId){
+      var m = document.getElementById(menuId);
       var sh = m ? m.querySelector(".ov-sheet") : null;
-      var btn = document.getElementById("btnOverflow");
+      var btn = document.getElementById(btnId);
       if (!m || !sh || !btn) return;
       if (window.innerWidth < 768){
         sh.style.top = "";
@@ -11088,26 +11107,10 @@
       sh.style.top = Math.round((r.bottom / scale) + 6) + "px";
       sh.style.right = Math.max(12, Math.round((window.innerWidth / scale) - (r.right / scale))) + "px";
     }
-    document.getElementById("btnOverflow").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      var m = document.getElementById("overflowMenu");
-      var opening = m.hidden;
-      if (opening){
-        updateOverflowMenuState();
-        var sm = document.getElementById("sortMenu");
-        if (sm) sm.hidden = true;
-        syncMenuDimBackdrop();
-      }
-      m.hidden = !opening;
-      if (opening){
-        var sh = m.querySelector(".ov-sheet");
-        if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
-        positionOverflowSheet();
-      }
-      syncNavHistory();
-    });
-    (function(){
-      var ov = document.getElementById("overflowMenu");
+    function positionOverflowSheet(){ positionHeaderSheet("overflowMenu", "btnOverflow"); }
+    function positionSortSheet(){ positionHeaderSheet("sortMenu", "btnSortMenu"); }
+    function wireOvSheet(menuId){
+      var ov = document.getElementById(menuId);
       var sh = ov ? ov.querySelector(".ov-sheet") : null;
       if (!ov || !sh) return;
       ov.addEventListener("click", function(ev){
@@ -11139,7 +11142,27 @@
       }
       sh.addEventListener("touchend", endDrag, { passive: true });
       sh.addEventListener("touchcancel", endDrag, { passive: true });
-    })();
+    }
+    document.getElementById("btnOverflow").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var m = document.getElementById("overflowMenu");
+      var opening = m.hidden;
+      if (opening){
+        updateOverflowMenuState();
+        var sm = document.getElementById("sortMenu");
+        if (sm) sm.hidden = true;
+        syncMenuDimBackdrop();
+      }
+      m.hidden = !opening;
+      if (opening){
+        var sh = m.querySelector(".ov-sheet");
+        if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+        positionOverflowSheet();
+      }
+      syncNavHistory();
+    });
+    wireOvSheet("overflowMenu");
+    wireOvSheet("sortMenu");
     document.getElementById("btnDeadlineFilter").addEventListener("click", function(ev){
       ev.stopPropagation();
       upcomingDeadlineFilter = !upcomingDeadlineFilter;
@@ -11177,7 +11200,17 @@
     document.getElementById("btnSortMenu").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("sortMenu");
-      m.hidden = !m.hidden;
+      var opening = m.hidden;
+      if (opening){
+        var om = document.getElementById("overflowMenu");
+        if (om) om.hidden = true;
+      }
+      m.hidden = !opening;
+      if (opening){
+        var sh = m.querySelector(".ov-sheet");
+        if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+        positionSortSheet();
+      }
       syncMenuDimBackdrop();
       syncNavHistory();
     });
@@ -11206,7 +11239,7 @@
       if (nowMobileCal !== lastCalMobileState){ lastCalMobileState = nowMobileCal; render(); }
       else syncCalDayPanelHeight();
     });
-    window.addEventListener("resize", function(){ alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
+    window.addEventListener("resize", function(){ alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
