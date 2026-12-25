@@ -377,7 +377,7 @@
   .overflow-btn.sidebar-add-btn svg{width:19px;height:19px;}
   @media (hover:hover) and (pointer:fine){ .overflow-btn.sidebar-add-btn:hover{background:var(--primary);color:#fff;opacity:.9;} }
   .btn-wrap{position:relative;display:inline-flex;flex:none;}
-  .overflow-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);min-width:180px;padding:6px;z-index:40;}
+  .overflow-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:none;border-radius:10px;box-shadow:var(--shadow);min-width:180px;padding:6px;z-index:40;}
   .overflow-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font-size:13.5px;color:var(--ink);}
   .overflow-menu button:hover{background:var(--surface-2);}
   .overflow-menu button .check-icon{flex:none;display:inline-flex;color:var(--ink-faint);}
@@ -386,7 +386,7 @@
   .overflow-menu button.selected .check-icon{color:#fff;}
   /* ---------- Menu principal (⋮ — cartes groupées PC + tiroir du bas mobile) ---------- */
   .ov-menu{position:absolute;top:calc(100% + 6px);right:14px;width:288px;z-index:45;}
-  .ov-sheet{background:var(--bg);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .ov-sheet{background:var(--bg);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .ov-handle{display:none;}
   .ov-sec{display:flex;flex-direction:column;gap:5px;}
   .ov-sec-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:0 4px;}
@@ -415,7 +415,7 @@
   @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
   @media (max-width:767px){
     .ov-menu{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:auto;background:rgba(0,0,0,0.52);z-index:95;display:flex;flex-direction:column;justify-content:flex-end;}
-    .ov-sheet{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    .ov-sheet{width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
     .ov-sec-lbl{font-size:13px;}
     .ov-card,.ov-seg{border-radius:14px;}
@@ -463,7 +463,8 @@
     .task-swipe:has(+ .task-swipe .task-row:hover) .task-row{border-bottom-color:transparent;}
     .task-row:hover{background:var(--surface-2);border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;}
   }
-  .checkbox{width:19px;height:19px;border-radius:50%;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;}
+  .checkbox{width:19px;height:19px;border-radius:50%;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;outline:none;}
+  .checkbox:focus,.checkbox:focus-visible{outline:none;}
   .checkbox:hover{border-color:var(--success);}
   .task-row.p1 .checkbox{border-color:var(--p1);}
   .task-row.p2 .checkbox{border-color:var(--p2);}
@@ -503,7 +504,7 @@
   }
   .task-swipe:has(+ .task-swipe .task-row.is-selected) .task-row{border-bottom-color:transparent;}
   .task-row.is-selected{background:var(--select-bg)!important;border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;border-bottom-color:transparent;}
-  .select-check{width:19px;height:19px;border-radius:6px;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;}
+  .select-check{width:19px;height:19px;border-radius:6px;border:1.8px solid var(--ink-faint);background:none;flex:none;margin-top:0.5px;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;outline:none;}
   .select-check.checked{background:var(--select-check-bg);border-color:var(--select-check-border);color:var(--select-check-ink);}
   .drop-target-hover{background:var(--primary-soft)!important;outline:1.5px dashed var(--primary);outline-offset:-1.5px;border-radius:8px;}
   .task-drop-zone.drop-empty-hover{background:var(--primary-soft);border-radius:8px;min-height:38px;}
@@ -511,7 +512,7 @@
   /* ---------- Barre d'actions groupées (sélection multiple) ---------- */
   .bulk-bar{
     position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
-    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    background:var(--surface);border:none;border-radius:16px;
     box-shadow:var(--shadow);padding:8px 10px;z-index:55;
     display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);
   }
@@ -528,7 +529,7 @@
   .bulk-pop-wrap{position:relative;display:inline-flex;}
   .bulk-pop{
     position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
-    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    background:var(--surface);border:none;border-radius:12px;
     box-shadow:var(--shadow);min-width:220px;max-height:330px;overflow-y:auto;padding:8px;z-index:65;
   }
   .bulk-pop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink);white-space:nowrap;}
@@ -576,7 +577,7 @@
   .subtask-row .sub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0;padding:0;}
   .subtask-row .sub-date-chip{font-size:10.5px;padding:2px 7px;flex:none;}
   .subtask-row.done-text .sub-title{color:var(--ink-faint);text-decoration:line-through;}
-  .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;margin:0;}
+  .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;margin:0;outline:none;}
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
 
   .project-list-flat{display:flex;flex-direction:column;}
@@ -671,7 +672,7 @@
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
   .dd-portal{position:fixed;inset:0;background:rgba(12,14,16,0.28);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;}
-  .dd-menu{position:relative;width:min(380px,100%);max-height:min(76dvh,480px);background:var(--surface);border:1px solid var(--select-border);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;display:flex;flex-direction:column;gap:10px;}
+  .dd-menu{position:relative;width:min(380px,100%);max-height:min(76dvh,480px);background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;display:flex;flex-direction:column;gap:10px;}
   .dd-menu-head{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:2px 6px 6px;border-bottom:1px solid var(--border);}
   .dd-list{flex:1 1 auto;min-height:0;max-height:min(52dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;padding-right:2px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:10px;padding:10px 11px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;touch-action:manipulation;outline:none;}
@@ -924,7 +925,7 @@
   .reminder-time-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
   .reminder-time-btn:disabled{opacity:.5;cursor:not-allowed;}
   .reminder-time-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
-  .calendar-popover{position:relative;width:min(320px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border:1px solid var(--select-border);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;}
+  .calendar-popover{position:relative;width:min(320px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;}
   .subtask-add-row{display:flex;gap:6px;align-items:stretch;}
   .subtask-add-row input{flex:1;min-width:0;}
   .subtask-add-btn{flex:none;width:38px;height:auto;min-height:38px;border:1.5px solid transparent;border-radius:10px;background:var(--field-bg);color:var(--ink);font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;transition:background-color .14s ease;}
@@ -1018,7 +1019,7 @@
   .btn-danger-solid{background:var(--danger-solid);color:#fff;}
   .btn-danger-solid:hover{opacity:.9;}
 
-  /* ---------- Modale Tâche : blocs empilés + puces défilables (PC & smartphone) ---------- */
+  /* ---------- Modale Tâche : cartes regroupées par thème (Option 2, PC & smartphone) ---------- */
   #taskModalOverlay .tm-handle{display:none;}
   #taskModalOverlay .tm-head{position:relative;display:flex;align-items:center;justify-content:center;margin:0 0 16px;min-height:30px;}
   #taskModalOverlay .tm-head h2{margin:0;padding:0 38px;text-align:center;}
@@ -1031,15 +1032,14 @@
   #taskModalOverlay .tm-more-menu button.tm-menu-danger{color:var(--danger);font-weight:500;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-more-menu button.tm-menu-danger:hover{background:var(--danger-soft);color:var(--danger);} }
   #taskModalOverlay .tm-menu-sep{height:1px;background:var(--border);margin:4px 2px;}
-  #taskModalOverlay .tm-stack{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
-  #taskModalOverlay .tm-seg{position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:5px;margin-bottom:0;overflow:hidden;transition:border-color .14s ease;}
-  #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:13px;border-top-right-radius:13px;}
-  #taskModalOverlay .tm-seg.tm-seg-last{border-bottom-left-radius:13px;border-bottom-right-radius:13px;}
-  #taskModalOverlay .tm-hero-card:focus-within{border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
+  #taskModalOverlay .tm-card{position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:11px;overflow:hidden;transition:border-color .14s ease;}
+  #taskModalOverlay .tm-hero-card:has(textarea:focus){border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #taskModalOverlay .tm-hero-card textarea{background:transparent;border:none;border-radius:0;resize:none;overflow:hidden;width:100%;}
   #taskModalOverlay .tm-hero-card textarea:focus{border-color:transparent;}
   #taskModalOverlay .tm-title-row{display:flex;align-items:flex-start;gap:11px;padding:10px 13px 8px;}
-  #taskModalOverlay .tm-title-check{width:18px;height:18px;border-width:2px;margin-top:1.5px;flex:none;background:transparent;border-color:var(--p4);transition:border-color .14s ease,background-color .14s ease;}
+  #taskModalOverlay .tm-check-slot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;}
+  #taskModalOverlay .tm-title-check{width:17px;height:17px;border-width:1.9px;margin:0;flex:none;background:transparent;border-color:var(--p4);outline:none;transition:border-color .14s ease,background-color .14s ease;}
+  #taskModalOverlay .tm-title-check:focus,#taskModalOverlay .tm-title-check:focus-visible{outline:none;}
   #taskModalOverlay .tm-title-check.p1{border-color:var(--p1);}
   #taskModalOverlay .tm-title-check.p2{border-color:var(--p2);}
   #taskModalOverlay .tm-title-check.p3{border-color:var(--p3);}
@@ -1052,14 +1052,16 @@
   #taskModalOverlay .tm-hero-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
   #taskModalOverlay #taskParsedBar{margin-top:0;padding:0 13px 9px;}
   #taskModalOverlay #taskNotesLinks{margin-top:0;padding:0 13px 10px;}
+  #taskModalOverlay .tm-row-wrap{position:relative;}
+  #taskModalOverlay .tm-card > .tm-row-wrap:not([hidden]) ~ .tm-row-wrap:not([hidden]){border-top:1px solid var(--tm-sep);}
   #taskModalOverlay .tm-row{display:flex;align-items:center;min-height:38px;}
   #taskModalOverlay .tm-row-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:11px;background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;cursor:pointer;transition:background-color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-btn:hover{background:var(--field-bg-hover);} }
   #taskModalOverlay .tm-row-btn[aria-expanded="true"]{background:var(--field-bg-hover);}
   #taskModalOverlay .tm-row-btn[aria-expanded="true"] .dd-caret{transform:none;color:var(--ink);}
   #taskModalOverlay .tm-row:has(.tm-row-clear:not([hidden])) .tm-row-btn{padding-right:4px;}
-  #taskModalOverlay .tm-row-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--ink-soft);flex:none;}
-  #taskModalOverlay .tm-row-ico svg{color:inherit;}
+  #taskModalOverlay .tm-row-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--ink-soft);flex:none;}
+  #taskModalOverlay .tm-row-ico svg{width:19px;height:19px;color:inherit;flex:none;}
   #taskModalOverlay #dateFieldWrap.has-val .tm-row-ico,
   #taskModalOverlay #reminderFieldWrap.has-val .tm-row-ico{color:var(--primary);}
   #taskModalOverlay #deadlineFieldWrap.has-val .tm-row-ico{color:var(--accent);}
@@ -1073,25 +1075,26 @@
   #taskModalOverlay .tm-row-btn .dd-caret{flex:none;width:14px;justify-content:center;margin-left:2px;}
   #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;width:40px;padding:0;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
-  #taskModalOverlay .tm-row-hint{padding:0 13px 9px;margin:0;}
+  #taskModalOverlay .tm-row-hint{padding:0 13px 9px 44px;margin:-3px 0 0;}
   #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]){padding:2px 13px 10px;margin-top:0;}
   #taskModalOverlay #recurrenceCustomWrap:not([hidden]){padding:2px 13px 10px;margin-top:0;}
-  #taskModalOverlay #recurrenceHint:not(:empty){padding:0 13px 9px;}
-  #taskModalOverlay .tm-seg .weekday-picker button:not(.selected),
-  #taskModalOverlay .tm-seg #recurrenceCustomWrap input[type=number],
-  #taskModalOverlay .tm-seg #recurrenceCustomWrap select{background:var(--tm-inner-bg);}
-  #taskModalOverlay #priorityFieldWrap{padding:8px 10px;}
-  #taskModalOverlay .priority-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
-  #taskModalOverlay .prio-btn{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;min-height:36px;border-radius:9px;background:var(--tm-inner-bg);}
-  #taskModalOverlay .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--ink);}
-  #taskModalOverlay #taskAddFieldsWrap{padding:8px 10px;margin-bottom:0;}
+  #taskModalOverlay #recurrenceHint:not(:empty){padding:0 13px 9px 44px;margin-top:-3px;}
+  #taskModalOverlay .tm-card .weekday-picker button:not(.selected),
+  #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
+  #taskModalOverlay .tm-card #recurrenceCustomWrap select{background:var(--tm-inner-bg);}
+  #taskModalOverlay #priorityFieldWrap{padding:4px;}
+  #taskModalOverlay .priority-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  #taskModalOverlay #priorityFieldWrap .prio-btn{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;min-height:34px;border-radius:9px;background:transparent;border:none;outline:none;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay #priorityFieldWrap .prio-btn:not(.selected):hover{background:var(--field-bg-hover);color:var(--ink);} }
+  #taskModalOverlay #priorityFieldWrap .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--ink);}
+  #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;background:transparent;border:none;border-radius:0;}
   #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay .add-fields-grid::-webkit-scrollbar{display:none;}
-  #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 11px;min-height:34px;height:34px;border-radius:9px;background:var(--tm-pill-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x;}
-  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--tm-pill-bg-hover);color:var(--ink);} }
+  #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:34px;height:34px;border-radius:10px;background:var(--field-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x;outline:none;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--field-bg-hover);color:var(--ink);} }
   #taskModalOverlay .add-field-tile .af-ico{height:16px;color:var(--ink-soft);}
-  #taskModalOverlay .add-field-tile .af-ico svg{width:15px;height:15px;}
-  #taskModalOverlay .tm-sub-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:0;overflow:hidden;}
+  #taskModalOverlay .add-field-tile .af-ico svg{width:16px;height:16px;}
+  #taskModalOverlay .tm-sub-card{margin-bottom:0;}
   #taskModalOverlay #subtasksFieldWrap{padding:0;}
   #taskModalOverlay #subtasksList{padding:11px 13px 10px;margin-bottom:0;}
   #taskModalOverlay #subtasksList:empty{padding:0;}
@@ -1142,7 +1145,7 @@
 
   .banner{margin:12px 28px 0;background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:600;}
 
-  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--toast-border);padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;z-index:200;box-shadow:var(--shadow);pointer-events:none;max-width:calc(100vw - 32px);display:inline-flex;align-items:center;gap:12px;text-align:left;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--toast-bg);color:var(--toast-ink);border:none;padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s, transform .25s;z-index:200;box-shadow:var(--shadow);pointer-events:none;max-width:calc(100vw - 32px);display:inline-flex;align-items:center;gap:12px;text-align:left;}
   .toast.has-action{pointer-events:auto;padding:7px 9px 7px 16px;}
   .toast.show{opacity:1;transform:translate(-50%,0);}
   .toast-msg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1182,7 +1185,7 @@
   }
   @media (max-width:767px){
     #taskModalOverlay{padding:0;background:rgba(0,0,0,0.52);align-items:flex-end;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
-    #taskModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    #taskModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     #taskModalOverlay .tm-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
     #taskModalOverlay .tm-head{margin:0 0 14px;min-height:32px;}
     #taskModalOverlay .tm-head h2{margin:0;padding:0 40px;text-align:center;}
@@ -1202,21 +1205,19 @@
     #taskModalOverlay .reminder-time-btn,
     #taskModalOverlay .date-clear-btn,
     #taskModalOverlay .subtask-add-btn,
-    #taskModalOverlay .prio-btn:not(.selected),
     #taskModalOverlay .weekday-picker button:not(.selected),
     #taskModalOverlay .sub-date-btn:not(.has-date),
-    #taskModalOverlay .tm-seg,
-    #taskModalOverlay .tm-sub-card,
+    #taskModalOverlay .tm-card,
+    #taskModalOverlay .add-field-tile,
     #taskModalOverlay .modal-actions.modal-actions-grid{background:var(--field-bg-mob);}
     #taskModalOverlay .tm-hero-card textarea,
     #taskModalOverlay .tm-row-btn,
     #taskModalOverlay .tm-row-clear,
-    #taskModalOverlay .tm-sub-trigger{background:transparent;}
-    #taskModalOverlay .add-field-tile{background:var(--tm-pill-bg-mob);}
-    #taskModalOverlay .tm-seg .prio-btn:not(.selected),
-    #taskModalOverlay .tm-seg .weekday-picker button:not(.selected),
-    #taskModalOverlay .tm-seg #recurrenceCustomWrap input[type=number],
-    #taskModalOverlay .tm-seg #recurrenceCustomWrap select,
+    #taskModalOverlay .tm-sub-trigger,
+    #taskModalOverlay #priorityFieldWrap .prio-btn:not(.selected){background:transparent;}
+    #taskModalOverlay .tm-card .weekday-picker button:not(.selected),
+    #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
+    #taskModalOverlay .tm-card #recurrenceCustomWrap select,
     #taskModalOverlay #subtasksFieldWrap #subtaskNewInput,
     #taskModalOverlay #subtasksFieldWrap .subtask-add-btn,
     #taskModalOverlay #subtasksFieldWrap .sub-date-btn:not(.has-date){background:var(--tm-inner-bg-mob);}
@@ -1418,12 +1419,10 @@
     #taskModalOverlay .add-field-tile .af-ico{height:22px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:20px;height:20px;}
     #taskModalOverlay .add-field-tile .af-dots span{width:8.5px;height:8.5px;}
-    #taskModalOverlay .tm-stack{gap:3px;margin-bottom:10px;}
-    #taskModalOverlay .tm-seg{border-radius:5px;margin-bottom:0;}
-    #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:14px;border-top-right-radius:14px;}
-    #taskModalOverlay .tm-seg.tm-seg-last{border-bottom-left-radius:14px;border-bottom-right-radius:14px;}
+    #taskModalOverlay .tm-card{border-radius:14px;margin-bottom:11px;}
     #taskModalOverlay .tm-title-row{padding:11px 14px 9px;gap:12px;}
-    #taskModalOverlay .tm-title-check{width:18px;height:18px;margin-top:2.5px;}
+    #taskModalOverlay .tm-check-slot{width:22px;height:23px;}
+    #taskModalOverlay .tm-title-check{width:18px;height:18px;margin:0;}
     #taskModalOverlay #taskTitleInput{padding:0;font-size:18px;min-height:23px;line-height:23px;}
     #taskModalOverlay #taskTitleInput::placeholder{font-size:18px;}
     #taskModalOverlay #taskNotesInput{padding:9px 14px 11px;font-size:18px;min-height:42px;line-height:23px;}
@@ -1433,14 +1432,17 @@
     #taskModalOverlay #taskNotesLinks{padding:0 14px 11px;}
     #taskModalOverlay .tm-row{min-height:44px;}
     #taskModalOverlay .tm-row-btn{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;border-radius:0;gap:12px;}
+    #taskModalOverlay .tm-row-ico{width:22px;height:22px;}
+    #taskModalOverlay .tm-row-ico svg{width:20px;height:20px;}
     #taskModalOverlay .tm-row-clear{width:42px;padding:0;min-height:44px;font-size:15px;border-radius:0;}
-    #taskModalOverlay .tm-row-hint{padding:0 14px 10px;}
+    #taskModalOverlay .tm-row-hint{padding:0 14px 10px 48px;margin:-4px 0 0;}
     #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]),
     #taskModalOverlay #recurrenceCustomWrap:not([hidden]){padding:2px 14px 11px;}
-    #taskModalOverlay #recurrenceHint:not(:empty){padding:0 14px 10px;}
-    #taskModalOverlay #priorityFieldWrap{padding:9px 11px;}
-    #taskModalOverlay .prio-btn{min-height:40px;border-radius:10px;font-size:14.5px;}
-    #taskModalOverlay #taskAddFieldsWrap{padding:9px 11px;margin-bottom:0;}
+    #taskModalOverlay #recurrenceHint:not(:empty){padding:0 14px 10px 48px;margin-top:-4px;}
+    #taskModalOverlay #priorityFieldWrap{padding:5px;}
+    #taskModalOverlay .priority-picker{gap:5px;}
+    #taskModalOverlay #priorityFieldWrap .prio-btn{min-height:38px;border-radius:10px;font-size:14.5px;}
+    #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;}
     #taskModalOverlay .add-field-tile{padding:0 13px;min-height:38px;height:38px;font-size:14.5px;border-radius:10px;}
     #taskModalOverlay .add-field-tile .af-ico{height:18px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:17px;height:17px;}
@@ -1589,17 +1591,21 @@
     html[data-ui-scale="1.1"] #taskModalOverlay .note-link-pill{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .date-clear-btn{font-size:16px;min-height:44px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .prio-btn{font-size:15.5px;min-height:42px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .tm-title-check{width:18px;height:18px;margin-top:3.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay #priorityFieldWrap .prio-btn{font-size:15.5px;min-height:40px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-check-slot{width:22px;height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-title-check{width:19px;height:19px;margin:0;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput::placeholder{font-size:19px;min-height:25px;line-height:25px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;min-height:44px;line-height:25px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row{min-height:46px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-btn{font-size:18px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-ico{width:22px;height:22px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-ico svg{width:21px;height:21px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-clear{font-size:16px;min-height:46px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-sub-trigger{font-size:18px;min-height:46px;line-height:25px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{min-height:40px;height:40px;font-size:15.5px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile .af-ico svg{width:18px;height:18px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag{font-size:16.5px;line-height:21px;padding:2px 9px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag-x{font-size:16.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field-hint,
@@ -1648,7 +1654,7 @@
   .mob-add-overlay.kb-open{padding-bottom:6px;}
   body.has-mob-add .mobile-tabbar{display:none!important;}
   .mob-add-sheet{
-    width:100%;background:var(--mob-sheet-bg,var(--surface));border:1px solid var(--mob-sheet-border,var(--select-border));
+    width:100%;background:var(--mob-sheet-bg,var(--surface));border:none;
     border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,0.46);
     padding:8px 14px 12px;display:flex;flex-direction:column;
     max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -1791,7 +1797,7 @@
     .mob-add-sheet{
       max-width:580px;
       background:var(--surface);
-      border:1px solid var(--select-border);
+      border:none;
       border-radius:18px;
       box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
       padding:16px 18px 14px;
@@ -2072,22 +2078,22 @@
       </div>
     </div>
 
-    <div class="tm-stack" id="taskModalStack">
-      <div class="field tm-seg tm-hero-card">
-        <div class="tm-title-row">
-          <button type="button" class="checkbox tm-title-check" id="taskModalCheck" title="Marquer comme terminée" aria-label="Marquer comme terminée"></button>
-          <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
-        </div>
-        <div class="smart-parsed" id="taskParsedBar" hidden></div>
-        <div class="tm-hero-sep" aria-hidden="true"></div>
-        <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…" aria-label="Notes"></textarea>
-        <div id="taskNotesLinks" class="note-links-bar" hidden></div>
+    <div class="field tm-card tm-hero-card">
+      <div class="tm-title-row">
+        <span class="tm-check-slot"><button type="button" class="checkbox tm-title-check" id="taskModalCheck" title="Marquer comme terminée" aria-label="Marquer comme terminée"></button></span>
+        <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
       </div>
+      <div class="smart-parsed" id="taskParsedBar" hidden></div>
+      <div class="tm-hero-sep" aria-hidden="true"></div>
+      <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…" aria-label="Notes"></textarea>
+      <div id="taskNotesLinks" class="note-links-bar" hidden></div>
+    </div>
 
-      <div class="tm-seg due-date-field" id="dateFieldWrap">
+    <div class="tm-card" id="taskScheduleCard">
+      <div class="tm-row-wrap due-date-field" id="dateFieldWrap">
         <div class="tm-row">
           <button type="button" class="date-field-btn tm-row-btn" id="taskDateBtn" aria-label="Date">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
             <span class="tm-row-val" id="taskDateBtnLabel">Aucune date</span>
           </button>
           <button type="button" class="date-clear-btn tm-row-clear" id="taskDateClearBtn" title="Effacer la date" aria-label="Effacer la date" hidden>✕</button>
@@ -2095,10 +2101,10 @@
         <div class="calendar-popover" id="calendarPopover" hidden></div>
       </div>
 
-      <div class="tm-seg dd-field" id="reminderFieldWrap">
+      <div class="tm-row-wrap dd-field" id="reminderFieldWrap">
         <div class="tm-row">
           <button type="button" class="reminder-time-btn tm-row-btn" id="taskReminderBtn" aria-expanded="false" aria-label="Rappel">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 10-12 0c0 6.5-2.5 8.5-2.5 8.5h17s-2.5-2-2.5-8.5"/><path d="M13.7 20.5a2 2 0 01-3.4 0"/></svg></span>
             <span class="dd-value tm-row-val" id="taskReminderVal"><span class="dd-placeholder">Aucun rappel</span></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2109,10 +2115,10 @@
         <div class="field-hint tm-row-hint" id="reminderHint">Ne fonctionne que si NextUp est ouvert dans un onglet à cette heure-là.</div>
       </div>
 
-      <div class="tm-seg due-date-field" id="deadlineFieldWrap">
+      <div class="tm-row-wrap due-date-field" id="deadlineFieldWrap">
         <div class="tm-row">
           <button type="button" class="date-field-btn tm-row-btn" id="taskDeadlineBtn" aria-label="Échéance">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h14l-2.6 4.5L19 13H5"/></svg></span>
             <span class="tm-row-val" id="taskDeadlineBtnLabel">Aucune échéance</span>
           </button>
           <button type="button" class="date-clear-btn tm-row-clear" id="taskDeadlineClearBtn" title="Effacer l'échéance" aria-label="Effacer l'échéance" hidden>✕</button>
@@ -2120,10 +2126,10 @@
         <div class="calendar-popover" id="deadlineCalendarPopover" hidden></div>
       </div>
 
-      <div class="tm-seg dd-field" id="recurrenceFieldWrap">
+      <div class="tm-row-wrap dd-field" id="recurrenceFieldWrap">
         <div class="tm-row">
           <button type="button" class="dd-btn tm-row-btn" id="recurrencePresetBtn" aria-expanded="false" aria-label="Répétition">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 11.5V9.5a3.5 3.5 0 013.5-3.5h13.5"/><path d="M7 21l-3.5-3.5L7 14"/><path d="M20.5 12.5v2a3.5 3.5 0 01-3.5 3.5H3.5"/></svg></span>
             <span class="dd-value tm-row-val" id="recurrencePresetVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2148,11 +2154,17 @@
         </div>
         <div class="field-hint" id="recurrenceHint"></div>
       </div>
+    </div>
 
-      <div class="tm-seg dd-field" id="taskProjectField">
+    <div class="tm-card" id="priorityFieldWrap" aria-label="Priorité">
+      <div class="priority-picker" id="priorityPicker"></div>
+    </div>
+
+    <div class="tm-card" id="taskOrgCard">
+      <div class="tm-row-wrap dd-field" id="taskProjectField">
         <div class="tm-row">
           <button type="button" class="dd-btn tm-row-btn" id="taskProjectBtn" aria-expanded="false" aria-label="Projet">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.4"/><rect x="14" y="4" width="7" height="7" rx="1.4"/><rect x="3" y="15" width="7" height="7" rx="1.4"/><rect x="14" y="15" width="7" height="7" rx="1.4"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
             <span class="dd-value tm-row-val" id="taskProjectVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2160,10 +2172,10 @@
         <div class="dd-menu" id="taskProjectMenu" hidden></div>
       </div>
 
-      <div class="tm-seg dd-field" id="sectionFieldWrap" hidden>
+      <div class="tm-row-wrap dd-field" id="sectionFieldWrap" hidden>
         <div class="tm-row">
           <button type="button" class="dd-btn tm-row-btn" id="taskSectionBtn" aria-expanded="false" aria-label="Section">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="3.5" y1="6" x2="20.5" y2="6"/><line x1="3.5" y1="12" x2="15" y2="12"/><line x1="3.5" y1="18" x2="18.5" y2="18"/></svg></span>
             <span class="dd-value tm-row-val" id="taskSectionVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2171,27 +2183,23 @@
         <div class="dd-menu" id="taskSectionMenu" hidden></div>
       </div>
 
-      <div class="tm-seg dd-field" id="taskLabelField">
+      <div class="tm-row-wrap dd-field" id="taskLabelField">
         <div class="tm-row">
           <div role="button" tabindex="0" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu" aria-label="Étiquettes">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 13.2l-6.6 6.6a1.9 1.9 0 01-2.7 0L3.5 12.8V3.5h9.3l7 7a1.9 1.9 0 010 2.7z"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg></span>
             <span class="dd-value tm-row-val" id="taskLabelSelectedWrap"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </div>
         </div>
         <div class="dd-menu" id="taskLabelDropdownMenu" hidden></div>
       </div>
-
-      <div class="tm-seg" id="priorityFieldWrap" aria-label="Priorité">
-        <div class="priority-picker" id="priorityPicker"></div>
-      </div>
-
-      <div class="tm-seg" id="taskAddFieldsWrap">
-        <div class="add-fields-grid" id="taskAddFieldsGrid"></div>
-      </div>
     </div>
 
-    <div class="field tm-sub-card subtasks-field" id="subtasksFieldWrap">
+    <div class="field" id="taskAddFieldsWrap">
+      <div class="add-fields-grid" id="taskAddFieldsGrid"></div>
+    </div>
+
+    <div class="field tm-card tm-sub-card subtasks-field" id="subtasksFieldWrap">
       <div id="subtasksList" class="subtask-edit-list"></div>
       <div class="tm-sub-sep" id="subtasksSep" hidden aria-hidden="true"></div>
       <button type="button" class="tm-sub-trigger" id="btnRevealSubtaskInput">
@@ -8530,27 +8538,12 @@
   var modalAutoDateSetFor = null;
   var taskAddFieldsSwipedUntil = 0;
   var OPTIONAL_TASK_FIELDS = [
-    { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>' },
-    { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>' },
-    { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>' },
-    { key:"section", wrapId:"sectionFieldWrap", label:"Section", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg>' },
-    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>' }
+    { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 10-12 0c0 6.5-2.5 8.5-2.5 8.5h17s-2.5-2-2.5-8.5"/><path d="M13.7 20.5a2 2 0 01-3.4 0"/></svg>' },
+    { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h14l-2.6 4.5L19 13H5"/></svg>' },
+    { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 11.5V9.5a3.5 3.5 0 013.5-3.5h13.5"/><path d="M7 21l-3.5-3.5L7 14"/><path d="M20.5 12.5v2a3.5 3.5 0 01-3.5 3.5H3.5"/></svg>' },
+    { key:"section", wrapId:"sectionFieldWrap", label:"Section", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="3.5" y1="6" x2="20.5" y2="6"/><line x1="3.5" y1="12" x2="15" y2="12"/><line x1="3.5" y1="18" x2="18.5" y2="18"/></svg>' },
+    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 13.2l-6.6 6.6a1.9 1.9 0 01-2.7 0L3.5 12.8V3.5h9.3l7 7a1.9 1.9 0 010 2.7z"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>' }
   ];
-
-  function syncTaskModalStackCorners(){
-    var stack = document.getElementById("taskModalStack");
-    if (!stack) return;
-    var visible = [];
-    Array.prototype.forEach.call(stack.children, function(ch){
-      if (!ch.classList || !ch.classList.contains("tm-seg")) return;
-      ch.classList.remove("tm-seg-first", "tm-seg-last");
-      if (!ch.hidden) visible.push(ch);
-    });
-    if (visible.length){
-      visible[0].classList.add("tm-seg-first");
-      visible[visible.length - 1].classList.add("tm-seg-last");
-    }
-  }
 
   function openTaskReminderPicker(){
     var btn = document.getElementById("taskReminderBtn");
@@ -8586,7 +8579,6 @@
     if (!hiddenFields.length){
       addWrap.hidden = true;
       grid.innerHTML = "";
-      syncTaskModalStackCorners();
       return;
     }
     addWrap.hidden = false;
@@ -8604,7 +8596,6 @@
         revealTaskOptionalField(b.getAttribute("data-addfield"));
       });
     });
-    syncTaskModalStackCorners();
   }
 
   function revealTaskOptionalField(key){
@@ -8782,6 +8773,36 @@
 
   function serializeTaskModalState(){
     return JSON.stringify(collectTaskModalState());
+  }
+
+  // subtasks quick add (touche Entrée ou bouton + : garde le clavier ouvert et la fenêtre stable)
+  function addInlineSubtaskFromInput(keepFocus){
+    var inp = document.getElementById("subtaskNewInput");
+    if (!inp) return;
+    var v = inp.value.trim();
+    if (!v){
+      if (keepFocus && document.activeElement !== inp){
+        try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+      }
+      return;
+    }
+    var modalEl = document.querySelector("#taskModalOverlay .modal");
+    var prevTop = keepFocus ? inp.getBoundingClientRect().top : 0;
+    modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
+    inp.value = "";
+    renderSubtasksEditor();
+    if (keepFocus){
+      if (modalEl){
+        var newTop = inp.getBoundingClientRect().top;
+        var delta = newTop - prevTop;
+        if (delta > 0) modalEl.scrollTop += Math.round(delta);
+      }
+      if (document.activeElement !== inp){
+        try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
+      }
+      syncTaskModalViewport();
+      ensureModalFieldVisible(inp);
+    }
   }
 
   function saveTaskModalChanges(){
@@ -9746,7 +9767,7 @@
     var wasOpen = !!(ov && !ov.hidden);
     closeTaskModalMenu(true);
     if (wasOpen && !opts.discard){
-      saveTaskModalChanges();
+      try { saveTaskModalChanges(); } catch(e){ if (window.console && console.error) console.error(e); }
     }
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
@@ -11470,35 +11491,7 @@
     })();
 
 
-    // subtasks quick add (touche Entrée ou bouton + : garde le clavier ouvert et la fenêtre stable)
-    function addInlineSubtaskFromInput(keepFocus){
-      var inp = document.getElementById("subtaskNewInput");
-      if (!inp) return;
-      var v = inp.value.trim();
-      if (!v){
-        if (keepFocus && document.activeElement !== inp){
-          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
-        }
-        return;
-      }
-      var modalEl = document.querySelector("#taskModalOverlay .modal");
-      var prevTop = keepFocus ? inp.getBoundingClientRect().top : 0;
-      modalSubtasks.push({id: uid(), title: v, completed:false, dueDate:null, reminderTime:null, calEvent:null});
-      inp.value = "";
-      renderSubtasksEditor();
-      if (keepFocus){
-        if (modalEl){
-          var newTop = inp.getBoundingClientRect().top;
-          var delta = newTop - prevTop;
-          if (delta > 0) modalEl.scrollTop += Math.round(delta);
-        }
-        if (document.activeElement !== inp){
-          try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
-        }
-        syncTaskModalViewport();
-        ensureModalFieldVisible(inp);
-      }
-    }
+
     (function(){
       var subTrig = document.getElementById("btnRevealSubtaskInput");
       var subRow = document.getElementById("subtaskAddRow");
@@ -11582,6 +11575,7 @@
       ev.stopPropagation();
       modalCompleted = !modalCompleted;
       renderTaskModalCheck();
+      if (this.blur) this.blur();
     });
     document.getElementById("btnTaskModalMenu").addEventListener("click", function(ev){
       ev.stopPropagation();
