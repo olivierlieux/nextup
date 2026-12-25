@@ -1020,7 +1020,17 @@
 
   /* ---------- Modale Tâche : blocs empilés + puces défilables (PC & smartphone) ---------- */
   #taskModalOverlay .tm-handle{display:none;}
-  #taskModalOverlay .modal h2{text-align:center;padding-left:0;}
+  #taskModalOverlay .tm-head{position:relative;display:flex;align-items:center;justify-content:center;margin:0 0 16px;min-height:30px;}
+  #taskModalOverlay .tm-head h2{margin:0;padding:0 38px;text-align:center;}
+  #taskModalOverlay .tm-menu-wrap{position:absolute;right:6.5px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
+  #taskModalOverlay .tm-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
+  #taskModalOverlay .tm-more-btn svg{width:22px;height:22px;}
+  #taskModalOverlay .tm-more-menu{top:calc(100% + 6px);right:0;min-width:220px;border-radius:12px;padding:6px;z-index:60;}
+  #taskModalOverlay .tm-more-menu button{gap:10px;font-weight:400;}
+  #taskModalOverlay .tm-more-menu button svg{flex:none;width:16px;height:16px;}
+  #taskModalOverlay .tm-more-menu button.tm-menu-danger{color:var(--danger);font-weight:500;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-more-menu button.tm-menu-danger:hover{background:var(--danger-soft);color:var(--danger);} }
+  #taskModalOverlay .tm-menu-sep{height:1px;background:var(--border);margin:4px 2px;}
   #taskModalOverlay .tm-stack{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
   #taskModalOverlay .tm-seg{position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:5px;margin-bottom:0;overflow:hidden;transition:border-color .14s ease;}
   #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:13px;border-top-right-radius:13px;}
@@ -1028,7 +1038,16 @@
   #taskModalOverlay .tm-hero-card:focus-within{border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #taskModalOverlay .tm-hero-card textarea{background:transparent;border:none;border-radius:0;resize:none;overflow:hidden;width:100%;}
   #taskModalOverlay .tm-hero-card textarea:focus{border-color:transparent;}
-  #taskModalOverlay #taskTitleInput{padding:10px 13px 8px;min-height:38px;line-height:21px;}
+  #taskModalOverlay .tm-title-row{display:flex;align-items:flex-start;gap:11px;padding:10px 13px 8px;}
+  #taskModalOverlay .tm-title-check{width:18px;height:18px;border-width:2px;margin-top:1.5px;flex:none;background:transparent;border-color:var(--p4);transition:border-color .14s ease,background-color .14s ease;}
+  #taskModalOverlay .tm-title-check.p1{border-color:var(--p1);}
+  #taskModalOverlay .tm-title-check.p2{border-color:var(--p2);}
+  #taskModalOverlay .tm-title-check.p3{border-color:var(--p3);}
+  #taskModalOverlay .tm-title-check.p4{border-color:var(--p4);}
+  #taskModalOverlay .tm-title-check.done{background:var(--success);border-color:var(--success);color:#fff;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-title-check:not(.done):hover{border-color:var(--success);} }
+  #taskModalOverlay #taskTitleInput{flex:1;min-width:0;padding:0;min-height:21px;line-height:21px;}
+  #taskModalOverlay #taskTitleInput.is-done{color:var(--ink-faint);text-decoration:line-through;}
   #taskModalOverlay #taskNotesInput{padding:8px 13px 10px;min-height:38px;line-height:21px;}
   #taskModalOverlay .tm-hero-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
   #taskModalOverlay #taskParsedBar{margin-top:0;padding:0 13px 9px;}
@@ -1051,8 +1070,8 @@
   #taskModalOverlay #taskLabelSelectedWrap::-webkit-scrollbar{display:none;}
   #taskModalOverlay #taskLabelSelectedWrap .label-dd-tag{flex:none;white-space:nowrap;max-width:none;}
   #taskModalOverlay #taskLabelSelectedWrap .dd-placeholder{flex:none;white-space:nowrap;}
-  #taskModalOverlay .tm-row-btn .dd-caret{flex:none;margin-left:2px;}
-  #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;padding:0 13px 0 8px;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
+  #taskModalOverlay .tm-row-btn .dd-caret{flex:none;width:14px;justify-content:center;margin-left:2px;}
+  #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;width:40px;padding:0;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
   #taskModalOverlay .tm-row-hint{padding:0 13px 9px;margin:0;}
   #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]){padding:2px 13px 10px;margin-top:0;}
@@ -1072,7 +1091,7 @@
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--tm-pill-bg-hover);color:var(--ink);} }
   #taskModalOverlay .add-field-tile .af-ico{height:16px;color:var(--ink-soft);}
   #taskModalOverlay .add-field-tile .af-ico svg{width:15px;height:15px;}
-  #taskModalOverlay .tm-sub-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:12px;overflow:hidden;}
+  #taskModalOverlay .tm-sub-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:0;overflow:hidden;}
   #taskModalOverlay #subtasksFieldWrap{padding:0;}
   #taskModalOverlay #subtasksList{padding:11px 13px 10px;margin-bottom:0;}
   #taskModalOverlay #subtasksList:empty{padding:0;}
@@ -1165,7 +1184,12 @@
     #taskModalOverlay{padding:0;background:rgba(0,0,0,0.52);align-items:flex-end;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
     #taskModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     #taskModalOverlay .tm-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
-    #taskModalOverlay .modal h2{margin-bottom:14px;text-align:center;padding-left:0;}
+    #taskModalOverlay .tm-head{margin:0 0 14px;min-height:32px;}
+    #taskModalOverlay .tm-head h2{margin:0;padding:0 40px;text-align:center;}
+    #taskModalOverlay .tm-menu-wrap{right:6.5px;}
+    #taskModalOverlay .tm-more-btn{width:32px;height:32px;}
+    #taskModalOverlay .tm-more-btn svg{width:25px;height:25px;}
+    #taskModalOverlay .tm-more-menu{min-width:236px;}
     #taskModalOverlay.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
@@ -1398,7 +1422,9 @@
     #taskModalOverlay .tm-seg{border-radius:5px;margin-bottom:0;}
     #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:14px;border-top-right-radius:14px;}
     #taskModalOverlay .tm-seg.tm-seg-last{border-bottom-left-radius:14px;border-bottom-right-radius:14px;}
-    #taskModalOverlay #taskTitleInput{padding:11px 14px 9px;font-size:18px;min-height:42px;line-height:23px;}
+    #taskModalOverlay .tm-title-row{padding:11px 14px 9px;gap:12px;}
+    #taskModalOverlay .tm-title-check{width:18px;height:18px;margin-top:2.5px;}
+    #taskModalOverlay #taskTitleInput{padding:0;font-size:18px;min-height:23px;line-height:23px;}
     #taskModalOverlay #taskTitleInput::placeholder{font-size:18px;}
     #taskModalOverlay #taskNotesInput{padding:9px 14px 11px;font-size:18px;min-height:42px;line-height:23px;}
     #taskModalOverlay #taskNotesInput::placeholder{font-size:18px;}
@@ -1407,7 +1433,7 @@
     #taskModalOverlay #taskNotesLinks{padding:0 14px 11px;}
     #taskModalOverlay .tm-row{min-height:44px;}
     #taskModalOverlay .tm-row-btn{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;border-radius:0;gap:12px;}
-    #taskModalOverlay .tm-row-clear{padding:0 14px 0 8px;min-height:44px;font-size:15px;border-radius:0;}
+    #taskModalOverlay .tm-row-clear{width:42px;padding:0;min-height:44px;font-size:15px;border-radius:0;}
     #taskModalOverlay .tm-row-hint{padding:0 14px 10px;}
     #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]),
     #taskModalOverlay #recurrenceCustomWrap:not([hidden]){padding:2px 14px 11px;}
@@ -1418,7 +1444,7 @@
     #taskModalOverlay .add-field-tile{padding:0 13px;min-height:38px;height:38px;font-size:14.5px;border-radius:10px;}
     #taskModalOverlay .add-field-tile .af-ico{height:18px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:17px;height:17px;}
-    #taskModalOverlay .tm-sub-card{border-radius:14px;margin-bottom:12px;}
+    #taskModalOverlay .tm-sub-card{border-radius:14px;margin-bottom:0;}
     #taskModalOverlay #subtasksList{padding:12px 14px 11px;}
     #taskModalOverlay #subtasksList:empty{padding:0;}
     #taskModalOverlay .tm-sub-sep{margin:0 14px;}
@@ -1564,8 +1590,9 @@
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .date-clear-btn{font-size:16px;min-height:44px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .prio-btn{font-size:15.5px;min-height:42px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-title-check{width:18px;height:18px;margin-top:3.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput,
-    html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput::placeholder,
+    html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput::placeholder{font-size:19px;min-height:25px;line-height:25px;}
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;min-height:44px;line-height:25px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row{min-height:46px;}
@@ -2031,11 +2058,26 @@
 <div class="modal-overlay" id="taskModalOverlay" hidden>
   <div class="modal">
     <div class="tm-handle" aria-hidden="true"></div>
-    <h2 id="taskModalTitle">Modifier la tâche</h2>
+    <div class="tm-head">
+      <h2 id="taskModalTitle">Modifier la tâche</h2>
+      <div class="tm-menu-wrap">
+        <button type="button" class="overflow-btn tm-more-btn" id="btnTaskModalMenu" title="Actions" aria-label="Actions de la tâche" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg>
+        </button>
+        <div class="overflow-menu tm-more-menu" id="taskModalMenu" hidden>
+          <button type="button" id="btnCancelTaskChanges"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Annuler les modifications</span></button>
+          <div class="tm-menu-sep" id="taskModalMenuSep"></div>
+          <button type="button" class="tm-menu-danger" id="btnDeleteTask"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer la tâche</span></button>
+        </div>
+      </div>
+    </div>
 
     <div class="tm-stack" id="taskModalStack">
       <div class="field tm-seg tm-hero-card">
-        <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
+        <div class="tm-title-row">
+          <button type="button" class="checkbox tm-title-check" id="taskModalCheck" title="Marquer comme terminée" aria-label="Marquer comme terminée"></button>
+          <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
+        </div>
         <div class="smart-parsed" id="taskParsedBar" hidden></div>
         <div class="tm-hero-sep" aria-hidden="true"></div>
         <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…" aria-label="Notes"></textarea>
@@ -2163,11 +2205,6 @@
       <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
     </div>
 
-    <div class="modal-actions modal-actions-grid">
-      <button type="button" class="btn btn-danger-text" id="btnDeleteTask"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span>Supprimer</span></button>
-      <button type="button" class="btn btn-ghost" id="btnCancelTask">Annuler</button>
-      <button type="button" class="btn btn-primary" id="btnSaveTask"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
-    </div>
   </div>
 </div>
 
@@ -5128,7 +5165,7 @@
     return true;
   }
   function hasOpenPopupMenu(){
-    var ids = ["overflowMenu", "sortMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
+    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
       if (el && !el.hidden) return true;
@@ -5225,6 +5262,7 @@
       if (om) om.hidden = true;
       var sm = document.getElementById("sortMenu");
       if (sm) sm.hidden = true;
+      closeTaskModalMenu(true);
       closeBulkPopovers();
       return true;
     }
@@ -7777,6 +7815,7 @@
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-p]"), function(b){
       b.addEventListener("click", function(){ selectedPriority = parseInt(b.getAttribute("data-p"),10); renderPriorityPicker(); });
     });
+    renderTaskModalCheck();
   }
 
   var SUB_CAL_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
@@ -8671,6 +8710,193 @@
     });
   }
 
+  var modalCompleted = false;
+  var modalInitialSnapshot = null;
+
+  function renderTaskModalCheck(){
+    var chk = document.getElementById("taskModalCheck");
+    var titleEl = document.getElementById("taskTitleInput");
+    if (chk){
+      chk.className = "checkbox tm-title-check p" + (selectedPriority || 4) + (modalCompleted ? " done" : "");
+      chk.innerHTML = modalCompleted ? ICONS.check : "";
+      chk.setAttribute("aria-pressed", modalCompleted ? "true" : "false");
+      chk.title = modalCompleted ? "Marquer comme non terminée" : "Marquer comme terminée";
+      chk.setAttribute("aria-label", chk.title);
+    }
+    if (titleEl){
+      titleEl.classList.toggle("is-done", !!modalCompleted);
+    }
+  }
+
+  function closeTaskModalMenu(skipNavSync){
+    var m = document.getElementById("taskModalMenu");
+    var b = document.getElementById("btnTaskModalMenu");
+    var wasOpen = !!(m && !m.hidden);
+    if (m) m.hidden = true;
+    if (b) b.setAttribute("aria-expanded", "false");
+    if (wasOpen && !skipNavSync) syncNavHistory();
+  }
+
+  function collectTaskModalState(){
+    var titleEl = document.getElementById("taskTitleInput");
+    var notesEl = document.getElementById("taskNotesInput");
+    var remEl = document.getElementById("taskReminderInput");
+    var rawTitle = titleEl ? titleEl.value.trim() : "";
+    var finalDue = modalDueDate || null;
+    var finalRec = finalDue ? recurrenceFromUi() : null;
+    if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
+      finalRec = null;
+    }
+    if (finalRec && finalRec.weekdays){
+      finalRec = { unit: finalRec.unit, interval: finalRec.interval || 1, weekdays: finalRec.weekdays.slice().sort() };
+    } else if (finalRec){
+      finalRec = { unit: finalRec.unit, interval: finalRec.interval || 1, weekdays: null };
+    }
+    var reminderVal = finalDue ? ((remEl && remEl.value) || null) : null;
+    var projVal = modalProjectId || INBOX_ID;
+    var secVal = projVal !== INBOX_ID ? (modalSectionId || null) : null;
+    var cleanedSubs = modalSubtasks.map(function(s){
+      return {
+        id: s.id,
+        title: s.title,
+        completed: !!s.completed,
+        dueDate: s.dueDate || null,
+        reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null
+      };
+    });
+    return {
+      title: rawTitle,
+      notes: notesEl ? notesEl.value.trim() : "",
+      projectId: projVal,
+      sectionId: secVal,
+      dueDate: finalDue,
+      reminderTime: reminderVal,
+      recurrence: finalRec,
+      deadline: modalDeadline || null,
+      priority: selectedPriority || 4,
+      labelIds: modalLabelIds.slice(),
+      subtasks: cleanedSubs,
+      completed: !!modalCompleted
+    };
+  }
+
+  function serializeTaskModalState(){
+    return JSON.stringify(collectTaskModalState());
+  }
+
+  function saveTaskModalChanges(){
+    commitActiveSubtaskEdit();
+    addInlineSubtaskFromInput(false);
+    var curSnap = serializeTaskModalState();
+    if (modalInitialSnapshot !== null && curSnap === modalInitialSnapshot){
+      return false;
+    }
+    var titleEl = document.getElementById("taskTitleInput");
+    var rawTitle = titleEl ? titleEl.value.trim() : "";
+    if (modalMode === "create"){
+      if (!rawTitle) return false;
+      var parsed = parseQuickSmart(rawTitle, modalSmartIgnored);
+      var titleC = (parsed && parsed.title) ? parsed.title : rawTitle;
+      var remC = (parsed && parsed.reminderTime) ? parsed.reminderTime : (document.getElementById("taskReminderInput").value || null);
+      var projC = (parsed && parsed.projectId) ? parsed.projectId : (modalProjectId || INBOX_ID);
+      var secC = (parsed && parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID)) ? null : (projC !== INBOX_ID ? (modalSectionId || null) : null);
+      var dueC = (parsed && parsed.dueDate) ? parsed.dueDate : (modalDueDate || null);
+      var recC = (parsed && parsed.recurrence) ? parsed.recurrence : (dueC ? recurrenceFromUi() : null);
+      if (recC && recC.unit === "week" && Array.isArray(recC.weekdays) && !recC.weekdays.length) recC = null;
+      if (!dueC && (remC || recC)){
+        dueC = (recC && recC.unit === "week" && recC.weekdays && recC.weekdays.length === 1) ? nextOrTodayWeekdayISO(recC.weekdays[0]) : todayISO();
+      }
+      var prioC = (parsed && parsed.priority != null) ? parsed.priority : selectedPriority;
+      var lblsC = modalLabelIds.slice();
+      if (parsed && parsed.labelIds && parsed.labelIds.length){
+        parsed.labelIds.forEach(function(lid){ if (lblsC.indexOf(lid) === -1) lblsC.push(lid); });
+      }
+      var subsC = modalSubtasks.map(function(s){
+        return Object.assign({}, s, { dueDate: s.dueDate || null, reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null });
+      });
+      addTask({
+        title: titleC,
+        notes: document.getElementById("taskNotesInput").value.trim(),
+        projectId: projC,
+        sectionId: secC,
+        dueDate: dueC,
+        reminderTime: dueC ? remC : null,
+        recurrence: dueC ? recC : null,
+        deadline: modalDeadline || null,
+        priority: prioC,
+        labelIds: lblsC,
+        subtasks: subsC,
+        completed: !!modalCompleted,
+        completedAt: modalCompleted ? nowIso() : null
+      });
+      return true;
+    }
+    if (!editingTaskId || !tasks[editingTaskId]) return false;
+    var orig = tasks[editingTaskId];
+    var finalTitle = rawTitle || orig.title || "";
+    var st = collectTaskModalState();
+    var cleanedSubs = modalSubtasks.map(function(s){
+      return Object.assign({}, s, {
+        dueDate: s.dueDate || null,
+        reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null
+      });
+    });
+    var keptSubIds = {};
+    cleanedSubs.forEach(function(s){ keptSubIds[s.id] = true; });
+    (orig.subtasks || []).forEach(function(oldS){
+      if (oldS && !keptSubIds[oldS.id] && oldS.calEvent && oldS.calEvent.id){
+        queueCalEventDelete(oldS.calEvent.id);
+      }
+    });
+    var payload = {
+      title: finalTitle,
+      notes: st.notes,
+      projectId: st.projectId,
+      sectionId: st.sectionId,
+      dueDate: st.dueDate,
+      reminderTime: st.reminderTime,
+      recurrence: st.recurrence,
+      deadline: st.deadline,
+      priority: st.priority,
+      labelIds: st.labelIds,
+      subtasks: cleanedSubs
+    };
+    var hasAnyRem = !!payload.reminderTime || cleanedSubs.some(function(s){ return !!(s.dueDate && s.reminderTime); });
+    if (hasAnyRem && typeof Notification !== "undefined" && Notification.permission === "default"){
+      try { Notification.requestPermission(); } catch(e){}
+    }
+    var becameDone = !orig.completed && !!modalCompleted;
+    var becameOpen = !!orig.completed && !modalCompleted;
+    if (becameDone && payload.recurrence && payload.dueDate){
+      var archiveSubs = cleanedSubs.map(function(s){ return Object.assign({}, s, { calEvent: null }); });
+      var archiveData = Object.assign({}, orig, payload, {
+        completed: true,
+        completedAt: nowIso(),
+        recurrence: null,
+        calEvent: null,
+        subtasks: archiveSubs
+      });
+      addTask(archiveData);
+      payload.dueDate = nextRecurrenceDate(payload.dueDate, payload.recurrence);
+      payload.completed = false;
+      payload.completedAt = null;
+      payload.subtasks = cleanedSubs.map(function(s){ return Object.assign({}, s, { completed: false }); });
+      updateTask(editingTaskId, payload);
+      showToast("Tâche terminée et enregistrée", { duration: 2400 });
+      return true;
+    }
+    if (becameDone){
+      payload.completed = true;
+      payload.completedAt = nowIso();
+    } else if (becameOpen){
+      payload.completed = false;
+      payload.completedAt = null;
+    }
+    updateTask(editingTaskId, payload);
+    showToast("Modifications enregistrées", { duration: 2200 });
+    return true;
+  }
+
   function openTaskModal(id){
     var t = tasks[id];
     if (!t) return;
@@ -8679,9 +8905,13 @@
     }
     editingTaskId = id;
     modalMode = "edit";
+    modalCompleted = !!t.completed;
     document.getElementById("taskModalTitle").textContent = "Modifier la tâche";
-    document.getElementById("btnDeleteTask").hidden = false;
-    document.getElementById("btnDeleteTask").parentNode.classList.remove("is-new");
+    var delBtn = document.getElementById("btnDeleteTask");
+    var menuSep = document.getElementById("taskModalMenuSep");
+    if (delBtn) delBtn.hidden = false;
+    if (menuSep) menuSep.hidden = false;
+    closeTaskModalMenu(true);
     document.getElementById("taskTitleInput").value = t.title || "";
     document.getElementById("taskNotesInput").value = t.notes || "";
     fillProjectSelect(t.projectId);
@@ -8712,6 +8942,8 @@
     var subRow = document.getElementById("subtaskAddRow");
     if (subTrig) subTrig.hidden = false;
     if (subRow) subRow.hidden = true;
+    var subInp = document.getElementById("subtaskNewInput");
+    if (subInp) subInp.value = "";
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
       document.getElementById("recurrenceUnitSelect").value = modalRecurrence.unit || "day";
@@ -8720,12 +8952,14 @@
     updateDeadlineBtnLabel();
     updateRecurrenceUi();
     renderPriorityPicker();
+    renderTaskModalCheck();
     renderSubtasksEditor();
     renderTaskLabelPicker();
     modalSmartIgnored = {};
     renderModalNotesLinks();
     renderTaskSmartPreview();
     renderTaskOptionalFields();
+    modalInitialSnapshot = serializeTaskModalState();
     modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.getElementById("taskModalOverlay").hidden = false;
     syncTaskModalViewport();
@@ -9447,9 +9681,13 @@
     return;
     editingTaskId = null;
     modalMode = "create";
+    modalCompleted = false;
     document.getElementById("taskModalTitle").textContent = "Nouvelle tâche";
-    document.getElementById("btnDeleteTask").hidden = true;
-    document.getElementById("btnDeleteTask").parentNode.classList.add("is-new");
+    var delBtnC = document.getElementById("btnDeleteTask");
+    var menuSepC = document.getElementById("taskModalMenuSep");
+    if (delBtnC) delBtnC.hidden = true;
+    if (menuSepC) menuSepC.hidden = true;
+    closeTaskModalMenu(true);
     document.getElementById("taskTitleInput").value = "";
     document.getElementById("taskNotesInput").value = "";
     var presetProject = (currentView.indexOf("project:") === 0 && !isProjectArchived(currentView.slice(8))) ? currentView.slice(8) : INBOX_ID;
@@ -9502,12 +9740,18 @@
     syncNavHistory();
   }
 
-  function closeTaskModal(){
+  function closeTaskModal(opts){
+    opts = opts || {};
     var ov = document.getElementById("taskModalOverlay");
     var wasOpen = !!(ov && !ov.hidden);
+    closeTaskModalMenu(true);
+    if (wasOpen && !opts.discard){
+      saveTaskModalChanges();
+    }
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
     modalSmartIgnored = {};
+    modalInitialSnapshot = null;
     closeAllCustomDropdowns();
     resetTaskModalToTop();
     if (ov) ov.hidden = true;
@@ -10620,6 +10864,9 @@
       var sMenu = document.getElementById("sortMenu");
       var btnSm = document.getElementById("btnSortMenu");
       if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; closedMenu = true; }
+      var tmMenu = document.getElementById("taskModalMenu");
+      var tmBtn = document.getElementById("btnTaskModalMenu");
+      if (tmMenu && !tmMenu.hidden && !tmMenu.contains(ev.target) && !(tmBtn && tmBtn.contains(ev.target))){ closeTaskModalMenu(true); closedMenu = true; }
       if (closedMenu) syncNavHistory();
       var bulkBar = document.getElementById("bulkBar");
       if (bulkBar && !bulkBar.hidden && !bulkBar.contains(ev.target)){ closeBulkPopovers(); }
@@ -11023,14 +11270,14 @@
         if (hasAnyCustomDropdownOpen()) return;
         if (ev.ctrlKey || ev.metaKey || (window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches)){
           ev.stopPropagation();
-          document.getElementById("btnSaveTask").click();
+          closeTaskModal();
         }
       }
     });
     document.getElementById("taskModalOverlay").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){
         ev.preventDefault();
-        document.getElementById("btnSaveTask").click();
+        closeTaskModal();
       }
     });
     taskTitleEl.addEventListener("input", function(){
@@ -11331,8 +11578,38 @@
     })();
 
     // task modal
-    document.getElementById("btnCancelTask").addEventListener("click", closeTaskModal);
-    document.getElementById("taskModalOverlay").addEventListener("click", function(ev){ if (ev.target.id === "taskModalOverlay") closeTaskModal(); });
+    document.getElementById("taskModalCheck").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      modalCompleted = !modalCompleted;
+      renderTaskModalCheck();
+    });
+    document.getElementById("btnTaskModalMenu").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var m = document.getElementById("taskModalMenu");
+      var opening = !!(m && m.hidden);
+      if (m) m.hidden = !opening;
+      this.setAttribute("aria-expanded", opening ? "true" : "false");
+      syncNavHistory();
+    });
+    document.getElementById("btnCancelTaskChanges").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var dirty = false;
+      try {
+        commitActiveSubtaskEdit();
+        var subInp = document.getElementById("subtaskNewInput");
+        var pendingSub = !!(subInp && subInp.value.trim());
+        dirty = pendingSub || (modalInitialSnapshot !== null && serializeTaskModalState() !== modalInitialSnapshot);
+      } catch(e){}
+      closeTaskModal({ discard: true });
+      if (dirty) showToast("Modifications annulées", { duration: 2200 });
+    });
+    document.getElementById("taskModalOverlay").addEventListener("click", function(ev){
+      if (ev.target.id === "taskModalOverlay"){
+        var tmMenu = document.getElementById("taskModalMenu");
+        if (tmMenu && !tmMenu.hidden){ closeTaskModalMenu(); return; }
+        closeTaskModal();
+      }
+    });
     (function(){
       var ov = document.getElementById("taskModalOverlay");
       var sh = ov ? ov.querySelector(".modal") : null;
@@ -11340,7 +11617,8 @@
       var dragY = 0, startX = 0, startY = 0, tracking = false, engaged = false;
       sh.addEventListener("touchstart", function(ev){
         if (window.innerWidth > 767 || !ev.touches || ev.touches.length !== 1) return;
-        if (hasAnyCustomDropdownOpen() || sh.scrollTop > 0) return;
+        var tmMenu = document.getElementById("taskModalMenu");
+        if (hasAnyCustomDropdownOpen() || (tmMenu && !tmMenu.hidden) || sh.scrollTop > 0) return;
         var tgt = ev.target;
         if (tgt && tgt.closest && tgt.closest("input, textarea, select")) return;
         startX = ev.touches[0].clientX;
@@ -11379,84 +11657,15 @@
       sh.addEventListener("touchend", endDrag, { passive: true });
       sh.addEventListener("touchcancel", endDrag, { passive: true });
     })();
-    document.getElementById("btnSaveTask").addEventListener("click", function(){
-      commitActiveSubtaskEdit();
-      addInlineSubtaskFromInput(false);
-      var titleEl = document.getElementById("taskTitleInput");
-      var rawTitle = titleEl.value.trim();
-      if (!rawTitle){
-        showToast("Indique un titre pour la tâche.");
-        titleEl.focus();
-        return;
-      }
-      var parsed = modalMode === "create" ? parseQuickSmart(rawTitle, modalSmartIgnored) : null;
-      var title = (parsed && parsed.title) ? parsed.title : rawTitle;
-      var reminderVal = (parsed && parsed.reminderTime) ? parsed.reminderTime : (document.getElementById("taskReminderInput").value || null);
-      var projectIdVal = (parsed && parsed.projectId) ? parsed.projectId : (modalProjectId || INBOX_ID);
-      var sectionIdVal = (parsed && parsed.projectId && parsed.projectId !== (modalProjectId || INBOX_ID)) ? null : (projectIdVal !== INBOX_ID ? (modalSectionId || null) : null);
-      var finalDue = (parsed && parsed.dueDate) ? parsed.dueDate : (modalDueDate || null);
-      var finalRec = (parsed && parsed.recurrence) ? parsed.recurrence : (finalDue ? recurrenceFromUi() : null);
-      if (finalRec && finalRec.unit === "week" && Array.isArray(finalRec.weekdays) && !finalRec.weekdays.length){
-        finalRec = null;
-      }
-      if (!finalDue && (reminderVal || finalRec)){
-        if (finalRec && finalRec.unit === "week" && finalRec.weekdays && finalRec.weekdays.length === 1){
-          finalDue = nextOrTodayWeekdayISO(finalRec.weekdays[0]);
-        } else {
-          finalDue = todayISO();
-        }
-      }
-      var finalPriority = (parsed && parsed.priority != null) ? parsed.priority : selectedPriority;
-      var finalLabelIds = modalLabelIds.slice();
-      if (parsed && parsed.labelIds && parsed.labelIds.length){
-        parsed.labelIds.forEach(function(lid){
-          if (finalLabelIds.indexOf(lid) === -1) finalLabelIds.push(lid);
-        });
-      }
-      var cleanedSubs = modalSubtasks.map(function(s){
-        return Object.assign({}, s, {
-          dueDate: s.dueDate || null,
-          reminderTime: (s.dueDate && s.reminderTime) ? s.reminderTime : null
-        });
-      });
-      if (modalMode !== "create" && editingTaskId && tasks[editingTaskId]){
-        var keptSubIds = {};
-        cleanedSubs.forEach(function(s){ keptSubIds[s.id] = true; });
-        (tasks[editingTaskId].subtasks || []).forEach(function(oldS){
-          if (oldS && !keptSubIds[oldS.id] && oldS.calEvent && oldS.calEvent.id){
-            queueCalEventDelete(oldS.calEvent.id);
-          }
-        });
-      }
-      var payload = {
-        title: title,
-        notes: document.getElementById("taskNotesInput").value.trim(),
-        projectId: projectIdVal,
-        sectionId: sectionIdVal,
-        dueDate: finalDue,
-        reminderTime: finalDue ? reminderVal : null,
-        recurrence: finalDue ? finalRec : null,
-        deadline: modalDeadline || null,
-        priority: finalPriority,
-        labelIds: finalLabelIds,
-        subtasks: cleanedSubs
-      };
-      var hasAnyRem = !!payload.reminderTime || cleanedSubs.some(function(s){ return !!(s.dueDate && s.reminderTime); });
-      if (hasAnyRem && typeof Notification !== "undefined" && Notification.permission === "default"){
-        try { Notification.requestPermission(); } catch(e){}
-      }
-      if (modalMode === "create"){ addTask(payload); }
-      else if (editingTaskId){ updateTask(editingTaskId, payload); }
-      closeTaskModal();
-    });
-    document.getElementById("btnDeleteTask").addEventListener("click", function(){
+    document.getElementById("btnDeleteTask").addEventListener("click", function(ev){
+      ev.stopPropagation();
       if (!editingTaskId) return;
       var id = editingTaskId;
       var t = tasks[id];
-      if (!t){ closeTaskModal(); return; }
+      if (!t){ closeTaskModal({ discard: true }); return; }
       var prevDel = { deleted: !!t.deleted, deletedAt: t.deletedAt || null };
       updateTask(id, {deleted:true, deletedAt: nowIso()});
-      closeTaskModal();
+      closeTaskModal({ discard: true });
       showToast("Tâche déplacée dans la corbeille", {
         actionLabel: "Annuler",
         onAction: function(){ updateTask(id, prevDel); }
@@ -11665,7 +11874,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"), _tm=document.getElementById("taskModalMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || (_tm && !_tm.hidden)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; closeTaskModalMenu(true); syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
     });
   }
 
