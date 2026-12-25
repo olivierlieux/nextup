@@ -628,6 +628,10 @@
   .item-swipe.swiping-left.swipe-armed .item-swipe-bg{background:var(--primary);color:#fff;}
   .item-swipe.swiping-left .swipe-act-edit{opacity:1;}
   .item-swipe.swiping-left.swipe-armed .swipe-act-edit{transform:scale(1.05);}
+  .item-swipe .swipe-act-arch{display:none;}
+  .item-swipe.swiping-left.swipe-armed-2 .item-swipe-bg{background:var(--accent);color:var(--swipe-accent-ink);}
+  .item-swipe.swiping-left.swipe-armed-2 .swipe-act-edit{display:none;}
+  .item-swipe.swiping-left.swipe-armed-2 .swipe-act-arch{display:inline-flex;opacity:1;transform:scale(1.05);}
   .item-swipe.swiping-right .item-swipe-bg{background:var(--danger-soft);color:var(--danger);}
   .item-swipe.swiping-right.swipe-armed .item-swipe-bg{background:var(--danger-solid);color:#fff;}
   .item-swipe.swiping-right .swipe-act-del{opacity:1;}
@@ -1228,7 +1232,7 @@
     .main-header > div:first-child{flex:1;min-width:0;}
     .main-header h1{font-size:20px;line-height:1.25;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .header-right{flex:none;}
-    .header-right:has(#btnArchiveProjectHeader:not([hidden])){gap:8px;}
+    #btnArchiveProjectHeader{display:none!important;}
     .header-right .overflow-btn{width:30px;}
     .header-right #btnDeadlineFilter{width:27px;}
     .header-right #btnEmptyTrash{width:29px;}
@@ -6943,18 +6947,18 @@
     syncCalDayPanelHeight();
   }
 
-  // Glissement horizontal : gauche -> Modifier, droite -> Supprimer (projets, filtres, étiquettes, sections)
-  function setupItemSwipes(container, onEdit, onDelete){
+  // Glissement horizontal : gauche -> Modifier (cran 1) / Archiver (cran 2 optionnel), droite -> Supprimer
+  function setupItemSwipes(container, onEdit, onDelete, onArchive){
     if (!container) return;
     Array.prototype.forEach.call(container.querySelectorAll(".item-swipe"), function(wrap){
       var row = wrap.querySelector(".project-list-row, .section-header");
       if (!row) return;
-      var tracking = false, locked = null, armed = false;
-      var startX = 0, startY = 0, dx = 0, threshold = 76;
+      var tracking = false, locked = null, armed = false, armed2 = false;
+      var startX = 0, startY = 0, dx = 0, threshold = 76, threshold2 = Infinity;
 
       function resetSwipe(immediate){
         if (immediate){
-          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed");
+          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed", "swipe-armed-2");
           row.style.transition = "";
           row.style.transform = "";
           return;
@@ -6962,7 +6966,7 @@
         row.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
         row.style.transform = "translate3d(0,0,0)";
         setTimeout(function(){
-          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed");
+          wrap.classList.remove("swiping", "swiping-left", "swiping-right", "swipe-armed", "swipe-armed-2");
           row.style.transition = "";
           row.style.transform = "";
         }, 210);
@@ -6975,11 +6979,13 @@
         tracking = true;
         locked = null;
         armed = false;
+        armed2 = false;
         dx = 0;
         startX = touch.clientX;
         startY = touch.clientY;
         var w = wrap.offsetWidth || 320;
         threshold = Math.min(92, Math.max(68, Math.round(w * 0.24)));
+        threshold2 = onArchive ? Math.min(184, Math.max(threshold + 64, Math.round(w * 0.48))) : Infinity;
       }, { passive: true });
 
       wrap.addEventListener("touchmove", function(ev){
@@ -6998,7 +7004,7 @@
             locked = "v";
             return;
           }
-          if (rawDx < 0 && !onEdit){
+          if (rawDx < 0 && !onEdit && !onArchive){
             locked = "v";
             return;
           }
@@ -7008,19 +7014,30 @@
         }
         ev.preventDefault();
         if (rawDx > 0 && !onDelete) rawDx = 0;
-        if (rawDx < 0 && !onEdit) rawDx = 0;
+        if (rawDx < 0 && !onEdit && !onArchive) rawDx = 0;
         dx = rawDx;
         var abs = Math.abs(dx);
         var sign = dx < 0 ? -1 : 1;
-        var visual = abs > threshold ? sign * Math.min(144, threshold + (abs - threshold) * 0.35) : dx;
+        var visual;
+        if (dx < 0 && onArchive){
+          visual = abs > threshold2 ? -Math.min(212, threshold2 + (abs - threshold2) * 0.3) : dx;
+        } else {
+          visual = abs > threshold ? sign * Math.min(144, threshold + (abs - threshold) * 0.35) : dx;
+        }
         row.style.transform = "translate3d(" + visual.toFixed(1) + "px,0,0)";
         wrap.classList.toggle("swiping-left", dx < -6);
         wrap.classList.toggle("swiping-right", dx > 6);
         var nowArmed = abs >= threshold;
+        var nowArmed2 = !!(dx < 0 && onArchive && abs >= threshold2);
         if (nowArmed !== armed){
           armed = nowArmed;
           wrap.classList.toggle("swipe-armed", armed);
-          if (armed && navigator.vibrate){ try { navigator.vibrate(12); } catch(e){} }
+          if (armed && !nowArmed2 && navigator.vibrate){ try { navigator.vibrate(12); } catch(e){} }
+        }
+        if (nowArmed2 !== armed2){
+          armed2 = nowArmed2;
+          wrap.classList.toggle("swipe-armed-2", armed2);
+          if (navigator.vibrate){ try { navigator.vibrate(armed2 ? 18 : 10); } catch(e){} }
         }
       }, { passive: false });
 
@@ -7033,10 +7050,16 @@
         var isCancel = ev.type === "touchcancel";
         var id = wrap.getAttribute("data-id");
         var swipeDir = dx;
+        var wasArmed = armed;
+        var wasArmed2 = armed2;
         resetSwipe(false);
-        if (!isCancel && armed && id){
-          if (swipeDir < 0 && onEdit){
-            onEdit(id);
+        if (!isCancel && wasArmed && id){
+          if (swipeDir < 0){
+            if (wasArmed2 && onArchive){
+              setTimeout(function(){ onArchive(id); }, 120);
+            } else if (onEdit){
+              onEdit(id);
+            }
           } else if (swipeDir > 0 && onDelete){
             setTimeout(function(){ onDelete(id); }, 120);
           }
@@ -7468,7 +7491,7 @@
           var p = projects[id];
           var cnt = countForProject(id);
           return '<div class="item-swipe" data-id="'+id+'">'+
-            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
             '<div class="project-list-row" data-id="'+id+'">'+
               '<span class="dot" style="background:'+p.color+'"></span>'+
               '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
@@ -7688,7 +7711,7 @@
         b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
       });
       var projFlat = scroll.querySelector(".project-list-flat");
-      setupItemSwipes(projFlat, openProjectModal, askDeleteProject);
+      setupItemSwipes(projFlat, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, true); });
       setupDragReorder(projFlat, persistProjectOrder);
     }
     if (currentView === "labels-list"){
