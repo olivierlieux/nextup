@@ -1961,34 +1961,45 @@
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
   }
 
-  /* ---------- Création / modification projet & étiquette en fenêtre flottante (style création de tâche, PC & smartphone) ---------- */
+  /* ---------- Création / modification projet, étiquette & section en fenêtre flottante (style création de tâche, PC & smartphone) ---------- */
   #projectModalOverlay.mob-float-modal .modal,
-  #labelModalOverlay.mob-float-modal .modal{
+  #labelModalOverlay.mob-float-modal .modal,
+  #sectionModalOverlay.mob-float-modal .modal{
     position:relative;border:none;overflow:visible;
     display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;
   }
+  #sectionModalOverlay.mob-float-modal .modal{grid-template-columns:minmax(0,1fr) auto auto;}
+  #sectionModalOverlay.mob-float-modal.is-creating .modal{grid-template-columns:minmax(0,1fr) auto;}
   #projectModalOverlay.mob-float-modal .modal-head,
-  #labelModalOverlay.mob-float-modal .modal-head{
+  #labelModalOverlay.mob-float-modal .modal-head,
+  #sectionModalOverlay.mob-float-modal .modal-head{
     grid-column:2;grid-row:2;justify-self:end;margin:0;min-height:0;display:flex;align-items:center;
   }
   #projectModalOverlay.mob-float-modal .modal-head h2,
-  #labelModalOverlay.mob-float-modal .modal-head h2{display:none;}
+  #labelModalOverlay.mob-float-modal .modal-head h2,
+  #sectionModalOverlay.mob-float-modal .modal-head h2{display:none;}
   #projectModalOverlay.mob-float-modal .modal-menu-wrap,
-  #labelModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
+  #labelModalOverlay.mob-float-modal .modal-menu-wrap,
+  #sectionModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
   #projectModalOverlay.mob-float-modal .modal-more-btn,
-  #labelModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
+  #labelModalOverlay.mob-float-modal .modal-more-btn,
+  #sectionModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
   #projectModalOverlay.mob-float-modal.is-creating .modal-head,
-  #labelModalOverlay.mob-float-modal.is-creating .modal-head{display:none!important;}
+  #labelModalOverlay.mob-float-modal.is-creating .modal-head,
+  #sectionModalOverlay.mob-float-modal.is-creating .modal-head{display:none!important;}
   #projectModalOverlay.mob-float-modal .mf-name-field,
-  #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
+  #labelModalOverlay.mob-float-modal .mf-name-field,
+  #sectionModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
   #projectModalOverlay.mob-float-modal.is-creating .mf-name-field,
   #labelModalOverlay.mob-float-modal.is-creating .mf-name-field{grid-column:1 / -1;}
   #projectModalOverlay.mob-float-modal .mf-name-field label,
   #labelModalOverlay.mob-float-modal .mf-name-field label,
+  #sectionModalOverlay.mob-float-modal .mf-name-field label,
   #projectModalOverlay.mob-float-modal .mf-color-field label,
   #labelModalOverlay.mob-float-modal .mf-color-field label{display:none;}
   #projectModalOverlay.mob-float-modal .mf-name-field textarea,
-  #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea,
+  #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
     display:block;width:100%;resize:none;overflow:hidden;
     background:transparent;border:none;border-radius:0;padding:0;margin:0;
     color:var(--ink);outline:none;
@@ -1996,9 +2007,12 @@
   #projectModalOverlay.mob-float-modal .mf-name-field textarea:focus,
   #projectModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible,
   #labelModalOverlay.mob-float-modal .mf-name-field textarea:focus,
-  #labelModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible{border-color:transparent;outline:none;}
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible,
+  #sectionModalOverlay.mob-float-modal .mf-name-field textarea:focus,
+  #sectionModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible{border-color:transparent;outline:none;}
   #projectModalOverlay.mob-float-modal .mf-name-field textarea::placeholder,
-  #labelModalOverlay.mob-float-modal .mf-name-field textarea::placeholder{color:var(--ink-faint);font-weight:400;}
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea::placeholder,
+  #sectionModalOverlay.mob-float-modal .mf-name-field textarea::placeholder{color:var(--ink-faint);font-weight:400;}
   #projectModalOverlay.mob-float-modal .mf-color-field,
   #labelModalOverlay.mob-float-modal .mf-color-field{grid-column:1;grid-row:3;min-width:0;}
   #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
@@ -2011,53 +2025,70 @@
   #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch,
   #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{flex:none;transition:transform .1s ease;}
   #projectModalOverlay.mob-float-modal .mf-actions,
-  #labelModalOverlay.mob-float-modal .mf-actions{
+  #labelModalOverlay.mob-float-modal .mf-actions,
+  #sectionModalOverlay.mob-float-modal .mf-actions{
     grid-column:2;grid-row:3;justify-content:flex-end;gap:8px;
   }
+  #sectionModalOverlay.mob-float-modal .mf-actions{grid-column:3;grid-row:2;margin:0;}
+  #sectionModalOverlay.mob-float-modal.is-creating .mf-actions{grid-column:2;grid-row:2;margin:0;}
   #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
-  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary,
+  #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary{
     padding:0;border-radius:50%;box-shadow:var(--shadow);gap:0;
   }
   #projectModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico),
-  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico){display:none;}
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico),
+  #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico){display:none;}
   #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check,
-  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check{display:inline-flex;}
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check,
+  #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check{display:inline-flex;}
   #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus,
-  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus{display:none;}
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus,
+  #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus{display:none;}
   #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check,
-  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check{display:none;}
+  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check,
+  #sectionModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check{display:none;}
   #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus,
-  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus{display:inline-flex;}
+  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus,
+  #sectionModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus{display:inline-flex;}
   @media (hover:hover) and (pointer:fine){
     #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch:hover,
     #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch:hover{transform:scale(1.14);}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary:hover,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary:hover{opacity:.92;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary:hover,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary:hover{opacity:.92;}
   }
   @media (min-width:768px){
     #projectModalOverlay.mob-float-modal,
-    #labelModalOverlay.mob-float-modal{
+    #labelModalOverlay.mob-float-modal,
+    #sectionModalOverlay.mob-float-modal{
       inset:0;top:0;height:auto;
       display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
       padding:15vh 20px 24px;
       background:var(--backdrop);
     }
     #projectModalOverlay.mob-float-modal .modal,
-    #labelModalOverlay.mob-float-modal .modal{
+    #labelModalOverlay.mob-float-modal .modal,
+    #sectionModalOverlay.mob-float-modal .modal{
       width:100%;max-width:480px;height:auto;max-height:74vh;
       background:var(--surface);border-radius:18px;
       box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
       padding:16px 18px 14px;
       animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
     }
+    #sectionModalOverlay.mob-float-modal .modal{padding:14px 18px;}
     :root[data-theme="dark"] #projectModalOverlay.mob-float-modal .modal,
-    :root[data-theme="dark"] #labelModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+    :root[data-theme="dark"] #labelModalOverlay.mob-float-modal .modal,
+    :root[data-theme="dark"] #sectionModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
     #projectModalOverlay.mob-float-modal .sheet-handle,
-    #labelModalOverlay.mob-float-modal .sheet-handle{display:none;}
+    #labelModalOverlay.mob-float-modal .sheet-handle,
+    #sectionModalOverlay.mob-float-modal .sheet-handle{display:none;}
     #projectModalOverlay.mob-float-modal .modal-more-menu,
-    #labelModalOverlay.mob-float-modal .modal-more-menu{top:calc(100% + 6px);bottom:auto;right:0;}
+    #labelModalOverlay.mob-float-modal .modal-more-menu,
+    #sectionModalOverlay.mob-float-modal .modal-more-menu{top:calc(100% + 6px);bottom:auto;right:0;}
     #projectModalOverlay.mob-float-modal .mf-name-field textarea,
-    #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+    #labelModalOverlay.mob-float-modal .mf-name-field textarea,
+    #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
       font-size:17px;font-weight:500;line-height:1.4;min-height:26px;
     }
     #projectModalOverlay.mob-float-modal .mf-color-field,
@@ -2073,29 +2104,36 @@
     #projectModalOverlay.mob-float-modal .mf-actions,
     #labelModalOverlay.mob-float-modal .mf-actions{margin:16px 0 0;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{width:38px;height:38px;min-width:38px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary{width:38px;height:38px;min-width:38px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:19px;height:19px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:19px;height:19px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:20px;height:20px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:20px;height:20px;}
   }
   @media (prefers-color-scheme: dark) and (min-width:768px){
     :root:not([data-theme="light"]) #projectModalOverlay.mob-float-modal .modal,
-    :root:not([data-theme="light"]) #labelModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+    :root:not([data-theme="light"]) #labelModalOverlay.mob-float-modal .modal,
+    :root:not([data-theme="light"]) #sectionModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
   }
   @media (max-width:767px){
     body.has-mob-float .mobile-tabbar{display:none!important;}
     #projectModalOverlay.mob-float-modal,
-    #labelModalOverlay.mob-float-modal{
+    #labelModalOverlay.mob-float-modal,
+    #sectionModalOverlay.mob-float-modal{
       position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;
       background:var(--mob-overlay-bg,var(--backdrop));
       display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;
       padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
     }
     #projectModalOverlay.mob-float-modal.kb-open,
-    #labelModalOverlay.mob-float-modal.kb-open{padding-bottom:6px;}
+    #labelModalOverlay.mob-float-modal.kb-open,
+    #sectionModalOverlay.mob-float-modal.kb-open{padding-bottom:6px;}
     #projectModalOverlay.mob-float-modal .modal,
-    #labelModalOverlay.mob-float-modal .modal{
+    #labelModalOverlay.mob-float-modal .modal,
+    #sectionModalOverlay.mob-float-modal .modal{
       width:100%;max-width:none;height:auto;max-height:calc(100% - 14px);
       background:var(--mob-sheet-bg,var(--surface));border-radius:22px;
       box-shadow:0 14px 38px rgba(0,0,0,0.46);
@@ -2103,13 +2141,16 @@
       animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
     }
     #projectModalOverlay.mob-float-modal .sheet-handle,
-    #labelModalOverlay.mob-float-modal .sheet-handle{
+    #labelModalOverlay.mob-float-modal .sheet-handle,
+    #sectionModalOverlay.mob-float-modal .sheet-handle{
       grid-column:1 / -1;grid-row:1;width:36px;height:4px;margin:0 auto 10px;
     }
     #projectModalOverlay.mob-float-modal .modal-more-menu,
-    #labelModalOverlay.mob-float-modal .modal-more-menu{top:auto;bottom:calc(100% + 10px);right:0;}
+    #labelModalOverlay.mob-float-modal .modal-more-menu,
+    #sectionModalOverlay.mob-float-modal .modal-more-menu{top:auto;bottom:calc(100% + 10px);right:0;}
     #projectModalOverlay.mob-float-modal .mf-name-field textarea,
-    #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+    #labelModalOverlay.mob-float-modal .mf-name-field textarea,
+    #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
       min-height:28px;line-height:1.4;font-size:18px;font-weight:400;
     }
     #projectModalOverlay.mob-float-modal .mf-color-field,
@@ -2125,13 +2166,17 @@
     #projectModalOverlay.mob-float-modal .mf-actions,
     #labelModalOverlay.mob-float-modal .mf-actions{margin:14px 0 0;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{width:46px;height:46px;min-width:46px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary{width:46px;height:46px;min-width:46px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:22px;height:22px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:22px;height:22px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:24px;height:24px;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
+    #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:24px;height:24px;}
     html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-name-field textarea,
-    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-field textarea,
+    html[data-ui-scale="1.1"] #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
       font-size:19px;min-height:28px;line-height:1.4;
     }
     html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
@@ -2175,8 +2220,7 @@
   #filterModalOverlay.is-creating .flt-color-row,
   #filterModalOverlay.is-creating .flt-prio-card,
   #filterModalOverlay.is-creating .flt-criteria-card,
-  #filterModalOverlay.is-creating .flt-edit-hint,
-  #filterModalOverlay.is-creating .flt-edit-actions{display:none!important;}
+  #filterModalOverlay.is-creating .flt-edit-hint{display:none!important;}
   #filterModalOverlay.is-creating #filterNameInput{
     display:block;width:100%;resize:none;overflow:hidden;
     background:transparent;border:none;border-radius:0;padding:0;margin:0;color:var(--ink);outline:none;
@@ -2236,6 +2280,19 @@
   #filterModalOverlay.is-editing .tm-row-val{
     flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left;color:var(--ink);
   }
+  #filterModalOverlay.is-editing #filterLabelsRowVal,
+  #filterModalOverlay.is-editing #filterProjectsRowVal{
+    flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
+    touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;
+  }
+  #filterModalOverlay.is-editing #filterLabelsRowVal::-webkit-scrollbar,
+  #filterModalOverlay.is-editing #filterProjectsRowVal::-webkit-scrollbar{display:none;}
+  #filterModalOverlay.is-editing #filterLabelsRowVal .label-dd-tag,
+  #filterModalOverlay.is-editing #filterLabelsRowVal .flt-tag-mode,
+  #filterModalOverlay.is-editing #filterLabelsRowVal .dd-placeholder,
+  #filterModalOverlay.is-editing #filterProjectsRowVal .label-dd-tag,
+  #filterModalOverlay.is-editing #filterProjectsRowVal .dd-placeholder{flex:none;white-space:nowrap;max-width:none;}
   #filterModalOverlay.is-editing .tm-row-btn .dd-caret{flex:none;width:14px;justify-content:center;margin-left:2px;}
   #filterModalOverlay.is-editing .tm-row-clear{
     flex:none;background:transparent;border:none;border-radius:0;width:40px;padding:0;min-height:38px;
@@ -2245,8 +2302,7 @@
   @media (hover:hover) and (pointer:fine){ #filterModalOverlay.is-editing .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
   .flt-tag-excl{background:var(--danger-soft);color:var(--danger);}
   .flt-tag-mode{font-size:11px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:1.5px 7px;line-height:16px;}
-  #filterModalOverlay.is-editing .flt-edit-hint{text-align:center;margin:4px 4px 0;}
-  #filterModalOverlay.is-editing .flt-edit-actions{margin-top:16px;}
+  #filterModalOverlay.is-editing .flt-edit-hint{text-align:center;margin:8px 4px 2px;}
 
   @media (min-width:768px){
     #filterModalOverlay.is-creating{
@@ -2831,31 +2887,28 @@
 
       <div class="tm-row-wrap dd-field" id="filterLabelsRowWrap">
         <div class="tm-row">
-          <button type="button" class="tm-row-btn" id="filterLabelsRowBtn" aria-expanded="false" aria-label="Étiquettes">
+          <div role="button" tabindex="0" class="tm-row-btn" id="filterLabelsRowBtn" aria-expanded="false" aria-label="Étiquettes">
             <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 13.2l-6.6 6.6a1.9 1.9 0 01-2.7 0L3.5 12.8V3.5h9.3l7 7a1.9 1.9 0 010 2.7z"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg></span>
             <span class="dd-value tm-row-val" id="filterLabelsRowVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
-          </button>
+          </div>
           <button type="button" class="tm-row-clear" id="filterLabelsClearBtn" title="Effacer les étiquettes" aria-label="Effacer les étiquettes" hidden>✕</button>
         </div>
       </div>
 
       <div class="tm-row-wrap dd-field" id="filterProjectsRowWrap">
         <div class="tm-row">
-          <button type="button" class="tm-row-btn" id="filterProjectsRowBtn" aria-expanded="false" aria-label="Projets">
+          <div role="button" tabindex="0" class="tm-row-btn" id="filterProjectsRowBtn" aria-expanded="false" aria-label="Projets">
             <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
             <span class="dd-value tm-row-val" id="filterProjectsRowVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
-          </button>
+          </div>
           <button type="button" class="tm-row-clear" id="filterProjectsClearBtn" title="Effacer les projets" aria-label="Effacer les projets" hidden>✕</button>
         </div>
       </div>
     </div>
 
     <p class="filter-hint flt-edit-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
-    <div class="modal-actions modal-actions-single flt-edit-actions">
-      <button type="button" class="btn btn-primary" id="btnSaveFilter"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
-    </div>
 
     <div class="dd-menu" id="filterDueMenu" hidden></div>
     <div class="dd-menu" id="filterColorMenu" hidden></div>
@@ -2865,7 +2918,7 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="sectionModalOverlay" hidden>
+<div class="modal-overlay mob-float-modal" id="sectionModalOverlay" hidden>
   <div class="modal">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="modal-head">
@@ -2879,12 +2932,11 @@
         </div>
       </div>
     </div>
-    <div class="field">
-      <label for="sectionNameInput">Nom</label>
-      <input type="text" id="sectionNameInput" maxlength="60" autocomplete="off">
+    <div class="field mf-name-field">
+      <textarea id="sectionNameInput" rows="1" maxlength="60" placeholder="Nom de la section" enterkeyhint="done" autocomplete="off" aria-label="Nom de la section"></textarea>
     </div>
-    <div class="modal-actions modal-actions-single">
-      <button type="button" class="btn btn-primary" id="btnSaveSection"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
+    <div class="modal-actions modal-actions-single mf-actions">
+      <button type="button" class="btn btn-primary" id="btnSaveSection" aria-label="Enregistrer la section"><span class="btn-ico btn-ico-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span class="btn-ico btn-ico-plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
 </div>
@@ -10397,7 +10449,7 @@
 
   var mobFloatBaseInnerH = window.innerHeight || 0;
   function syncFloatModalViewport(ovId){
-    var ids = ovId ? [ovId] : ["projectModalOverlay", "labelModalOverlay", "filterModalOverlay"];
+    var ids = ovId ? [ovId] : ["projectModalOverlay", "labelModalOverlay", "filterModalOverlay", "sectionModalOverlay"];
     var isMob = isSmartphoneViewport();
     var vv = window.visualViewport;
     var curH = vv ? Math.round(vv.height) : window.innerHeight;
@@ -10422,7 +10474,8 @@
     var pOv = document.getElementById("projectModalOverlay");
     var lOv = document.getElementById("labelModalOverlay");
     var fOv = document.getElementById("filterModalOverlay");
-    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden) || (fOv && !fOv.hidden && fOv.classList.contains("is-creating"));
+    var sOv = document.getElementById("sectionModalOverlay");
+    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden) || (sOv && !sOv.hidden) || (fOv && !fOv.hidden && fOv.classList.contains("is-creating"));
     document.body.classList.toggle("has-mob-float", !!(anyOpen && isSmartphoneViewport()));
   }
   function autoGrowSingleLineTextarea(el){
@@ -10600,16 +10653,57 @@
     var ov = document.getElementById("filterModalOverlay");
     return !!(ov && !ov.hidden && ov.classList.contains("is-creating"));
   }
+  var filterInitialSnapshot = null;
+  function collectFilterModalState(){
+    var nameInp = document.getElementById("filterNameInput");
+    var rawName = nameInp ? nameInp.value.trim() : "";
+    var noLbl = !!filterDraft.noLabel;
+    return {
+      name: rawName,
+      color: selectedFilterColor || COLORS[0],
+      noLabel: noLbl,
+      labelIds: noLbl ? [] : existingIds(filterDraft.labelIds, labels),
+      labelMode: filterDraft.labelMode === "all" ? "all" : "any",
+      excludeLabelIds: noLbl ? [] : existingIds(filterDraft.excludeLabelIds, labels),
+      priorities: (filterDraft.priorities || []).slice().sort(),
+      projectIds: (filterDraft.projectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; }),
+      excludeProjectIds: (filterDraft.excludeProjectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; }),
+      due: filterDueValue || ""
+    };
+  }
+  function serializeFilterModalState(){
+    return JSON.stringify(collectFilterModalState());
+  }
+  function saveFilterEditChanges(){
+    if (!editingFilterId || !filters[editingFilterId]) return false;
+    var curSnap = serializeFilterModalState();
+    if (filterInitialSnapshot !== null && curSnap === filterInitialSnapshot) return false;
+    var data = collectFilterModalState();
+    if (!data.name) data.name = filters[editingFilterId].name || "Filtre";
+    updateFilter(editingFilterId, data);
+    return true;
+  }
+  function blurFilterKeyboard(){
+    var act = document.activeElement;
+    if (act && act.blur){ try { act.blur(); } catch(e){} }
+    var nameEl = document.getElementById("filterNameInput");
+    if (nameEl && nameEl.blur){ try { nameEl.blur(); } catch(e){} }
+    syncFloatModalViewport("filterModalOverlay");
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 120);
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 300);
+    }
+  }
   function restoreFilterCreateFocus(){
-    if (!isFilterCreateOpen()) return;
+    if (!isFilterCreateOpen() || hasAnyCustomDropdownOpen()) return;
+    syncFloatModalViewport("filterModalOverlay");
     var inp = document.getElementById("filterNameInput");
-    if (!inp) return;
-    setTimeout(function(){
-      if (isFilterCreateOpen() && !hasAnyCustomDropdownOpen()){
-        focusFloatInput(inp);
-        syncFloatModalViewport("filterModalOverlay");
-      }
-    }, 30);
+    if (inp) focusFloatInput(inp);
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 60);
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 180);
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 360);
+    }
   }
   function filterDueShortLabel(v){
     var map = {
@@ -10723,6 +10817,7 @@
   function renderFilterCreatePills(){
     var wrap = document.getElementById("filterCreatePills");
     if (!wrap) return;
+    var prevScrollLeft = wrap.scrollLeft;
     var incL = filterDraft.noLabel ? [] : existingIds(filterDraft.labelIds, labels);
     var excL = filterDraft.noLabel ? [] : existingIds(filterDraft.excludeLabelIds, labels);
     var lblCount = incL.length + excL.length;
@@ -10775,10 +10870,12 @@
       '</button>' +
       '<button type="button" class="mob-add-pill' + (dueActive ? ' is-active' : '') + '" data-fpill="due">' + icoDate + '<span>' + esc(dueText) + '</span></button>';
 
+    wrap.scrollLeft = prevScrollLeft;
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-fpill]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
         if (Date.now() < filterCreatePillsSwipedUntil) return;
+        blurFilterKeyboard();
         var k = b.getAttribute("data-fpill");
         if (k === "due") toggleSingleDd("filterDue");
         else openFilterPopup(k);
@@ -11142,6 +11239,11 @@
     renderFilterUi();
     var pillsWrap = document.getElementById("filterCreatePills");
     if (pillsWrap) pillsWrap.scrollLeft = 0;
+    var lblRowVal = document.getElementById("filterLabelsRowVal");
+    if (lblRowVal) lblRowVal.scrollLeft = 0;
+    var prjRowVal = document.getElementById("filterProjectsRowVal");
+    if (prjRowVal) prjRowVal.scrollLeft = 0;
+    filterInitialSnapshot = isCreate ? null : serializeFilterModalState();
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
     resetModalScroll("filterModalOverlay");
@@ -11158,11 +11260,16 @@
     }
     syncNavHistory();
   }
-  function closeFilterModal(){
+  function closeFilterModal(opts){
+    opts = opts || {};
     var ov = document.getElementById("filterModalOverlay");
     var wasOpen = !!(ov && !ov.hidden);
     closeAllModalMoreMenus(true);
     closeAllCustomDropdowns();
+    if (wasOpen && editingFilterId && !opts.discard){
+      try { saveFilterEditChanges(); } catch(e){ if (window.console && console.error) console.error(e); }
+    }
+    filterInitialSnapshot = null;
     var act = document.activeElement;
     if (act && ov && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
     if (ov) ov.hidden = true;
@@ -11187,24 +11294,45 @@
     editingSectionId = sectionId || null;
     var proj = projects[projectId];
     var sec = (sectionId && proj) ? (proj.sections||[]).filter(function(s){return s.id===sectionId;})[0] : null;
+    var ov = document.getElementById("sectionModalOverlay");
+    var sh = ov ? ov.querySelector(".modal") : null;
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
     document.getElementById("sectionModalTitle").textContent = sectionId ? "Modifier la section" : "Nouvelle section";
-    document.getElementById("sectionNameInput").value = sec ? sec.name : "";
+    var nameInp = document.getElementById("sectionNameInput");
+    nameInp.value = sec ? sec.name : "";
     var delSecBtn = document.getElementById("btnDeleteSection");
     var delSecSep = document.getElementById("sectionModalMenuSep");
     delSecBtn.hidden = !sectionId;
     if (delSecSep) delSecSep.hidden = !sectionId;
     closeAllModalMoreMenus(true);
-    document.getElementById("sectionModalOverlay").hidden = false;
+    var saveBtn = document.getElementById("btnSaveSection");
+    if (saveBtn) saveBtn.setAttribute("aria-label", sectionId ? "Enregistrer la section" : "Créer la section");
+    ov.classList.toggle("is-creating", !sectionId);
+    mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    ov.hidden = false;
     resetModalScroll("sectionModalOverlay");
+    autoGrowSingleLineTextarea(nameInp);
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("sectionModalOverlay");
+    focusFloatInput(nameInp);
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("sectionModalOverlay"); }, 80);
+      setTimeout(function(){ syncFloatModalViewport("sectionModalOverlay"); }, 220);
+      setTimeout(function(){ syncFloatModalViewport("sectionModalOverlay"); }, 400);
+    }
     syncNavHistory();
   }
   function closeSectionModal(){
     var ov = document.getElementById("sectionModalOverlay");
     closeAllModalMoreMenus(true);
     if (!ov || ov.hidden){ editingSectionId = null; editingSectionProjectId = null; return; }
+    var act = document.activeElement;
+    if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
     ov.hidden = true;
     editingSectionId = null;
     editingSectionProjectId = null;
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("sectionModalOverlay");
     syncNavHistory();
   }
   function closeConfirmModal(){
@@ -13134,7 +13262,8 @@
         closeFn();
       });
       sh.addEventListener("mousedown", function(ev){
-        if (!ev.target.closest("input, textarea, select")) ev.preventDefault();
+        if (ov.classList.contains("is-editing")) return;
+        if (!ev.target.closest("input, textarea, select, [data-fpill]")) ev.preventDefault();
       });
       sh.addEventListener("touchend", function(ev){
         var m = document.getElementById(menuId);
@@ -13148,7 +13277,7 @@
     wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu", true);
     wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu", true);
     wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu", true);
-    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu", false);
+    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu", true);
 
     // project modal
     wireFloatModalKbGuard("projectModalOverlay", "projectModalMenu", closeProjectModal);
@@ -13216,7 +13345,12 @@
 
     // filter modal (Option 3)
     wireFloatModalKbGuard("filterModalOverlay", "filterModalMenu", closeFilterModal);
-    document.getElementById("btnCancelFilter").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterModal(); });
+    document.getElementById("btnCancelFilter").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var dirty = !!(editingFilterId && filterInitialSnapshot !== null && serializeFilterModalState() !== filterInitialSnapshot);
+      closeFilterModal({ discard: true });
+      if (dirty) showToast("Modifications annulées", { duration: 2200 });
+    });
     (function(){
       var fp = document.getElementById("filterCreatePills");
       if (!fp) return;
@@ -13242,14 +13376,53 @@
         }
       }, { passive: false });
     })();
+    function wireFilterScrollRow(btnId, wrapId, popupKind){
+      var btn = document.getElementById(btnId);
+      var wrap = document.getElementById(wrapId);
+      var swipedUntil = 0;
+      if (wrap){
+        var sx = 0, sy = 0;
+        wrap.addEventListener("touchstart", function(ev){
+          if (wrap.scrollWidth > wrap.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
+          }
+        }, { passive: true });
+        wrap.addEventListener("touchmove", function(ev){
+          if (wrap.scrollWidth > wrap.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            if (Math.abs(ev.touches[0].clientX - sx) > 8 || Math.abs(ev.touches[0].clientY - sy) > 12){
+              swipedUntil = Date.now() + 300;
+            }
+          }
+        }, { passive: true });
+        wrap.addEventListener("wheel", function(ev){
+          if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && wrap.scrollWidth > wrap.clientWidth){
+            ev.preventDefault();
+            wrap.scrollLeft += ev.deltaY;
+          }
+        }, { passive: false });
+      }
+      if (btn){
+        btn.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if (Date.now() < swipedUntil) return;
+          openFilterPopup(popupKind);
+        });
+        btn.addEventListener("keydown", function(ev){
+          if (ev.target === btn && (ev.key === "Enter" || ev.key === " ")){
+            ev.preventDefault();
+            openFilterPopup(popupKind);
+          }
+        });
+      }
+    }
+    wireFilterScrollRow("filterLabelsRowBtn", "filterLabelsRowVal", "labels");
+    wireFilterScrollRow("filterProjectsRowBtn", "filterProjectsRowVal", "projects");
     document.getElementById("filterDueClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
       filterDueValue = "";
       renderFilterUi();
-    });
-    document.getElementById("filterLabelsRowBtn").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      openFilterPopup("labels");
     });
     document.getElementById("filterLabelsClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
@@ -13259,56 +13432,40 @@
       filterDraft.labelMode = "any";
       renderFilterUi();
     });
-    document.getElementById("filterProjectsRowBtn").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      openFilterPopup("projects");
-    });
     document.getElementById("filterProjectsClearBtn").addEventListener("click", function(ev){
       ev.stopPropagation();
       filterDraft.projectIds = [];
       filterDraft.excludeProjectIds = [];
       renderFilterUi();
     });
-    function saveFilterAction(){
+    function saveFilterCreateAction(){
+      if (editingFilterId){
+        closeFilterModal();
+        return;
+      }
       var nameInp = document.getElementById("filterNameInput");
-      var name = nameInp.value.trim();
-      if (!name){
+      var data = collectFilterModalState();
+      if (!data.name){
         showToast("Indique un nom pour le filtre.");
         focusFloatInput(nameInp);
         return;
       }
-      var data = {
-        name: name,
-        color: selectedFilterColor,
-        noLabel: !!filterDraft.noLabel,
-        labelIds: filterDraft.noLabel ? [] : filterDraft.labelIds.slice(),
-        labelMode: filterDraft.labelMode === "all" ? "all" : "any",
-        excludeLabelIds: filterDraft.noLabel ? [] : filterDraft.excludeLabelIds.slice(),
-        priorities: filterDraft.priorities.slice().sort(),
-        projectIds: filterDraft.projectIds.slice(),
-        excludeProjectIds: filterDraft.excludeProjectIds.slice(),
-        due: filterDueValue || ""
-      };
-      if (editingFilterId){ updateFilter(editingFilterId, data); }
-      else {
-        addFilter(data).then(function(newId){ if (newId) setView("filter:" + newId); });
-      }
-      closeFilterModal();
+      addFilter(data).then(function(newId){ if (newId) setView("filter:" + newId); });
+      closeFilterModal({ discard: true });
     }
-    bindKeepKbTap(document.getElementById("btnSaveFilterCreate"), saveFilterAction);
-    document.getElementById("btnSaveFilter").addEventListener("click", saveFilterAction);
+    bindKeepKbTap(document.getElementById("btnSaveFilterCreate"), saveFilterCreateAction);
     document.getElementById("filterNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("filterNameInput").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); ev.stopPropagation(); saveFilterAction(); }
+      if (ev.key === "Enter" && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); ev.stopPropagation(); saveFilterCreateAction(); }
     });
     document.getElementById("filterModalOverlay").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); saveFilterAction(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); saveFilterCreateAction(); }
     });
     document.getElementById("btnDeleteFilter").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingFilterId) return;
       var fid = editingFilterId;
       var fname = filters[fid] ? filters[fid].name : "";
-      closeFilterModal();
+      closeFilterModal({ discard: true });
       openConfirmModal({
         title: "Supprimer le filtre" + (fname ? " « " + fname + " »" : "") + " ?",
         message: "Les tâches ne sont pas supprimées, seule cette vue enregistrée disparaît. Cette action est irréversible.",
@@ -13321,30 +13478,29 @@
     });
 
     // section modal
+    wireFloatModalKbGuard("sectionModalOverlay", "sectionModalMenu", closeSectionModal);
     document.getElementById("btnCancelSection").addEventListener("click", function(ev){ ev.stopPropagation(); closeSectionModal(); });
-    document.getElementById("sectionModalOverlay").addEventListener("click", function(ev){
-      if (ev.target.id === "sectionModalOverlay"){
-        var m = document.getElementById("sectionModalMenu");
-        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
-        closeSectionModal();
-      }
-    });
-    document.getElementById("btnSaveSection").addEventListener("click", function(){
+    function saveSectionAction(){
       var name = document.getElementById("sectionNameInput").value.trim();
       if (!name || !editingSectionProjectId) return;
       if (editingSectionId){ renameSection(editingSectionProjectId, editingSectionId, name); }
       else { addSection(editingSectionProjectId, name); }
       closeSectionModal();
-    });
+    }
+    bindKeepKbTap(document.getElementById("btnSaveSection"), saveSectionAction);
     document.getElementById("btnDeleteSection").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingSectionId || !editingSectionProjectId) return;
-      askDeleteSection(editingSectionProjectId, editingSectionId, closeSectionModal);
+      var pid = editingSectionProjectId;
+      var sid = editingSectionId;
+      closeSectionModal();
+      askDeleteSection(pid, sid);
     });
+    document.getElementById("sectionNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("sectionNameInput").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); document.getElementById("btnSaveSection").click(); }
+      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveSectionAction(); }
     });
     document.getElementById("sectionModalOverlay").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); document.getElementById("btnSaveSection").click(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); saveSectionAction(); }
     });
 
     document.addEventListener("keydown", function(ev){
