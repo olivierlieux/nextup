@@ -946,6 +946,7 @@
   .modal-actions-single .btn:active{transform:scale(0.98);}
   .modal-actions-single .btn .btn-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .modal-actions-single .btn .btn-ico-plus{display:none;}
+  #confirmModalTitle{line-height:1.35;text-align:center;word-break:break-word;}
   .confirm-text{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 4px;}
   .field{margin-bottom:14px;}
   .field label:not(.toggle-row){display:block;font-size:11px;font-weight:700;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
@@ -11346,7 +11347,19 @@
   var pendingConfirm = null;
   function openConfirmModal(opts){
     pendingConfirm = opts.onConfirm || null;
-    document.getElementById("confirmModalTitle").textContent = opts.title;
+    var titleEl = document.getElementById("confirmModalTitle");
+    var rawTitle = String(opts.title || "");
+    var qIdx = rawTitle.indexOf("«");
+    if (qIdx > 0){
+      var headPart = rawTitle.slice(0, qIdx).trim();
+      var quotePart = rawTitle.slice(qIdx).trim()
+        .replace(/«\s+/g, "«\u00A0")
+        .replace(/\s+»/g, "\u00A0»")
+        .replace(/»\s+\?/g, "»\u00A0?");
+      titleEl.innerHTML = esc(headPart) + "<br>" + esc(quotePart);
+    } else {
+      titleEl.textContent = rawTitle;
+    }
     document.getElementById("confirmModalText").textContent = opts.message;
     document.getElementById("btnEmptyTrashConfirm").textContent = opts.confirmLabel || "Supprimer";
     document.getElementById("confirmModalOverlay").hidden = false;
