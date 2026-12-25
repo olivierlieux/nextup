@@ -378,9 +378,16 @@
   .project-row .name{flex:1;min-width:0;background:none;border:none;text-align:left;padding:0;font-size:14.5px;color:var(--ink);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .project-row.active .name{color:var(--primary);}
   .project-row .cnt{flex:none;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);line-height:1.6;}
-  .project-row .edit-btn{flex:none;opacity:0;background:none;border:none;color:var(--ink-faint);padding:2px 4px;border-radius:7px;display:inline-flex;align-items:center;}
-  .project-row:hover .edit-btn{opacity:1;}
-  .project-row .edit-btn:hover{background:var(--border);color:var(--ink);}
+  .project-row .sidebar-row-acts{display:none;align-items:center;gap:1px;flex:none;}
+  .project-row .edit-btn{flex:none;opacity:0;background:none;border:none;color:var(--ink-faint);padding:3px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;}
+  .project-row .edit-btn svg{width:14px;height:14px;}
+  .project-row .sidebar-row-acts .edit-btn{opacity:1;}
+  @media (hover:hover) and (pointer:fine){
+    .project-row:hover .sidebar-row-acts,.project-row:focus-within .sidebar-row-acts{display:inline-flex;}
+    .project-row:hover .edit-btn,.project-row:focus-within .edit-btn{opacity:1;}
+    .project-row .edit-btn:hover{background:var(--border);color:var(--ink);}
+    .project-row .edit-btn.danger:hover{background:var(--danger-soft);color:var(--danger);}
+  }
 
 
   /* ---------- Main ---------- */
@@ -632,12 +639,13 @@
   .project-list-row .name{all:unset;flex:1;min-width:0;cursor:pointer;font-weight:400;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
   .project-list-row .row-hover-acts{display:inline-flex;align-items:center;gap:2px;flex:none;}
   .project-list-row .cnt{flex:none;font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);margin-right:var(--cnt-align-r,0px);min-width:22px;text-align:center;}
-  .project-list-row .edit-btn{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;}
-  .project-list-row .edit-btn:hover{background:var(--border);color:var(--ink);}
+  .project-list-row .edit-btn{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;}
+  .project-list-row .edit-btn svg{width:14px;height:14px;}
   .project-list-row .drag-handle{flex:none;background:none;border:none;color:var(--ink-faint);padding:6px;border-radius:7px;display:inline-flex;align-items:center;cursor:grab;touch-action:none;}
-  .project-list-row .drag-handle:hover{background:var(--border);color:var(--ink);}
   .project-list-row .drag-handle:active{cursor:grabbing;}
   @media (hover:hover) and (pointer:fine){
+    .project-list-row .edit-btn:hover,.project-list-row .drag-handle:hover{background:var(--border);color:var(--ink);}
+    .project-list-row .edit-btn.danger:hover{background:var(--danger-soft);color:var(--danger);}
     .item-swipe:has(+ .item-swipe .project-list-row:hover) .project-list-row{border-bottom-color:transparent;}
     .project-list-row:hover{background:var(--surface-2);border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;}
     .project-list-row .row-hover-acts{opacity:0;pointer-events:none;transition:opacity .14s ease;}
@@ -1220,6 +1228,7 @@
     .main-header > div:first-child{flex:1;min-width:0;}
     .main-header h1{font-size:20px;line-height:1.25;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .header-right{flex:none;}
+    .header-right:has(#btnArchiveProjectHeader:not([hidden])){gap:8px;}
     .header-right .overflow-btn{width:30px;}
     .header-right #btnDeadlineFilter{width:27px;}
     .header-right #btnEmptyTrash{width:29px;}
@@ -1969,30 +1978,9 @@
     position:relative;border:none;overflow:visible;
     display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;
   }
-  #sectionModalOverlay.mob-float-modal .modal{grid-template-columns:minmax(0,1fr) auto auto;}
-  #sectionModalOverlay.mob-float-modal.is-creating .modal{grid-template-columns:minmax(0,1fr) auto;}
-  #projectModalOverlay.mob-float-modal .modal-head,
-  #labelModalOverlay.mob-float-modal .modal-head,
-  #sectionModalOverlay.mob-float-modal .modal-head{
-    grid-column:2;grid-row:2;justify-self:end;margin:0;min-height:0;display:flex;align-items:center;
-  }
-  #projectModalOverlay.mob-float-modal .modal-head h2,
-  #labelModalOverlay.mob-float-modal .modal-head h2,
-  #sectionModalOverlay.mob-float-modal .modal-head h2{display:none;}
-  #projectModalOverlay.mob-float-modal .modal-menu-wrap,
-  #labelModalOverlay.mob-float-modal .modal-menu-wrap,
-  #sectionModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
-  #projectModalOverlay.mob-float-modal .modal-more-btn,
-  #labelModalOverlay.mob-float-modal .modal-more-btn,
-  #sectionModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
-  #projectModalOverlay.mob-float-modal.is-creating .modal-head,
-  #labelModalOverlay.mob-float-modal.is-creating .modal-head,
-  #sectionModalOverlay.mob-float-modal.is-creating .modal-head{display:none!important;}
   #projectModalOverlay.mob-float-modal .mf-name-field,
-  #labelModalOverlay.mob-float-modal .mf-name-field,
+  #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1 / -1;grid-row:2;margin:0;min-width:0;}
   #sectionModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
-  #projectModalOverlay.mob-float-modal.is-creating .mf-name-field,
-  #labelModalOverlay.mob-float-modal.is-creating .mf-name-field{grid-column:1 / -1;}
   #projectModalOverlay.mob-float-modal .mf-name-field label,
   #labelModalOverlay.mob-float-modal .mf-name-field label,
   #sectionModalOverlay.mob-float-modal .mf-name-field label,
@@ -2030,8 +2018,7 @@
   #sectionModalOverlay.mob-float-modal .mf-actions{
     grid-column:2;grid-row:3;justify-content:flex-end;gap:8px;
   }
-  #sectionModalOverlay.mob-float-modal .mf-actions{grid-column:3;grid-row:2;margin:0;}
-  #sectionModalOverlay.mob-float-modal.is-creating .mf-actions{grid-column:2;grid-row:2;margin:0;}
+  #sectionModalOverlay.mob-float-modal .mf-actions{grid-column:2;grid-row:2;margin:0;}
   #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
   #labelModalOverlay.mob-float-modal .mf-actions .btn-primary,
   #sectionModalOverlay.mob-float-modal .mf-actions .btn-primary{
@@ -2084,9 +2071,6 @@
     #projectModalOverlay.mob-float-modal .sheet-handle,
     #labelModalOverlay.mob-float-modal .sheet-handle,
     #sectionModalOverlay.mob-float-modal .sheet-handle{display:none;}
-    #projectModalOverlay.mob-float-modal .modal-more-menu,
-    #labelModalOverlay.mob-float-modal .modal-more-menu,
-    #sectionModalOverlay.mob-float-modal .modal-more-menu{top:calc(100% + 6px);bottom:auto;right:0;}
     #projectModalOverlay.mob-float-modal .mf-name-field textarea,
     #labelModalOverlay.mob-float-modal .mf-name-field textarea,
     #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
@@ -2146,9 +2130,6 @@
     #sectionModalOverlay.mob-float-modal .sheet-handle{
       grid-column:1 / -1;grid-row:1;width:36px;height:4px;margin:0 auto 10px;
     }
-    #projectModalOverlay.mob-float-modal .modal-more-menu,
-    #labelModalOverlay.mob-float-modal .modal-more-menu,
-    #sectionModalOverlay.mob-float-modal .modal-more-menu{top:auto;bottom:calc(100% + 10px);right:0;}
     #projectModalOverlay.mob-float-modal .mf-name-field textarea,
     #labelModalOverlay.mob-float-modal .mf-name-field textarea,
     #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
@@ -2462,6 +2443,7 @@
         <button class="overflow-btn" id="btnDeadlineFilter" hidden title="Tâches avec échéance" aria-label="Tâches avec échéance"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.6v14.8"/><path d="M6 5.2h11.6l-2.3 3.7 2.3 3.7H6"/></svg></button>
         <button class="overflow-btn" id="btnSelectMode" hidden title="Sélection multiple" aria-label="Sélection multiple"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="4.6" width="11.4" height="11.4" rx="2.3"/><path d="M7.6 10.4l1.9 1.9 3.7-3.9"/><path d="M19.4 9.2v7.9a2.3 2.3 0 0 1-2.3 2.3H9.2"/></svg></button>
         <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section" aria-label="Ajouter une section"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 4.6v14.8M4.6 12h14.8"/></svg></button>
+        <button class="overflow-btn" id="btnArchiveProjectHeader" hidden title="Archiver le projet" aria-label="Archiver le projet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="4.8" width="15.2" height="3.8" rx="1"/><path d="M5.8 8.6v9.1a1.5 1.5 0 0 0 1.5 1.5h9.4a1.5 1.5 0 0 0 1.5-1.5V8.6"/><line x1="10.2" y1="12.6" x2="13.8" y2="12.6"/></svg></button>
         <div class="btn-wrap" id="sortBtnWrap" hidden>
           <button class="overflow-btn" id="btnSortMenu" title="Trier" aria-label="Trier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.8h15M4.5 12h10.5M4.5 19.2h6"/></svg></button>
           <div class="ov-menu" id="sortMenu" hidden>
@@ -2763,20 +2745,8 @@
 </div>
 
 <div class="modal-overlay mob-float-modal" id="projectModalOverlay" hidden>
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Nouveau projet">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="modal-head">
-      <h2 id="projectModalTitle">Nouveau projet</h2>
-      <div class="modal-menu-wrap">
-        <button type="button" class="overflow-btn modal-more-btn" id="btnProjectModalMenu" title="Actions" aria-label="Actions du projet" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
-        <div class="overflow-menu modal-more-menu" id="projectModalMenu" hidden>
-          <button type="button" id="btnCancelProject"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
-          <button type="button" id="btnToggleArchiveProject" hidden></button>
-          <div class="tm-menu-sep" id="projectModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteProject" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
-        </div>
-      </div>
-    </div>
     <div class="field mf-name-field">
       <textarea id="projectNameInput" rows="1" maxlength="60" placeholder="Nom du projet" enterkeyhint="done" autocomplete="off" aria-label="Nom du projet"></textarea>
     </div>
@@ -2791,19 +2761,8 @@
 </div>
 
 <div class="modal-overlay mob-float-modal" id="labelModalOverlay" hidden>
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Nouvelle étiquette">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="modal-head">
-      <h2 id="labelModalTitle">Nouvelle étiquette</h2>
-      <div class="modal-menu-wrap">
-        <button type="button" class="overflow-btn modal-more-btn" id="btnLabelModalMenu" title="Actions" aria-label="Actions de l'étiquette" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
-        <div class="overflow-menu modal-more-menu" id="labelModalMenu" hidden>
-          <button type="button" id="btnCancelLabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
-          <div class="tm-menu-sep" id="labelModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteLabel" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
-        </div>
-      </div>
-    </div>
     <div class="field mf-name-field">
       <textarea id="labelNameInput2" rows="1" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done" autocomplete="off" aria-label="Nom de l'étiquette"></textarea>
     </div>
@@ -2920,19 +2879,8 @@
 </div>
 
 <div class="modal-overlay mob-float-modal" id="sectionModalOverlay" hidden>
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Nouvelle section">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="modal-head">
-      <h2 id="sectionModalTitle">Nouvelle section</h2>
-      <div class="modal-menu-wrap">
-        <button type="button" class="overflow-btn modal-more-btn" id="btnSectionModalMenu" title="Actions" aria-label="Actions de la section" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
-        <div class="overflow-menu modal-more-menu" id="sectionModalMenu" hidden>
-          <button type="button" id="btnCancelSection"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
-          <div class="tm-menu-sep" id="sectionModalMenuSep" hidden></div>
-          <button type="button" class="tm-menu-danger" id="btnDeleteSection" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
-        </div>
-      </div>
-    </div>
     <div class="field mf-name-field">
       <textarea id="sectionNameInput" rows="1" maxlength="60" placeholder="Nom de la section" enterkeyhint="done" autocomplete="off" aria-label="Nom de la section"></textarea>
     </div>
@@ -5776,10 +5724,7 @@
   function closeAllModalMoreMenus(skipNavSync){
     var pairs = [
       ["taskModalMenu", "btnTaskModalMenu"],
-      ["projectModalMenu", "btnProjectModalMenu"],
-      ["labelModalMenu", "btnLabelModalMenu"],
-      ["filterModalMenu", "btnFilterModalMenu"],
-      ["sectionModalMenu", "btnSectionModalMenu"]
+      ["filterModalMenu", "btnFilterModalMenu"]
     ];
     var closed = false;
     pairs.forEach(function(p){
@@ -5792,7 +5737,7 @@
     return closed;
   }
   function hasOpenPopupMenu(){
-    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "projectModalMenu", "labelModalMenu", "filterModalMenu", "sectionModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
+    var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "filterModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
       if (el && !el.hidden) return true;
@@ -6057,7 +6002,11 @@
       return '<div class="project-row'+(active?' active':'')+'" data-proj="'+id+'">'+
         '<span class="dot" style="background:'+p.color+'"></span>'+
         '<button class="name">'+esc(p.name)+'</button>'+
-        '<button class="edit-btn" data-editproj="'+id+'">'+ICONS.edit+'</button>'+
+        '<div class="sidebar-row-acts">'+
+          '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+          '<button type="button" class="edit-btn" data-archiveproj="'+id+'" title="Archiver">'+ICONS.archive+'</button>'+
+          '<button type="button" class="edit-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+        '</div>'+
         (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
       '</div>';
     }).join("");
@@ -6066,6 +6015,12 @@
     });
     Array.prototype.forEach.call(projList.querySelectorAll("[data-editproj]"), function(btn){
       btn.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(btn.getAttribute("data-editproj")); });
+    });
+    Array.prototype.forEach.call(projList.querySelectorAll("[data-archiveproj]"), function(btn){
+      btn.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(btn.getAttribute("data-archiveproj"), true); });
+    });
+    Array.prototype.forEach.call(projList.querySelectorAll("[data-delproj]"), function(btn){
+      btn.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(btn.getAttribute("data-delproj")); });
     });
 
     var filterListEl = document.getElementById("filterList");
@@ -6080,7 +6035,9 @@
       return '<div class="project-row'+(active?' active':'')+'" data-flt="'+id+'">'+
         fltIco(f.color,14)+
         '<button class="name">'+esc(f.name)+'</button>'+
-        '<button class="edit-btn" data-editflt="'+id+'">'+ICONS.edit+'</button>'+
+        '<div class="sidebar-row-acts">'+
+          '<button type="button" class="edit-btn" data-editflt="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+        '</div>'+
         (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
       '</div>';
     }).join("");
@@ -6104,7 +6061,10 @@
       return '<div class="project-row'+(active?' active':'')+'" data-lbl="'+id+'">'+
         lblIco(l.color,14)+
         '<button class="name">'+esc(l.name)+'</button>'+
-        '<button class="edit-btn" data-editlbl="'+id+'">'+ICONS.edit+'</button>'+
+        '<div class="sidebar-row-acts">'+
+          '<button type="button" class="edit-btn" data-editlbl="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+          '<button type="button" class="edit-btn danger" data-dellbl="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+        '</div>'+
         (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
       '</div>';
     }).join("");
@@ -6113,6 +6073,9 @@
     });
     Array.prototype.forEach.call(labelListEl.querySelectorAll("[data-editlbl]"), function(btn){
       btn.addEventListener("click", function(ev){ ev.stopPropagation(); openLabelModal(btn.getAttribute("data-editlbl")); });
+    });
+    Array.prototype.forEach.call(labelListEl.querySelectorAll("[data-dellbl]"), function(btn){
+      btn.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteLabel(btn.getAttribute("data-dellbl")); });
     });
 
     // mobile tabbar
@@ -7289,6 +7252,7 @@
     btnSelectMode.classList.toggle("active", selectionMode && canMultiSelect);
     if (!canMultiSelect && selectionMode) exitSelectionMode(true);
     document.getElementById("btnAddSectionHeader").hidden = !(isProjectView && !isArchivedProjectView);
+    document.getElementById("btnArchiveProjectHeader").hidden = !(isProjectView && !isArchivedProjectView && !!projects[currentView.slice(8)]);
     var sortBtn = document.getElementById("btnSortMenu");
     var sortBtnWrap = document.getElementById("sortBtnWrap");
     sortBtnWrap.hidden = !(isProjectView || isTodayView);
@@ -7471,7 +7435,8 @@
               '</button>'+
               '<div class="archived-proj-acts">'+
                 '<button type="button" class="btn-unarchive" data-unarchiveproj="'+id+'" title="Désarchiver ce projet">'+ICONS.restore+'<span>Désarchiver</span></button>'+
-                '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier ou supprimer">'+ICONS.edit+'</button>'+
+                '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
               '</div>'+
             '</div>';
           }).join("") + '</div>';
@@ -7509,6 +7474,8 @@
               '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
               '<div class="row-hover-acts">'+
                 '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="edit-btn" data-archiveproj="'+id+'" title="Archiver">'+ICONS.archive+'</button>'+
+                '<button type="button" class="edit-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
                 '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
               '</div>'+
               (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
@@ -7551,6 +7518,7 @@
               '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
               '<div class="row-hover-acts">'+
                 '<button type="button" class="edit-btn" data-editlbl="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                '<button type="button" class="edit-btn danger" data-dellbl="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
                 '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
               '</div>'+
               (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
@@ -7713,6 +7681,12 @@
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
       });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-archiveproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-archiveproj"), true); });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
+      });
       var projFlat = scroll.querySelector(".project-list-flat");
       setupItemSwipes(projFlat, openProjectModal, askDeleteProject);
       setupDragReorder(projFlat, persistProjectOrder);
@@ -7733,6 +7707,9 @@
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editlbl]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openLabelModal(b.getAttribute("data-editlbl")); });
       });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-dellbl]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteLabel(b.getAttribute("data-dellbl")); });
+      });
       var lblFlat = scroll.querySelector(".project-list-flat");
       setupItemSwipes(lblFlat, openLabelModal, askDeleteLabel);
       setupDragReorder(lblFlat, persistLabelOrder);
@@ -7752,6 +7729,9 @@
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
+      });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
       });
     }
     if (currentView.indexOf("project:") === 0){
@@ -10526,27 +10506,11 @@
     var p = id ? projects[id] : null;
     var ov = document.getElementById("projectModalOverlay");
     var sh = ov ? ov.querySelector(".modal") : null;
-    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
-    document.getElementById("projectModalTitle").textContent = id ? "Modifier le projet" : "Nouveau projet";
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; sh.setAttribute("aria-label", id ? "Modifier le projet" : "Nouveau projet"); }
     var nameInp = document.getElementById("projectNameInput");
     nameInp.value = p ? p.name : "";
     selectedColor = p ? p.color : COLORS[0];
     renderColorPicker();
-    var delProjBtn = document.getElementById("btnDeleteProject");
-    var delProjSep = document.getElementById("projectModalMenuSep");
-    delProjBtn.hidden = !id;
-    if (delProjSep) delProjSep.hidden = !id;
-    closeAllModalMoreMenus(true);
-    var archBtn = document.getElementById("btnToggleArchiveProject");
-    if (archBtn){
-      if (id && p){
-        var isArch = !!p.archived;
-        archBtn.innerHTML = (isArch ? ICONS.restore : ICONS.archive) + '<span>' + (isArch ? "Désarchiver" : "Archiver") + '</span>';
-        archBtn.hidden = false;
-      } else {
-        archBtn.hidden = true;
-      }
-    }
     var saveBtn = document.getElementById("btnSaveProject");
     if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer le projet" : "Créer le projet");
     ov.classList.toggle("is-creating", !id);
@@ -10592,17 +10556,11 @@
     var l = id ? labels[id] : null;
     var ov = document.getElementById("labelModalOverlay");
     var sh = ov ? ov.querySelector(".modal") : null;
-    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
-    document.getElementById("labelModalTitle").textContent = id ? "Modifier l'étiquette" : "Nouvelle étiquette";
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; sh.setAttribute("aria-label", id ? "Modifier l'étiquette" : "Nouvelle étiquette"); }
     var nameInp = document.getElementById("labelNameInput2");
     nameInp.value = l ? l.name : "";
     selectedLabelColor = l ? l.color : COLORS[0];
     renderLabelColorPicker();
-    var delLblBtn = document.getElementById("btnDeleteLabel");
-    var delLblSep = document.getElementById("labelModalMenuSep");
-    delLblBtn.hidden = !id;
-    if (delLblSep) delLblSep.hidden = !id;
-    closeAllModalMoreMenus(true);
     var saveBtn = document.getElementById("btnSaveLabel");
     if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer l'étiquette" : "Créer l'étiquette");
     ov.classList.toggle("is-creating", !id);
@@ -11297,15 +11255,9 @@
     var sec = (sectionId && proj) ? (proj.sections||[]).filter(function(s){return s.id===sectionId;})[0] : null;
     var ov = document.getElementById("sectionModalOverlay");
     var sh = ov ? ov.querySelector(".modal") : null;
-    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
-    document.getElementById("sectionModalTitle").textContent = sectionId ? "Modifier la section" : "Nouvelle section";
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; sh.setAttribute("aria-label", sectionId ? "Modifier la section" : "Nouvelle section"); }
     var nameInp = document.getElementById("sectionNameInput");
     nameInp.value = sec ? sec.name : "";
-    var delSecBtn = document.getElementById("btnDeleteSection");
-    var delSecSep = document.getElementById("sectionModalMenuSep");
-    delSecBtn.hidden = !sectionId;
-    if (delSecSep) delSecSep.hidden = !sectionId;
-    closeAllModalMoreMenus(true);
     var saveBtn = document.getElementById("btnSaveSection");
     if (saveBtn) saveBtn.setAttribute("aria-label", sectionId ? "Enregistrer la section" : "Créer la section");
     ov.classList.toggle("is-creating", !sectionId);
@@ -12366,6 +12318,15 @@
         openSectionModal(currentView.slice(8), null);
       }
     });
+    document.getElementById("btnArchiveProjectHeader").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (currentView.indexOf("project:") === 0){
+        var pid = currentView.slice(8);
+        if (projects[pid] && !projects[pid].archived){
+          setProjectArchived(pid, true);
+        }
+      }
+    });
     document.getElementById("menuDimBackdrop").addEventListener("click", function(ev){
       ev.stopPropagation();
       var sm = document.getElementById("sortMenu");
@@ -12426,10 +12387,7 @@
       if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; syncMenuDimBackdrop(); closedMenu = true; }
       var modalMenus = [
         ["taskModalMenu", "btnTaskModalMenu"],
-        ["projectModalMenu", "btnProjectModalMenu"],
-        ["labelModalMenu", "btnLabelModalMenu"],
-        ["filterModalMenu", "btnFilterModalMenu"],
-        ["sectionModalMenu", "btnSectionModalMenu"]
+        ["filterModalMenu", "btnFilterModalMenu"]
       ];
       modalMenus.forEach(function(p){
         var mm = document.getElementById(p[0]);
@@ -13221,11 +13179,11 @@
       });
     });
 
-    wireDrawerSwipeClose("projectModalOverlay", ".modal", closeProjectModal, function(){ var m=document.getElementById("projectModalMenu"); return !!(m && !m.hidden); });
-    wireDrawerSwipeClose("labelModalOverlay", ".modal", closeLabelModal, function(){ var m=document.getElementById("labelModalMenu"); return !!(m && !m.hidden); });
+    wireDrawerSwipeClose("projectModalOverlay", ".modal", closeProjectModal);
+    wireDrawerSwipeClose("labelModalOverlay", ".modal", closeLabelModal);
     wireDrawerSwipeClose("createChoiceOverlay", ".modal", closeCreateChoice);
     wireDrawerSwipeClose("filterModalOverlay", ".modal", closeFilterModal, function(){ var m=document.getElementById("filterModalMenu"); return !!(m && !m.hidden); });
-    wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal, function(){ var m=document.getElementById("sectionModalMenu"); return !!(m && !m.hidden); });
+    wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal);
     wireDrawerSwipeClose("googleModalOverlay", ".modal", closeGoogleModal);
 
     function wireModalMoreBtn(btnId, menuId, keepKb){
@@ -13254,12 +13212,12 @@
       if (!ov || !sh) return;
       var handledAt = 0;
       ov.addEventListener("mousedown", function(ev){
-        var m = document.getElementById(menuId);
+        var m = menuId ? document.getElementById(menuId) : null;
         if (m && !m.hidden && ev.target === ov) ev.preventDefault();
       });
       ov.addEventListener("touchend", function(ev){
         if (ev.target !== ov) return;
-        var m = document.getElementById(menuId);
+        var m = menuId ? document.getElementById(menuId) : null;
         if (m && !m.hidden){
           ev.preventDefault();
           ev.stopPropagation();
@@ -13270,7 +13228,7 @@
       ov.addEventListener("click", function(ev){
         if (ev.target !== ov) return;
         if (Date.now() - handledAt < 500) return;
-        var m = document.getElementById(menuId);
+        var m = menuId ? document.getElementById(menuId) : null;
         if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
         closeFn();
       });
@@ -13279,7 +13237,7 @@
         if (!ev.target.closest("input, textarea, select, [data-fpill]")) ev.preventDefault();
       });
       sh.addEventListener("touchend", function(ev){
-        var m = document.getElementById(menuId);
+        var m = menuId ? document.getElementById(menuId) : null;
         if (m && !m.hidden && !ev.target.closest("button, input, textarea, select, .modal-more-menu")){
           ev.preventDefault();
           ev.stopPropagation();
@@ -13287,14 +13245,10 @@
         }
       }, { passive: false });
     }
-    wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu", true);
-    wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu", true);
     wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu", true);
-    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu", true);
 
     // project modal
-    wireFloatModalKbGuard("projectModalOverlay", "projectModalMenu", closeProjectModal);
-    document.getElementById("btnCancelProject").addEventListener("click", function(ev){ ev.stopPropagation(); closeProjectModal(); });
+    wireFloatModalKbGuard("projectModalOverlay", null, closeProjectModal);
     function saveProjectAction(){
       var name = document.getElementById("projectNameInput").value.trim();
       if (!name) return;
@@ -13303,20 +13257,6 @@
       closeProjectModal();
     }
     bindKeepKbTap(document.getElementById("btnSaveProject"), saveProjectAction);
-    document.getElementById("btnToggleArchiveProject").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      if (!editingProjectId || !projects[editingProjectId]) return;
-      var pid = editingProjectId;
-      var nextArch = !projects[pid].archived;
-      closeProjectModal();
-      setProjectArchived(pid, nextArch);
-    });
-    document.getElementById("btnDeleteProject").addEventListener("click", function(ev){ ev.stopPropagation();
-      if (!editingProjectId) return;
-      var pid = editingProjectId;
-      closeProjectModal();
-      askDeleteProject(pid);
-    });
     document.getElementById("projectNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("projectNameInput").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveProjectAction(); }
@@ -13326,8 +13266,7 @@
     });
 
     // label modal
-    wireFloatModalKbGuard("labelModalOverlay", "labelModalMenu", closeLabelModal);
-    document.getElementById("btnCancelLabel").addEventListener("click", function(ev){ ev.stopPropagation(); closeLabelModal(); });
+    wireFloatModalKbGuard("labelModalOverlay", null, closeLabelModal);
     function saveLabelAction(){
       var name = document.getElementById("labelNameInput2").value.trim();
       if (!name) return;
@@ -13336,12 +13275,6 @@
       closeLabelModal();
     }
     bindKeepKbTap(document.getElementById("btnSaveLabel"), saveLabelAction);
-    document.getElementById("btnDeleteLabel").addEventListener("click", function(ev){ ev.stopPropagation();
-      if (!editingLabelId) return;
-      var lid = editingLabelId;
-      closeLabelModal();
-      askDeleteLabel(lid);
-    });
     document.getElementById("labelNameInput2").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("labelNameInput2").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveLabelAction(); }
@@ -13491,8 +13424,7 @@
     });
 
     // section modal
-    wireFloatModalKbGuard("sectionModalOverlay", "sectionModalMenu", closeSectionModal);
-    document.getElementById("btnCancelSection").addEventListener("click", function(ev){ ev.stopPropagation(); closeSectionModal(); });
+    wireFloatModalKbGuard("sectionModalOverlay", null, closeSectionModal);
     function saveSectionAction(){
       var name = document.getElementById("sectionNameInput").value.trim();
       if (!name || !editingSectionProjectId) return;
@@ -13501,13 +13433,6 @@
       closeSectionModal();
     }
     bindKeepKbTap(document.getElementById("btnSaveSection"), saveSectionAction);
-    document.getElementById("btnDeleteSection").addEventListener("click", function(ev){ ev.stopPropagation();
-      if (!editingSectionId || !editingSectionProjectId) return;
-      var pid = editingSectionProjectId;
-      var sid = editingSectionId;
-      closeSectionModal();
-      askDeleteSection(pid, sid);
-    });
     document.getElementById("sectionNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("sectionNameInput").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveSectionAction(); }
