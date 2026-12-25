@@ -79,6 +79,9 @@
     --field-tag-bg:rgba(35,39,43,0.08);
     --tm-inner-bg:#FFFFFF;
     --tm-inner-bg-mob:#F0EEE9;
+    --tm-pill-bg:#E4E1DA;
+    --tm-pill-bg-hover:#DCD8CE;
+    --tm-pill-bg-mob:#F0EEE9;
     --tm-sep:rgba(35,39,43,0.09);
     --font-brand:'Fraunces',Georgia,serif;
     --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -133,6 +136,9 @@
       --field-tag-bg:rgba(255,255,255,0.08);
       --tm-inner-bg:#222224;
       --tm-inner-bg-mob:#1C1C1E;
+      --tm-pill-bg:#363638;
+      --tm-pill-bg-hover:#3E3E40;
+      --tm-pill-bg-mob:#343436;
       --tm-sep:rgba(255,255,255,0.08);
     }
     .field select{
@@ -193,6 +199,9 @@
     --field-tag-bg:rgba(255,255,255,0.08);
     --tm-inner-bg:#222224;
     --tm-inner-bg-mob:#1C1C1E;
+    --tm-pill-bg:#363638;
+    --tm-pill-bg-hover:#3E3E40;
+    --tm-pill-bg-mob:#343436;
     --tm-sep:rgba(255,255,255,0.08);
   }
   :root[data-theme="dark"] .field select{
@@ -1009,10 +1018,13 @@
   .btn-danger-solid{background:var(--danger-solid);color:#fff;}
   .btn-danger-solid:hover{opacity:.9;}
 
-  /* ---------- Modale Tâche : cartes groupées (Option A, priorités pleine largeur) ---------- */
+  /* ---------- Modale Tâche : blocs empilés + puces défilables (PC & smartphone) ---------- */
   #taskModalOverlay .tm-handle{display:none;}
-  #taskModalOverlay .modal h2{padding-left:14px;}
-  #taskModalOverlay .tm-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:12px;overflow:hidden;transition:border-color .14s ease;}
+  #taskModalOverlay .modal h2{text-align:center;padding-left:0;}
+  #taskModalOverlay .tm-stack{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
+  #taskModalOverlay .tm-seg{position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:5px;margin-bottom:0;overflow:hidden;transition:border-color .14s ease;}
+  #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:13px;border-top-right-radius:13px;}
+  #taskModalOverlay .tm-seg.tm-seg-last{border-bottom-left-radius:13px;border-bottom-right-radius:13px;}
   #taskModalOverlay .tm-hero-card:focus-within{border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #taskModalOverlay .tm-hero-card textarea{background:transparent;border:none;border-radius:0;resize:none;overflow:hidden;width:100%;}
   #taskModalOverlay .tm-hero-card textarea:focus{border-color:transparent;}
@@ -1021,49 +1033,58 @@
   #taskModalOverlay .tm-hero-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
   #taskModalOverlay #taskParsedBar{margin-top:0;padding:0 13px 9px;}
   #taskModalOverlay #taskNotesLinks{margin-top:0;padding:0 13px 10px;}
-  #taskModalOverlay .tm-row-wrap{position:relative;}
-  #taskModalOverlay .tm-card > .tm-row-wrap:not([hidden]) ~ .tm-row-wrap:not([hidden]){border-top:1px solid var(--tm-sep);}
   #taskModalOverlay .tm-row{display:flex;align-items:center;min-height:38px;}
-  #taskModalOverlay .tm-row-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;cursor:pointer;transition:background-color .14s ease;}
+  #taskModalOverlay .tm-row-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:11px;background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;cursor:pointer;transition:background-color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-btn:hover{background:var(--field-bg-hover);} }
   #taskModalOverlay .tm-row-btn[aria-expanded="true"]{background:var(--field-bg-hover);}
   #taskModalOverlay .tm-row-btn[aria-expanded="true"] .dd-caret{transform:none;color:var(--ink);}
   #taskModalOverlay .tm-row:has(.tm-row-clear:not([hidden])) .tm-row-btn{padding-right:4px;}
-  #taskModalOverlay .tm-row-left{display:inline-flex;align-items:center;gap:9px;flex:none;color:var(--ink-soft);}
   #taskModalOverlay .tm-row-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--ink-soft);flex:none;}
-  #taskModalOverlay .tm-row-lbl{font-weight:400;color:var(--ink-soft);}
-  #taskModalOverlay .tm-row-val{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;text-align:right;color:var(--ink);}
+  #taskModalOverlay .tm-row-ico svg{color:inherit;}
+  #taskModalOverlay #dateFieldWrap.has-val .tm-row-ico,
+  #taskModalOverlay #reminderFieldWrap.has-val .tm-row-ico{color:var(--primary);}
+  #taskModalOverlay #deadlineFieldWrap.has-val .tm-row-ico{color:var(--accent);}
+  #taskModalOverlay #deadlineFieldWrap.is-overdue .tm-row-ico{color:var(--danger);}
+  #taskModalOverlay .tm-row-val{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left;color:var(--ink);}
   #taskModalOverlay .tm-row-val.is-empty{color:var(--ink-faint);}
   #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay #taskLabelSelectedWrap::-webkit-scrollbar{display:none;}
-  #taskModalOverlay #taskLabelSelectedWrap > :first-child{margin-left:auto;}
   #taskModalOverlay #taskLabelSelectedWrap .label-dd-tag{flex:none;white-space:nowrap;max-width:none;}
   #taskModalOverlay #taskLabelSelectedWrap .dd-placeholder{flex:none;white-space:nowrap;}
-  #taskModalOverlay .tm-row-btn .dd-caret{margin-left:-3px;}
-  #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;padding:0 13px 0 6px;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
+  #taskModalOverlay .tm-row-btn .dd-caret{flex:none;margin-left:2px;}
+  #taskModalOverlay .tm-row-clear{flex:none;background:transparent;border:none;border-radius:0;padding:0 13px 0 8px;min-height:38px;color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
   #taskModalOverlay .tm-row-hint{padding:0 13px 9px;margin:0;}
   #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]){padding:2px 13px 10px;margin-top:0;}
   #taskModalOverlay #recurrenceCustomWrap:not([hidden]){padding:2px 13px 10px;margin-top:0;}
   #taskModalOverlay #recurrenceHint:not(:empty){padding:0 13px 9px;}
-  #taskModalOverlay .tm-card .weekday-picker button:not(.selected),
-  #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
-  #taskModalOverlay .tm-card #recurrenceCustomWrap select{background:var(--tm-inner-bg);}
+  #taskModalOverlay .tm-seg .weekday-picker button:not(.selected),
+  #taskModalOverlay .tm-seg #recurrenceCustomWrap input[type=number],
+  #taskModalOverlay .tm-seg #recurrenceCustomWrap select{background:var(--tm-inner-bg);}
   #taskModalOverlay #priorityFieldWrap{padding:8px 10px;}
   #taskModalOverlay .priority-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
   #taskModalOverlay .prio-btn{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;min-height:36px;border-radius:9px;background:var(--tm-inner-bg);}
   #taskModalOverlay .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--ink);}
-  #taskModalOverlay #subtasksFieldWrap{padding:10px 13px 12px;}
-  #taskModalOverlay .tm-sub-head{display:flex;align-items:center;gap:9px;color:var(--ink-soft);font-size:14.5px;font-weight:400;line-height:21px;margin-bottom:10px;}
+  #taskModalOverlay #taskAddFieldsWrap{padding:8px 10px;margin-bottom:0;}
+  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay .add-fields-grid::-webkit-scrollbar{display:none;}
+  #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 11px;min-height:34px;height:34px;border-radius:9px;background:var(--tm-pill-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--tm-pill-bg-hover);color:var(--ink);} }
+  #taskModalOverlay .add-field-tile .af-ico{height:16px;color:var(--ink-soft);}
+  #taskModalOverlay .add-field-tile .af-ico svg{width:15px;height:15px;}
+  #taskModalOverlay .tm-sub-card{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:12px;overflow:hidden;}
+  #taskModalOverlay #subtasksFieldWrap{padding:0;}
+  #taskModalOverlay #subtasksList{padding:11px 13px 10px;margin-bottom:0;}
+  #taskModalOverlay #subtasksList:empty{padding:0;}
+  #taskModalOverlay .tm-sub-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
+  #taskModalOverlay .tm-sub-trigger{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:none;border-radius:0;padding:8px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:600;color:var(--primary);outline:none;transition:background-color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-sub-trigger:hover{background:var(--field-bg-hover);} }
+  #taskModalOverlay .tm-sub-trigger svg{flex:none;color:inherit;}
+  #taskModalOverlay #subtaskAddRow{padding:9px 11px;}
   #taskModalOverlay #subtasksFieldWrap #subtaskNewInput,
   #taskModalOverlay #subtasksFieldWrap .subtask-add-btn,
   #taskModalOverlay #subtasksFieldWrap .sub-date-btn:not(.has-date){background:var(--tm-inner-bg);}
-  #taskModalOverlay #taskAddFieldsWrap{margin-bottom:0;}
-  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:wrap;gap:7px;}
-  #taskModalOverlay .add-field-tile{flex:1 1 auto;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:7px 11px;min-height:36px;border-radius:10px;white-space:nowrap;}
-  #taskModalOverlay .add-field-tile .af-ico{height:18px;}
-  #taskModalOverlay .add-field-tile .af-ico svg{width:16px;height:16px;}
-  #taskModalOverlay .modal-actions.modal-actions-grid{margin-top:14px;}
+  #taskModalOverlay .modal-actions.modal-actions-grid{margin-top:0;}
 
   
   /* ---------- Sync status & Google Auth (PWA) ---------- */
@@ -1144,7 +1165,7 @@
     #taskModalOverlay{padding:0;background:rgba(0,0,0,0.52);align-items:flex-end;top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
     #taskModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;border-top:1px solid var(--border);box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     #taskModalOverlay .tm-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
-    #taskModalOverlay .modal h2{margin-bottom:14px;padding-left:15px;}
+    #taskModalOverlay .modal h2{margin-bottom:14px;text-align:center;padding-left:0;}
     #taskModalOverlay.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
     #taskModalOverlay .field input[type=text],
     #taskModalOverlay .field input[type=time],
@@ -1160,16 +1181,18 @@
     #taskModalOverlay .prio-btn:not(.selected),
     #taskModalOverlay .weekday-picker button:not(.selected),
     #taskModalOverlay .sub-date-btn:not(.has-date),
-    #taskModalOverlay .tm-card,
-    #taskModalOverlay .add-field-tile,
+    #taskModalOverlay .tm-seg,
+    #taskModalOverlay .tm-sub-card,
     #taskModalOverlay .modal-actions.modal-actions-grid{background:var(--field-bg-mob);}
     #taskModalOverlay .tm-hero-card textarea,
     #taskModalOverlay .tm-row-btn,
-    #taskModalOverlay .tm-row-clear{background:transparent;}
-    #taskModalOverlay .tm-card .prio-btn:not(.selected),
-    #taskModalOverlay .tm-card .weekday-picker button:not(.selected),
-    #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
-    #taskModalOverlay .tm-card #recurrenceCustomWrap select,
+    #taskModalOverlay .tm-row-clear,
+    #taskModalOverlay .tm-sub-trigger{background:transparent;}
+    #taskModalOverlay .add-field-tile{background:var(--tm-pill-bg-mob);}
+    #taskModalOverlay .tm-seg .prio-btn:not(.selected),
+    #taskModalOverlay .tm-seg .weekday-picker button:not(.selected),
+    #taskModalOverlay .tm-seg #recurrenceCustomWrap input[type=number],
+    #taskModalOverlay .tm-seg #recurrenceCustomWrap select,
     #taskModalOverlay #subtasksFieldWrap #subtaskNewInput,
     #taskModalOverlay #subtasksFieldWrap .subtask-add-btn,
     #taskModalOverlay #subtasksFieldWrap .sub-date-btn:not(.has-date){background:var(--tm-inner-bg-mob);}
@@ -1371,7 +1394,10 @@
     #taskModalOverlay .add-field-tile .af-ico{height:22px;}
     #taskModalOverlay .add-field-tile .af-ico svg{width:20px;height:20px;}
     #taskModalOverlay .add-field-tile .af-dots span{width:8.5px;height:8.5px;}
-    #taskModalOverlay .tm-card{border-radius:14px;margin-bottom:13px;}
+    #taskModalOverlay .tm-stack{gap:3px;margin-bottom:10px;}
+    #taskModalOverlay .tm-seg{border-radius:5px;margin-bottom:0;}
+    #taskModalOverlay .tm-seg.tm-seg-first{border-top-left-radius:14px;border-top-right-radius:14px;}
+    #taskModalOverlay .tm-seg.tm-seg-last{border-bottom-left-radius:14px;border-bottom-right-radius:14px;}
     #taskModalOverlay #taskTitleInput{padding:11px 14px 9px;font-size:18px;min-height:42px;line-height:23px;}
     #taskModalOverlay #taskTitleInput::placeholder{font-size:18px;}
     #taskModalOverlay #taskNotesInput{padding:9px 14px 11px;font-size:18px;min-height:42px;line-height:23px;}
@@ -1379,20 +1405,25 @@
     #taskModalOverlay .tm-hero-sep{margin:0 14px;}
     #taskModalOverlay #taskParsedBar{padding:0 14px 10px;}
     #taskModalOverlay #taskNotesLinks{padding:0 14px 11px;}
-    #taskModalOverlay .tm-row{min-height:42px;}
-    #taskModalOverlay .tm-row-btn{padding:8px 14px;min-height:42px;line-height:23px;font-size:17px;}
-    #taskModalOverlay .tm-row-clear{padding:0 14px 0 6px;min-height:42px;font-size:15px;}
+    #taskModalOverlay .tm-row{min-height:44px;}
+    #taskModalOverlay .tm-row-btn{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;border-radius:0;gap:12px;}
+    #taskModalOverlay .tm-row-clear{padding:0 14px 0 8px;min-height:44px;font-size:15px;border-radius:0;}
     #taskModalOverlay .tm-row-hint{padding:0 14px 10px;}
     #taskModalOverlay #recurrenceWeekdaysWrap:not([hidden]),
     #taskModalOverlay #recurrenceCustomWrap:not([hidden]){padding:2px 14px 11px;}
     #taskModalOverlay #recurrenceHint:not(:empty){padding:0 14px 10px;}
     #taskModalOverlay #priorityFieldWrap{padding:9px 11px;}
     #taskModalOverlay .prio-btn{min-height:40px;border-radius:10px;font-size:14.5px;}
-    #taskModalOverlay #subtasksFieldWrap{padding:11px 14px 13px;}
-    #taskModalOverlay .tm-sub-head{font-size:17px;line-height:23px;}
-    #taskModalOverlay .add-field-tile{padding:8px 12px;min-height:40px;font-size:14px;border-radius:11px;}
+    #taskModalOverlay #taskAddFieldsWrap{padding:9px 11px;margin-bottom:0;}
+    #taskModalOverlay .add-field-tile{padding:0 13px;min-height:38px;height:38px;font-size:14.5px;border-radius:10px;}
     #taskModalOverlay .add-field-tile .af-ico{height:18px;}
-    #taskModalOverlay .add-field-tile .af-ico svg{width:18px;height:18px;}
+    #taskModalOverlay .add-field-tile .af-ico svg{width:17px;height:17px;}
+    #taskModalOverlay .tm-sub-card{border-radius:14px;margin-bottom:12px;}
+    #taskModalOverlay #subtasksList{padding:12px 14px 11px;}
+    #taskModalOverlay #subtasksList:empty{padding:0;}
+    #taskModalOverlay .tm-sub-sep{margin:0 14px;}
+    #taskModalOverlay .tm-sub-trigger{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;}
+    #taskModalOverlay #subtaskAddRow{padding:10px 12px;}
     .modal-actions.modal-actions-grid{height:42px;border-radius:11px;padding:3px;gap:4px;}
     .modal-actions-grid .btn{padding:0 6px;font-size:14.5px;border-radius:8px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
@@ -1537,11 +1568,11 @@
     html[data-ui-scale="1.1"] #taskModalOverlay #taskTitleInput::placeholder,
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput,
     html[data-ui-scale="1.1"] #taskModalOverlay #taskNotesInput::placeholder{font-size:19px;min-height:44px;line-height:25px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row{min-height:44px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-btn{font-size:18px;min-height:44px;line-height:25px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-clear{font-size:16px;min-height:44px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .tm-sub-head{font-size:18px;line-height:25px;}
-    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{min-height:42px;font-size:15px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row{min-height:46px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-btn{font-size:18px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-clear{font-size:16px;min-height:46px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-sub-trigger{font-size:18px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{min-height:40px;height:40px;font-size:15.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag{font-size:16.5px;line-height:21px;padding:2px 9px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag-x{font-size:16.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .field-hint,
@@ -2001,31 +2032,32 @@
   <div class="modal">
     <div class="tm-handle" aria-hidden="true"></div>
     <h2 id="taskModalTitle">Modifier la tâche</h2>
-    <div class="field tm-card tm-hero-card">
-      <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
-      <div class="smart-parsed" id="taskParsedBar" hidden></div>
-      <div class="tm-hero-sep" aria-hidden="true"></div>
-      <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…" aria-label="Notes"></textarea>
-      <div id="taskNotesLinks" class="note-links-bar" hidden></div>
-    </div>
 
-    <div class="tm-card" id="taskScheduleCard">
-      <div class="tm-row-wrap due-date-field" id="dateFieldWrap">
+    <div class="tm-stack" id="taskModalStack">
+      <div class="field tm-seg tm-hero-card">
+        <textarea id="taskTitleInput" class="title-textarea" rows="1" maxlength="200" placeholder="Titre de la tâche…" aria-label="Titre"></textarea>
+        <div class="smart-parsed" id="taskParsedBar" hidden></div>
+        <div class="tm-hero-sep" aria-hidden="true"></div>
+        <textarea id="taskNotesInput" rows="1" maxlength="1000" placeholder="Détails, contexte…" aria-label="Notes"></textarea>
+        <div id="taskNotesLinks" class="note-links-bar" hidden></div>
+      </div>
+
+      <div class="tm-seg due-date-field" id="dateFieldWrap">
         <div class="tm-row">
-          <button type="button" class="date-field-btn tm-row-btn" id="taskDateBtn">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tm-row-lbl">Date</span></span>
-            <span class="tm-row-val" id="taskDateBtnLabel">Aucune</span>
+          <button type="button" class="date-field-btn tm-row-btn" id="taskDateBtn" aria-label="Date">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span class="tm-row-val" id="taskDateBtnLabel">Aucune date</span>
           </button>
           <button type="button" class="date-clear-btn tm-row-clear" id="taskDateClearBtn" title="Effacer la date" aria-label="Effacer la date" hidden>✕</button>
         </div>
         <div class="calendar-popover" id="calendarPopover" hidden></div>
       </div>
 
-      <div class="tm-row-wrap dd-field" id="reminderFieldWrap">
+      <div class="tm-seg dd-field" id="reminderFieldWrap">
         <div class="tm-row">
-          <button type="button" class="reminder-time-btn tm-row-btn" id="taskReminderBtn" aria-expanded="false">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span><span class="tm-row-lbl">Rappel</span></span>
-            <span class="dd-value tm-row-val" id="taskReminderVal"><span class="dd-placeholder">Aucune</span></span>
+          <button type="button" class="reminder-time-btn tm-row-btn" id="taskReminderBtn" aria-expanded="false" aria-label="Rappel">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span>
+            <span class="dd-value tm-row-val" id="taskReminderVal"><span class="dd-placeholder">Aucun rappel</span></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
           <input type="time" id="taskReminderInput" class="reminder-time-native" tabindex="-1" aria-hidden="true">
@@ -2035,21 +2067,21 @@
         <div class="field-hint tm-row-hint" id="reminderHint">Ne fonctionne que si NextUp est ouvert dans un onglet à cette heure-là.</div>
       </div>
 
-      <div class="tm-row-wrap due-date-field" id="deadlineFieldWrap">
+      <div class="tm-seg due-date-field" id="deadlineFieldWrap">
         <div class="tm-row">
-          <button type="button" class="date-field-btn tm-row-btn" id="taskDeadlineBtn">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></span><span class="tm-row-lbl">Échéance</span></span>
-            <span class="tm-row-val" id="taskDeadlineBtnLabel">Aucune</span>
+          <button type="button" class="date-field-btn tm-row-btn" id="taskDeadlineBtn" aria-label="Échéance">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></span>
+            <span class="tm-row-val" id="taskDeadlineBtnLabel">Aucune échéance</span>
           </button>
           <button type="button" class="date-clear-btn tm-row-clear" id="taskDeadlineClearBtn" title="Effacer l'échéance" aria-label="Effacer l'échéance" hidden>✕</button>
         </div>
         <div class="calendar-popover" id="deadlineCalendarPopover" hidden></div>
       </div>
 
-      <div class="tm-row-wrap dd-field" id="recurrenceFieldWrap">
+      <div class="tm-seg dd-field" id="recurrenceFieldWrap">
         <div class="tm-row">
-          <button type="button" class="dd-btn tm-row-btn" id="recurrencePresetBtn" aria-expanded="false">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span><span class="tm-row-lbl">Répétition</span></span>
+          <button type="button" class="dd-btn tm-row-btn" id="recurrencePresetBtn" aria-expanded="false" aria-label="Répétition">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></span>
             <span class="dd-value tm-row-val" id="recurrencePresetVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2075,16 +2107,10 @@
         <div class="field-hint" id="recurrenceHint"></div>
       </div>
 
-      <div class="tm-row-wrap" id="priorityFieldWrap" aria-label="Priorité">
-        <div class="priority-picker" id="priorityPicker"></div>
-      </div>
-    </div>
-
-    <div class="tm-card" id="taskOrgCard">
-      <div class="tm-row-wrap dd-field" id="taskProjectField">
+      <div class="tm-seg dd-field" id="taskProjectField">
         <div class="tm-row">
-          <button type="button" class="dd-btn tm-row-btn" id="taskProjectBtn" aria-expanded="false">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.4"/><rect x="14" y="4" width="7" height="7" rx="1.4"/><rect x="3" y="15" width="7" height="7" rx="1.4"/><rect x="14" y="15" width="7" height="7" rx="1.4"/></svg></span><span class="tm-row-lbl">Projet</span></span>
+          <button type="button" class="dd-btn tm-row-btn" id="taskProjectBtn" aria-expanded="false" aria-label="Projet">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.4"/><rect x="14" y="4" width="7" height="7" rx="1.4"/><rect x="3" y="15" width="7" height="7" rx="1.4"/><rect x="14" y="15" width="7" height="7" rx="1.4"/></svg></span>
             <span class="dd-value tm-row-val" id="taskProjectVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2092,10 +2118,10 @@
         <div class="dd-menu" id="taskProjectMenu" hidden></div>
       </div>
 
-      <div class="tm-row-wrap dd-field" id="sectionFieldWrap" hidden>
+      <div class="tm-seg dd-field" id="sectionFieldWrap" hidden>
         <div class="tm-row">
-          <button type="button" class="dd-btn tm-row-btn" id="taskSectionBtn" aria-expanded="false">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg></span><span class="tm-row-lbl">Section</span></span>
+          <button type="button" class="dd-btn tm-row-btn" id="taskSectionBtn" aria-expanded="false" aria-label="Section">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg></span>
             <span class="dd-value tm-row-val" id="taskSectionVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </button>
@@ -2103,30 +2129,38 @@
         <div class="dd-menu" id="taskSectionMenu" hidden></div>
       </div>
 
-      <div class="tm-row-wrap dd-field" id="taskLabelField">
+      <div class="tm-seg dd-field" id="taskLabelField">
         <div class="tm-row">
-          <div role="button" tabindex="0" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu">
-            <span class="tm-row-left"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="tm-row-lbl">Étiquettes</span></span>
+          <div role="button" tabindex="0" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu" aria-label="Étiquettes">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.2" fill="currentColor" stroke="none"/></svg></span>
             <span class="dd-value tm-row-val" id="taskLabelSelectedWrap"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </div>
         </div>
         <div class="dd-menu" id="taskLabelDropdownMenu" hidden></div>
       </div>
+
+      <div class="tm-seg" id="priorityFieldWrap" aria-label="Priorité">
+        <div class="priority-picker" id="priorityPicker"></div>
+      </div>
+
+      <div class="tm-seg" id="taskAddFieldsWrap">
+        <div class="add-fields-grid" id="taskAddFieldsGrid"></div>
+      </div>
     </div>
 
-    <div class="field tm-card subtasks-field" id="subtasksFieldWrap">
-      <div class="tm-sub-head"><span class="tm-row-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg></span><span>Sous-tâches</span></div>
+    <div class="field tm-sub-card subtasks-field" id="subtasksFieldWrap">
       <div id="subtasksList" class="subtask-edit-list"></div>
-      <div class="subtask-add-row">
+      <div class="tm-sub-sep" id="subtasksSep" hidden aria-hidden="true"></div>
+      <button type="button" class="tm-sub-trigger" id="btnRevealSubtaskInput">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Ajouter une sous-tâche</span>
+      </button>
+      <div class="subtask-add-row" id="subtaskAddRow" hidden>
         <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140" enterkeyhint="enter">
         <button type="button" class="subtask-add-btn" id="btnAddSubtaskInline" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
       </div>
       <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
-    </div>
-
-    <div class="field" id="taskAddFieldsWrap">
-      <div class="add-fields-grid" id="taskAddFieldsGrid"></div>
     </div>
 
     <div class="modal-actions modal-actions-grid">
@@ -7357,8 +7391,10 @@
 
     if (valEl){
       if (curItem){
-        if ((key === "taskSection" && !curItem.value) || (key === "recurrencePreset" && curItem.value === "none")){
-          valEl.innerHTML = '<span class="dd-placeholder">Aucune</span>';
+        if (key === "taskSection" && !curItem.value){
+          valEl.innerHTML = '<span class="dd-placeholder">Aucune section</span>';
+        } else if (key === "recurrencePreset" && curItem.value === "none"){
+          valEl.innerHTML = '<span class="dd-placeholder">Aucune répétition</span>';
         } else {
           valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' +
             (curItem.dot ? '<span class="dd-dot" style="background:'+curItem.dot+'"></span>' : '') +
@@ -7441,8 +7477,12 @@
         unmountFromPortal(menu);
         cfg.onSelect(picked);
         renderSingleDd(key);
+        if (key === "taskSection"){
+          modalPendingAutoField = null;
+          if (!picked) modalRevealedFields.section = false;
+        }
         if (key === "taskProject") renderSingleDd("taskSection");
-        if (key === "recurrencePreset") renderTaskOptionalFields();
+        if (key === "recurrencePreset" || key === "taskSection" || key === "taskProject") renderTaskOptionalFields();
         if (isMobileAddOpen()){
           renderMobileAddPills();
           if (key === "recurrencePreset" && picked === "custom"){
@@ -7510,6 +7550,9 @@
         modalRevealedFields.recurrence = false;
         if (autoDateFor === "recurrence"){ modalDueDate = null; onDueDateChanged(); }
         renderTaskOptionalFields();
+      } else if (pendingAuto === "section" && !modalSectionId){
+        modalRevealedFields.section = false;
+        renderTaskOptionalFields();
       } else if (pendingAuto === "labels" && !modalLabelIds.length){
         modalRevealedFields.labels = false;
         renderTaskOptionalFields();
@@ -7523,20 +7566,18 @@
     renderSingleDd("taskProject");
   }
 
+  function hasCurrentProjectSections(){
+    var proj = projects[modalProjectId];
+    return !!(proj && modalProjectId !== INBOX_ID && (proj.sections || []).length > 0);
+  }
   function fillSectionSelect(projectId, selectedSectionId){
-    var wrap = document.getElementById("sectionFieldWrap");
     var proj = projects[projectId];
-    if (!proj || projectId === INBOX_ID){
-      wrap.hidden = true;
-      modalSectionId = "";
-      renderSingleDd("taskSection");
-      return;
-    }
-    wrap.hidden = false;
-    var secs = proj.sections || [];
+    var secs = (proj && projectId !== INBOX_ID) ? (proj.sections || []) : [];
     var exists = secs.some(function(s){ return s.id === selectedSectionId; });
     modalSectionId = exists ? selectedSectionId : "";
+    modalRevealedFields.section = !!modalSectionId;
     renderSingleDd("taskSection");
+    renderTaskOptionalFields();
   }
 
   var labelDropdownOpen = false;
@@ -7565,7 +7606,7 @@
     var ids = sortedLabelIds();
 
     if (!modalLabelIds.length){
-      selWrap.innerHTML = '<span class="dd-placeholder">Aucune</span>';
+      selWrap.innerHTML = '<span class="dd-placeholder">Aucune étiquette</span>';
     } else {
       selWrap.innerHTML = modalLabelIds.map(function(id){
         var l = labels[id];
@@ -7903,6 +7944,8 @@
 
   function renderSubtasksEditor(){
     var wrap = document.getElementById("subtasksList");
+    var subSep = document.getElementById("subtasksSep");
+    if (subSep) subSep.hidden = !modalSubtasks.length;
     wrap.innerHTML = modalSubtasks.map(function(s, idx){
       var dateBtnLabel = s.dueDate ? esc(formatDueLabel(s.dueDate)) + (s.reminderTime ? ' · ' + esc(s.reminderTime) : '') : "Date / heure";
       var dateBtnTitle = s.dueDate ? (formatDDMMYYYY(parseLocalDate(s.dueDate)) + (s.reminderTime ? ' à ' + s.reminderTime : '')) : "Ajouter une date ou une heure";
@@ -7969,14 +8012,21 @@
 
   function updateDateBtnLabel(){
     var el = document.getElementById("taskDateBtnLabel");
-    el.textContent = modalDueDate ? formatDDMMYYYY(parseLocalDate(modalDueDate)) : "Aucune";
+    var wrap = document.getElementById("dateFieldWrap");
+    el.textContent = modalDueDate ? formatDDMMYYYY(parseLocalDate(modalDueDate)) : "Aucune date";
     el.classList.toggle("is-empty", !modalDueDate);
+    if (wrap) wrap.classList.toggle("has-val", !!modalDueDate);
     document.getElementById("taskDateClearBtn").hidden = !modalDueDate;
   }
   function updateDeadlineBtnLabel(){
     var el = document.getElementById("taskDeadlineBtnLabel");
-    el.textContent = modalDeadline ? formatDDMMYYYY(parseLocalDate(modalDeadline)) : "Aucune";
+    var wrap = document.getElementById("deadlineFieldWrap");
+    el.textContent = modalDeadline ? formatDDMMYYYY(parseLocalDate(modalDeadline)) : "Aucune échéance";
     el.classList.toggle("is-empty", !modalDeadline);
+    if (wrap){
+      wrap.classList.toggle("has-val", !!modalDeadline);
+      wrap.classList.toggle("is-overdue", !!(modalDeadline && dayDiff(modalDeadline) < 0));
+    }
     document.getElementById("taskDeadlineClearBtn").hidden = !modalDeadline;
   }
   var reminderDropdownOpen = false;
@@ -8001,10 +8051,12 @@
     var enabled = !input.disabled;
     var cur = enabled ? (input.value || "") : "";
     btn.disabled = !enabled;
+    var remWrap = document.getElementById("reminderFieldWrap");
+    if (remWrap) remWrap.classList.toggle("has-val", !!cur);
     if (cur){
-      valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><span class="dd-dot" style="background:var(--primary)"></span><span class="dd-item-name">'+esc(cur)+'</span></span>';
+      valEl.innerHTML = '<span class="dd-item-name">'+esc(cur)+'</span>';
     } else {
-      valEl.innerHTML = '<span class="dd-placeholder">Aucune</span>';
+      valEl.innerHTML = '<span class="dd-placeholder">Aucun rappel</span>';
     }
     var isTaskOpen = enabled && reminderDropdownOpen && reminderPickerMode === "task";
     btn.setAttribute("aria-expanded", isTaskOpen ? "true" : "false");
@@ -8434,16 +8486,32 @@
     setTimeout(function(){ syncTaskModalViewport(); ensureModalFieldVisible(el); }, 460);
   }
 
-  var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, labels:false, subtasks:false };
+  var modalRevealedFields = { reminder:false, deadline:false, recurrence:false, section:false, labels:false };
   var modalPendingAutoField = null;
   var modalAutoDateSetFor = null;
+  var taskAddFieldsSwipedUntil = 0;
   var OPTIONAL_TASK_FIELDS = [
-    { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>' },
-    { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>' },
-    { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>' },
-    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>' },
-    { key:"subtasks", wrapId:"subtasksFieldWrap", label:"Sous-tâches", icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 4-4"/><line x1="13" y1="7" x2="20" y2="7"/><path d="M4 17l2 2 4-4"/><line x1="13" y1="17" x2="20" y2="17"/></svg>' }
+    { key:"reminder", wrapId:"reminderFieldWrap", label:"Rappel", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>' },
+    { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>' },
+    { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>' },
+    { key:"section", wrapId:"sectionFieldWrap", label:"Section", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg>' },
+    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor" stroke="none"/></svg>' }
   ];
+
+  function syncTaskModalStackCorners(){
+    var stack = document.getElementById("taskModalStack");
+    if (!stack) return;
+    var visible = [];
+    Array.prototype.forEach.call(stack.children, function(ch){
+      if (!ch.classList || !ch.classList.contains("tm-seg")) return;
+      ch.classList.remove("tm-seg-first", "tm-seg-last");
+      if (!ch.hidden) visible.push(ch);
+    });
+    if (visible.length){
+      visible[0].classList.add("tm-seg-first");
+      visible[visible.length - 1].classList.add("tm-seg-last");
+    }
+  }
 
   function openTaskReminderPicker(){
     var btn = document.getElementById("taskReminderBtn");
@@ -8464,9 +8532,14 @@
     var grid = document.getElementById("taskAddFieldsGrid");
     var addWrap = document.getElementById("taskAddFieldsWrap");
     if (!grid || !addWrap) return;
+    var hasSecs = hasCurrentProjectSections();
     var hiddenFields = [];
     OPTIONAL_TASK_FIELDS.forEach(function(def){
       var el = document.getElementById(def.wrapId);
+      if (def.key === "section" && !hasSecs){
+        if (el) el.hidden = true;
+        return;
+      }
       var shown = !!modalRevealedFields[def.key];
       if (el) el.hidden = !shown;
       if (!shown) hiddenFields.push(def);
@@ -8474,6 +8547,7 @@
     if (!hiddenFields.length){
       addWrap.hidden = true;
       grid.innerHTML = "";
+      syncTaskModalStackCorners();
       return;
     }
     addWrap.hidden = false;
@@ -8483,12 +8557,15 @@
         '<span>'+esc(def.label)+'</span>'+
       '</button>';
     }).join("");
+    grid.scrollLeft = 0;
     Array.prototype.forEach.call(grid.querySelectorAll("[data-addfield]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
+        if (Date.now() < taskAddFieldsSwipedUntil) return;
         revealTaskOptionalField(b.getAttribute("data-addfield"));
       });
     });
+    syncTaskModalStackCorners();
   }
 
   function revealTaskOptionalField(key){
@@ -8511,15 +8588,12 @@
       toggleSingleDd("recurrencePreset");
       modalPendingAutoField = "recurrence";
       if (autoFilledDate) modalAutoDateSetFor = "recurrence";
+    } else if (key === "section"){
+      toggleSingleDd("taskSection");
+      modalPendingAutoField = "section";
     } else if (key === "labels"){
       setLabelDropdownOpen(true);
       modalPendingAutoField = "labels";
-    } else if (key === "subtasks"){
-      var inp = document.getElementById("subtaskNewInput");
-      if (inp){
-        try { inp.focus(); } catch(e){}
-        scheduleEnsureModalFieldVisible(inp);
-      }
     }
   }
 
@@ -8631,9 +8705,13 @@
       reminder: !!(t.dueDate && t.reminderTime),
       deadline: !!t.deadline,
       recurrence: !!(t.dueDate && t.recurrence),
-      labels: (t.labelIds || []).length > 0,
-      subtasks: (t.subtasks || []).length > 0
+      section: !!modalSectionId,
+      labels: (t.labelIds || []).length > 0
     };
+    var subTrig = document.getElementById("btnRevealSubtaskInput");
+    var subRow = document.getElementById("subtaskAddRow");
+    if (subTrig) subTrig.hidden = false;
+    if (subRow) subRow.hidden = true;
     if (modalRecurrence){
       document.getElementById("recurrenceIntervalInput").value = modalRecurrence.interval || 1;
       document.getElementById("recurrenceUnitSelect").value = modalRecurrence.unit || "day";
@@ -9391,7 +9469,11 @@
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
-    modalRevealedFields = { reminder:false, deadline:false, recurrence:false, labels:!!presetLabel, subtasks:false };
+    modalRevealedFields = { reminder:false, deadline:false, recurrence:false, section:false, labels:!!presetLabel };
+    var subTrigC = document.getElementById("btnRevealSubtaskInput");
+    var subRowC = document.getElementById("subtaskAddRow");
+    if (subTrigC) subTrigC.hidden = false;
+    if (subRowC) subRowC.hidden = true;
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
@@ -11170,6 +11252,45 @@
         ensureModalFieldVisible(inp);
       }
     }
+    (function(){
+      var subTrig = document.getElementById("btnRevealSubtaskInput");
+      var subRow = document.getElementById("subtaskAddRow");
+      var subInp = document.getElementById("subtaskNewInput");
+      if (subTrig && subRow && subInp){
+        subTrig.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          subTrig.hidden = true;
+          subRow.hidden = false;
+          try { subInp.focus({ preventScroll: true }); } catch(e){ subInp.focus(); }
+          scheduleEnsureModalFieldVisible(subInp);
+        });
+      }
+      var addGrid = document.getElementById("taskAddFieldsGrid");
+      if (addGrid){
+        var aStartX = 0, aStartY = 0;
+        addGrid.addEventListener("touchstart", function(ev){
+          if (addGrid.scrollWidth > addGrid.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            aStartX = ev.touches[0].clientX;
+            aStartY = ev.touches[0].clientY;
+          }
+        }, { passive: true });
+        addGrid.addEventListener("touchmove", function(ev){
+          if (addGrid.scrollWidth > addGrid.clientWidth) ev.stopPropagation();
+          if (ev.touches && ev.touches.length === 1){
+            if (Math.abs(ev.touches[0].clientX - aStartX) > 8 || Math.abs(ev.touches[0].clientY - aStartY) > 12){
+              taskAddFieldsSwipedUntil = Date.now() + 300;
+            }
+          }
+        }, { passive: true });
+        addGrid.addEventListener("wheel", function(ev){
+          if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && addGrid.scrollWidth > addGrid.clientWidth){
+            ev.preventDefault();
+            addGrid.scrollLeft += ev.deltaY;
+          }
+        }, { passive: false });
+      }
+    })();
     document.getElementById("subtaskNewInput").addEventListener("keydown", function(ev){
       if (ev.key === "Enter" && !ev.isComposing){
         ev.preventDefault();
