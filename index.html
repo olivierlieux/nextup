@@ -1961,7 +1961,128 @@
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
   }
 
-  /* ---------- Smartphone : création/modification projet & étiquette en fenêtre flottante (style création de tâche) ---------- */
+  /* ---------- Création / modification projet & étiquette en fenêtre flottante (style création de tâche, PC & smartphone) ---------- */
+  #projectModalOverlay.mob-float-modal .modal,
+  #labelModalOverlay.mob-float-modal .modal{
+    position:relative;border:none;overflow:visible;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;
+  }
+  #projectModalOverlay.mob-float-modal .modal-head,
+  #labelModalOverlay.mob-float-modal .modal-head{
+    grid-column:2;grid-row:2;justify-self:end;margin:0;min-height:0;display:flex;align-items:center;
+  }
+  #projectModalOverlay.mob-float-modal .modal-head h2,
+  #labelModalOverlay.mob-float-modal .modal-head h2{display:none;}
+  #projectModalOverlay.mob-float-modal .modal-menu-wrap,
+  #labelModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
+  #projectModalOverlay.mob-float-modal .modal-more-btn,
+  #labelModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
+  #projectModalOverlay.mob-float-modal.is-creating .modal-head,
+  #labelModalOverlay.mob-float-modal.is-creating .modal-head{display:none!important;}
+  #projectModalOverlay.mob-float-modal .mf-name-field,
+  #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
+  #projectModalOverlay.mob-float-modal.is-creating .mf-name-field,
+  #labelModalOverlay.mob-float-modal.is-creating .mf-name-field{grid-column:1 / -1;}
+  #projectModalOverlay.mob-float-modal .mf-name-field label,
+  #labelModalOverlay.mob-float-modal .mf-name-field label,
+  #projectModalOverlay.mob-float-modal .mf-color-field label,
+  #labelModalOverlay.mob-float-modal .mf-color-field label{display:none;}
+  #projectModalOverlay.mob-float-modal .mf-name-field textarea,
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+    display:block;width:100%;resize:none;overflow:hidden;
+    background:transparent;border:none;border-radius:0;padding:0;margin:0;
+    color:var(--ink);outline:none;
+  }
+  #projectModalOverlay.mob-float-modal .mf-name-field textarea:focus,
+  #projectModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible,
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea:focus,
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea:focus-visible{border-color:transparent;outline:none;}
+  #projectModalOverlay.mob-float-modal .mf-name-field textarea::placeholder,
+  #labelModalOverlay.mob-float-modal .mf-name-field textarea::placeholder{color:var(--ink-faint);font-weight:400;}
+  #projectModalOverlay.mob-float-modal .mf-color-field,
+  #labelModalOverlay.mob-float-modal .mf-color-field{grid-column:1;grid-row:3;min-width:0;}
+  #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
+  #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
+    display:flex;flex-wrap:nowrap;align-items:center;
+    border:1px solid var(--border);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+  }
+  #projectModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar,
+  #labelModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar{display:none;}
+  #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch,
+  #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{flex:none;transition:transform .1s ease;}
+  #projectModalOverlay.mob-float-modal .mf-actions,
+  #labelModalOverlay.mob-float-modal .mf-actions{
+    grid-column:2;grid-row:3;justify-content:flex-end;gap:8px;
+  }
+  #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{
+    padding:0;border-radius:50%;box-shadow:var(--shadow);gap:0;
+  }
+  #projectModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico),
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico){display:none;}
+  #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check,
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check{display:inline-flex;}
+  #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus,
+  #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus{display:none;}
+  #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check,
+  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check{display:none;}
+  #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus,
+  #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus{display:inline-flex;}
+  @media (hover:hover) and (pointer:fine){
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch:hover,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch:hover{transform:scale(1.14);}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary:hover,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary:hover{opacity:.92;}
+  }
+  @media (min-width:768px){
+    #projectModalOverlay.mob-float-modal,
+    #labelModalOverlay.mob-float-modal{
+      inset:0;top:0;height:auto;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      padding:15vh 20px 24px;
+      background:var(--backdrop);
+    }
+    #projectModalOverlay.mob-float-modal .modal,
+    #labelModalOverlay.mob-float-modal .modal{
+      width:100%;max-width:480px;height:auto;max-height:74vh;
+      background:var(--surface);border-radius:18px;
+      box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
+      padding:16px 18px 14px;
+      animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
+    }
+    :root[data-theme="dark"] #projectModalOverlay.mob-float-modal .modal,
+    :root[data-theme="dark"] #labelModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+    #projectModalOverlay.mob-float-modal .sheet-handle,
+    #labelModalOverlay.mob-float-modal .sheet-handle{display:none;}
+    #projectModalOverlay.mob-float-modal .modal-more-menu,
+    #labelModalOverlay.mob-float-modal .modal-more-menu{top:calc(100% + 6px);bottom:auto;right:0;}
+    #projectModalOverlay.mob-float-modal .mf-name-field textarea,
+    #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+      font-size:17px;font-weight:500;line-height:1.4;min-height:26px;
+    }
+    #projectModalOverlay.mob-float-modal .mf-color-field,
+    #labelModalOverlay.mob-float-modal .mf-color-field{margin:16px 0 0;}
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
+      width:fit-content;max-width:100%;gap:10px;
+      height:34px;min-height:34px;padding:0 11px;border-radius:10px;
+      background:var(--surface-2);
+    }
+    #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch,
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{width:20px;height:20px;border-width:2px;}
+    #projectModalOverlay.mob-float-modal .mf-actions,
+    #labelModalOverlay.mob-float-modal .mf-actions{margin:16px 0 0;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{width:38px;height:38px;min-width:38px;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:19px;height:19px;}
+    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:20px;height:20px;}
+  }
+  @media (prefers-color-scheme: dark) and (min-width:768px){
+    :root:not([data-theme="light"]) #projectModalOverlay.mob-float-modal .modal,
+    :root:not([data-theme="light"]) #labelModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+  }
   @media (max-width:767px){
     body.has-mob-float .mobile-tabbar{display:none!important;}
     #projectModalOverlay.mob-float-modal,
@@ -1975,105 +2096,239 @@
     #labelModalOverlay.mob-float-modal.kb-open{padding-bottom:6px;}
     #projectModalOverlay.mob-float-modal .modal,
     #labelModalOverlay.mob-float-modal .modal{
-      position:relative;width:100%;max-width:none;height:auto;max-height:calc(100% - 14px);
-      background:var(--mob-sheet-bg,var(--surface));border:none;border-radius:22px;
+      width:100%;max-width:none;height:auto;max-height:calc(100% - 14px);
+      background:var(--mob-sheet-bg,var(--surface));border-radius:22px;
       box-shadow:0 14px 38px rgba(0,0,0,0.46);
-      padding:8px 14px 12px;overflow:visible;
-      display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center;
+      padding:8px 14px 12px;
       animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
     }
     #projectModalOverlay.mob-float-modal .sheet-handle,
     #labelModalOverlay.mob-float-modal .sheet-handle{
       grid-column:1 / -1;grid-row:1;width:36px;height:4px;margin:0 auto 10px;
     }
-    #projectModalOverlay.mob-float-modal .modal-head,
-    #labelModalOverlay.mob-float-modal .modal-head{
-      grid-column:2;grid-row:2;justify-self:end;margin:0;min-height:0;display:flex;align-items:center;
-    }
-    #projectModalOverlay.mob-float-modal .modal-head h2,
-    #labelModalOverlay.mob-float-modal .modal-head h2{display:none;}
-    #projectModalOverlay.mob-float-modal .modal-menu-wrap,
-    #labelModalOverlay.mob-float-modal .modal-menu-wrap{position:relative;right:auto;top:auto;transform:none;}
-    #projectModalOverlay.mob-float-modal .modal-more-btn,
-    #labelModalOverlay.mob-float-modal .modal-more-btn{width:30px;height:30px;}
     #projectModalOverlay.mob-float-modal .modal-more-menu,
     #labelModalOverlay.mob-float-modal .modal-more-menu{top:auto;bottom:calc(100% + 10px);right:0;}
-    #projectModalOverlay.mob-float-modal .mf-name-field,
-    #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
-    #projectModalOverlay.mob-float-modal .mf-name-field label,
-    #labelModalOverlay.mob-float-modal .mf-name-field label,
-    #projectModalOverlay.mob-float-modal .mf-color-field label,
-    #labelModalOverlay.mob-float-modal .mf-color-field label{display:none;}
-    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text],
-    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]{
-      background:transparent;border:none;border-radius:0;padding:0;
-      min-height:28px;line-height:1.4;font-size:18px;font-weight:400;color:var(--ink);outline:none;
+    #projectModalOverlay.mob-float-modal .mf-name-field textarea,
+    #labelModalOverlay.mob-float-modal .mf-name-field textarea{
+      min-height:28px;line-height:1.4;font-size:18px;font-weight:400;
     }
-    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus,
-    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus-visible,
-    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus,
-    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]:focus-visible{border-color:transparent;outline:none;}
-    #projectModalOverlay.mob-float-modal .mf-name-field input[type=text]::placeholder,
-    #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]::placeholder{color:var(--ink-faint);font-weight:400;}
     #projectModalOverlay.mob-float-modal .mf-color-field,
-    #labelModalOverlay.mob-float-modal .mf-color-field{grid-column:1;grid-row:3;margin:14px 0 0;min-width:0;}
+    #labelModalOverlay.mob-float-modal .mf-color-field{margin:14px 0 0;}
     #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
     #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
-      display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;
+      width:100%;justify-content:space-between;gap:6px;
       height:38px;min-height:38px;padding:0 9px;border-radius:12px;
-      border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));
-      overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+      background:var(--mob-pill-bg,var(--surface-2));
     }
-    #projectModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar,
-    #labelModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar{display:none;}
     #projectModalOverlay.mob-float-modal .mf-color-field .color-swatch,
-    #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{width:23px;height:23px;border-width:2px;flex:none;}
+    #labelModalOverlay.mob-float-modal .mf-color-field .color-swatch{width:23px;height:23px;border-width:2px;}
     #projectModalOverlay.mob-float-modal .mf-actions,
-    #labelModalOverlay.mob-float-modal .mf-actions{
-      grid-column:2;grid-row:3;margin:14px 0 0;justify-content:flex-end;gap:8px;
-    }
+    #labelModalOverlay.mob-float-modal .mf-actions{margin:14px 0 0;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{
-      width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;
-      box-shadow:var(--shadow);gap:0;
-    }
-    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico),
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary > span:not(.btn-ico){display:none;}
-    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check{display:inline-flex;}
-    #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus,
-    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus{display:none;}
-    #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check,
-    #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-check{display:none;}
-    #projectModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus,
-    #labelModalOverlay.mob-float-modal.is-creating .mf-actions .btn-primary .btn-ico-plus{display:inline-flex;}
+    #labelModalOverlay.mob-float-modal .mf-actions .btn-primary{width:46px;height:46px;min-width:46px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg,
     #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-check svg{width:22px;height:22px;}
     #projectModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg,
     #labelModalOverlay.mob-float-modal .mf-actions .btn-primary .btn-ico-plus svg{width:24px;height:24px;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field{grid-column:1 / -1;grid-row:3;margin:12px 0 0;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-picker{padding:0 12px;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-swatch{width:25px;height:25px;border-width:2.5px;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-actions{grid-column:1 / -1;grid-row:4;margin:12px 0 0;width:100%;justify-content:space-between;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn{
-      height:38px;min-width:0;padding:0 13px;border-radius:12px;
-      border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));
-      color:var(--ink);font-size:14.5px;font-weight:400;gap:6px;
-    }
-    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn .btn-ico{display:inline-flex;}
-    #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn .btn-ico svg{width:16px;height:16px;color:var(--ink-soft);}
-    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-name-field input[type=text],
-    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-field input[type=text]{
+    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-name-field textarea,
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-field textarea{
       font-size:19px;min-height:28px;line-height:1.4;
     }
     html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
     html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
       height:40px;min-height:40px;padding:0 9px;
     }
-    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal.has-archive .mf-color-field .color-picker{padding:0 12px;}
-    html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal.has-archive .mf-actions .archive-action-btn{
-      height:40px;font-size:15.5px;
+  }
+
+  /* ---------- Filtre (Option 3 : Création en fenêtre flottante à pilules / Modification par cartes regroupées) ---------- */
+  /* Sélecteurs popups partagés dans #ddPortal */
+  .flt-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--field-bg);border-radius:11px;}
+  .flt-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:8px;padding:6.5px 8px;font-size:12.5px;font-weight:600;text-align:center;transition:background-color .14s ease,color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ .flt-seg button:not(.active-inc):not(.active-exc):hover{background:var(--field-bg-hover);color:var(--ink);} }
+  .flt-seg button.active-inc{background:var(--primary);color:#fff;}
+  .flt-seg button.active-exc{background:var(--danger-solid);color:#fff;}
+  .dd-item.selected-exclude{background:var(--danger-soft);color:var(--danger);}
+  .dd-item.selected-exclude .dd-check{background:var(--danger-solid);border-color:var(--danger-solid);color:#fff;}
+  .dd-item-state{flex:none;font-size:11px;font-weight:600;padding:1.5px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);}
+  .dd-item-state.is-exc{background:var(--danger-soft);color:var(--danger);}
+  .dd-item-state.is-inc{background:var(--primary-soft);color:var(--primary);}
+  .flt-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .flt-mode-seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--field-bg);border-radius:9px;}
+  .flt-mode-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:6px;padding:4.5px 9px;font-size:12px;font-weight:600;white-space:nowrap;}
+  .flt-mode-seg button.selected{background:var(--primary);color:#fff;}
+  .flt-color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;justify-items:center;padding:8px 4px;}
+  .flt-color-grid .color-swatch{width:34px;height:34px;border-width:2.5px;transition:transform .1s ease;}
+  @media (hover:hover) and (pointer:fine){ .flt-color-grid .color-swatch:hover{transform:scale(1.12);} }
+
+  /* Mode Création (#filterModalOverlay.is-creating) : fenêtre flottante identique à la création de tâche */
+  #filterModalOverlay.is-creating .modal{
+    position:relative;border:none;overflow:visible;
+    display:flex;flex-direction:column;
+  }
+  #filterModalOverlay.is-creating .modal-head{display:none!important;}
+  #filterModalOverlay.is-creating .flt-hero-card{
+    width:100%;margin:0;background:transparent;border:none;border-radius:0;overflow:visible;
+  }
+  #filterModalOverlay.is-creating .flt-name-row{padding:0;gap:0;}
+  #filterModalOverlay.is-creating .flt-hero-ico,
+  #filterModalOverlay.is-creating .tm-hero-sep,
+  #filterModalOverlay.is-creating .flt-color-row,
+  #filterModalOverlay.is-creating .flt-prio-card,
+  #filterModalOverlay.is-creating .flt-criteria-card,
+  #filterModalOverlay.is-creating .flt-edit-hint,
+  #filterModalOverlay.is-creating .flt-edit-actions{display:none!important;}
+  #filterModalOverlay.is-creating #filterNameInput{
+    display:block;width:100%;resize:none;overflow:hidden;
+    background:transparent;border:none;border-radius:0;padding:0;margin:0;color:var(--ink);outline:none;
+  }
+  #filterModalOverlay.is-creating #filterNameInput:focus,
+  #filterModalOverlay.is-creating #filterNameInput:focus-visible{border-color:transparent;outline:none;}
+  #filterModalOverlay.is-creating #filterNameInput::placeholder{color:var(--ink-faint);font-weight:400;}
+  #filterModalOverlay.is-creating .flt-pill-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.22);}
+
+  /* Mode Modification (#filterModalOverlay.is-editing) : cartes regroupées identiques à la fiche tâche */
+  #filterModalOverlay.is-editing .flt-create-bar{display:none!important;}
+  #filterModalOverlay.is-editing .tm-card{
+    position:relative;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;
+    margin-bottom:11px;overflow:hidden;transition:border-color .14s ease;
+  }
+  #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
+  #filterModalOverlay.is-editing .flt-name-row{display:flex;align-items:flex-start;gap:11px;padding:10px 13px 9px;}
+  #filterModalOverlay.is-editing .flt-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;}
+  #filterModalOverlay.is-editing .flt-hero-ico svg{width:19px;height:19px;}
+  #filterModalOverlay.is-editing #filterNameInput{
+    flex:1;min-width:0;width:100%;display:block;resize:none;overflow:hidden;
+    background:transparent;border:none;border-radius:0;padding:0;margin:0;
+    min-height:21px;line-height:21px;font-size:14.5px;color:var(--ink);outline:none;
+  }
+  #filterModalOverlay.is-editing #filterNameInput:focus,
+  #filterModalOverlay.is-editing #filterNameInput:focus-visible{border-color:transparent;outline:none;}
+  #filterModalOverlay.is-editing .tm-hero-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
+  #filterModalOverlay.is-editing .flt-color-row{padding:8px 13px 9px;}
+  #filterModalOverlay.is-editing .flt-color-row .color-picker{
+    background:transparent;border:none;border-radius:0;padding:0;min-height:28px;
+    display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;
+  }
+  #filterModalOverlay.is-editing .flt-prio-card{padding:4px;}
+  #filterModalOverlay.is-editing .priority-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  #filterModalOverlay.is-editing .prio-btn{
+    flex-direction:row;align-items:center;justify-content:center;gap:6px;
+    padding:0 6px;min-height:34px;border-radius:9px;background:transparent;border:none;outline:none;
+  }
+  @media (hover:hover) and (pointer:fine){
+    #filterModalOverlay.is-editing .prio-btn:not(.selected):hover{background:var(--field-bg-hover);color:var(--ink);}
+  }
+  #filterModalOverlay.is-editing .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--sel-color,var(--ink));}
+  #filterModalOverlay.is-editing .prio-btn[data-p="4"].selected{color:var(--ink);}
+  #filterModalOverlay.is-editing .tm-row-wrap{position:relative;}
+  #filterModalOverlay.is-editing .tm-card > .tm-row-wrap:not([hidden]) ~ .tm-row-wrap:not([hidden]){border-top:1px solid var(--tm-sep);}
+  #filterModalOverlay.is-editing .tm-row{display:flex;align-items:center;min-height:38px;}
+  #filterModalOverlay.is-editing .tm-row-btn{
+    flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:11px;
+    background:transparent;border:none;border-radius:0;padding:7px 13px;min-height:38px;line-height:21px;
+    font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;outline:none;cursor:pointer;transition:background-color .14s ease;
+  }
+  @media (hover:hover) and (pointer:fine){ #filterModalOverlay.is-editing .tm-row-btn:hover{background:var(--field-bg-hover);} }
+  #filterModalOverlay.is-editing .tm-row:has(.tm-row-clear:not([hidden])) .tm-row-btn{padding-right:4px;}
+  #filterModalOverlay.is-editing .tm-row-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--ink-soft);flex:none;}
+  #filterModalOverlay.is-editing .tm-row-ico svg{width:19px;height:19px;color:inherit;flex:none;}
+  #filterModalOverlay.is-editing .tm-row-wrap.has-val .tm-row-ico{color:var(--primary);}
+  #filterModalOverlay.is-editing .tm-row-val{
+    flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left;color:var(--ink);
+  }
+  #filterModalOverlay.is-editing .tm-row-btn .dd-caret{flex:none;width:14px;justify-content:center;margin-left:2px;}
+  #filterModalOverlay.is-editing .tm-row-clear{
+    flex:none;background:transparent;border:none;border-radius:0;width:40px;padding:0;min-height:38px;
+    color:var(--ink-faint);font-size:13px;display:inline-flex;align-items:center;justify-content:center;outline:none;
+    transition:background-color .14s ease,color .14s ease;
+  }
+  @media (hover:hover) and (pointer:fine){ #filterModalOverlay.is-editing .tm-row-clear:hover{background:var(--danger-soft);color:var(--danger);} }
+  .flt-tag-excl{background:var(--danger-soft);color:var(--danger);}
+  .flt-tag-mode{font-size:11px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:1.5px 7px;line-height:16px;}
+  #filterModalOverlay.is-editing .flt-edit-hint{text-align:center;margin:4px 4px 0;}
+  #filterModalOverlay.is-editing .flt-edit-actions{margin-top:16px;}
+
+  @media (min-width:768px){
+    #filterModalOverlay.is-creating{
+      inset:0;top:0;height:auto;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      padding:15vh 20px 24px;
+      background:var(--backdrop);
     }
+    #filterModalOverlay.is-creating .modal{
+      width:100%;max-width:580px;height:auto;max-height:74vh;
+      background:var(--surface);border-radius:18px;
+      box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
+      padding:16px 18px 14px;
+      animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
+    }
+    :root[data-theme="dark"] #filterModalOverlay.is-creating .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+    #filterModalOverlay.is-creating .sheet-handle{display:none;}
+    #filterModalOverlay.is-creating #filterNameInput{font-size:17px;font-weight:500;line-height:1.4;min-height:26px;}
+    #filterModalOverlay.is-creating .flt-create-bar{margin-top:16px;}
+  }
+  @media (prefers-color-scheme: dark) and (min-width:768px){
+    :root:not([data-theme="light"]) #filterModalOverlay.is-creating .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
+  }
+  @media (max-width:767px){
+    #filterModalOverlay{top:var(--vv-top,0px);height:var(--vvh,100dvh);bottom:auto;}
+    #filterModalOverlay.is-creating{
+      position:fixed;left:0;right:0;
+      background:var(--mob-overlay-bg,var(--backdrop));
+      display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;
+      padding:0 8px calc(10px + env(safe-area-inset-bottom,0px));
+    }
+    #filterModalOverlay.is-creating.kb-open{padding-bottom:6px;}
+    #filterModalOverlay.is-creating .modal{
+      width:100%;max-width:none;height:auto;max-height:calc(100% - 14px);
+      background:var(--mob-sheet-bg,var(--surface));border-radius:22px;
+      box-shadow:0 14px 38px rgba(0,0,0,0.46);
+      padding:8px 14px 12px;
+      animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
+    }
+    #filterModalOverlay.is-creating .sheet-handle{width:36px;height:4px;margin:0 auto 10px;}
+    #filterModalOverlay.is-creating #filterNameInput{min-height:28px;line-height:1.4;font-size:18px;font-weight:400;}
+    #filterModalOverlay.is-creating .flt-create-bar{margin-top:14px;}
+    #filterModalOverlay.is-editing.kb-open .modal{max-height:calc(100% - 8px);padding-bottom:16px;}
+    #filterModalOverlay.is-editing .tm-card{background:var(--field-bg-mob);border-radius:14px;margin-bottom:11px;}
+    #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:transparent;}
+    #filterModalOverlay.is-editing .flt-name-row{padding:11px 14px 10px;gap:12px;}
+    #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:23px;}
+    #filterModalOverlay.is-editing .flt-hero-ico svg{width:20px;height:20px;}
+    #filterModalOverlay.is-editing #filterNameInput,
+    #filterModalOverlay.is-editing #filterNameInput::placeholder{font-size:18px;min-height:23px;line-height:23px;}
+    #filterModalOverlay.is-editing .tm-hero-sep{margin:0 14px;}
+    #filterModalOverlay.is-editing .flt-color-row{padding:9px 14px 10px;}
+    #filterModalOverlay.is-editing .flt-color-row .color-picker{background:transparent;padding:0;min-height:30px;}
+    #filterModalOverlay.is-editing .flt-color-row .color-swatch{width:26px;height:26px;border-width:2.5px;}
+    #filterModalOverlay.is-editing .flt-prio-card{padding:5px;}
+    #filterModalOverlay.is-editing .priority-picker{gap:5px;}
+    #filterModalOverlay.is-editing .prio-btn{min-height:38px;border-radius:10px;font-size:14.5px;}
+    #filterModalOverlay.is-editing .prio-btn .dot{width:10px;height:10px;}
+    #filterModalOverlay.is-editing .tm-row{min-height:44px;}
+    #filterModalOverlay.is-editing .tm-row-btn{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;gap:12px;background:transparent;}
+    #filterModalOverlay.is-editing .tm-row-ico{width:22px;height:22px;}
+    #filterModalOverlay.is-editing .tm-row-ico svg{width:20px;height:20px;}
+    #filterModalOverlay.is-editing .tm-row-clear{width:42px;padding:0;min-height:44px;font-size:15px;}
+    #filterModalOverlay.is-editing .label-dd-tag{font-size:15.5px;line-height:19px;padding:2px 9px;}
+    #filterModalOverlay.is-editing .flt-tag-mode{font-size:13px;padding:2px 8px;}
+    .flt-seg button{padding:8px 8px;font-size:14.5px;}
+    .flt-mode-row{font-size:13.5px;}
+    .flt-mode-seg button{font-size:13.5px;padding:6px 10px;}
+    .flt-color-grid .color-swatch{width:38px;height:38px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-creating #filterNameInput{font-size:19px;min-height:28px;line-height:1.4;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:25px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing #filterNameInput,
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing #filterNameInput::placeholder{font-size:19px;min-height:25px;line-height:25px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .prio-btn{font-size:15.5px;min-height:40px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .tm-row{min-height:46px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .tm-row-btn{font-size:18px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .tm-row-ico svg{width:21px;height:21px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .tm-row-clear{font-size:16px;min-height:46px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .label-dd-tag{font-size:16.5px;line-height:21px;}
+    html[data-ui-scale="1.1"] .flt-seg button{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .flt-mode-row,
+    html[data-ui-scale="1.1"] .flt-mode-seg button{font-size:14.5px;}
   }
 </style>
 
@@ -2459,21 +2714,20 @@
         <button type="button" class="overflow-btn modal-more-btn" id="btnProjectModalMenu" title="Actions" aria-label="Actions du projet" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="12" cy="6.1" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="12" cy="17.9" r="1.65"/></svg></button>
         <div class="overflow-menu modal-more-menu" id="projectModalMenu" hidden>
           <button type="button" id="btnCancelProject"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Annuler</span></button>
+          <button type="button" id="btnToggleArchiveProject" hidden></button>
           <div class="tm-menu-sep" id="projectModalMenuSep" hidden></div>
           <button type="button" class="tm-menu-danger" id="btnDeleteProject" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Supprimer</span></button>
         </div>
       </div>
     </div>
     <div class="field mf-name-field">
-      <label for="projectNameInput">Nom</label>
-      <input type="text" id="projectNameInput" maxlength="60" placeholder="Nom du projet" enterkeyhint="done">
+      <textarea id="projectNameInput" rows="1" maxlength="60" placeholder="Nom du projet" enterkeyhint="done" autocomplete="off" aria-label="Nom du projet"></textarea>
     </div>
     <div class="field mf-color-field">
       <label>Couleur</label>
       <div class="color-picker" id="colorPicker"></div>
     </div>
     <div class="modal-actions modal-actions-single mf-actions">
-      <button type="button" class="btn archive-action-btn" id="btnToggleArchiveProject" hidden></button>
       <button type="button" class="btn btn-primary" id="btnSaveProject" aria-label="Enregistrer le projet"><span class="btn-ico btn-ico-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span class="btn-ico btn-ico-plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg></span><span>Enregistrer</span></button>
     </div>
   </div>
@@ -2494,8 +2748,7 @@
       </div>
     </div>
     <div class="field mf-name-field">
-      <label for="labelNameInput2">Nom</label>
-      <input type="text" id="labelNameInput2" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done">
+      <textarea id="labelNameInput2" rows="1" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done" autocomplete="off" aria-label="Nom de l'étiquette"></textarea>
     </div>
     <div class="field mf-color-field">
       <label>Couleur</label>
@@ -2543,50 +2796,72 @@
         </div>
       </div>
     </div>
-    <div class="field">
-      <label for="filterNameInput">Nom</label>
-      <input type="text" id="filterNameInput" maxlength="40">
+
+    <div class="tm-card flt-hero-card">
+      <div class="flt-name-row">
+        <span class="flt-hero-ico" id="filterHeroIco" aria-hidden="true"></span>
+        <textarea id="filterNameInput" rows="1" maxlength="40" placeholder="Nom du filtre" enterkeyhint="done" autocomplete="off" aria-label="Nom du filtre"></textarea>
+      </div>
+      <div class="tm-hero-sep" aria-hidden="true"></div>
+      <div class="flt-color-row">
+        <div class="color-picker" id="filterColorPicker"></div>
+      </div>
     </div>
-    <div class="field">
-      <label>Couleur</label>
-      <div class="color-picker" id="filterColorPicker"></div>
+
+    <div class="mob-add-bar flt-create-bar">
+      <div class="mob-add-pills" id="filterCreatePills"></div>
+      <button type="button" class="mob-add-send" id="btnSaveFilterCreate" title="Créer le filtre" aria-label="Créer le filtre"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.45v17.1M3.45 12h17.1"/></svg></button>
     </div>
-    <div class="field">
-      <label>Étiquettes à inclure</label>
-      <div class="label-picker" id="filterLabelPicker"></div>
-      <select id="filterLabelMode">
-        <option value="any">Au moins une de ces étiquettes</option>
-        <option value="all">Toutes ces étiquettes</option>
-      </select>
+
+    <div class="tm-card flt-prio-card" aria-label="Priorité">
+      <div class="priority-picker" id="filterEditPrioPicker"></div>
     </div>
-    <div class="field" id="filterExcludeLabelField">
-      <label>Étiquettes à exclure</label>
-      <div class="label-picker" id="filterExcludePicker"></div>
+
+    <div class="tm-card flt-criteria-card">
+      <div class="tm-row-wrap dd-field" id="filterDueField">
+        <div class="tm-row">
+          <button type="button" class="tm-row-btn" id="filterDueBtn" aria-expanded="false" aria-label="Date">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <span class="dd-value tm-row-val" id="filterDueVal"></span>
+            <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <button type="button" class="tm-row-clear" id="filterDueClearBtn" title="Effacer la date" aria-label="Effacer la date" hidden>✕</button>
+        </div>
+      </div>
+
+      <div class="tm-row-wrap dd-field" id="filterLabelsRowWrap">
+        <div class="tm-row">
+          <button type="button" class="tm-row-btn" id="filterLabelsRowBtn" aria-expanded="false" aria-label="Étiquettes">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.8 13.2l-6.6 6.6a1.9 1.9 0 01-2.7 0L3.5 12.8V3.5h9.3l7 7a1.9 1.9 0 010 2.7z"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <span class="dd-value tm-row-val" id="filterLabelsRowVal"></span>
+            <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <button type="button" class="tm-row-clear" id="filterLabelsClearBtn" title="Effacer les étiquettes" aria-label="Effacer les étiquettes" hidden>✕</button>
+        </div>
+      </div>
+
+      <div class="tm-row-wrap dd-field" id="filterProjectsRowWrap">
+        <div class="tm-row">
+          <button type="button" class="tm-row-btn" id="filterProjectsRowBtn" aria-expanded="false" aria-label="Projets">
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="dd-value tm-row-val" id="filterProjectsRowVal"></span>
+            <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+          </button>
+          <button type="button" class="tm-row-clear" id="filterProjectsClearBtn" title="Effacer les projets" aria-label="Effacer les projets" hidden>✕</button>
+        </div>
+      </div>
     </div>
-    <div class="field">
-      <label>Priorité</label>
-      <div class="label-picker" id="filterPrioPicker"></div>
-    </div>
-    <div class="field">
-      <label>Projets à inclure</label>
-      <div class="label-picker" id="filterProjectPicker"></div>
-    </div>
-    <div class="field">
-      <label>Projets à exclure</label>
-      <div class="label-picker" id="filterExcludeProjectPicker"></div>
-    </div>
-    <div class="field dd-field" id="filterDueField">
-      <label for="filterDueBtn">Date</label>
-      <button type="button" class="dd-btn" id="filterDueBtn" aria-expanded="false">
-        <span class="dd-value" id="filterDueVal"></span>
-        <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </button>
-      <div class="dd-menu" id="filterDueMenu" hidden></div>
-    </div>
-    <p class="filter-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
-    <div class="modal-actions modal-actions-single">
+
+    <p class="filter-hint flt-edit-hint">Sans sélection, un critère n'est pas appliqué. Tous les critères choisis se cumulent.</p>
+    <div class="modal-actions modal-actions-single flt-edit-actions">
       <button type="button" class="btn btn-primary" id="btnSaveFilter"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
     </div>
+
+    <div class="dd-menu" id="filterDueMenu" hidden></div>
+    <div class="dd-menu" id="filterColorMenu" hidden></div>
+    <div class="dd-menu" id="filterLabelsMenu" hidden></div>
+    <div class="dd-menu" id="filterProjectsMenu" hidden></div>
+    <div class="dd-menu" id="filterPrioMenu" hidden></div>
   </div>
 </div>
 
@@ -2606,7 +2881,7 @@
     </div>
     <div class="field">
       <label for="sectionNameInput">Nom</label>
-      <input type="text" id="sectionNameInput" maxlength="60">
+      <input type="text" id="sectionNameInput" maxlength="60" autocomplete="off">
     </div>
     <div class="modal-actions modal-actions-single">
       <button type="button" class="btn btn-primary" id="btnSaveSection"><span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span><span>Enregistrer</span></button>
@@ -2773,7 +3048,7 @@
   var editingProjectId = null;
   var editingLabelId = null;
   var editingFilterId = null, selectedFilterColor = null;
-  var filterDraft = {labelIds:[], excludeLabelIds:[], noLabel:false, priorities:[], projectIds:[], excludeProjectIds:[]};
+  var filterDraft = {labelIds:[], excludeLabelIds:[], noLabel:false, labelMode:"any", priorities:[], projectIds:[], excludeProjectIds:[]};
   var editingSectionId = null;
   var editingSectionProjectId = null;
   var modalMode = "edit"; // "edit" | "create"
@@ -5550,6 +5825,7 @@
     if (hasAnyCustomDropdownOpen()){
       closeAllCustomDropdowns();
       if (isMobileAddOpen()) restoreMobileAddFocus();
+      else if (isFilterCreateOpen()) restoreFilterCreateFocus();
       return true;
     }
     if (isConfirmModalOpen()){
@@ -7574,6 +7850,7 @@
       },
       onSelect: function(v){
         filterDueValue = v || "";
+        renderFilterUi();
       }
     },
     quickProject: {
@@ -7652,6 +7929,7 @@
         if (ev.target === p && ddPortalDownOnBg){
           closeAllCustomDropdowns();
           if (isMobileAddOpen()) restoreMobileAddFocus();
+          else if (isFilterCreateOpen()) restoreFilterCreateFocus();
         }
         ddPortalDownOnBg = false;
       });
@@ -7695,7 +7973,16 @@
     return !!(p && !p.hidden && ddPortalActiveEl);
   }
 
+  var openFilterPopupKey = null;
+  var filterPopupDraft = null;
+  var filterPopupTab = "include";
+  var filterCreatePillsSwipedUntil = 0;
+
   function getActiveDdMenuEl(){
+    if (openFilterPopupKey){
+      var map = { color:"filterColorMenu", labels:"filterLabelsMenu", projects:"filterProjectsMenu", prio:"filterPrioMenu" };
+      return map[openFilterPopupKey] ? document.getElementById(map[openFilterPopupKey]) : null;
+    }
     if (reminderDropdownOpen) return document.getElementById("taskReminderMenu");
     if (labelDropdownOpen) return document.getElementById("taskLabelDropdownMenu");
     if (openSingleDdKey && SINGLE_DD_CONFIG[openSingleDdKey]){
@@ -7749,6 +8036,8 @@
           valEl.innerHTML = '<span class="dd-placeholder">Aucune section</span>';
         } else if (key === "recurrencePreset" && curItem.value === "none"){
           valEl.innerHTML = '<span class="dd-placeholder">Aucune répétition</span>';
+        } else if (key === "filterDue" && !curItem.value){
+          valEl.innerHTML = '<span class="dd-placeholder">Toutes les dates</span>';
         } else {
           valEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' +
             (curItem.dot ? '<span class="dd-dot" style="background:'+curItem.dot+'"></span>' : '') +
@@ -7805,6 +8094,7 @@
         ev.stopPropagation();
         closeAllCustomDropdowns();
         if (isMobileAddOpen()) restoreMobileAddFocus();
+        else if (isFilterCreateOpen()) restoreFilterCreateFocus();
       });
     }
 
@@ -7844,6 +8134,8 @@
           } else {
             restoreMobileAddFocus();
           }
+        } else if (key === "filterDue" && isFilterCreateOpen()){
+          restoreFilterCreateFocus();
         }
       });
     }
@@ -7887,6 +8179,16 @@
     var rBtn = document.getElementById("taskReminderBtn");
     if (rBtn) rBtn.setAttribute("aria-expanded", "false");
     if (rMenu){ rMenu.innerHTML = ""; unmountFromPortal(rMenu); }
+    openFilterPopupKey = null;
+    filterPopupDraft = null;
+    ["filterColorMenu","filterLabelsMenu","filterProjectsMenu","filterPrioMenu"].forEach(function(mid){
+      var fm = document.getElementById(mid);
+      if (fm){ fm.innerHTML = ""; unmountFromPortal(fm); }
+    });
+    ["filterLabelsRowBtn","filterProjectsRowBtn"].forEach(function(bid){
+      var fb = document.getElementById(bid);
+      if (fb) fb.setAttribute("aria-expanded", "false");
+    });
     unmountFromPortal(document.getElementById("calendarPopover"));
     unmountFromPortal(document.getElementById("deadlineCalendarPopover"));
     unmountFromPortal(document.getElementById("subtaskCalendarPopover"));
@@ -10095,7 +10397,7 @@
 
   var mobFloatBaseInnerH = window.innerHeight || 0;
   function syncFloatModalViewport(ovId){
-    var ids = ovId ? [ovId] : ["projectModalOverlay", "labelModalOverlay"];
+    var ids = ovId ? [ovId] : ["projectModalOverlay", "labelModalOverlay", "filterModalOverlay"];
     var isMob = isSmartphoneViewport();
     var vv = window.visualViewport;
     var curH = vv ? Math.round(vv.height) : window.innerHeight;
@@ -10119,8 +10421,15 @@
   function syncBodyMobFloatClass(){
     var pOv = document.getElementById("projectModalOverlay");
     var lOv = document.getElementById("labelModalOverlay");
-    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden);
+    var fOv = document.getElementById("filterModalOverlay");
+    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden) || (fOv && !fOv.hidden && fOv.classList.contains("is-creating"));
     document.body.classList.toggle("has-mob-float", !!(anyOpen && isSmartphoneViewport()));
+  }
+  function autoGrowSingleLineTextarea(el){
+    if (!el) return;
+    if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, " ");
+    el.style.height = "auto";
+    el.style.height = Math.max(24, el.scrollHeight) + "px";
   }
   function focusFloatInput(inp){
     if (!inp) return;
@@ -10129,6 +10438,33 @@
       var len = inp.value.length;
       inp.setSelectionRange(len, len);
     } catch(e){}
+  }
+  function bindKeepKbTap(el, fn){
+    if (!el) return;
+    var sx = 0, sy = 0, moved = false, handledAt = 0;
+    el.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+    el.addEventListener("touchstart", function(ev){
+      moved = false;
+      if (ev.touches && ev.touches.length === 1){
+        sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
+      }
+    }, { passive: true });
+    el.addEventListener("touchmove", function(ev){
+      if (!ev.touches || ev.touches.length !== 1) return;
+      if (Math.abs(ev.touches[0].clientX - sx) > 12 || Math.abs(ev.touches[0].clientY - sy) > 12) moved = true;
+    }, { passive: true });
+    el.addEventListener("touchend", function(ev){
+      if (moved) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      handledAt = Date.now();
+      fn(ev);
+    }, { passive: false });
+    el.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (Date.now() - handledAt < 500) return;
+      fn(ev);
+    });
   }
 
   function openProjectModal(id){
@@ -10148,11 +10484,10 @@
     if (delProjSep) delProjSep.hidden = !id;
     closeAllModalMoreMenus(true);
     var archBtn = document.getElementById("btnToggleArchiveProject");
-    var hasArch = !!(id && p);
     if (archBtn){
-      if (hasArch){
+      if (id && p){
         var isArch = !!p.archived;
-        archBtn.innerHTML = '<span class="btn-ico" aria-hidden="true">' + (isArch ? ICONS.restore : ICONS.archive) + '</span><span>' + (isArch ? "Désarchiver" : "Archiver") + '</span>';
+        archBtn.innerHTML = (isArch ? ICONS.restore : ICONS.archive) + '<span>' + (isArch ? "Désarchiver" : "Archiver") + '</span>';
         archBtn.hidden = false;
       } else {
         archBtn.hidden = true;
@@ -10161,10 +10496,10 @@
     var saveBtn = document.getElementById("btnSaveProject");
     if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer le projet" : "Créer le projet");
     ov.classList.toggle("is-creating", !id);
-    ov.classList.toggle("has-archive", hasArch);
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
     resetModalScroll("projectModalOverlay");
+    autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
     syncFloatModalViewport("projectModalOverlay");
     focusFloatInput(nameInp);
@@ -10194,8 +10529,7 @@
       return '<button type="button" class="color-swatch'+(c===selectedColor?' selected':'')+'" data-c="'+c+'" style="background:'+c+'"></button>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-c]"), function(b){
-      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
-      b.addEventListener("click", function(){ selectedColor = b.getAttribute("data-c"); renderColorPicker(); });
+      bindKeepKbTap(b, function(){ selectedColor = b.getAttribute("data-c"); renderColorPicker(); });
     });
   }
 
@@ -10221,6 +10555,7 @@
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
     resetModalScroll("labelModalOverlay");
+    autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
     syncFloatModalViewport("labelModalOverlay");
     focusFloatInput(nameInp);
@@ -10259,72 +10594,568 @@
     syncNavHistory();
   }
 
-  // ----- Éditeur de filtre -----
+  // ----- Éditeur de filtre (Option 3 : Création flottante à pilules / Modification par cartes regroupées) -----
   function toggleIn(arr, v){ var i = arr.indexOf(v); if (i === -1) arr.push(v); else arr.splice(i, 1); }
-  function filterChip(val, text, color, on, isLabel){
-    return '<button type="button" class="label-chip-btn'+(on?' selected':'')+'" data-v="'+esc(String(val))+'">'+
-      (color ? (isLabel ? lblIco(color,13) : '<span class="dot" style="background:'+color+'"></span>') : '')+esc(text)+'</button>';
+  function isFilterCreateOpen(){
+    var ov = document.getElementById("filterModalOverlay");
+    return !!(ov && !ov.hidden && ov.classList.contains("is-creating"));
   }
-  function renderFilterPickers(){
-    var lids = sortedLabelIds();
-    var none = '<span class="filter-hint">Aucune étiquette créée.</span>';
-    var noLblChip = '<button type="button" class="label-chip-btn'+(filterDraft.noLabel?' selected':'')+'" data-v="__nolabel__">'+
-      '<span class="lbl-ico" style="color:'+(filterDraft.noLabel?'currentColor':'var(--ink-faint)')+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></span>Sans étiquette</button>';
-    document.getElementById("filterLabelPicker").innerHTML = noLblChip + lids.map(function(id){
-      return filterChip(id, labels[id].name, labels[id].color, !filterDraft.noLabel && filterDraft.labelIds.indexOf(id) !== -1, true);
-    }).join("");
-    document.getElementById("filterExcludePicker").innerHTML = lids.length ? lids.map(function(id){
-      return filterChip(id, labels[id].name, labels[id].color, filterDraft.excludeLabelIds.indexOf(id) !== -1, true);
-    }).join("") : none;
-    document.getElementById("filterExcludeLabelField").hidden = !!filterDraft.noLabel;
-    document.getElementById("filterPrioPicker").innerHTML = [1,2,3,4].map(function(n){
-      return filterChip(n, "P"+n, "var(--p"+n+")", filterDraft.priorities.indexOf(n) !== -1);
-    }).join("");
-    var pids = sortedProjectIds();
-    document.getElementById("filterProjectPicker").innerHTML =
-      filterChip(INBOX_ID, INBOX_NAME, "#9AA5AD", filterDraft.projectIds.indexOf(INBOX_ID) !== -1) +
-      pids.map(function(id){ return filterChip(id, projects[id].name, projects[id].color, filterDraft.projectIds.indexOf(id) !== -1); }).join("");
-    document.getElementById("filterExcludeProjectPicker").innerHTML =
-      filterChip(INBOX_ID, INBOX_NAME, "#9AA5AD", filterDraft.excludeProjectIds.indexOf(INBOX_ID) !== -1) +
-      pids.map(function(id){ return filterChip(id, projects[id].name, projects[id].color, filterDraft.excludeProjectIds.indexOf(id) !== -1); }).join("");
-    document.getElementById("filterLabelMode").hidden = !!filterDraft.noLabel || filterDraft.labelIds.length < 2;
+  function restoreFilterCreateFocus(){
+    if (!isFilterCreateOpen()) return;
+    var inp = document.getElementById("filterNameInput");
+    if (!inp) return;
+    setTimeout(function(){
+      if (isFilterCreateOpen() && !hasAnyCustomDropdownOpen()){
+        focusFloatInput(inp);
+        syncFloatModalViewport("filterModalOverlay");
+      }
+    }, 30);
+  }
+  function filterDueShortLabel(v){
+    var map = {
+      "overdue": "En retard",
+      "today": "Aujourd'hui",
+      "today_overdue": "Auj. + retard",
+      "3days": "3 jours",
+      "7days": "7 jours",
+      "hasdate": "Avec date",
+      "nodate": "Sans date"
+    };
+    return map[v] || "";
   }
   function renderFilterColorPicker(){
+    var heroIco = document.getElementById("filterHeroIco");
+    if (heroIco) heroIco.innerHTML = fltIco(selectedFilterColor || COLORS[0], 19);
     var wrap = document.getElementById("filterColorPicker");
+    if (!wrap) return;
     wrap.innerHTML = COLORS.map(function(c){
       return '<button type="button" class="color-swatch'+(c===selectedFilterColor?' selected':'')+'" data-fc="'+c+'" style="background:'+c+'"></button>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-fc]"), function(b){
-      b.addEventListener("click", function(){ selectedFilterColor = b.getAttribute("data-fc"); renderFilterColorPicker(); });
+      bindKeepKbTap(b, function(){
+        selectedFilterColor = b.getAttribute("data-fc");
+        renderFilterColorPicker();
+      });
     });
   }
+  function renderFilterEditPrio(){
+    var wrap = document.getElementById("filterEditPrioPicker");
+    if (!wrap) return;
+    var items = [
+      {p:1, lbl:"P1", col:"var(--p1)", bg:"var(--p1-soft)"},
+      {p:2, lbl:"P2", col:"var(--p2)", bg:"var(--p2-soft)"},
+      {p:3, lbl:"P3", col:"var(--p3)", bg:"var(--p3-soft)"},
+      {p:4, lbl:"P4", col:"var(--p4)", bg:"var(--p4-soft)"}
+    ];
+    wrap.innerHTML = items.map(function(it){
+      var sel = filterDraft.priorities.indexOf(it.p) !== -1;
+      return '<button type="button" class="prio-btn'+(sel?' selected':'')+'" data-p="'+it.p+'" style="--sel-color:'+it.col+';--sel-bg:'+it.bg+'">'+
+        '<span class="dot" style="background:'+it.col+'"></span><span>'+it.lbl+'</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-p]"), function(b){
+      b.addEventListener("click", function(){
+        toggleIn(filterDraft.priorities, parseInt(b.getAttribute("data-p"), 10));
+        renderFilterUi();
+      });
+    });
+  }
+  function renderFilterEditRows(){
+    // Date row
+    var dueWrap = document.getElementById("filterDueField");
+    var dueClear = document.getElementById("filterDueClearBtn");
+    renderSingleDd("filterDue");
+    if (dueWrap) dueWrap.classList.toggle("has-val", !!filterDueValue);
+    if (dueClear) dueClear.hidden = !filterDueValue;
+
+    // Labels row
+    var lWrap = document.getElementById("filterLabelsRowWrap");
+    var lVal = document.getElementById("filterLabelsRowVal");
+    var lClear = document.getElementById("filterLabelsClearBtn");
+    var incL = filterDraft.noLabel ? [] : existingIds(filterDraft.labelIds, labels);
+    var excL = filterDraft.noLabel ? [] : existingIds(filterDraft.excludeLabelIds, labels);
+    var hasLbl = !!(filterDraft.noLabel || incL.length || excL.length);
+    if (lWrap) lWrap.classList.toggle("has-val", hasLbl);
+    if (lClear) lClear.hidden = !hasLbl;
+    if (lVal){
+      if (filterDraft.noLabel){
+        lVal.innerHTML = '<span class="label-dd-tag">Sans étiquette</span>';
+      } else if (!incL.length && !excL.length){
+        lVal.innerHTML = '<span class="dd-placeholder">Toutes les étiquettes</span>';
+      } else {
+        var tags = [];
+        incL.forEach(function(id){
+          tags.push('<span class="label-dd-tag">' + lblIco(labels[id].color, 12) + '<span>' + esc(labels[id].name) + '</span></span>');
+        });
+        if (incL.length >= 2 && filterDraft.labelMode === "all"){
+          tags.push('<span class="flt-tag-mode">toutes</span>');
+        }
+        excL.forEach(function(id){
+          tags.push('<span class="label-dd-tag flt-tag-excl"><span>Sauf ' + esc(labels[id].name) + '</span></span>');
+        });
+        lVal.innerHTML = tags.join("");
+      }
+    }
+
+    // Projects row
+    var pWrap = document.getElementById("filterProjectsRowWrap");
+    var pVal = document.getElementById("filterProjectsRowVal");
+    var pClear = document.getElementById("filterProjectsClearBtn");
+    var incP = (filterDraft.projectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; });
+    var excP = (filterDraft.excludeProjectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; });
+    var hasPrj = !!(incP.length || excP.length);
+    if (pWrap) pWrap.classList.toggle("has-val", hasPrj);
+    if (pClear) pClear.hidden = !hasPrj;
+    if (pVal){
+      if (!hasPrj){
+        pVal.innerHTML = '<span class="dd-placeholder">Tous les projets</span>';
+      } else {
+        var pTags = [];
+        incP.forEach(function(id){
+          pTags.push('<span class="label-dd-tag"><span class="dd-dot" style="background:' + projectColor(id) + '"></span><span>' + esc(projectName(id)) + '</span></span>');
+        });
+        excP.forEach(function(id){
+          pTags.push('<span class="label-dd-tag flt-tag-excl"><span>Hors ' + esc(projectName(id)) + '</span></span>');
+        });
+        pVal.innerHTML = pTags.join("");
+      }
+    }
+  }
+  function renderFilterCreatePills(){
+    var wrap = document.getElementById("filterCreatePills");
+    if (!wrap) return;
+    var incL = filterDraft.noLabel ? [] : existingIds(filterDraft.labelIds, labels);
+    var excL = filterDraft.noLabel ? [] : existingIds(filterDraft.excludeLabelIds, labels);
+    var lblCount = incL.length + excL.length;
+    var lblActive = !!(filterDraft.noLabel || lblCount > 0);
+    var lblText = "Étiquettes";
+    if (filterDraft.noLabel) lblText = "Sans étiquette";
+    else if (incL.length === 1 && excL.length === 0) lblText = labels[incL[0]].name;
+    else if (incL.length === 0 && excL.length === 1) lblText = "Sauf " + labels[excL[0]].name;
+    else if (lblCount > 0) lblText = "Étiquettes (" + lblCount + ")";
+
+    var incP = (filterDraft.projectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; });
+    var excP = (filterDraft.excludeProjectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; });
+    var prjCount = incP.length + excP.length;
+    var prjActive = prjCount > 0;
+    var prjText = "Projets";
+    if (incP.length === 1 && excP.length === 0) prjText = projectName(incP[0]);
+    else if (incP.length === 0 && excP.length === 1) prjText = "Hors " + projectName(excP[0]);
+    else if (prjCount > 0) prjText = "Projets (" + prjCount + ")";
+
+    var prios = (filterDraft.priorities || []).slice().sort();
+    var prioActive = prios.length > 0;
+    var prioText = prioActive ? prios.map(function(n){ return "P" + n; }).join(", ") : "Priorité";
+    var prioStyle = "";
+    var prioCls = "mob-add-pill";
+    if (prios.length === 1){
+      var p1 = prios[0];
+      prioCls += " is-prio";
+      prioStyle = ' style="background:var(--p'+p1+'-soft);border-color:transparent;color:'+(p1===4?'var(--ink)':'var(--p'+p1+')')+';"';
+    } else if (prios.length > 1){
+      prioCls += " is-active";
+    }
+
+    var dueActive = !!filterDueValue;
+    var dueText = dueActive ? (filterDueShortLabel(filterDueValue) || dueOptionLabel(filterDueValue)) : "Date";
+
+    var icoTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>';
+    var icoProj = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.4"/><rect x="14" y="4" width="7" height="7" rx="1.4"/><rect x="3" y="15" width="7" height="7" rx="1.4"/><rect x="14" y="15" width="7" height="7" rx="1.4"/></svg>';
+    var icoFlag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>';
+    var icoDate = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+    wrap.innerHTML =
+      '<button type="button" class="mob-add-pill icon-only" data-fpill="color" title="Couleur du filtre" aria-label="Couleur du filtre">' +
+        '<span class="flt-pill-dot" style="background:' + (selectedFilterColor || COLORS[0]) + '"></span>' +
+      '</button>' +
+      '<button type="button" class="mob-add-pill' + (lblActive ? ' is-active' : '') + '" data-fpill="labels">' + icoTag + '<span>' + esc(lblText) + '</span></button>' +
+      '<button type="button" class="mob-add-pill' + (prjActive ? ' is-active' : '') + '" data-fpill="projects">' + icoProj + '<span>' + esc(prjText) + '</span></button>' +
+      '<button type="button" class="' + prioCls + '"' + prioStyle + ' data-fpill="prio">' +
+        (prios.length === 1 ? '<span class="p-dot" style="background:var(--p' + prios[0] + ')"></span>' : icoFlag) +
+        '<span>' + esc(prioText) + '</span>' +
+      '</button>' +
+      '<button type="button" class="mob-add-pill' + (dueActive ? ' is-active' : '') + '" data-fpill="due">' + icoDate + '<span>' + esc(dueText) + '</span></button>';
+
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-fpill]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (Date.now() < filterCreatePillsSwipedUntil) return;
+        var k = b.getAttribute("data-fpill");
+        if (k === "due") toggleSingleDd("filterDue");
+        else openFilterPopup(k);
+      });
+    });
+  }
+  function renderFilterUi(){
+    renderFilterColorPicker();
+    renderFilterEditPrio();
+    renderFilterEditRows();
+    renderFilterCreatePills();
+  }
+
+  function closeFilterPopupAndRestore(){
+    closeAllCustomDropdowns();
+    if (isFilterCreateOpen()) restoreFilterCreateFocus();
+  }
+  function openFilterPopup(kind){
+    var wasOpen = (openFilterPopupKey === kind);
+    closeAllCustomDropdowns();
+    if (wasOpen){
+      if (isFilterCreateOpen()) restoreFilterCreateFocus();
+      return;
+    }
+    openFilterPopupKey = kind;
+    filterPopupTab = "include";
+    if (kind === "color"){
+      filterPopupDraft = { color: selectedFilterColor || COLORS[0] };
+    } else if (kind === "labels"){
+      filterPopupDraft = {
+        noLabel: !!filterDraft.noLabel,
+        labelIds: filterDraft.noLabel ? [] : existingIds(filterDraft.labelIds, labels),
+        excludeLabelIds: filterDraft.noLabel ? [] : existingIds(filterDraft.excludeLabelIds, labels),
+        labelMode: filterDraft.labelMode === "all" ? "all" : "any"
+      };
+      if (!filterPopupDraft.noLabel && !filterPopupDraft.labelIds.length && filterPopupDraft.excludeLabelIds.length){
+        filterPopupTab = "exclude";
+      }
+      var lb = document.getElementById("filterLabelsRowBtn");
+      if (lb) lb.setAttribute("aria-expanded", "true");
+    } else if (kind === "projects"){
+      filterPopupDraft = {
+        projectIds: (filterDraft.projectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; }),
+        excludeProjectIds: (filterDraft.excludeProjectIds || []).filter(function(x){ return x === INBOX_ID || !!projects[x]; })
+      };
+      if (!filterPopupDraft.projectIds.length && filterPopupDraft.excludeProjectIds.length){
+        filterPopupTab = "exclude";
+      }
+      var pb = document.getElementById("filterProjectsRowBtn");
+      if (pb) pb.setAttribute("aria-expanded", "true");
+    } else if (kind === "prio"){
+      filterPopupDraft = { priorities: (filterDraft.priorities || []).slice() };
+    }
+    renderFilterPopup();
+  }
+  function renderFilterPopup(){
+    if (!openFilterPopupKey || !filterPopupDraft) return;
+    var kind = openFilterPopupKey;
+    if (kind === "color"){
+      var cm = document.getElementById("filterColorMenu");
+      if (!cm) return;
+      cm.innerHTML =
+        '<div class="dd-menu-head">Couleur</div>' +
+        '<div class="flt-color-grid">' +
+          COLORS.map(function(c){
+            return '<button type="button" class="color-swatch' + (c === filterPopupDraft.color ? ' selected' : '') + '" data-fpc="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>';
+          }).join("") +
+        '</div>' +
+        '<div class="dd-foot">' +
+          '<div class="dd-foot-right">' +
+            '<button type="button" data-fp-cancel>Annuler</button>' +
+            '<button type="button" class="dd-ok-btn" data-fp-ok>OK</button>' +
+          '</div>' +
+        '</div>';
+      mountInPortal(cm);
+      Array.prototype.forEach.call(cm.querySelectorAll("[data-fpc]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          filterPopupDraft.color = b.getAttribute("data-fpc");
+          Array.prototype.forEach.call(cm.querySelectorAll("[data-fpc]"), function(el){
+            el.classList.toggle("selected", el.getAttribute("data-fpc") === filterPopupDraft.color);
+          });
+        });
+      });
+      cm.querySelector("[data-fp-cancel]").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterPopupAndRestore(); });
+      cm.querySelector("[data-fp-ok]").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        selectedFilterColor = filterPopupDraft.color;
+        renderFilterUi();
+        closeFilterPopupAndRestore();
+      });
+      return;
+    }
+
+    if (kind === "prio"){
+      var pm = document.getElementById("filterPrioMenu");
+      if (!pm) return;
+      var pItems = [
+        { v:1, label:"Priorité P1", dot:"var(--p1)" },
+        { v:2, label:"Priorité P2", dot:"var(--p2)" },
+        { v:3, label:"Priorité P3", dot:"var(--p3)" },
+        { v:4, label:"Priorité P4", dot:"var(--p4)" }
+      ];
+      pm.innerHTML =
+        '<div class="dd-menu-head">Priorité</div>' +
+        '<div class="dd-list">' +
+          pItems.map(function(it){
+            var sel = filterPopupDraft.priorities.indexOf(it.v) !== -1;
+            return '<button type="button" class="dd-item' + (sel ? ' selected' : '') + '" data-fpp="' + it.v + '">' +
+              '<span class="dd-item-left"><span class="dd-dot" style="background:' + it.dot + '"></span><span class="dd-item-name">' + it.label + '</span></span>' +
+              '<span class="dd-check" aria-hidden="true">' + ICONS.check + '</span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        '<div class="dd-foot">' +
+          (filterPopupDraft.priorities.length ? '<button type="button" class="clear-btn" data-fp-clear>Effacer</button>' : '<span></span>') +
+          '<div class="dd-foot-right">' +
+            '<button type="button" data-fp-cancel>Annuler</button>' +
+            '<button type="button" class="dd-ok-btn" data-fp-ok>OK</button>' +
+          '</div>' +
+        '</div>';
+      mountInPortal(pm);
+      Array.prototype.forEach.call(pm.querySelectorAll("[data-fpp]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          toggleIn(filterPopupDraft.priorities, parseInt(b.getAttribute("data-fpp"), 10));
+          renderFilterPopup();
+        });
+      });
+      var pClr = pm.querySelector("[data-fp-clear]");
+      if (pClr) pClr.addEventListener("click", function(ev){ ev.stopPropagation(); filterPopupDraft.priorities = []; renderFilterPopup(); });
+      pm.querySelector("[data-fp-cancel]").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterPopupAndRestore(); });
+      pm.querySelector("[data-fp-ok]").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        filterDraft.priorities = filterPopupDraft.priorities.slice().sort();
+        renderFilterUi();
+        closeFilterPopupAndRestore();
+      });
+      return;
+    }
+
+    if (kind === "labels"){
+      var lm = document.getElementById("filterLabelsMenu");
+      if (!lm) return;
+      var lids = sortedLabelIds();
+      var incCnt = filterPopupDraft.noLabel ? 1 : filterPopupDraft.labelIds.length;
+      var excCnt = filterPopupDraft.noLabel ? 0 : filterPopupDraft.excludeLabelIds.length;
+      var isInc = filterPopupTab === "include";
+      var hasAny = !!(filterPopupDraft.noLabel || filterPopupDraft.labelIds.length || filterPopupDraft.excludeLabelIds.length);
+      var rowsHtml = "";
+      if (isInc){
+        rowsHtml += '<button type="button" class="dd-item' + (filterPopupDraft.noLabel ? ' selected' : '') + '" data-fpl="__nolabel__">' +
+          '<span class="dd-item-left"><span class="lbl-ico" style="color:' + (filterPopupDraft.noLabel ? 'currentColor' : 'var(--ink-faint)') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></span><span class="dd-item-name">Sans étiquette</span></span>' +
+          '<span class="dd-check" aria-hidden="true">' + ICONS.check + '</span>' +
+        '</button>';
+        rowsHtml += lids.map(function(id){
+          var sel = !filterPopupDraft.noLabel && filterPopupDraft.labelIds.indexOf(id) !== -1;
+          var inExc = !filterPopupDraft.noLabel && filterPopupDraft.excludeLabelIds.indexOf(id) !== -1;
+          return '<button type="button" class="dd-item' + (sel ? ' selected' : '') + '" data-fpl="' + esc(id) + '">' +
+            '<span class="dd-item-left">' + lblIco(labels[id].color, 14) + '<span class="dd-item-name">' + esc(labels[id].name) + '</span></span>' +
+            (inExc ? '<span class="dd-item-state is-exc">exclu</span>' : '') +
+            '<span class="dd-check" aria-hidden="true">' + ICONS.check + '</span>' +
+          '</button>';
+        }).join("");
+      } else {
+        rowsHtml = lids.length ? lids.map(function(id){
+          var sel = !filterPopupDraft.noLabel && filterPopupDraft.excludeLabelIds.indexOf(id) !== -1;
+          var inInc = !filterPopupDraft.noLabel && filterPopupDraft.labelIds.indexOf(id) !== -1;
+          return '<button type="button" class="dd-item' + (sel ? ' selected-exclude' : '') + '" data-fpl="' + esc(id) + '">' +
+            '<span class="dd-item-left">' + lblIco(labels[id].color, 14) + '<span class="dd-item-name">' + esc(labels[id].name) + '</span></span>' +
+            (inInc ? '<span class="dd-item-state is-inc">inclus</span>' : '') +
+            '<span class="dd-check" aria-hidden="true">' + ICONS.check + '</span>' +
+          '</button>';
+        }).join("") : '<div class="dd-empty">Aucune étiquette créée.</div>';
+      }
+      var modeHtml = (!filterPopupDraft.noLabel && filterPopupDraft.labelIds.length >= 2) ? (
+        '<div class="flt-mode-row"><span>Correspondance</span><div class="flt-mode-seg">' +
+          '<button type="button" class="' + (filterPopupDraft.labelMode !== "all" ? 'selected' : '') + '" data-fpmode="any">Au moins une</button>' +
+          '<button type="button" class="' + (filterPopupDraft.labelMode === "all" ? 'selected' : '') + '" data-fpmode="all">Toutes</button>' +
+        '</div></div>'
+      ) : '';
+      lm.innerHTML =
+        '<div class="dd-menu-head">Étiquettes</div>' +
+        '<div class="flt-seg" role="tablist">' +
+          '<button type="button" class="' + (isInc ? 'active-inc' : '') + '" data-fptab="include">Inclure' + (incCnt ? ' (' + incCnt + ')' : '') + '</button>' +
+          '<button type="button" class="' + (!isInc ? 'active-exc' : '') + '" data-fptab="exclude">Exclure' + (excCnt ? ' (' + excCnt + ')' : '') + '</button>' +
+        '</div>' +
+        '<div class="dd-list">' + rowsHtml + '</div>' +
+        modeHtml +
+        '<div class="dd-foot">' +
+          (hasAny ? '<button type="button" class="clear-btn" data-fp-clear>Effacer</button>' : '<span></span>') +
+          '<div class="dd-foot-right">' +
+            '<button type="button" data-fp-cancel>Annuler</button>' +
+            '<button type="button" class="dd-ok-btn" data-fp-ok>OK</button>' +
+          '</div>' +
+        '</div>';
+      mountInPortal(lm);
+      Array.prototype.forEach.call(lm.querySelectorAll("[data-fptab]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          filterPopupTab = b.getAttribute("data-fptab");
+          renderFilterPopup();
+        });
+      });
+      Array.prototype.forEach.call(lm.querySelectorAll("[data-fpl]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var id = b.getAttribute("data-fpl");
+          if (id === "__nolabel__"){
+            filterPopupDraft.noLabel = !filterPopupDraft.noLabel;
+            if (filterPopupDraft.noLabel){
+              filterPopupDraft.labelIds = [];
+              filterPopupDraft.excludeLabelIds = [];
+            }
+          } else if (filterPopupTab === "include"){
+            filterPopupDraft.noLabel = false;
+            toggleIn(filterPopupDraft.labelIds, id);
+            filterPopupDraft.excludeLabelIds = filterPopupDraft.excludeLabelIds.filter(function(x){ return x !== id; });
+          } else {
+            filterPopupDraft.noLabel = false;
+            toggleIn(filterPopupDraft.excludeLabelIds, id);
+            filterPopupDraft.labelIds = filterPopupDraft.labelIds.filter(function(x){ return x !== id; });
+          }
+          renderFilterPopup();
+        });
+      });
+      Array.prototype.forEach.call(lm.querySelectorAll("[data-fpmode]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          filterPopupDraft.labelMode = b.getAttribute("data-fpmode") === "all" ? "all" : "any";
+          renderFilterPopup();
+        });
+      });
+      var lClr = lm.querySelector("[data-fp-clear]");
+      if (lClr) lClr.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        filterPopupDraft.noLabel = false;
+        filterPopupDraft.labelIds = [];
+        filterPopupDraft.excludeLabelIds = [];
+        filterPopupDraft.labelMode = "any";
+        renderFilterPopup();
+      });
+      lm.querySelector("[data-fp-cancel]").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterPopupAndRestore(); });
+      lm.querySelector("[data-fp-ok]").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        filterDraft.noLabel = !!filterPopupDraft.noLabel;
+        filterDraft.labelIds = filterDraft.noLabel ? [] : filterPopupDraft.labelIds.slice();
+        filterDraft.excludeLabelIds = filterDraft.noLabel ? [] : filterPopupDraft.excludeLabelIds.slice();
+        filterDraft.labelMode = filterPopupDraft.labelMode === "all" ? "all" : "any";
+        renderFilterUi();
+        closeFilterPopupAndRestore();
+      });
+      return;
+    }
+
+    if (kind === "projects"){
+      var prm = document.getElementById("filterProjectsMenu");
+      if (!prm) return;
+      var pList = [{ id: INBOX_ID, name: INBOX_NAME, color: "#9AA5AD" }].concat(
+        sortedProjectIds().map(function(id){ return { id: id, name: projects[id].name, color: projects[id].color }; })
+      );
+      var pIncCnt = filterPopupDraft.projectIds.length;
+      var pExcCnt = filterPopupDraft.excludeProjectIds.length;
+      var isPInc = filterPopupTab === "include";
+      var hasPAny = !!(pIncCnt || pExcCnt);
+      var pRows = pList.map(function(p){
+        var inInc = filterPopupDraft.projectIds.indexOf(p.id) !== -1;
+        var inExc = filterPopupDraft.excludeProjectIds.indexOf(p.id) !== -1;
+        var selCls = isPInc ? (inInc ? ' selected' : '') : (inExc ? ' selected-exclude' : '');
+        var badge = isPInc ? (inExc ? '<span class="dd-item-state is-exc">exclu</span>' : '') : (inInc ? '<span class="dd-item-state is-inc">inclus</span>' : '');
+        return '<button type="button" class="dd-item' + selCls + '" data-fpj="' + esc(p.id) + '">' +
+          '<span class="dd-item-left"><span class="dd-dot" style="background:' + p.color + '"></span><span class="dd-item-name">' + esc(p.name) + '</span></span>' +
+          badge +
+          '<span class="dd-check" aria-hidden="true">' + ICONS.check + '</span>' +
+        '</button>';
+      }).join("");
+      prm.innerHTML =
+        '<div class="dd-menu-head">Projets</div>' +
+        '<div class="flt-seg" role="tablist">' +
+          '<button type="button" class="' + (isPInc ? 'active-inc' : '') + '" data-fptab="include">Inclure' + (pIncCnt ? ' (' + pIncCnt + ')' : '') + '</button>' +
+          '<button type="button" class="' + (!isPInc ? 'active-exc' : '') + '" data-fptab="exclude">Exclure' + (pExcCnt ? ' (' + pExcCnt + ')' : '') + '</button>' +
+        '</div>' +
+        '<div class="dd-list">' + pRows + '</div>' +
+        '<div class="dd-foot">' +
+          (hasPAny ? '<button type="button" class="clear-btn" data-fp-clear>Effacer</button>' : '<span></span>') +
+          '<div class="dd-foot-right">' +
+            '<button type="button" data-fp-cancel>Annuler</button>' +
+            '<button type="button" class="dd-ok-btn" data-fp-ok>OK</button>' +
+          '</div>' +
+        '</div>';
+      mountInPortal(prm);
+      Array.prototype.forEach.call(prm.querySelectorAll("[data-fptab]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          filterPopupTab = b.getAttribute("data-fptab");
+          renderFilterPopup();
+        });
+      });
+      Array.prototype.forEach.call(prm.querySelectorAll("[data-fpj]"), function(b){
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var id = b.getAttribute("data-fpj");
+          if (filterPopupTab === "include"){
+            toggleIn(filterPopupDraft.projectIds, id);
+            filterPopupDraft.excludeProjectIds = filterPopupDraft.excludeProjectIds.filter(function(x){ return x !== id; });
+          } else {
+            toggleIn(filterPopupDraft.excludeProjectIds, id);
+            filterPopupDraft.projectIds = filterPopupDraft.projectIds.filter(function(x){ return x !== id; });
+          }
+          renderFilterPopup();
+        });
+      });
+      var prClr = prm.querySelector("[data-fp-clear]");
+      if (prClr) prClr.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        filterPopupDraft.projectIds = [];
+        filterPopupDraft.excludeProjectIds = [];
+        renderFilterPopup();
+      });
+      prm.querySelector("[data-fp-cancel]").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterPopupAndRestore(); });
+      prm.querySelector("[data-fp-ok]").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        filterDraft.projectIds = filterPopupDraft.projectIds.slice();
+        filterDraft.excludeProjectIds = filterPopupDraft.excludeProjectIds.slice();
+        renderFilterUi();
+        closeFilterPopupAndRestore();
+      });
+    }
+  }
+
   function openFilterModal(id){
     editingFilterId = id || null;
     var f = id ? filters[id] : null;
+    var isCreate = !id;
+    var ov = document.getElementById("filterModalOverlay");
+    var sh = ov ? ov.querySelector(".modal") : null;
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
     document.getElementById("filterModalTitle").textContent = id ? "Modifier le filtre" : "Nouveau filtre";
-    document.getElementById("filterNameInput").value = f ? f.name : "";
+    var nameInp = document.getElementById("filterNameInput");
+    nameInp.value = f ? f.name : "";
     selectedFilterColor = f ? f.color : COLORS[0];
     filterDraft = {
       labelIds: (f && !f.noLabel) ? existingIds(f.labelIds, labels) : [],
       excludeLabelIds: (f && !f.noLabel) ? existingIds(f.excludeLabelIds, labels) : [],
       noLabel: !!(f && f.noLabel),
+      labelMode: (f && f.labelMode === "all") ? "all" : "any",
       priorities: f ? (f.priorities||[]).slice() : [],
       projectIds: f ? (f.projectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : [],
       excludeProjectIds: f ? (f.excludeProjectIds||[]).filter(function(x){ return x === INBOX_ID || !!projects[x]; }) : []
     };
-    document.getElementById("filterLabelMode").value = (f && f.labelMode === "all") ? "all" : "any";
     filterDueValue = f ? (f.due || "") : "";
     openSingleDdKey = null;
-    renderSingleDd("filterDue");
-    renderFilterColorPicker();
-    renderFilterPickers();
+    openFilterPopupKey = null;
     var delFltBtn = document.getElementById("btnDeleteFilter");
     var delFltSep = document.getElementById("filterModalMenuSep");
-    delFltBtn.hidden = !id;
-    if (delFltSep) delFltSep.hidden = !id;
+    delFltBtn.hidden = isCreate;
+    if (delFltSep) delFltSep.hidden = isCreate;
     closeAllModalMoreMenus(true);
-    document.getElementById("filterModalOverlay").hidden = false;
+    ov.classList.toggle("is-creating", isCreate);
+    ov.classList.toggle("is-editing", !isCreate);
+    renderFilterUi();
+    var pillsWrap = document.getElementById("filterCreatePills");
+    if (pillsWrap) pillsWrap.scrollLeft = 0;
+    mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    ov.hidden = false;
     resetModalScroll("filterModalOverlay");
+    autoGrowSingleLineTextarea(nameInp);
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("filterModalOverlay");
+    if (isCreate){
+      focusFloatInput(nameInp);
+    }
+    if (isSmartphoneViewport()){
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 80);
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 220);
+      setTimeout(function(){ syncFloatModalViewport("filterModalOverlay"); }, 400);
+    }
     syncNavHistory();
   }
   function closeFilterModal(){
@@ -10332,8 +11163,12 @@
     var wasOpen = !!(ov && !ov.hidden);
     closeAllModalMoreMenus(true);
     closeAllCustomDropdowns();
+    var act = document.activeElement;
+    if (act && ov && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
     if (ov) ov.hidden = true;
     editingFilterId = null;
+    syncBodyMobFloatClass();
+    syncFloatModalViewport("filterModalOverlay");
     if (wasOpen) syncNavHistory();
   }
 
@@ -10343,8 +11178,7 @@
       return '<button type="button" class="color-swatch'+(c===selectedLabelColor?' selected':'')+'" data-lc="'+c+'" style="background:'+c+'"></button>';
     }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-lc]"), function(b){
-      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
-      b.addEventListener("click", function(){ selectedLabelColor = b.getAttribute("data-lc"); renderLabelColorPicker(); });
+      bindKeepKbTap(b, function(){ selectedLabelColor = b.getAttribute("data-lc"); renderLabelColorPicker(); });
     });
   }
 
@@ -12253,41 +13087,82 @@
     wireDrawerSwipeClose("sectionModalOverlay", ".modal", closeSectionModal, function(){ var m=document.getElementById("sectionModalMenu"); return !!(m && !m.hidden); });
     wireDrawerSwipeClose("googleModalOverlay", ".modal", closeGoogleModal);
 
-    function wireModalMoreBtn(btnId, menuId){
+    function wireModalMoreBtn(btnId, menuId, keepKb){
       var b = document.getElementById(btnId);
       if (!b) return;
-      b.addEventListener("click", function(ev){
-        ev.stopPropagation();
+      function toggleMenu(){
         var m = document.getElementById(menuId);
         var opening = !!(m && m.hidden);
         closeAllModalMoreMenus(true);
         if (m) m.hidden = !opening;
         b.setAttribute("aria-expanded", opening ? "true" : "false");
         syncNavHistory();
-      });
+      }
+      if (keepKb){
+        bindKeepKbTap(b, toggleMenu);
+      } else {
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          toggleMenu();
+        });
+      }
     }
-    wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu");
-    wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu");
-    wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu");
-    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu");
+    function wireFloatModalKbGuard(ovId, menuId, closeFn){
+      var ov = document.getElementById(ovId);
+      var sh = ov ? ov.querySelector(".modal") : null;
+      if (!ov || !sh) return;
+      var handledAt = 0;
+      ov.addEventListener("mousedown", function(ev){
+        var m = document.getElementById(menuId);
+        if (m && !m.hidden && ev.target === ov) ev.preventDefault();
+      });
+      ov.addEventListener("touchend", function(ev){
+        if (ev.target !== ov) return;
+        var m = document.getElementById(menuId);
+        if (m && !m.hidden){
+          ev.preventDefault();
+          ev.stopPropagation();
+          handledAt = Date.now();
+          closeAllModalMoreMenus();
+        }
+      }, { passive: false });
+      ov.addEventListener("click", function(ev){
+        if (ev.target !== ov) return;
+        if (Date.now() - handledAt < 500) return;
+        var m = document.getElementById(menuId);
+        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
+        closeFn();
+      });
+      sh.addEventListener("mousedown", function(ev){
+        if (!ev.target.closest("input, textarea, select")) ev.preventDefault();
+      });
+      sh.addEventListener("touchend", function(ev){
+        var m = document.getElementById(menuId);
+        if (m && !m.hidden && !ev.target.closest("button, input, textarea, select, .modal-more-menu")){
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeAllModalMoreMenus();
+        }
+      }, { passive: false });
+    }
+    wireModalMoreBtn("btnProjectModalMenu", "projectModalMenu", true);
+    wireModalMoreBtn("btnLabelModalMenu", "labelModalMenu", true);
+    wireModalMoreBtn("btnFilterModalMenu", "filterModalMenu", true);
+    wireModalMoreBtn("btnSectionModalMenu", "sectionModalMenu", false);
 
     // project modal
+    wireFloatModalKbGuard("projectModalOverlay", "projectModalMenu", closeProjectModal);
     document.getElementById("btnCancelProject").addEventListener("click", function(ev){ ev.stopPropagation(); closeProjectModal(); });
-    document.getElementById("projectModalOverlay").addEventListener("click", function(ev){
-      if (ev.target.id === "projectModalOverlay"){
-        var m = document.getElementById("projectModalMenu");
-        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
-        closeProjectModal();
-      }
-    });
-    document.getElementById("btnSaveProject").addEventListener("click", function(){
+    function saveProjectAction(){
       var name = document.getElementById("projectNameInput").value.trim();
       if (!name) return;
       if (editingProjectId){ updateProject(editingProjectId, {name:name, color:selectedColor}); }
       else { addProject({name:name, color:selectedColor}); }
       closeProjectModal();
-    });
-    document.getElementById("btnToggleArchiveProject").addEventListener("click", function(){
+    }
+    bindKeepKbTap(document.getElementById("btnSaveProject"), saveProjectAction);
+    document.getElementById("btnToggleArchiveProject").addEventListener("click", function(ev){
+      ev.stopPropagation();
       if (!editingProjectId || !projects[editingProjectId]) return;
       var pid = editingProjectId;
       var nextArch = !projects[pid].archived;
@@ -12300,40 +13175,37 @@
       closeProjectModal();
       askDeleteProject(pid);
     });
+    document.getElementById("projectNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("projectNameInput").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); document.getElementById("btnSaveProject").click(); }
+      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveProjectAction(); }
     });
     document.getElementById("projectModalOverlay").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); document.getElementById("btnSaveProject").click(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); saveProjectAction(); }
     });
 
     // label modal
+    wireFloatModalKbGuard("labelModalOverlay", "labelModalMenu", closeLabelModal);
     document.getElementById("btnCancelLabel").addEventListener("click", function(ev){ ev.stopPropagation(); closeLabelModal(); });
-    document.getElementById("labelModalOverlay").addEventListener("click", function(ev){
-      if (ev.target.id === "labelModalOverlay"){
-        var m = document.getElementById("labelModalMenu");
-        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
-        closeLabelModal();
-      }
-    });
-    document.getElementById("btnSaveLabel").addEventListener("click", function(){
+    function saveLabelAction(){
       var name = document.getElementById("labelNameInput2").value.trim();
       if (!name) return;
       if (editingLabelId){ updateLabel(editingLabelId, {name:name, color:selectedLabelColor}); }
       else { addLabel({name:name, color:selectedLabelColor}); }
       closeLabelModal();
-    });
+    }
+    bindKeepKbTap(document.getElementById("btnSaveLabel"), saveLabelAction);
     document.getElementById("btnDeleteLabel").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingLabelId) return;
       var lid = editingLabelId;
       closeLabelModal();
       askDeleteLabel(lid);
     });
+    document.getElementById("labelNameInput2").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("labelNameInput2").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); document.getElementById("btnSaveLabel").click(); }
+      if (ev.key === "Enter" && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); saveLabelAction(); }
     });
     document.getElementById("labelModalOverlay").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); document.getElementById("btnSaveLabel").click(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); saveLabelAction(); }
     });
 
     // choix étiquette / filtre
@@ -12342,67 +13214,75 @@
     document.getElementById("btnChoiceLabel").addEventListener("click", function(){ closeCreateChoice(); openLabelModal(null); });
     document.getElementById("btnChoiceFilter").addEventListener("click", function(){ closeCreateChoice(); openFilterModal(null); });
 
-    // filter modal
+    // filter modal (Option 3)
+    wireFloatModalKbGuard("filterModalOverlay", "filterModalMenu", closeFilterModal);
     document.getElementById("btnCancelFilter").addEventListener("click", function(ev){ ev.stopPropagation(); closeFilterModal(); });
-    document.getElementById("filterModalOverlay").addEventListener("click", function(ev){
-      if (ev.target.id === "filterModalOverlay"){
-        var m = document.getElementById("filterModalMenu");
-        if (m && !m.hidden){ closeAllModalMoreMenus(); return; }
-        closeFilterModal();
-      }
-    });
-    document.getElementById("filterLabelPicker").addEventListener("click", function(ev){
-      var b = ev.target.closest("[data-v]"); if (!b) return;
-      var id = b.getAttribute("data-v");
-      if (id === "__nolabel__"){
-        filterDraft.noLabel = !filterDraft.noLabel;
-        if (filterDraft.noLabel){
-          filterDraft.labelIds = [];
-          filterDraft.excludeLabelIds = [];
+    (function(){
+      var fp = document.getElementById("filterCreatePills");
+      if (!fp) return;
+      var sx = 0, sy = 0;
+      fp.addEventListener("touchstart", function(ev){
+        ev.stopPropagation();
+        if (ev.touches && ev.touches.length === 1){
+          sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
         }
-      } else {
-        filterDraft.noLabel = false;
-        toggleIn(filterDraft.labelIds, id);
-        filterDraft.excludeLabelIds = filterDraft.excludeLabelIds.filter(function(x){ return x !== id; });
-      }
-      renderFilterPickers();
+      }, { passive: true });
+      fp.addEventListener("touchmove", function(ev){
+        ev.stopPropagation();
+        if (ev.touches && ev.touches.length === 1){
+          if (Math.abs(ev.touches[0].clientX - sx) > 8 || Math.abs(ev.touches[0].clientY - sy) > 12){
+            filterCreatePillsSwipedUntil = Date.now() + 300;
+          }
+        }
+      }, { passive: true });
+      fp.addEventListener("wheel", function(ev){
+        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && fp.scrollWidth > fp.clientWidth){
+          ev.preventDefault();
+          fp.scrollLeft += ev.deltaY;
+        }
+      }, { passive: false });
+    })();
+    document.getElementById("filterDueClearBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      filterDueValue = "";
+      renderFilterUi();
     });
-    document.getElementById("filterExcludePicker").addEventListener("click", function(ev){
-      var b = ev.target.closest("[data-v]"); if (!b) return;
-      var id = b.getAttribute("data-v");
+    document.getElementById("filterLabelsRowBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      openFilterPopup("labels");
+    });
+    document.getElementById("filterLabelsClearBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
       filterDraft.noLabel = false;
-      toggleIn(filterDraft.excludeLabelIds, id);
-      filterDraft.labelIds = filterDraft.labelIds.filter(function(x){ return x !== id; });
-      renderFilterPickers();
+      filterDraft.labelIds = [];
+      filterDraft.excludeLabelIds = [];
+      filterDraft.labelMode = "any";
+      renderFilterUi();
     });
-    document.getElementById("filterPrioPicker").addEventListener("click", function(ev){
-      var b = ev.target.closest("[data-v]"); if (!b) return;
-      toggleIn(filterDraft.priorities, parseInt(b.getAttribute("data-v"), 10));
-      renderFilterPickers();
+    document.getElementById("filterProjectsRowBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      openFilterPopup("projects");
     });
-    document.getElementById("filterProjectPicker").addEventListener("click", function(ev){
-      var b = ev.target.closest("[data-v]"); if (!b) return;
-      var id = b.getAttribute("data-v");
-      toggleIn(filterDraft.projectIds, id);
-      filterDraft.excludeProjectIds = filterDraft.excludeProjectIds.filter(function(x){ return x !== id; });
-      renderFilterPickers();
+    document.getElementById("filterProjectsClearBtn").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      filterDraft.projectIds = [];
+      filterDraft.excludeProjectIds = [];
+      renderFilterUi();
     });
-    document.getElementById("filterExcludeProjectPicker").addEventListener("click", function(ev){
-      var b = ev.target.closest("[data-v]"); if (!b) return;
-      var id = b.getAttribute("data-v");
-      toggleIn(filterDraft.excludeProjectIds, id);
-      filterDraft.projectIds = filterDraft.projectIds.filter(function(x){ return x !== id; });
-      renderFilterPickers();
-    });
-    document.getElementById("btnSaveFilter").addEventListener("click", function(){
-      var name = document.getElementById("filterNameInput").value.trim();
-      if (!name) return;
+    function saveFilterAction(){
+      var nameInp = document.getElementById("filterNameInput");
+      var name = nameInp.value.trim();
+      if (!name){
+        showToast("Indique un nom pour le filtre.");
+        focusFloatInput(nameInp);
+        return;
+      }
       var data = {
         name: name,
         color: selectedFilterColor,
         noLabel: !!filterDraft.noLabel,
         labelIds: filterDraft.noLabel ? [] : filterDraft.labelIds.slice(),
-        labelMode: document.getElementById("filterLabelMode").value === "all" ? "all" : "any",
+        labelMode: filterDraft.labelMode === "all" ? "all" : "any",
         excludeLabelIds: filterDraft.noLabel ? [] : filterDraft.excludeLabelIds.slice(),
         priorities: filterDraft.priorities.slice().sort(),
         projectIds: filterDraft.projectIds.slice(),
@@ -12414,12 +13294,15 @@
         addFilter(data).then(function(newId){ if (newId) setView("filter:" + newId); });
       }
       closeFilterModal();
-    });
+    }
+    bindKeepKbTap(document.getElementById("btnSaveFilterCreate"), saveFilterAction);
+    document.getElementById("btnSaveFilter").addEventListener("click", saveFilterAction);
+    document.getElementById("filterNameInput").addEventListener("input", function(){ autoGrowSingleLineTextarea(this); });
     document.getElementById("filterNameInput").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); ev.stopPropagation(); document.getElementById("btnSaveFilter").click(); }
+      if (ev.key === "Enter" && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); ev.stopPropagation(); saveFilterAction(); }
     });
     document.getElementById("filterModalOverlay").addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); document.getElementById("btnSaveFilter").click(); }
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && !hasAnyCustomDropdownOpen()){ ev.preventDefault(); saveFilterAction(); }
     });
     document.getElementById("btnDeleteFilter").addEventListener("click", function(ev){ ev.stopPropagation();
       if (!editingFilterId) return;
