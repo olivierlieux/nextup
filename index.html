@@ -605,7 +605,7 @@
     .bulk-bar{
       left:16px;right:16px;transform:none;max-width:440px;margin:0 auto;
       bottom:calc(20px + env(safe-area-inset-bottom,0px));
-      flex-direction:column;align-items:stretch;padding:12px;gap:10px;border-radius:20px;
+      flex-direction:column;align-items:stretch;padding:12px 12px 8px;gap:6px;border-radius:20px;
     }
     .bulk-head{display:flex;align-items:center;justify-content:space-between;width:100%;}
     .bulk-head-right{display:flex;align-items:center;gap:6px;}
@@ -613,11 +613,16 @@
     .bulk-sep,.bulk-close-desk{display:none!important;}
     #btnBulkAll{height:32px;padding:0 13px;border-radius:999px;font-size:14px;}
     .bulk-close-mob{display:inline-flex!important;width:32px;height:32px;padding:0;justify-content:center;border-radius:999px;}
-    .bulk-close-mob svg{width:20px;height:20px;}
-    .bulk-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;}
+    .bulk-close-mob svg{width:22px;height:22px;}
+    .bulk-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:0;width:100%;}
     .bulk-actions .bulk-pop-wrap{position:static;display:flex;width:100%;}
-    .bulk-actions .bulk-btn{width:100%;height:42px;padding:0;border-radius:11px;justify-content:center;}
-    .bulk-actions .bulk-btn svg{width:22px;height:22px;}
+    .bulk-actions .bulk-btn{
+      width:100%;height:42px;padding:0;border:none;border-radius:999px;
+      background:transparent;--ico-cut:var(--surface);justify-content:center;
+    }
+    .bulk-actions .bulk-btn:active,
+    .bulk-actions .bulk-btn.danger:active{background:transparent;transform:scale(0.92);}
+    .bulk-actions .bulk-btn svg{width:27px;height:27px;}
     .bulk-btn .b-lbl{display:none;}
     .bulk-pop{left:0;right:0;bottom:calc(100% + 10px);transform:none;min-width:0;width:auto;max-height:55vh;padding:8px;border-radius:16px;}
     .bulk-pop button{padding:12px 14px;font-size:15.5px;gap:10px;border-radius:10px;}
