@@ -1294,16 +1294,16 @@
     .cal-page-today-mob svg{width:27px;height:27px;}
     .cal-page-today-mob.is-today{color:var(--primary);}
     .cal-page-today-mob:active{transform:scale(0.93);}
-    .cal-page-grid{will-change:transform,opacity;transform:translate3d(0,0,0);transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease;}
+    .cal-page-grid{will-change:transform,opacity;transform:translate3d(0,0,0);transition:transform .26s cubic-bezier(.16,1,.3,1),opacity .22s ease;backface-visibility:hidden;}
     .cal-page-grid.is-sliding{transition:none!important;}
-    @keyframes calSlideInRight{from{opacity:.35;transform:translate3d(42px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
-    @keyframes calSlideInLeft{from{opacity:.35;transform:translate3d(-42px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
-    @keyframes calExpandIn{from{opacity:.45;transform:translate3d(0,-14px,0) scaleY(.94);}to{opacity:1;transform:translate3d(0,0,0) scaleY(1);}}
-    @keyframes calCollapseIn{from{opacity:.45;transform:translate3d(0,12px,0) scaleY(1.04);}to{opacity:1;transform:translate3d(0,0,0) scaleY(1);}}
-    .cal-page-grid.anim-in-right{animation:calSlideInRight .24s cubic-bezier(.22,1,.36,1);}
-    .cal-page-grid.anim-in-left{animation:calSlideInLeft .24s cubic-bezier(.22,1,.36,1);}
-    .cal-page-grid.anim-expand{transform-origin:top center;animation:calExpandIn .26s cubic-bezier(.22,1,.36,1);}
-    .cal-page-grid.anim-collapse{transform-origin:top center;animation:calCollapseIn .22s cubic-bezier(.22,1,.36,1);}
+    @keyframes calSlideInRight{0%{opacity:0;transform:translate3d(26px,0,0);}100%{opacity:1;transform:translate3d(0,0,0);}}
+    @keyframes calSlideInLeft{0%{opacity:0;transform:translate3d(-26px,0,0);}100%{opacity:1;transform:translate3d(0,0,0);}}
+    @keyframes calExpandIn{0%{opacity:0;transform:translate3d(0,-10px,0) scaleY(.97);}100%{opacity:1;transform:translate3d(0,0,0) scaleY(1);}}
+    @keyframes calCollapseIn{0%{opacity:0;transform:translate3d(0,8px,0) scaleY(1.02);}100%{opacity:1;transform:translate3d(0,0,0) scaleY(1);}}
+    .cal-page-grid.anim-in-right{animation:calSlideInRight .26s cubic-bezier(.16,1,.3,1) both;}
+    .cal-page-grid.anim-in-left{animation:calSlideInLeft .26s cubic-bezier(.16,1,.3,1) both;}
+    .cal-page-grid.anim-expand{transform-origin:top center;animation:calExpandIn .28s cubic-bezier(.16,1,.3,1) both;}
+    .cal-page-grid.anim-collapse{transform-origin:top center;animation:calCollapseIn .24s cubic-bezier(.16,1,.3,1) both;}
     .cal-page-handle{display:flex;align-items:center;justify-content:center;width:100%;height:36px;padding:0;margin:0;border:none;background:none;cursor:grab;touch-action:none;}
     .cal-page-handle::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:var(--border);transition:transform .16s ease,background-color .16s ease;}
     .cal-page-handle.is-dragging::before{background:var(--primary);transform:scaleX(1.22);}
@@ -7036,24 +7036,60 @@
       selectedCalDay = todayISO();
       render();
     }
+    var calGridEl = scroll.querySelector(".cal-page-grid");
+    var calAnimTimer = null;
     if (pageCalAnimClass){
-      var _animRef = scroll.querySelector(".cal-page-grid");
+      var _animCls = pageCalAnimClass;
       pageCalAnimClass = "";
-      if (_animRef){
-        setTimeout(function(){
-          _animRef.classList.remove("anim-in-right", "anim-in-left", "anim-expand", "anim-collapse");
-        }, 280);
+      if (calGridEl){
+        calGridEl.classList.remove("is-sliding");
+        calGridEl.style.transform = "";
+        calGridEl.style.opacity = "";
+        clearTimeout(calAnimTimer);
+        calAnimTimer = setTimeout(function(){
+          if (calGridEl) calGridEl.classList.remove("anim-in-right", "anim-in-left", "anim-expand", "anim-collapse");
+        }, 300);
       }
     }
-    var calGridEl = scroll.querySelector(".cal-page-grid");
+    var calRafId = null, pendingGridTx = null, pendingGridOp = null;
+    function scheduleGridTransform(tx, op){
+      pendingGridTx = tx;
+      pendingGridOp = op;
+      if (calRafId) return;
+      calRafId = requestAnimationFrame(function(){
+        calRafId = null;
+        if (!calGridEl) return;
+        if (pendingGridTx !== null) calGridEl.style.transform = pendingGridTx;
+        if (pendingGridOp !== null) calGridEl.style.opacity = pendingGridOp;
+      });
+    }
+    function resetGridTransform(animated){
+      if (calRafId){ cancelAnimationFrame(calRafId); calRafId = null; }
+      pendingGridTx = null; pendingGridOp = null;
+      if (!calGridEl) return;
+      if (!animated){
+        calGridEl.classList.remove("is-sliding");
+        calGridEl.style.transform = "";
+        calGridEl.style.opacity = "";
+        return;
+      }
+      calGridEl.classList.remove("is-sliding");
+      requestAnimationFrame(function(){
+        if (!calGridEl) return;
+        calGridEl.style.transform = "translate3d(0,0,0)";
+        calGridEl.style.opacity = "1";
+        setTimeout(function(){
+          if (calGridEl && !calGridEl.classList.contains("is-sliding")){
+            calGridEl.style.transform = "";
+            calGridEl.style.opacity = "";
+          }
+        }, 280);
+      });
+    }
     function toggleCalExpand(forceExpand){
       var nextState = (typeof forceExpand === "boolean") ? forceExpand : !pageCalExpanded;
       if (nextState === pageCalExpanded){
-        if (calGridEl){
-          calGridEl.classList.remove("is-sliding");
-          calGridEl.style.transform = "";
-          calGridEl.style.opacity = "";
-        }
+        resetGridTransform(true);
         return;
       }
       if (nextState){
@@ -7073,10 +7109,11 @@
 
     var handleEl = scroll.querySelector("#calPageHandle");
     if (handleEl){
-      var hStartY = 0, hDy = 0, hTracking = false, hMoved = false;
+      var hStartY = 0, hDy = 0, hTracking = false, hMoved = false, hCommitted = false;
       handleEl.addEventListener("touchstart", function(ev){
         if (!ev.touches || ev.touches.length !== 1) return;
-        hTracking = true; hMoved = false; hDy = 0; hStartY = ev.touches[0].clientY;
+        hTracking = true; hMoved = false; hCommitted = false; hDy = 0;
+        hStartY = ev.touches[0].clientY;
         handleEl.classList.add("is-dragging");
         if (calGridEl) calGridEl.classList.add("is-sliding");
       }, { passive: true });
@@ -7086,25 +7123,29 @@
         if (Math.abs(hDy) > 6){
           hMoved = true;
           ev.preventDefault();
-          if (calGridEl){
-            var dampY = Math.max(-28, Math.min(28, hDy * 0.35));
-            calGridEl.style.transform = "translate3d(0," + dampY.toFixed(1) + "px,0)";
-            calGridEl.style.opacity = String(Math.max(0.65, 1 - Math.abs(hDy) / 240));
+          var dampY = Math.max(-24, Math.min(24, hDy * 0.28));
+          var opY = String(Math.max(0.72, 1 - Math.abs(hDy) / 260));
+          scheduleGridTransform("translate3d(0," + dampY.toFixed(1) + "px,0)", opY);
+          if (!hCommitted && !pageCalExpanded && hDy > 34){
+            hCommitted = true;
+            hTracking = false;
+            handleEl.classList.remove("is-dragging");
+            toggleCalExpand(true);
+          } else if (!hCommitted && pageCalExpanded && hDy < -34){
+            hCommitted = true;
+            hTracking = false;
+            handleEl.classList.remove("is-dragging");
+            toggleCalExpand(false);
           }
         }
       }, { passive: false });
       function endHandle(){
+        if (hCommitted){ hCommitted = false; hDy = 0; return; }
         if (!hTracking) return;
         hTracking = false;
         handleEl.classList.remove("is-dragging");
-        if (hDy > 26){ toggleCalExpand(true); }
-        else if (hDy < -26){ toggleCalExpand(false); }
-        else if (!hMoved){ toggleCalExpand(); }
-        else if (calGridEl){
-          calGridEl.classList.remove("is-sliding");
-          calGridEl.style.transform = "";
-          calGridEl.style.opacity = "";
-        }
+        if (!hMoved){ toggleCalExpand(); }
+        else { resetGridTransform(true); }
         hDy = 0;
       }
       handleEl.addEventListener("touchend", endHandle, { passive: true });
@@ -7114,11 +7155,11 @@
 
     var calMainEl = scroll.querySelector(".cal-page-main");
     if (calMainEl && isMobileCal){
-      var sStartX = 0, sStartY = 0, sDx = 0, sTracking = false, sLocked = null;
+      var sStartX = 0, sStartY = 0, sDx = 0, sTracking = false, sLocked = null, sCommitted = false;
       calMainEl.addEventListener("touchstart", function(ev){
         if (ev.target && ev.target.closest("#calPageHandle, #calPageTodayMob")) return;
         if (!ev.touches || ev.touches.length !== 1) return;
-        sTracking = true; sLocked = null; sDx = 0;
+        sTracking = true; sLocked = null; sDx = 0; sCommitted = false;
         sStartX = ev.touches[0].clientX; sStartY = ev.touches[0].clientY;
       }, { passive: true });
       calMainEl.addEventListener("touchmove", function(ev){
@@ -7126,45 +7167,41 @@
         var dx = ev.touches[0].clientX - sStartX;
         var dy = ev.touches[0].clientY - sStartY;
         if (!sLocked){
-          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-          sLocked = (Math.abs(dx) > Math.abs(dy) * 1.15) ? "h" : "v";
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          sLocked = (Math.abs(dx) > Math.abs(dy) * 1.35) ? "h" : "v";
           if (sLocked === "h" && calGridEl) calGridEl.classList.add("is-sliding");
         }
         if (sLocked === "h"){
           ev.preventDefault();
           sDx = dx;
-          if (calGridEl){
-            var dampX = Math.max(-90, Math.min(90, dx * 0.55));
-            calGridEl.style.transform = "translate3d(" + dampX.toFixed(1) + "px,0,0)";
-            calGridEl.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx) / 260));
+          var dampX = Math.max(-72, Math.min(72, dx * 0.45));
+          var opX = String(Math.max(0.55, 1 - Math.abs(dx) / 280));
+          scheduleGridTransform("translate3d(" + dampX.toFixed(1) + "px,0,0)", opX);
+          if (!sCommitted && Math.abs(dx) > 68){
+            sCommitted = true;
+            sTracking = false;
+            justSwipedUntil = Date.now() + 340;
+            if (dx < 0){
+              pageCalAnimClass = "anim-in-right";
+              if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()+1, 1);
+              else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()+7);
+            } else {
+              pageCalAnimClass = "anim-in-left";
+              if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()-1, 1);
+              else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()-7);
+            }
+            sDx = 0;
+            render();
           }
         }
       }, { passive: false });
       function endCalSwipe(){
+        if (sCommitted){ sCommitted = false; sDx = 0; return; }
         if (!sTracking) return;
         sTracking = false;
         if (sLocked !== "h") return;
-        if (Math.abs(sDx) < 42){
-          if (calGridEl){
-            calGridEl.classList.remove("is-sliding");
-            calGridEl.style.transform = "";
-            calGridEl.style.opacity = "";
-          }
-          sDx = 0;
-          return;
-        }
-        justSwipedUntil = Date.now() + 300;
-        if (sDx < 0){
-          pageCalAnimClass = "anim-in-right";
-          if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()+1, 1);
-          else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()+7);
-        } else {
-          pageCalAnimClass = "anim-in-left";
-          if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()-1, 1);
-          else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()-7);
-        }
+        resetGridTransform(true);
         sDx = 0;
-        render();
       }
       calMainEl.addEventListener("touchend", endCalSwipe, { passive: true });
       calMainEl.addEventListener("touchcancel", endCalSwipe, { passive: true });
