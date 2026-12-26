@@ -381,13 +381,11 @@
   .project-row .name{flex:1;min-width:0;background:none;border:none;text-align:left;padding:0;font-size:15px;color:var(--ink);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .project-row.active .name{color:var(--primary);}
   .project-row .cnt{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);line-height:1.6;}
-  .project-row .sidebar-row-acts{display:none;align-items:center;gap:1px;flex:none;}
-  .project-row .edit-btn{flex:none;opacity:0;background:none;border:none;color:var(--ink-faint);padding:3px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;}
+  .project-row .sidebar-row-acts{display:inline-flex;align-items:center;gap:1px;flex:none;opacity:0;pointer-events:none;transition:opacity .14s ease;}
+  .project-row .edit-btn{flex:none;opacity:1;background:none;border:none;color:var(--ink-faint);padding:3px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;}
   .project-row .edit-btn svg{width:14px;height:14px;}
-  .project-row .sidebar-row-acts .edit-btn{opacity:1;}
   @media (hover:hover) and (pointer:fine){
-    .project-row:hover .sidebar-row-acts,.project-row:focus-within .sidebar-row-acts{display:inline-flex;}
-    .project-row:hover .edit-btn,.project-row:focus-within .edit-btn{opacity:1;}
+    .project-row:hover .sidebar-row-acts,.project-row:focus-within .sidebar-row-acts{opacity:1;pointer-events:auto;}
     .project-row .edit-btn:hover{background:var(--border);color:var(--ink);}
     .project-row .edit-btn.danger:hover{background:var(--danger-soft);color:var(--danger);}
   }
