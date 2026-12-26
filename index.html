@@ -921,6 +921,7 @@
   .cal-page-layout{display:flex;gap:0;width:90%;max-width:900px;margin:auto;align-items:flex-start;}
   .cal-page-main{flex:1.3;min-width:0;margin-right:28px;}
   .cal-page-divider{width:1px;flex:none;align-self:stretch;background:var(--border);}
+  .cal-page-handle,.cal-page-today-mob{display:none;}
   .cal-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:4px;}
   .cal-page-header-side{display:flex;align-items:center;gap:2px;flex:none;}
   .cal-page-header h2{font-family:var(--font-body);font-size:22px;font-weight:500;margin:0;text-transform:capitalize;flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1285,7 +1286,17 @@
     .cal-page-cell{font-size:17px;}
     .cal-day-panel{border-left:none;padding:0;margin-top:0;border-top:none;padding-top:14px;}
     .cal-day-panel-title{height:auto;padding:0 2px 8px 10px;margin-bottom:0;}
-    .cal-page-main{border-right:none;margin-right:0;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+    .cal-page-main{border-right:none;margin-right:0;position:sticky;top:0;z-index:2;background:var(--bg);padding-top:16px;padding-bottom:6px;border-bottom:none;touch-action:pan-y;}
+    .cal-page-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:12px;gap:4px;}
+    .cal-page-header-side{display:none;}
+    .cal-page-header h2{grid-column:2;text-align:center;font-size:18px;white-space:nowrap;}
+    .cal-page-today-mob{grid-column:3;justify-self:center;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;background:none;color:var(--ink-soft);border-radius:999px;padding:0;--ico-cut:var(--bg);transition:transform .12s ease,color .14s ease;}
+    .cal-page-today-mob svg{width:27px;height:27px;}
+    .cal-page-today-mob.is-today{color:var(--primary);}
+    .cal-page-today-mob:active{transform:scale(0.93);}
+    .cal-page-handle{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 0 4px;margin:2px 0 0;border:none;background:none;cursor:grab;touch-action:none;}
+    .cal-page-handle::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:var(--border);transition:transform .15s ease,background-color .15s ease;}
+    .cal-page-handle.is-dragging::before{background:var(--primary);transform:scaleX(1.18);}
     .content-scroll:has(.cal-page-layout){padding-top:0;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
     .cal-page-divider{display:none;}
   }
@@ -6964,18 +6975,20 @@
     (byDeadline[selectedCalDay]||[]).forEach(function(t){ dayTasksMap[t.id] = t; });
     var dayTasks = sortByPriorityThenCreated(Object.keys(dayTasksMap).map(function(id){ return dayTasksMap[id]; }));
     var listHtml = dayTasks.length ? dayTasks.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: t.dueDate === selectedCalDay}) : taskRowHtml(t, {hideDueChip: t.dueDate === selectedCalDay});}).join("") : emptyStateHtml("Rien de prévu ce jour-là", "Choisis un autre jour ou ajoute une tâche.");
-    var expandBtn = isMobileCal
-      ? '<button type="button" id="calPageExpandToggle" class="cal-btn-icon" title="'+(pageCalExpanded?"Replier sur la semaine":"Afficher le mois complet")+'">'+(pageCalExpanded?ICONS.chevronUp:ICONS.chevronDown)+'</button>'
-      : "";
+    var isTodaySelected = (selectedCalDay === todayIso);
+    var mobTodayBtn = '<button type="button" id="calPageTodayMob" class="cal-page-today-mob'+(isTodaySelected?' is-today':'')+'" title="Aujourd\'hui" aria-label="Aujourd\'hui">'+todayIconSvg(isTodaySelected, 27)+'</button>';
+    var mobHandle = '<button type="button" id="calPageHandle" class="cal-page-handle" title="'+(pageCalExpanded?"Pousser vers le haut pour la vue semaine":"Tirer vers le bas pour déplier le mois")+'" aria-label="'+(pageCalExpanded?"Replier sur la vue semaine":"Déplier la vue mois")+'"></button>';
     return '<div class="cal-page-layout">'+
       '<div class="cal-page-main">'+
       '<div class="cal-page-header">'+
-        '<div class="cal-page-header-side"><button type="button" id="calPagePrev" class="cal-btn-icon" aria-label="Période précédente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6.5L9.5 12 15 17.5"/></svg></button>'+expandBtn+'</div>'+
+        '<div class="cal-page-header-side"><button type="button" id="calPagePrev" class="cal-btn-icon" aria-label="Période précédente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6.5L9.5 12 15 17.5"/></svg></button></div>'+
         '<h2>'+esc(headerLabel)+'</h2>'+
+        mobTodayBtn+
         '<div class="cal-page-header-side"><button type="button" id="calPageToday" class="cal-btn-icon" title="Aujourd\'hui" aria-label="Aujourd\'hui">'+todayIconSvg(false, 20)+'</button><button type="button" id="calPageNext" class="cal-btn-icon" aria-label="Période suivante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5L14.5 12 9 17.5"/></svg></button></div>'+
       '</div>'+
       '<div class="cal-page-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
       '<div class="cal-page-grid">'+cells+'</div>'+
+      mobHandle+
       '</div>'+
       '<div class="cal-page-divider"></div>'+
       '<div class="cal-day-panel"><div class="group-title upcoming-date cal-day-panel-title">'+esc(formatFullDate(selectedCalDay))+(dayTasks.length?' <span class="g-cnt">('+dayTasks.length+')</span>':'')+'</div><div class="cal-day-tasks-scroll">'+listHtml+'</div></div>'+
@@ -7005,28 +7018,98 @@
       else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()+7);
       render();
     });
-    var expandToggle = scroll.querySelector("#calPageExpandToggle");
-    if (expandToggle) expandToggle.addEventListener("click", function(){
-      if (!pageCalExpanded){
-        // on déplie : la vue mois se centre sur la semaine actuellement affichée
-        pageCalMonth = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), 1);
-      } else if (selectedCalDay){
-        // on replie : la vue semaine se centre sur le jour actuellement sélectionné
-        pageCalWeekAnchor = parseLocalDate(selectedCalDay);
-      }
-      pageCalExpanded = !pageCalExpanded;
-      render();
-    });
-    var todayBtn = scroll.querySelector("#calPageToday");
-    if (todayBtn) todayBtn.addEventListener("click", function(){
+    function goToTodayCal(){
       var now = new Date();
       pageCalWeekAnchor = now;
       pageCalMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       selectedCalDay = todayISO();
       render();
-    });
+    }
+    function toggleCalExpand(forceExpand){
+      var nextState = (typeof forceExpand === "boolean") ? forceExpand : !pageCalExpanded;
+      if (nextState === pageCalExpanded) return;
+      if (nextState){
+        pageCalMonth = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), 1);
+      } else if (selectedCalDay){
+        pageCalWeekAnchor = parseLocalDate(selectedCalDay);
+      }
+      pageCalExpanded = nextState;
+      render();
+    }
+    var todayBtn = scroll.querySelector("#calPageToday");
+    if (todayBtn) todayBtn.addEventListener("click", goToTodayCal);
+    var todayMobBtn = scroll.querySelector("#calPageTodayMob");
+    if (todayMobBtn) todayMobBtn.addEventListener("click", goToTodayCal);
+
+    var handleEl = scroll.querySelector("#calPageHandle");
+    if (handleEl){
+      var hStartY = 0, hDy = 0, hTracking = false, hMoved = false;
+      handleEl.addEventListener("touchstart", function(ev){
+        if (!ev.touches || ev.touches.length !== 1) return;
+        hTracking = true; hMoved = false; hDy = 0; hStartY = ev.touches[0].clientY;
+        handleEl.classList.add("is-dragging");
+      }, { passive: true });
+      handleEl.addEventListener("touchmove", function(ev){
+        if (!hTracking || !ev.touches || ev.touches.length !== 1) return;
+        hDy = ev.touches[0].clientY - hStartY;
+        if (Math.abs(hDy) > 8){ hMoved = true; ev.preventDefault(); }
+      }, { passive: false });
+      function endHandle(){
+        if (!hTracking) return;
+        hTracking = false;
+        handleEl.classList.remove("is-dragging");
+        if (hDy > 28){ toggleCalExpand(true); }
+        else if (hDy < -28){ toggleCalExpand(false); }
+        else if (!hMoved){ toggleCalExpand(); }
+        hDy = 0;
+      }
+      handleEl.addEventListener("touchend", endHandle, { passive: true });
+      handleEl.addEventListener("touchcancel", endHandle, { passive: true });
+      handleEl.addEventListener("click", function(){ if (!hMoved) toggleCalExpand(); });
+    }
+
+    var calMainEl = scroll.querySelector(".cal-page-main");
+    if (calMainEl && isMobileCal){
+      var sStartX = 0, sStartY = 0, sTracking = false, sLocked = null;
+      calMainEl.addEventListener("touchstart", function(ev){
+        if (ev.target && ev.target.closest("#calPageHandle, #calPageTodayMob")) return;
+        if (!ev.touches || ev.touches.length !== 1) return;
+        sTracking = true; sLocked = null;
+        sStartX = ev.touches[0].clientX; sStartY = ev.touches[0].clientY;
+      }, { passive: true });
+      calMainEl.addEventListener("touchmove", function(ev){
+        if (!sTracking || !ev.touches || ev.touches.length !== 1) return;
+        var dx = ev.touches[0].clientX - sStartX;
+        var dy = ev.touches[0].clientY - sStartY;
+        if (!sLocked){
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          sLocked = (Math.abs(dx) > Math.abs(dy) * 1.25) ? "h" : "v";
+        }
+        if (sLocked === "h") ev.preventDefault();
+      }, { passive: false });
+      calMainEl.addEventListener("touchend", function(ev){
+        if (!sTracking) return;
+        sTracking = false;
+        if (sLocked !== "h" || !ev.changedTouches || !ev.changedTouches.length) return;
+        var dx = ev.changedTouches[0].clientX - sStartX;
+        if (Math.abs(dx) < 52) return;
+        justSwipedUntil = Date.now() + 300;
+        if (dx < 0){
+          if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()+1, 1);
+          else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()+7);
+        } else {
+          if (showMonth) pageCalMonth = new Date(pageCalMonth.getFullYear(), pageCalMonth.getMonth()-1, 1);
+          else pageCalWeekAnchor = new Date(pageCalWeekAnchor.getFullYear(), pageCalWeekAnchor.getMonth(), pageCalWeekAnchor.getDate()-7);
+        }
+        render();
+      }, { passive: true });
+    }
+
     Array.prototype.forEach.call(scroll.querySelectorAll("[data-calday]"), function(b){
-      b.addEventListener("click", function(){ selectedCalDay = b.getAttribute("data-calday"); render(); });
+      b.addEventListener("click", function(){
+        if (Date.now() < justSwipedUntil) return;
+        selectedCalDay = b.getAttribute("data-calday"); render();
+      });
     });
     syncCalDayPanelHeight();
   }
