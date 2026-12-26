@@ -408,7 +408,7 @@
   .nav-item.active .ico-solid,.mobile-tabbar .row button.active .ico-solid,.overflow-btn.active .ico-solid,.ov-item.is-active .ico-solid,.bulk-btn.active .ico-solid{display:inline-block;}
   .main-header{--ico-cut:var(--bg);}
   .overflow-btn svg{width:22px;height:22px;pointer-events:none;}
-  .header-right .overflow-btn svg{width:26px;height:26px;}
+  .header-right .overflow-btn svg{width:27px;height:27px;}
   @media (hover:hover) and (pointer:fine){ .overflow-btn:hover{background:var(--surface-2);color:var(--ink);} .overflow-btn.active:hover{background:var(--surface-2);color:var(--primary);--ico-cut:var(--surface-2);} }
   .overflow-btn:active{transform:scale(0.94);}
   .overflow-btn.active{background:transparent;color:var(--primary);}
@@ -455,7 +455,7 @@
   .ov-card-danger .ov-ico,.ov-card-danger .ov-chk,.ov-card-danger .ov-item.is-active .ov-ico,.ov-card-danger .ov-item.is-active .ov-chk{color:var(--danger);}
   .ov-card-danger .ov-item:active,.ov-card-danger .ov-item.is-active{background:var(--danger-soft);--ico-cut:var(--danger-soft);}
   @media (hover:hover) and (pointer:fine){ .ov-card-danger .ov-item:hover,.ov-card-danger .ov-item.is-active:hover{background:var(--danger-soft);} }
-  .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--danger-soft);color:var(--danger);}
+  .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;padding:0;background:none;color:var(--danger);}
   @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
   @media (max-width:767px){
     .ov-menu{display:flex;flex-direction:column;justify-content:flex-end;}
@@ -466,7 +466,7 @@
     .ov-card,.ov-seg{border-radius:14px;background:var(--field-bg-mob);}
     .ov-item{padding:12px 14px;font-size:15.5px;gap:13px;}
     .ov-seg button{padding:9px 0;font-size:15px;border-radius:10px;}
-    .ov-badge{font-size:13px;padding:2px 9px;}
+    .ov-badge{font-size:13px;}
   }
 
   .content-scroll{flex:1;overflow-y:auto;padding:16px 28px 40px;}
@@ -938,7 +938,7 @@
   }
   .mobile-tabbar .tab-fab:hover{opacity:.92;}
   .mobile-tabbar .tab-fab:active{transform:scale(0.95);}
-  .mobile-tabbar .tab-fab svg{width:26px;height:26px;stroke-width:2.4;}
+  .mobile-tabbar .tab-fab svg{width:27px;height:27px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
   .modal-overlay{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
