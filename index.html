@@ -272,8 +272,10 @@
     html[data-ui-scale="1.1"] .archived-proj-main .name{font-size:18px;}
     html[data-ui-scale="1.1"] .archived-proj-main .meta{font-size:14.5px;}
     html[data-ui-scale="1.1"] .archived-proj-row .dot{width:11px;height:11px;}
-    html[data-ui-scale="1.1"] .archived-proj-banner .apb-left{font-size:15px;}
-    html[data-ui-scale="1.1"] .btn-unarchive{font-size:14.5px;}
+    html[data-ui-scale="1.1"] .archived-proj-banner .apb-left{font-size:18px;}
+    html[data-ui-scale="1.1"] .archived-proj-banner .apb-left svg{width:22px;height:22px;}
+    html[data-ui-scale="1.1"] .btn-unarchive{font-size:18px;}
+    html[data-ui-scale="1.1"] .btn-unarchive svg{width:21px;height:21px;}
     html[data-ui-scale="1.1"] .icon-btn.confirm{font-size:14.5px;padding:7px 12px;}
     html[data-ui-scale="1.1"] .empty-state .title{font-size:19px;}
     html[data-ui-scale="1.1"] .empty-state .sub{font-size:16.5px;max-width:320px;}
@@ -759,12 +761,13 @@
   .archived-proj-main .name{font-weight:400;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archived-proj-main .meta{font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archived-proj-acts{display:inline-flex;align-items:center;gap:4px;flex:none;}
-  .btn-unarchive{display:inline-flex;align-items:center;gap:5px;flex:none;background:var(--primary-soft);color:var(--primary);border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;}
-  .btn-unarchive:hover{opacity:.88;}
+  .btn-unarchive{display:inline-flex;align-items:center;gap:7px;flex:none;background:var(--primary-soft);color:var(--primary);border:none;border-radius:10px;padding:7px 13px;font-size:15px;font-weight:400;line-height:1.4;white-space:nowrap;}
+  .btn-unarchive svg{width:18px;height:18px;flex:none;}
+  @media (hover:hover) and (pointer:fine){ .btn-unarchive:hover{opacity:.88;} .archived-proj-acts .icon-btn.primary:hover{background:var(--primary-soft);color:var(--primary);} }
   .archived-proj-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 10px 18px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
-  .archived-proj-banner .apb-left{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink-soft);font-size:13px;}
-  .archived-proj-banner .apb-left svg{flex:none;color:var(--primary);}
-  .archived-proj-banner .apb-left strong{color:var(--ink);font-weight:600;}
+  .archived-proj-banner .apb-left{display:flex;align-items:flex-start;gap:11px;min-width:0;color:var(--ink-soft);font-size:15px;font-weight:400;line-height:1.4;}
+  .archived-proj-banner .apb-left svg{width:19px;height:19px;margin-top:1px;flex:none;color:var(--primary);}
+  .archived-proj-banner .apb-left strong{color:var(--ink);font-weight:400;}
   .archive-action-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid transparent;background:var(--field-bg);color:var(--ink);border-radius:10px;padding:0 22px;height:38px;font-size:14px;font-weight:600;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ .archive-action-btn:hover{color:var(--primary);background:var(--primary-soft);} }
   /* ---------- Filtres (page « Filtres et Étiquettes ») ---------- */
@@ -1605,8 +1608,10 @@
     .archives-tab .tab-cnt{font-size:13px;}
     .archived-proj-main .name{font-size:17px;}
     .archived-proj-main .meta{font-size:13.5px;}
-    .archived-proj-banner .apb-left{font-size:14px;}
-    .btn-unarchive{font-size:13.5px;padding:7px 11px;}
+    .archived-proj-banner .apb-left{font-size:17px;gap:12px;}
+    .archived-proj-banner .apb-left svg{width:21px;height:21px;margin-top:1px;}
+    .btn-unarchive{font-size:17px;padding:8px 14px;gap:8px;}
+    .btn-unarchive svg{width:20px;height:20px;}
     .icon-btn.confirm{font-size:13.5px;padding:7px 11px;border-radius:8px;}
     .empty-state .title{font-size:17.5px;}
     .empty-state .sub{font-size:15px;max-width:310px;line-height:1.45;}
@@ -8211,7 +8216,7 @@
                 '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
               '</button>'+
               '<div class="archived-proj-acts">'+
-                '<button type="button" class="btn-unarchive" data-unarchiveproj="'+id+'" title="Désarchiver ce projet">'+ICONS.restore+'<span>Désarchiver</span></button>'+
+                '<button type="button" class="icon-btn primary" data-unarchiveproj="'+id+'" title="Désarchiver ce projet" aria-label="Désarchiver ce projet">'+ICONS.restore+'</button>'+
                 '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
                 '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
               '</div>'+
