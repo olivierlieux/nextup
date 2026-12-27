@@ -272,10 +272,8 @@
     html[data-ui-scale="1.1"] .archived-proj-main .name{font-size:18px;}
     html[data-ui-scale="1.1"] .archived-proj-main .meta{font-size:14.5px;}
     html[data-ui-scale="1.1"] .archived-proj-row .dot{width:11px;height:11px;}
-    html[data-ui-scale="1.1"] .archived-proj-banner .apb-left{font-size:18px;}
-    html[data-ui-scale="1.1"] .archived-proj-banner .apb-left svg{width:22px;height:22px;}
-    html[data-ui-scale="1.1"] .btn-unarchive{font-size:18px;}
-    html[data-ui-scale="1.1"] .btn-unarchive svg{width:21px;height:21px;}
+    html[data-ui-scale="1.1"] .archived-proj-banner .apb-text strong{font-size:18px;}
+    html[data-ui-scale="1.1"] .archived-proj-banner .apb-date{font-size:15.5px;}
     html[data-ui-scale="1.1"] .icon-btn.confirm{font-size:14.5px;padding:7px 12px;}
     html[data-ui-scale="1.1"] .empty-state .title{font-size:19px;}
     html[data-ui-scale="1.1"] .empty-state .sub{font-size:16.5px;max-width:320px;}
@@ -755,19 +753,27 @@
   .archives-tab.active .tab-cnt{background:var(--primary-soft);color:var(--primary);}
   .archived-proj-list{display:flex;flex-direction:column;}
   .archived-proj-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 10px;border-bottom:1px solid var(--border);}
-  .archived-proj-row:last-child{border-bottom:none;}
+  .archived-proj-list > .item-swipe:last-child .archived-proj-row{border-bottom:none;}
+  .item-swipe.swiping .archived-proj-row{position:relative;z-index:1;background:var(--bg);margin:0;padding-left:10px;padding-right:10px;border-bottom-color:transparent;will-change:transform;}
   .archived-proj-row .dot{width:10px;height:10px;border-radius:50%;flex:none;}
   .archived-proj-main{all:unset;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
-  .archived-proj-main .name{font-weight:400;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .archived-proj-main .name{font-weight:400;font-size:15px;line-height:20px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archived-proj-main .meta{font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archived-proj-acts{display:inline-flex;align-items:center;gap:4px;flex:none;}
-  .btn-unarchive{display:inline-flex;align-items:center;gap:7px;flex:none;background:var(--primary-soft);color:var(--primary);border:none;border-radius:10px;padding:7px 13px;font-size:15px;font-weight:400;line-height:1.4;white-space:nowrap;}
-  .btn-unarchive svg{width:18px;height:18px;flex:none;}
-  @media (hover:hover) and (pointer:fine){ .btn-unarchive:hover{opacity:.88;} .archived-proj-acts .icon-btn.primary:hover{background:var(--primary-soft);color:var(--primary);} }
-  .archived-proj-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 10px 18px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
-  .archived-proj-banner .apb-left{display:flex;align-items:flex-start;gap:11px;min-width:0;color:var(--ink-soft);font-size:15px;font-weight:400;line-height:1.4;}
-  .archived-proj-banner .apb-left svg{width:19px;height:19px;margin-top:1px;flex:none;color:var(--primary);}
-  .archived-proj-banner .apb-left strong{color:var(--ink);font-weight:400;}
+  @media (hover:hover) and (pointer:fine){
+    .archived-proj-acts .icon-btn.primary:hover{background:var(--primary-soft);color:var(--primary);}
+    .item-swipe:has(+ .item-swipe .archived-proj-row:hover) .archived-proj-row{border-bottom-color:transparent;}
+    .archived-proj-row:hover{background:var(--surface-2);border-radius:9px;margin:0 4px;padding-left:6px;padding-right:6px;}
+    .archived-proj-row .archived-proj-acts{opacity:0;pointer-events:none;transition:opacity .14s ease;}
+    .archived-proj-row:hover .archived-proj-acts,.archived-proj-row:focus-within .archived-proj-acts{opacity:1;pointer-events:auto;}
+  }
+  @media (max-width:767px), (hover:none), (pointer:coarse){
+    .archived-proj-row .archived-proj-acts{display:none;}
+  }
+  .archived-proj-banner{display:flex;align-items:center;margin:0 10px 18px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+  .archived-proj-banner .apb-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+  .archived-proj-banner .apb-text strong{color:var(--ink);font-size:15px;font-weight:400;line-height:1.4;}
+  .archived-proj-banner .apb-date{color:var(--ink-soft);font-size:13px;font-weight:400;line-height:1.35;}
   .archive-action-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid transparent;background:var(--field-bg);color:var(--ink);border-radius:10px;padding:0 22px;height:38px;font-size:14px;font-weight:600;transition:background-color .14s ease,color .14s ease;}
   @media (hover:hover) and (pointer:fine){ .archive-action-btn:hover{color:var(--primary);background:var(--primary-soft);} }
   /* ---------- Filtres (page « Filtres et Étiquettes ») ---------- */
@@ -1464,7 +1470,7 @@
   @media (min-width:768px){
     .main{background:var(--main-bg);}
     .main-header{--ico-cut:var(--main-bg);}
-    .task-swipe.swiping .task-row,.item-swipe.swiping .project-list-row,.section-swipe.swiping .section-header{background:var(--main-bg);}
+    .task-swipe.swiping .task-row,.item-swipe.swiping .project-list-row,.item-swipe.swiping .archived-proj-row,.section-swipe.swiping .section-header{background:var(--main-bg);}
     .sidebar{
       transition:width .26s cubic-bezier(.4,0,.2,1),min-width .26s cubic-bezier(.4,0,.2,1),max-width .26s cubic-bezier(.4,0,.2,1),transform .26s cubic-bezier(.4,0,.2,1),opacity .2s ease,visibility 0s linear 0s;
     }
@@ -1608,10 +1614,8 @@
     .archives-tab .tab-cnt{font-size:13px;}
     .archived-proj-main .name{font-size:17px;}
     .archived-proj-main .meta{font-size:13.5px;}
-    .archived-proj-banner .apb-left{font-size:17px;gap:12px;}
-    .archived-proj-banner .apb-left svg{width:21px;height:21px;margin-top:1px;}
-    .btn-unarchive{font-size:17px;padding:8px 14px;gap:8px;}
-    .btn-unarchive svg{width:20px;height:20px;}
+    .archived-proj-banner .apb-text strong{font-size:17px;}
+    .archived-proj-banner .apb-date{font-size:14.5px;}
     .icon-btn.confirm{font-size:13.5px;padding:7px 11px;border-radius:8px;}
     .empty-state .title{font-size:17.5px;}
     .empty-state .sub{font-size:15px;max-width:310px;line-height:1.45;}
@@ -2603,6 +2607,7 @@
             </div>
           </div>
         </div>
+        <button class="overflow-btn" id="btnUnarchiveProjectHeader" hidden title="Désarchiver le projet" aria-label="Désarchiver le projet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.7 8.6"/><path d="M4.5 4.6v4.1h4.1"/></svg></button>
         <button class="overflow-btn" id="btnEmptyTrash" hidden title="Vider la corbeille" aria-label="Vider la corbeille"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 7h14.4"/><path d="M9.4 7V5.3a1.1 1.1 0 0 1 1.1-1.1h3a1.1 1.1 0 0 1 1.1 1.1V7"/><path d="M6.6 7l.8 11a1.8 1.8 0 0 0 1.8 1.7h5.6a1.8 1.8 0 0 0 1.8-1.7l.8-11"/><path d="M10.3 11v4.8M13.7 11v4.8"/></svg></button>
         <button class="overflow-btn" id="btnOverflow" title="Menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5.8" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor"/><circle cx="12" cy="18.2" r="1.45" fill="currentColor"/></svg></button>
         <div class="ov-menu" id="overflowMenu" hidden>
@@ -7663,7 +7668,7 @@
   function setupItemSwipes(container, onEdit, onDelete, onArchive){
     if (!container) return;
     Array.prototype.forEach.call(container.querySelectorAll(".item-swipe"), function(wrap){
-      var row = wrap.querySelector(".project-list-row, .section-header");
+      var row = wrap.querySelector(".project-list-row, .archived-proj-row, .section-header");
       if (!row) return;
       var tracking = false, locked = null, armed = false, armed2 = false;
       var startX = 0, startY = 0, dx = 0, threshold = 76, threshold2 = Infinity;
@@ -7989,6 +7994,7 @@
     if (!canMultiSelect && selectionMode) exitSelectionMode(true);
     document.getElementById("btnAddSectionHeader").hidden = !(isProjectView && !isArchivedProjectView);
     document.getElementById("btnArchiveProjectHeader").hidden = !(isProjectView && !isArchivedProjectView && !!projects[currentView.slice(8)]);
+    document.getElementById("btnUnarchiveProjectHeader").hidden = !(isArchivedProjectView && !!projects[currentView.slice(8)]);
     var sortBtn = document.getElementById("btnSortMenu");
     var sortBtnWrap = document.getElementById("sortBtnWrap");
     sortBtnWrap.hidden = !(isProjectView || isTodayView);
@@ -8209,16 +8215,19 @@
                 }
               } catch(e){}
             }
-            return '<div class="archived-proj-row" data-id="'+id+'">'+
-              '<span class="dot" style="background:'+p.color+'"></span>'+
-              '<button type="button" class="archived-proj-main" data-openproj="'+id+'">'+
-                '<span class="name">'+esc(p.name)+'</span>'+
-                '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
-              '</button>'+
-              '<div class="archived-proj-acts">'+
-                '<button type="button" class="icon-btn primary" data-unarchiveproj="'+id+'" title="Désarchiver ce projet" aria-label="Désarchiver ce projet">'+ICONS.restore+'</button>'+
-                '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-                '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+            return '<div class="item-swipe" data-id="'+id+'">'+
+              '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Désarchiver '+ICONS.restore+'</span></div>'+
+              '<div class="archived-proj-row" data-id="'+id+'">'+
+                '<span class="dot" style="background:'+p.color+'"></span>'+
+                '<button type="button" class="archived-proj-main" data-openproj="'+id+'">'+
+                  '<span class="name">'+esc(p.name)+'</span>'+
+                  '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
+                '</button>'+
+                '<div class="archived-proj-acts">'+
+                  '<button type="button" class="icon-btn primary" data-unarchiveproj="'+id+'" title="Désarchiver ce projet" aria-label="Désarchiver ce projet">'+ICONS.restore+'</button>'+
+                  '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                  '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+                '</div>'+
               '</div>'+
             '</div>';
           }).join("") + '</div>';
@@ -8393,12 +8402,11 @@
         if (proj.archivedAt){
           try {
             var ad2 = new Date(proj.archivedAt);
-            if (!isNaN(ad2.getTime())) archDateStr = " le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"long", year:"numeric"}).format(ad2);
+            if (!isNaN(ad2.getTime())) archDateStr = "Le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"long", year:"numeric"}).format(ad2);
           } catch(e){}
         }
         archBannerHtml = '<div class="archived-proj-banner">'+
-          '<div class="apb-left">'+ICONS.archive+'<span><strong>Projet archivé</strong>'+esc(archDateStr)+'</span></div>'+
-          '<button type="button" class="btn-unarchive" data-unarchiveproj="'+pid+'">'+ICONS.restore+'<span>Désarchiver</span></button>'+
+          '<div class="apb-text"><strong>Projet archivé</strong>'+(archDateStr ? '<span class="apb-date">'+esc(archDateStr)+'</span>' : '')+'</div>'+
         '</div>';
       }
       if (!pTasks.length && !sections.length && !pDoneTasks.length){
@@ -8545,7 +8553,7 @@
         });
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
-        b.addEventListener("click", function(){ setView("project:" + b.getAttribute("data-openproj")); });
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
       });
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-unarchiveproj]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-unarchiveproj"), false); });
@@ -8556,6 +8564,8 @@
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
         b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
       });
+      var archProjList = scroll.querySelector(".archived-proj-list");
+      if (archProjList) setupItemSwipes(archProjList, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, false); });
     }
     if (currentView.indexOf("project:") === 0){
       var pidForSec = currentView.slice(8);
@@ -13181,6 +13191,15 @@
         var pid = currentView.slice(8);
         if (projects[pid] && !projects[pid].archived){
           setProjectArchived(pid, true);
+        }
+      }
+    });
+    document.getElementById("btnUnarchiveProjectHeader").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if (currentView.indexOf("project:") === 0){
+        var pid = currentView.slice(8);
+        if (projects[pid] && projects[pid].archived){
+          setProjectArchived(pid, false);
         }
       }
     });
