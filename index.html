@@ -2102,6 +2102,12 @@
   #projectModalOverlay.mob-float-modal .mf-name-field,
   #labelModalOverlay.mob-float-modal .mf-name-field{grid-column:1 / -1;grid-row:2;margin:0;min-width:0;}
   #sectionModalOverlay.mob-float-modal .mf-name-field{grid-column:1;grid-row:2;margin:0;min-width:0;}
+  #labelModalOverlay.mob-float-modal .mf-name-row{display:flex;align-items:flex-start;gap:11px;}
+  #labelModalOverlay.mob-float-modal.is-creating .mf-name-row{gap:0;}
+  #labelModalOverlay.mob-float-modal .mf-name-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:24px;flex:none;transform:translateY(-1px);}
+  #labelModalOverlay.mob-float-modal .mf-name-ico svg{width:19px;height:19px;}
+  #labelModalOverlay.mob-float-modal.is-creating .mf-name-ico{display:none;}
+  #labelModalOverlay.mob-float-modal .mf-name-row textarea{flex:1;min-width:0;}
   #projectModalOverlay.mob-float-modal .mf-name-field label,
   #labelModalOverlay.mob-float-modal .mf-name-field label,
   #sectionModalOverlay.mob-float-modal .mf-name-field label,
@@ -2256,6 +2262,9 @@
     #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
       min-height:28px;line-height:1.4;font-size:18px;font-weight:400;
     }
+    #labelModalOverlay.mob-float-modal .mf-name-row{gap:12px;}
+    #labelModalOverlay.mob-float-modal .mf-name-ico{width:22px;height:25px;transform:translateY(-1.5px);}
+    #labelModalOverlay.mob-float-modal .mf-name-ico svg{width:20px;height:20px;}
     #projectModalOverlay.mob-float-modal .mf-color-field,
     #labelModalOverlay.mob-float-modal .mf-color-field{margin:14px 0 0;}
     #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
@@ -2282,6 +2291,8 @@
     html[data-ui-scale="1.1"] #sectionModalOverlay.mob-float-modal .mf-name-field textarea{
       font-size:19px;min-height:28px;line-height:1.4;
     }
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-ico{width:22px;height:26px;}
+    html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-name-ico svg{width:21px;height:21px;}
     html[data-ui-scale="1.1"] #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
     html[data-ui-scale="1.1"] #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
       height:40px;min-height:40px;padding:0 9px;
@@ -2341,7 +2352,7 @@
   }
   #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #filterModalOverlay.is-editing .flt-name-row{display:flex;align-items:flex-start;gap:11px;padding:10px 13px 9px;}
-  #filterModalOverlay.is-editing .flt-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;}
+  #filterModalOverlay.is-editing .flt-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;transform:translateY(-1px);}
   #filterModalOverlay.is-editing .flt-hero-ico svg{width:19px;height:19px;}
   #filterModalOverlay.is-editing #filterNameInput{
     flex:1;min-width:0;width:100%;display:block;resize:none;overflow:hidden;
@@ -2452,7 +2463,7 @@
     #filterModalOverlay.is-editing .tm-card{background:var(--field-bg-mob);border-radius:14px;margin-bottom:11px;}
     #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:transparent;}
     #filterModalOverlay.is-editing .flt-name-row{padding:11px 14px 10px;gap:12px;}
-    #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:23px;}
+    #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:23px;transform:translateY(-1.5px);}
     #filterModalOverlay.is-editing .flt-hero-ico svg{width:20px;height:20px;}
     #filterModalOverlay.is-editing #filterNameInput,
     #filterModalOverlay.is-editing #filterNameInput::placeholder{font-size:18px;min-height:23px;line-height:23px;}
@@ -2477,6 +2488,7 @@
     .flt-color-grid .color-swatch{width:38px;height:38px;}
     html[data-ui-scale="1.1"] #filterModalOverlay.is-creating #filterNameInput{font-size:19px;min-height:28px;line-height:1.4;}
     html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:25px;}
+    html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .flt-hero-ico svg{width:21px;height:21px;}
     html[data-ui-scale="1.1"] #filterModalOverlay.is-editing #filterNameInput,
     html[data-ui-scale="1.1"] #filterModalOverlay.is-editing #filterNameInput::placeholder{font-size:19px;min-height:25px;line-height:25px;}
     html[data-ui-scale="1.1"] #filterModalOverlay.is-editing .prio-btn{font-size:15.5px;min-height:40px;}
@@ -2895,7 +2907,10 @@
   <div class="modal" role="dialog" aria-modal="true" aria-label="Nouvelle étiquette">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="field mf-name-field">
-      <textarea id="labelNameInput2" rows="1" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done" autocomplete="off" aria-label="Nom de l'étiquette"></textarea>
+      <div class="mf-name-row">
+        <span class="mf-name-ico" id="labelModalIco" aria-hidden="true"></span>
+        <textarea id="labelNameInput2" rows="1" maxlength="40" placeholder="Nom de l'étiquette" enterkeyhint="done" autocomplete="off" aria-label="Nom de l'étiquette"></textarea>
+      </div>
     </div>
     <div class="field mf-color-field">
       <label>Couleur</label>
@@ -12031,6 +12046,8 @@
   }
 
   function renderLabelColorPicker(){
+    var ico = document.getElementById("labelModalIco");
+    if (ico) ico.innerHTML = lblIco(selectedLabelColor || COLORS[0], 19);
     var wrap = document.getElementById("labelColorPicker");
     wrap.innerHTML = COLORS.map(function(c){
       return '<button type="button" class="color-swatch'+(c===selectedLabelColor?' selected':'')+'" data-lc="'+c+'" style="background:'+c+'"></button>';
