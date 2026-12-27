@@ -8193,8 +8193,8 @@
         .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
       var archProjIds = sortedArchivedProjectIds();
       var tabsHtml = '<div class="archives-tabs" role="tablist" aria-label="Archives">'+
-        '<button type="button" class="archives-tab'+(archivesTab==="tasks"?" active":"")+'" data-archtab="tasks" role="tab" aria-selected="'+(archivesTab==="tasks"?"true":"false")+'"><span class="tab-lbl">Tâches terminées</span><span class="tab-cnt">'+done.length+'</span></button>'+
-        '<button type="button" class="archives-tab'+(archivesTab==="projects"?" active":"")+'" data-archtab="projects" role="tab" aria-selected="'+(archivesTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets archivés</span><span class="tab-cnt">'+archProjIds.length+'</span></button>'+
+        '<button type="button" class="archives-tab'+(archivesTab==="tasks"?" active":"")+'" data-archtab="tasks" role="tab" aria-selected="'+(archivesTab==="tasks"?"true":"false")+'"><span class="tab-lbl">Tâches</span><span class="tab-cnt">'+done.length+'</span></button>'+
+        '<button type="button" class="archives-tab'+(archivesTab==="projects"?" active":"")+'" data-archtab="projects" role="tab" aria-selected="'+(archivesTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets</span><span class="tab-cnt">'+archProjIds.length+'</span></button>'+
       '</div>';
       if (archivesTab === "projects"){
         if (!archProjIds.length){
