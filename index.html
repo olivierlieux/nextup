@@ -254,9 +254,11 @@
     html[data-ui-scale="1.1"] .chip{font-size:14.5px;padding:4px 10px;}
     html[data-ui-scale="1.1"] .chip.project-chip .dot{width:9.5px;height:9.5px;}
     html[data-ui-scale="1.1"] .chip.label-chip .lbl-ico svg{width:15px;height:15px;}
+    html[data-ui-scale="1.1"] .chip.reminder-chip svg,html[data-ui-scale="1.1"] .chip.recur-chip svg,html[data-ui-scale="1.1"] .chip.deadline-chip svg{width:15px;height:15px;}
     html[data-ui-scale="1.1"] .subtask-row{font-size:15.5px;}
     html[data-ui-scale="1.1"] .subtask-row .sub-title{line-height:23px;}
     html[data-ui-scale="1.1"] .subtask-row .sub-date-chip{font-size:13.5px;padding:3px 9px;}
+    html[data-ui-scale="1.1"] .subtask-row .chip.sub-date-chip svg{width:14px;height:14px;}
     html[data-ui-scale="1.1"] .sub-checkbox{width:19px;height:19px;}
     html[data-ui-scale="1.1"] .subtask-row .sub-checkbox{margin-top:2px;}
     html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:2px;}
@@ -581,6 +583,7 @@
   .chip.date-chip.today{background:var(--accent-soft);color:var(--accent);}
   .chip.date-chip.overdue{background:var(--danger-soft);color:var(--danger);}
   .chip.reminder-chip{background:var(--surface-2);color:var(--ink-soft);}
+  .chip.reminder-chip svg,.chip.recur-chip svg,.chip.deadline-chip svg{width:13px;height:13px;flex:none;}
   .chip.subtask-chip{background:var(--surface-2);color:var(--ink-soft);cursor:pointer;}
   .chip.subtask-chip:hover{background:var(--border);}
   .task-actions{display:flex;align-items:center;gap:6px;flex:none;}
@@ -703,6 +706,7 @@
   .subtask-row .sub-title{min-width:0;word-break:break-word;line-height:20px;}
   .subtask-row .sub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0;padding:0;}
   .subtask-row .sub-date-chip{font-size:10.5px;padding:2px 7px;flex:none;}
+  .subtask-row .chip.sub-date-chip svg{width:12px;height:12px;flex:none;}
   .subtask-row.done-text .sub-title{color:var(--ink-faint);text-decoration:line-through;}
   .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;margin:0;outline:none;}
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
@@ -846,6 +850,9 @@
   #taskReminderMenu .dd-item{font-weight:400;font-synthesis:none;}
   #taskReminderMenu .dd-item.selected{font-weight:500;}
   .label-dd-tag{display:inline-flex;align-items:center;gap:5px;background:var(--field-tag-bg);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:12.5px;line-height:17px;font-weight:400;max-width:100%;}
+  .label-dd-tag.is-lbl{color:var(--lbl-c);font-weight:500;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .label-dd-tag.is-lbl{color:color-mix(in srgb,var(--lbl-c) 80%,#ffffff);} }
+  :root[data-theme="dark"] .label-dd-tag.is-lbl{color:color-mix(in srgb,var(--lbl-c) 80%,#ffffff);}
   .label-dd-tag .lbl-ico svg{width:14px;height:14px;}
   .label-dd-tag-x{background:none;border:none;color:var(--ink-faint);font-size:12.5px;line-height:1;padding:0 2px;margin-left:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
   .label-dd-tag-x:hover{color:var(--danger);background:var(--danger-soft);}
@@ -1605,11 +1612,13 @@
     .chip{font-size:13.5px;padding:3.5px 9.5px;}
     .chip.project-chip .dot{width:9px;height:9px;}
     .chip.label-chip .lbl-ico svg{width:14px;height:14px;}
+    .chip.reminder-chip svg,.chip.recur-chip svg,.chip.deadline-chip svg{width:14px;height:14px;}
     .subtask-row{font-size:14.5px;}
     .subtask-row .sub-title{line-height:22px;}
     .sub-checkbox{width:18px;height:18px;}
     .subtask-row .sub-checkbox{margin-top:2px;}
     .subtask-row .sub-date-chip{font-size:12.5px;padding:2.5px 8px;}
+    .subtask-row .chip.sub-date-chip svg{width:13px;height:13px;}
     .project-list-row .name{font-size:17px;line-height:22px;}
     .project-list-row .cnt{font-size:15px;line-height:1;}
     .project-list-row .dot{width:12px;height:12px;}
@@ -2049,12 +2058,16 @@
   .mob-add-pill svg{flex:none;width:17px;height:17px;color:var(--ink-soft);}
   .mob-add-pill.icon-only svg{width:18px;height:18px;}
   .mob-add-pill .p-dot{width:10.5px;height:10.5px;border-radius:50%;flex:none;}
-  .mob-add-pill.is-active{
-    background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 45%,transparent);
-    color:var(--primary);font-weight:500;
-  }
-  .mob-add-pill.is-active svg{color:var(--primary);}
+  .mob-add-pill.is-active{color:var(--ink);font-weight:500;}
+  .mob-add-pill.is-active svg{color:var(--ink);}
+  .mob-add-pill.is-colored{color:var(--pill-c);font-weight:500;}
+  .mob-add-pill.is-colored svg{color:currentColor;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mob-add-pill.is-colored{color:color-mix(in srgb,var(--pill-c) 80%,#ffffff);} }
+  :root[data-theme="dark"] .mob-add-pill.is-colored{color:color-mix(in srgb,var(--pill-c) 80%,#ffffff);}
+  .mob-add-pill.is-danger{color:var(--danger);font-weight:500;}
+  .mob-add-pill.is-danger svg{color:var(--danger);}
   .mob-add-pill.is-prio{font-weight:500;}
+  .mob-add-pill.is-prio svg{color:currentColor;}
   .mob-add-send{
     width:46px;height:46px;flex:none;border-radius:50%;border:none;
     background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;
@@ -2116,7 +2129,6 @@
   }
   @media (hover:hover) and (pointer:fine){
     .mob-add-pill:hover{border-color:var(--select-border);background:var(--select-bg);}
-    .mob-add-pill.is-active:hover{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 65%,transparent);}
     .mob-add-send:hover{opacity:.92;}
   }
   @media (max-width:767px){
@@ -2392,7 +2404,7 @@
   }
   #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:color-mix(in srgb,var(--primary) 55%,transparent);}
   #filterModalOverlay.is-editing .flt-name-row{display:flex;align-items:flex-start;gap:11px;padding:10px 13px 9px;}
-  #filterModalOverlay.is-editing .flt-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;}
+  #filterModalOverlay.is-editing .flt-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:21px;flex:none;transform:translateY(-1px);}
   #filterModalOverlay.is-editing .flt-hero-ico svg{width:19px;height:19px;}
   #filterModalOverlay.is-editing #filterNameInput{
     flex:1;min-width:0;width:100%;display:block;resize:none;overflow:hidden;
@@ -2503,7 +2515,7 @@
     #filterModalOverlay.is-editing .tm-card{background:var(--field-bg-mob);border-radius:14px;margin-bottom:11px;}
     #filterModalOverlay.is-editing .flt-hero-card:has(textarea:focus){border-color:transparent;}
     #filterModalOverlay.is-editing .flt-name-row{padding:11px 14px 10px;gap:12px;}
-    #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:23px;}
+    #filterModalOverlay.is-editing .flt-hero-ico{width:22px;height:23px;transform:translateY(-1.5px);}
     #filterModalOverlay.is-editing .flt-hero-ico svg{width:20px;height:20px;}
     #filterModalOverlay.is-editing #filterNameInput,
     #filterModalOverlay.is-editing #filterNameInput::placeholder{font-size:18px;min-height:23px;line-height:23px;}
@@ -2898,7 +2910,7 @@
       <div class="tm-row-wrap dd-field" id="taskLabelField">
         <div class="tm-row">
           <div role="button" tabindex="0" class="dd-btn tm-row-btn" id="taskLabelDropdownBtn" aria-expanded="false" aria-controls="taskLabelDropdownMenu" aria-label="Étiquettes">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg></span>
             <span class="dd-value tm-row-val" id="taskLabelSelectedWrap"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </div>
@@ -3035,7 +3047,7 @@
       <div class="tm-row-wrap dd-field" id="filterLabelsRowWrap">
         <div class="tm-row">
           <div role="button" tabindex="0" class="tm-row-btn" id="filterLabelsRowBtn" aria-expanded="false" aria-label="Étiquettes">
-            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg></span>
+            <span class="tm-row-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg></span>
             <span class="dd-value tm-row-val" id="filterLabelsRowVal"></span>
             <span class="dd-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
           </div>
@@ -3216,14 +3228,14 @@
     trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 7h14.4"/><path d="M9.4 7V5.3a1.1 1.1 0 0 1 1.1-1.1h3a1.1 1.1 0 0 1 1.1 1.1V7"/><path d="M6.6 7l.8 11a1.8 1.8 0 0 0 1.8 1.7h5.6a1.8 1.8 0 0 0 1.8-1.7l.8-11"/><path d="M10.3 11v4.8M13.7 11v4.8"/></svg>',
     restore: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.5v4.5h4.5"/></svg>',
     archive: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.8" width="16" height="3.8" rx="1.2"/><path d="M5.4 8.6v9.2a1.8 1.8 0 0 0 1.8 1.8h9.6a1.8 1.8 0 0 0 1.8-1.8V8.6"/><path d="M10.2 12.8h3.6"/></svg>',
-    bell: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.8a6 6 0 1 0-12 0c0 5.6-2.2 7.7-2.2 7.7h16.4S18 14.4 18 8.8z"/><path d="M10.2 19.6a2 2 0 0 0 3.6 0"/></svg>',
-    repeat: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 3.6l3.2 3.2-3.2 3.2"/><path d="M4 11.4V9.8a3 3 0 0 1 3-3h13"/><path d="M7.2 20.4L4 17.2 7.2 14"/><path d="M20 12.6v1.6a3 3 0 0 1-3 3H4"/></svg>',
-    flag: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>',
+    bell: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.8a6 6 0 1 0-12 0c0 5.6-2.2 7.7-2.2 7.7h16.4S18 14.4 18 8.8z"/><path d="M10.2 19.6a2 2 0 0 0 3.6 0"/></svg>',
+    repeat: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 3.6l3.2 3.2-3.2 3.2"/><path d="M4 11.4V9.8a3 3 0 0 1 3-3h13"/><path d="M7.2 20.4L4 17.2 7.2 14"/><path d="M20 12.6v1.6a3 3 0 0 1-3 3H4"/></svg>',
+    flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>',
     flagLg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>',
     grip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 7.5h14M5 12h14M5 16.5h14"/></svg>',
     sort: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5.2v13.6M5.5 8.2l3-3 3 3M15.5 18.8V5.2M12.5 15.8l3 3 3-3"/></svg>',
     check: '<svg width="13" height="13" viewBox="3 4 18 18" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>',
-    filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 5.2h15.6a.9.9 0 0 1 .7 1.46l-6.1 7.24v5.1a.9.9 0 0 1-1.3.8l-2.6-1.3a.9.9 0 0 1-.5-.8v-3.8L3.5 6.66a.9.9 0 0 1 .7-1.46z"/></svg>',
+    filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 4.6h15.6a.9.9 0 0 1 .7 1.46l-6.1 7.24v5.1a.9.9 0 0 1-1.3.8l-2.6-1.3a.9.9 0 0 1-.5-.8v-3.8L3.5 6.06a.9.9 0 0 1 .7-1.46z"/></svg>',
     chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>',
     chevronUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg>',
     empty: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.8h17M9 14.8h6"/></svg>'
@@ -3345,9 +3357,9 @@
   function fltIco(color, size, filled){
     var s = size || 14;
     if (filled){
-      return '<span class="flt-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none"><path d="M4.2 5h15.6a1 1 0 0 1 .76 1.64l-6.06 7.2v5.16a1 1 0 0 1-1.45.9l-2.6-1.3a1 1 0 0 1-.55-.9v-3.86L3.44 6.64A1 1 0 0 1 4.2 5z" fill="currentColor"/></svg></span>';
+      return '<span class="flt-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none"><path d="M4.2 4.5h15.6a1 1 0 0 1 .76 1.64l-6.06 7.2v5.16a1 1 0 0 1-1.45.9l-2.6-1.3a1 1 0 0 1-.55-.9v-3.86L3.44 6.14A1 1 0 0 1 4.2 4.5z" fill="currentColor"/></svg></span>';
     }
-    return '<span class="flt-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 5.2h15.6a.9.9 0 0 1 .7 1.46l-6.1 7.24v5.1a.9.9 0 0 1-1.3.8l-2.6-1.3a.9.9 0 0 1-.5-.8v-3.8L3.5 6.66a.9.9 0 0 1 .7-1.46z"/></svg></span>';
+    return '<span class="flt-ico" style="color:'+color+'"><svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 4.6h15.6a.9.9 0 0 1 .7 1.46l-6.1 7.24v5.1a.9.9 0 0 1-1.3.8l-2.6-1.3a.9.9 0 0 1-.5-.8v-3.8L3.5 6.06a.9.9 0 0 1 .7-1.46z"/></svg></span>';
   }
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -9154,7 +9166,7 @@
     } else {
       selWrap.innerHTML = modalLabelIds.map(function(id){
         var l = labels[id];
-        return '<span class="label-dd-tag">'+lblIco(l.color,13)+'<span>'+esc(l.name)+'</span>'+
+        return '<span class="label-dd-tag is-lbl" style="--lbl-c:'+l.color+'"><span>'+esc(l.name)+'</span>'+
           '<button type="button" class="label-dd-tag-x" data-lblrem="'+id+'" title="Retirer '+esc(l.name)+'" aria-label="Retirer '+esc(l.name)+'">✕</button></span>';
       }).join("");
     }
@@ -10044,7 +10056,7 @@
     { key:"deadline", wrapId:"deadlineFieldWrap", label:"Échéance", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>' },
     { key:"recurrence", wrapId:"recurrenceFieldWrap", label:"Répétition", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 3.6l3.2 3.2-3.2 3.2"/><path d="M4 11.4V9.8a3 3 0 0 1 3-3h13"/><path d="M7.2 20.4L4 17.2 7.2 14"/><path d="M20 12.6v1.6a3 3 0 0 1-3 3H4"/></svg>' },
     { key:"section", wrapId:"sectionFieldWrap", label:"Section", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M4 6.5h16M4 12h11.5M4 17.5h14.5"/></svg>' },
-    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg>' }
+    { key:"labels", wrapId:"taskLabelField", label:"Étiquettes", icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg>' }
   ];
 
   function openTaskReminderPicker(){
@@ -10936,9 +10948,9 @@
     );
     var effPrio = eff.priority || 4;
     var prioHas = effPrio !== 4;
-    var prioStyle = prioHas ? ' style="background:var(--p'+effPrio+'-soft);border-color:transparent;color:var(--p'+effPrio+');"' : '';
+    var prioStyle = prioHas ? ' style="color:var(--p'+effPrio+');"' : '';
     var prioIco = prioHas
-      ? '<span class="p-dot" style="background:var(--p'+effPrio+')"></span>'
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M5.5 20V5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0z" fill="currentColor"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 8.2v4.3"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/></svg>';
     pills.push(
       '<button type="button" class="mob-add-pill'+(prioHas?' is-prio':' icon-only')+'" data-mobpill="priority"'+prioStyle+' title="Priorité" aria-label="'+(prioHas ? ('Priorité P'+effPrio) : 'Priorité')+'">'+
@@ -10947,15 +10959,21 @@
     );
     var activeLabels = eff.labelIds || [];
     var lblTxt = "";
-    var lblIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg>';
+    var lblIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg>';
+    var lblCls = "mob-add-pill";
+    var lblStyle = "";
     if (activeLabels.length === 1){
       lblTxt = labels[activeLabels[0]].name;
-      lblIcon = lblIco(labels[activeLabels[0]].color, 16);
+      lblCls += " is-colored";
+      lblStyle = ' style="--pill-c:'+labels[activeLabels[0]].color+';"';
     } else if (activeLabels.length > 1){
       lblTxt = String(activeLabels.length);
+      lblCls += " is-active";
+    } else {
+      lblCls += " icon-only";
     }
     pills.push(
-      '<button type="button" class="mob-add-pill'+(activeLabels.length?' is-active':' icon-only')+'" data-mobpill="labels" title="Étiquettes" aria-label="'+(activeLabels.length ? ('Étiquettes : '+esc(lblTxt)) : 'Étiquettes')+'">'+
+      '<button type="button" class="'+lblCls+'"'+lblStyle+' data-mobpill="labels" title="Étiquettes" aria-label="'+(activeLabels.length ? ('Étiquettes : '+esc(lblTxt)) : 'Étiquettes')+'">'+
         lblIcon + (lblTxt ? '<span>'+esc(lblTxt)+'</span>' : '')+
       '</button>'
     );
@@ -11592,7 +11610,7 @@
       } else {
         var tags = [];
         incL.forEach(function(id){
-          tags.push('<span class="label-dd-tag">' + lblIco(labels[id].color, 12) + '<span>' + esc(labels[id].name) + '</span></span>');
+          tags.push('<span class="label-dd-tag is-lbl" style="--lbl-c:' + labels[id].color + '"><span>' + esc(labels[id].name) + '</span></span>');
         });
         if (incL.length >= 2 && filterDraft.labelMode === "all"){
           tags.push('<span class="flt-tag-mode">toutes</span>');
@@ -11651,15 +11669,46 @@
     else if (incP.length === 0 && excP.length === 1) prjText = "Hors " + projectName(excP[0]);
     else if (prjCount > 0) prjText = "Projets (" + prjCount + ")";
 
+    var lblCls = "mob-add-pill";
+    var lblStyle = "";
+    if (!filterDraft.noLabel && incL.length === 1 && excL.length === 0){
+      lblCls += " is-colored";
+      lblStyle = ' style="--pill-c:' + labels[incL[0]].color + ';"';
+    } else if (!filterDraft.noLabel && incL.length === 0 && excL.length === 1){
+      lblCls += " is-danger";
+    } else if (lblActive){
+      lblCls += " is-active";
+    }
+
+    var icoTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg>';
+    var icoProj = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="3.8" y="13.4" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="13.4" width="6.8" height="6.8" rx="2"/></svg>';
+    var icoFlag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>';
+    var icoFlagSolid = '<svg viewBox="0 0 24 24" fill="none"><path d="M5.5 20V5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0z" fill="currentColor"/></svg>';
+    var icoDate = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M8.2 3v3.2M15.8 3v3.2"/></svg>';
+
+    var prjCls = "mob-add-pill";
+    var prjIcoHtml = icoProj;
+    if (incP.length === 1 && excP.length === 0){
+      prjCls += " is-active";
+      prjIcoHtml = incP[0] === INBOX_ID ? ICONS.inbox : '<span class="p-dot" style="background:' + projectColor(incP[0]) + '"></span>';
+    } else if (incP.length === 0 && excP.length === 1){
+      prjCls += " is-danger";
+      prjIcoHtml = excP[0] === INBOX_ID ? ICONS.inbox : '<span class="p-dot" style="background:' + projectColor(excP[0]) + '"></span>';
+    } else if (prjActive){
+      prjCls += " is-active";
+    }
+
     var prios = (filterDraft.priorities || []).slice().sort();
     var prioActive = prios.length > 0;
     var prioText = prioActive ? prios.map(function(n){ return "P" + n; }).join(", ") : "Priorité";
     var prioStyle = "";
     var prioCls = "mob-add-pill";
+    var prioIcoHtml = icoFlag;
     if (prios.length === 1){
       var p1 = prios[0];
       prioCls += " is-prio";
-      prioStyle = ' style="background:var(--p'+p1+'-soft);border-color:transparent;color:'+(p1===4?'var(--ink)':'var(--p'+p1+')')+';"';
+      prioStyle = ' style="color:' + (p1 === 4 ? 'var(--ink-soft)' : 'var(--p' + p1 + ')') + ';"';
+      prioIcoHtml = icoFlagSolid;
     } else if (prios.length > 1){
       prioCls += " is-active";
     }
@@ -11667,19 +11716,14 @@
     var dueActive = !!filterDueValue;
     var dueText = dueActive ? (filterDueShortLabel(filterDueValue) || dueOptionLabel(filterDueValue)) : "Date";
 
-    var icoTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg>';
-    var icoProj = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="3.8" y="13.4" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="13.4" width="6.8" height="6.8" rx="2"/></svg>';
-    var icoFlag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg>';
-    var icoDate = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M8.2 3v3.2M15.8 3v3.2"/></svg>';
-
     wrap.innerHTML =
       '<button type="button" class="mob-add-pill icon-only" data-fpill="color" title="Couleur du filtre" aria-label="Couleur du filtre">' +
         '<span class="flt-pill-dot" style="background:' + (selectedFilterColor || COLORS[0]) + '"></span>' +
       '</button>' +
-      '<button type="button" class="mob-add-pill' + (lblActive ? ' is-active' : '') + '" data-fpill="labels">' + icoTag + '<span>' + esc(lblText) + '</span></button>' +
-      '<button type="button" class="mob-add-pill' + (prjActive ? ' is-active' : '') + '" data-fpill="projects">' + icoProj + '<span>' + esc(prjText) + '</span></button>' +
+      '<button type="button" class="' + lblCls + '"' + lblStyle + ' data-fpill="labels">' + icoTag + '<span>' + esc(lblText) + '</span></button>' +
+      '<button type="button" class="' + prjCls + '" data-fpill="projects">' + prjIcoHtml + '<span>' + esc(prjText) + '</span></button>' +
       '<button type="button" class="' + prioCls + '"' + prioStyle + ' data-fpill="prio">' +
-        (prios.length === 1 ? '<span class="p-dot" style="background:var(--p' + prios[0] + ')"></span>' : icoFlag) +
+        prioIcoHtml +
         '<span>' + esc(prioText) + '</span>' +
       '</button>' +
       '<button type="button" class="mob-add-pill' + (dueActive ? ' is-active' : '') + '" data-fpill="due">' + icoDate + '<span>' + esc(dueText) + '</span></button>';
