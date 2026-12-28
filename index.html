@@ -1410,7 +1410,6 @@
     .header-right{flex:none;}
     #btnArchiveProjectHeader{display:none!important;}
     .header-right .overflow-btn{width:30px;}
-    .header-right #btnDeadlineFilter{width:27px;}
     .header-right #btnEmptyTrash{width:29px;}
     .header-right #btnOverflow{width:28px;margin-left:-6px;}
     .mobile-tabbar{display:flex;}
@@ -1589,7 +1588,6 @@
     .header-right .overflow-btn{width:32px;}
     .header-right .overflow-btn svg{width:22px;height:22px;}
     #btnOverflow{width:24px;margin-right:21px;}
-    #btnDeadlineFilter{width:30px;}
     #btnCalTodayHeader{display:none!important;}
     .calendar-popover{width:320px;padding:14px;}
     #subtaskCalendarPopover{width:320px;}
@@ -2740,7 +2738,6 @@
         <button type="button" class="overflow-btn" id="btnCalTodayHeader" hidden title="Revenir à aujourd'hui" aria-label="Revenir à aujourd'hui"></button>
         <button class="overflow-btn" id="btnAddProjectMobile" hidden title="Nouveau projet" aria-label="Nouveau projet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="overflow-btn" id="btnAddLabelMobile" hidden title="Nouvelle étiquette ou nouveau filtre" aria-label="Nouvelle étiquette ou nouveau filtre"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="overflow-btn" id="btnDeadlineFilter" hidden title="Tâches avec échéance" aria-label="Tâches avec échéance"><svg class="ico-outline" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg><svg class="ico-solid" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5.5 20V5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0z" fill="currentColor"/></svg></button>
         <button class="overflow-btn" id="btnSelectMode" hidden title="Sélection multiple" aria-label="Sélection multiple"><svg class="ico-outline" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3.4"/><path d="M8.6 12.1l2.3 2.3 4.6-4.8"/></svg><svg class="ico-solid" width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3.8" fill="currentColor"/><path d="M8.4 12.2l2.4 2.4 4.8-5" stroke="var(--ico-cut, var(--bg))" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="overflow-btn" id="btnAddSectionHeader" hidden title="Ajouter une section" aria-label="Ajouter une section"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="overflow-btn" id="btnArchiveProjectHeader" hidden title="Archiver le projet" aria-label="Archiver le projet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.8" width="16" height="3.8" rx="1.2"/><path d="M5.4 8.6v9.2a1.8 1.8 0 0 0 1.8 1.8h9.6a1.8 1.8 0 0 0 1.8-1.8V8.6"/><path d="M10.2 12.8h3.6"/></svg></button>
@@ -3458,7 +3455,6 @@
   var selectedCalDay = null;
   var dashWeekOffset = 0;
   var firedReminders = {};
-  var upcomingDeadlineFilter = false; // filtre "Échéance" de la vue Prochainement
   var upcomingCalMonth = new Date(); upcomingCalMonth.setDate(1);
   var upcomingCalWeekAnchor = new Date();
   var upcomingCalExpanded = false;
@@ -7923,18 +7919,13 @@
 
   function buildUpcomingMobileData(){
     var todayIso = todayISO();
-    var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
-    var allItems = upcomingDeadlineFilter
-      ? openTasks().filter(function(t){ return !!t.deadline; })
-      : openTasks().filter(function(t){ return !!t.dueDate; }).concat(openDatedSubtaskItems());
+    var allItems = openTasks().filter(function(t){ return !!t.dueDate; }).concat(openDatedSubtaskItems());
     var allByDate = {};
     allItems.forEach(function(t){
-      var k = t[groupField];
+      var k = t.dueDate;
       (allByDate[k] = allByDate[k] || []).push(t);
     });
-    var calMaps = upcomingDeadlineFilter
-      ? { byDate: {}, byDeadline: allByDate }
-      : buildCalTaskMaps();
+    var calMaps = buildCalTaskMaps();
     var dates = Object.keys(allByDate).filter(function(d){
       if (upcomingStartDate) return d >= upcomingStartDate;
       return d > todayIso;
@@ -7957,9 +7948,7 @@
 
   function buildUpcomingTasksHtml(data){
     if (!data.dates.length){
-      return upcomingDeadlineFilter
-        ? emptyStateHtml("Aucune tâche avec échéance", "Les tâches à venir ayant une échéance apparaîtront ici.")
-        : emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+      return emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
     }
     return data.dates.map(function(d){
       var raw = data.allByDate[d] || [];
@@ -7968,7 +7957,7 @@
       var isPastOverdue = !isEmpty && dayDiff(d) < 0;
       return '<div class="group'+(isEmpty ? ' is-empty-day' : '')+'" data-day-iso="'+d+'">'+
         '<div class="group-title upcoming-date'+(isPastOverdue ? ' overdue' : '')+'">'+esc(upcomingGroupLabel(d))+(items.length ? ' <span class="g-cnt">('+items.length+')</span>' : '')+'</div>'+
-        items.map(function(t){ return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}); }).join("")+
+        items.map(function(t){ return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: true}) : taskRowHtml(t, {hideDueChip: true}); }).join("")+
       '</div>';
     }).join("");
   }
@@ -8906,9 +8895,6 @@
       addProjBtn.setAttribute("aria-label", "Nouveau projet");
     }
     document.getElementById("btnAddLabelMobile").hidden = currentView !== "labels-list" || isSmartphoneViewport();
-    var deadlineFilterBtn = document.getElementById("btnDeadlineFilter");
-    deadlineFilterBtn.hidden = currentView !== "upcoming";
-    deadlineFilterBtn.classList.toggle("active", currentView === "upcoming" && upcomingDeadlineFilter);
     syncCalTodayHeaderBtn();
     var hasTrashedTasks = activeTasksList().some(function(t){ return t.deleted; });
     document.getElementById("btnEmptyTrash").hidden = currentView !== "trash" || !hasTrashedTasks;
@@ -9009,23 +8995,18 @@
       if (isSmartphoneViewport()){
         html = renderUpcomingMobileView();
       } else {
-        var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
-        var fut = upcomingDeadlineFilter
-          ? openTasks().filter(function(t){ return t.deadline && dayDiff(t.deadline) > 0; })
-          : openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; })
-              .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) > 0; }));
+        var fut = openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; })
+            .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) > 0; }));
         var byDate = {};
-        fut.forEach(function(t){ var k = t[groupField]; (byDate[k] = byDate[k] || []).push(t); });
+        fut.forEach(function(t){ var k = t.dueDate; (byDate[k] = byDate[k] || []).push(t); });
         var dates = Object.keys(byDate).sort();
         if (!dates.length){
-          html = upcomingDeadlineFilter
-            ? emptyStateHtml("Aucune tâche avec échéance", "Les tâches à venir ayant une échéance apparaîtront ici.")
-            : emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+          html = emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
         } else {
           html = dates.map(function(d){
             var items = sortByPriorityThenCreated(byDate[d]);
             return '<div class="group"><div class="group-title upcoming-date">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
-              items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
+              items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: true}) : taskRowHtml(t, {hideDueChip: true});}).join("") + '</div>';
           }).join("");
         }
       }
@@ -15078,12 +15059,6 @@
     });
     wireOvSheet("overflowMenu");
     wireOvSheet("sortMenu");
-    document.getElementById("btnDeadlineFilter").addEventListener("click", function(ev){
-      ev.stopPropagation();
-      upcomingDeadlineFilter = !upcomingDeadlineFilter;
-      upcomingPinnedEmptyDay = null;
-      render();
-    });
     document.getElementById("btnCalTodayHeader").addEventListener("click", function(ev){
       ev.stopPropagation();
       goToTodayCal();
