@@ -235,6 +235,10 @@
   body{height:100%;height:100dvh;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font-body);}
   #app{display:flex;width:100%;height:100%;height:100dvh;min-height:100%;background:var(--bg);}
   @media (min-width:768px){
+    html,body{height:100%;min-height:0;overflow:hidden;}
+    #app{position:fixed;inset:0;width:auto;height:auto;min-height:0;}
+    html[data-ui-scale="0.92"]{--ui-zoom:0.92;}
+    html[data-ui-scale="1.1"]{--ui-zoom:1.1;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:calc(22px / 1.1);}
     #uiScaleRow{grid-template-columns:repeat(3,1fr);}
   }
@@ -762,7 +766,7 @@
   /* ---------- Archives (onglets + projets archivés) ---------- */
   .archives-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 18px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
   .archives-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;background:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:8px;min-width:0;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;}
-  .archives-tab:hover{color:var(--ink);}
+  @media (hover:hover) and (pointer:fine){ .archives-tab:not(.active):hover{color:var(--ink);} }
   .archives-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
   .archives-tab .tab-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archives-tab .tab-cnt{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--ink-faint);background:var(--bg);padding:1px 7px;border-radius:999px;}
@@ -958,10 +962,10 @@
   #dashChart{width:100%;height:auto;overflow:visible;}
   .dash-bar{cursor:pointer;}
   .dash-bar:hover{filter:brightness(0.92);}
-  .dash-axis-label{font-size:12.5px;fill:var(--ink-faint);font-weight:600;}
+  .dash-axis-label{font-size:12px;fill:var(--ink-faint);font-weight:500;}
   .dash-grid-line{stroke:var(--border);stroke-width:1;}
-  .dash-bar-value{font-size:12px;fill:var(--ink-soft);font-weight:700;font-variant-numeric:tabular-nums;}
-  .dash-day-label{font-size:13.5px;fill:var(--ink);font-weight:700;}
+  .dash-bar-value{font-size:12px;fill:var(--ink-soft);font-weight:600;font-variant-numeric:tabular-nums;}
+  .dash-day-label{font-size:13px;fill:var(--ink);font-weight:600;}
   .dash-day-sub{font-size:11.5px;fill:var(--ink-faint);font-weight:500;}
   @media (max-width:767px){
     .dash-chart-mobile .dash-axis-label{font-size:12.5px;}
@@ -1549,7 +1553,15 @@
     .cal-page-cell{font-size:14.5px;border-radius:8px;}
     .cal-day-panel{padding:0 0 0 24px;}
     .cal-day-panel-title{height:30px;}
-    .cal-day-tasks-scroll{max-height:calc(100vh - 260px);min-height:200px;overflow-y:auto;padding-right:4px;}
+    .cal-day-tasks-scroll{max-height:calc(100vh / var(--ui-zoom, 1) - 260px);min-height:200px;overflow-y:auto;padding-right:4px;}
+    .modal{max-height:calc(90vh / var(--ui-zoom, 1));}
+    .ov-sheet{max-height:min(calc(84vh / var(--ui-zoom, 1)),600px);}
+    .archives-tabs{display:inline-grid;grid-template-columns:1fr 1fr;width:auto;min-width:252px;max-width:100%;height:38px;padding:3.5px;gap:4px;margin:0 10px 18px;background:var(--field-bg);border:1.5px solid transparent;border-radius:10px;}
+    .archives-tab{height:100%;padding:0 14px;border-radius:7px;font-size:13.5px;}
+    @media (hover:hover) and (pointer:fine){ .archives-tab:not(.active):hover{background:var(--field-bg-hover);color:var(--ink);} }
+    .archives-tab.active{background:var(--primary);color:#fff;box-shadow:none;}
+    .archives-tab .tab-cnt{background:var(--field-tag-bg);color:var(--ink-soft);}
+    .archives-tab.active .tab-cnt{background:rgba(255,255,255,0.2);color:#fff;}
   }
 
   /* ---------- Ajout rapide (raccourci clavier) ---------- */
@@ -3897,46 +3909,9 @@
       '</div></div>'+
       '<div class="dash-tooltip" id="dashTooltip"></div>';
   }
-  function wireDashboardHandlers(scroll){
-    var prevBtn = scroll.querySelector("#dashPrevWeek");
-    var nextBtn = scroll.querySelector("#dashNextWeek");
-    var currBtn = scroll.querySelector("#dashCurrWeek");
-    if (prevBtn) prevBtn.addEventListener("click", function(){ dashWeekOffset -= 1; render(); });
-    if (nextBtn) nextBtn.addEventListener("click", function(){ if (dashWeekOffset < 0){ dashWeekOffset += 1; render(); } });
-    if (currBtn) currBtn.addEventListener("click", function(){ if (dashWeekOffset !== 0){ dashWeekOffset = 0; render(); } });
-
-    var isCurr = (dashWeekOffset === 0);
-    var streaks = computeStreaks();
-    var thisWeek = completedInWeekCount(dashWeekOffset);
-    var lastWeek = completedInWeekCount(dashWeekOffset - 1);
-    var dl = deadlineRespectStats(dashWeekOffset);
-
-    var kpis = [];
-    kpis.push({ label:"Tâches terminées", value: String(thisWeek), small: isCurr ? "cette semaine" : "sur la semaine", delta:null, deltaClass:"neutral" });
-    if (dl.total){
-      kpis.push({ label:"Respect des échéances", value: dl.pct+" %", small:"", delta: dl.onTime+" / "+dl.total+" tâches à temps", deltaClass: dl.pct>=80?"good":(dl.pct>=50?"neutral":"bad") });
-    } else {
-      kpis.push({ label:"Respect des échéances", value:"—", small:"", delta:"aucune tâche à échéance "+(isCurr?"cette semaine":"sur la semaine"), deltaClass:"neutral" });
-    }
-    kpis.push({ label:"Série en cours", value: streaks.current+" j", small:"", delta:"record : "+streaks.best+" j", deltaClass: streaks.current>0?"good":"neutral" });
-    if (lastWeek > 0){
-      var diff = thisWeek - lastWeek;
-      var pctChange = Math.round(diff/lastWeek*100);
-      kpis.push({ label:"Vs semaine précédente", value:(diff>=0?"+":"")+diff, small:"tâches", delta: lastWeek+" \u2192 "+thisWeek+" ("+(pctChange>=0?"+":"")+pctChange+" %)", deltaClass: diff>0?"good":(diff<0?"bad":"neutral") });
-    } else {
-      kpis.push({ label:"Vs semaine précédente", value:"—", small:"", delta:"pas de donnée la semaine précédente", deltaClass:"neutral" });
-    }
-
-    var kpiRow = scroll.querySelector("#dashKpiRow");
-    if (kpiRow){
-      kpiRow.innerHTML = kpis.map(function(k){
-        return '<div class="dash-kpi"><div class="label">'+esc(k.label)+'</div>'+
-          '<div class="value">'+esc(k.value)+(k.small?' <small>'+esc(k.small)+'</small>':'')+'</div>'+
-          (k.delta ? '<div class="delta '+k.deltaClass+'">'+esc(k.delta)+'</div>' : '')+
-        '</div>';
-      }).join("");
-    }
-
+  function renderDashboardCharts(scroll){
+    if (!scroll) scroll = document.getElementById("contentScroll");
+    if (!scroll) return;
     var tooltip = scroll.querySelector("#dashTooltip");
     function ns(tag){ return document.createElementNS("http://www.w3.org/2000/svg", tag); }
     function attachTip(rect, title, sub){
@@ -3950,22 +3925,29 @@
       });
       rect.addEventListener("mouseleave", function(){ if (tooltip) tooltip.classList.remove("show"); });
     }
+    var zoomScale = parseFloat(document.documentElement.style.zoom) || 1;
+    var isMob = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
+    if (isMob) zoomScale = 1;
 
     var svg = scroll.querySelector("#dashChart");
     if (svg){
       var days = dashDaysOfWeek(dashWeekOffset);
-      var W = 920, H = 260, padL = 36, padR = 10, padT = 18, padB = 50;
-      var barW = 22, gap = 3;
-      var isMobileChart = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
-      if (isMobileChart){
-        // Smartphone : le graphique prend la largeur réelle de l'écran (échelle 1:1) au lieu d'être réduit
-        W = Math.round(svg.getBoundingClientRect().width) || 300;
+      var rectW = Math.round((svg.getBoundingClientRect().width || 0) / zoomScale);
+      var W, H, padL, padR, padT, padB, barW, gap;
+      if (isMob){
+        W = rectW || 300;
         H = 285; padL = 30; padR = 4; padT = 20; padB = 52;
         barW = Math.max(9, Math.min(15, Math.floor(((W-padL-padR)/7 - 8)/2)));
         gap = 2;
-        svg.setAttribute("viewBox", "0 0 "+W+" "+H);
         svg.classList.add("dash-chart-mobile");
+      } else {
+        W = Math.max(460, rectW || 920);
+        H = 232; padL = 34; padR = 10; padT = 20; padB = 46;
+        gap = 4;
+        barW = Math.max(16, Math.min(28, Math.round(((W - padL - padR) / 7) * 0.22)));
+        svg.classList.remove("dash-chart-mobile");
       }
+      svg.setAttribute("viewBox", "0 0 "+W+" "+H);
       var plotW = W-padL-padR, plotH = H-padT-padB;
       var maxVal = Math.max(4, Math.max.apply(null, days.map(function(d){ return Math.max(d.planned, d.done); })) + 2);
       var groupW = plotW/days.length;
@@ -4033,16 +4015,20 @@
       if (histSub){
         histSub.textContent = "Moyenne : " + avg8 + " tâches / semaine — clique sur une barre pour afficher son détail.";
       }
-      var HW = 920, HH = 192, hPadL = 36, hPadR = 10, hPadT = 20, hPadB = 48;
-      var hBarW = 34;
-      var isMobHist = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
-      if (isMobHist){
-        HW = Math.round(histSvg.getBoundingClientRect().width) || 300;
+      var hRectW = Math.round((histSvg.getBoundingClientRect().width || 0) / zoomScale);
+      var HW, HH, hPadL, hPadR, hPadT, hPadB, hBarW;
+      if (isMob){
+        HW = hRectW || 300;
         HH = 215; hPadL = 32; hPadR = 6; hPadT = 20; hPadB = 54;
         hBarW = Math.max(16, Math.min(28, Math.floor((HW - hPadL - hPadR) / weeks.length - 10)));
-        histSvg.setAttribute("viewBox", "0 0 "+HW+" "+HH);
         histSvg.classList.add("dash-chart-mobile");
+      } else {
+        HW = Math.max(460, hRectW || 920);
+        HH = 186; hPadL = 34; hPadR = 10; hPadT = 20; hPadB = 44;
+        hBarW = Math.max(22, Math.min(38, Math.round(((HW - hPadL - hPadR) / weeks.length) * 0.34)));
+        histSvg.classList.remove("dash-chart-mobile");
       }
+      histSvg.setAttribute("viewBox", "0 0 "+HW+" "+HH);
       var hPlotW = HW - hPadL - hPadR, hPlotH = HH - hPadT - hPadB;
       var hMax = Math.max(4, Math.max.apply(null, weeks.map(function(w){ return w.count; })) + 2);
       var hStepW = hPlotW / weeks.length;
@@ -4089,7 +4075,7 @@
           histSvg.appendChild(hvt);
         }
         var hl = ns("text");
-        if (isMobHist){
+        if (isMob){
           var lx = gx + 4, ly = HH - hPadB + 17;
           hl.setAttribute("x", lx); hl.setAttribute("y", ly);
           hl.setAttribute("text-anchor", "end");
@@ -4112,6 +4098,48 @@
         }
       });
     }
+  }
+  function wireDashboardHandlers(scroll){
+    var prevBtn = scroll.querySelector("#dashPrevWeek");
+    var nextBtn = scroll.querySelector("#dashNextWeek");
+    var currBtn = scroll.querySelector("#dashCurrWeek");
+    if (prevBtn) prevBtn.addEventListener("click", function(){ dashWeekOffset -= 1; render(); });
+    if (nextBtn) nextBtn.addEventListener("click", function(){ if (dashWeekOffset < 0){ dashWeekOffset += 1; render(); } });
+    if (currBtn) currBtn.addEventListener("click", function(){ if (dashWeekOffset !== 0){ dashWeekOffset = 0; render(); } });
+
+    var isCurr = (dashWeekOffset === 0);
+    var streaks = computeStreaks();
+    var thisWeek = completedInWeekCount(dashWeekOffset);
+    var lastWeek = completedInWeekCount(dashWeekOffset - 1);
+    var dl = deadlineRespectStats(dashWeekOffset);
+
+    var kpis = [];
+    kpis.push({ label:"Tâches terminées", value: String(thisWeek), small: isCurr ? "cette semaine" : "sur la semaine", delta:null, deltaClass:"neutral" });
+    if (dl.total){
+      kpis.push({ label:"Respect des échéances", value: dl.pct+" %", small:"", delta: dl.onTime+" / "+dl.total+" tâches à temps", deltaClass: dl.pct>=80?"good":(dl.pct>=50?"neutral":"bad") });
+    } else {
+      kpis.push({ label:"Respect des échéances", value:"—", small:"", delta:"aucune tâche à échéance "+(isCurr?"cette semaine":"sur la semaine"), deltaClass:"neutral" });
+    }
+    kpis.push({ label:"Série en cours", value: streaks.current+" j", small:"", delta:"record : "+streaks.best+" j", deltaClass: streaks.current>0?"good":"neutral" });
+    if (lastWeek > 0){
+      var diff = thisWeek - lastWeek;
+      var pctChange = Math.round(diff/lastWeek*100);
+      kpis.push({ label:"Vs semaine précédente", value:(diff>=0?"+":"")+diff, small:"tâches", delta: lastWeek+" \u2192 "+thisWeek+" ("+(pctChange>=0?"+":"")+pctChange+" %)", deltaClass: diff>0?"good":(diff<0?"bad":"neutral") });
+    } else {
+      kpis.push({ label:"Vs semaine précédente", value:"—", small:"", delta:"pas de donnée la semaine précédente", deltaClass:"neutral" });
+    }
+
+    var kpiRow = scroll.querySelector("#dashKpiRow");
+    if (kpiRow){
+      kpiRow.innerHTML = kpis.map(function(k){
+        return '<div class="dash-kpi"><div class="label">'+esc(k.label)+'</div>'+
+          '<div class="value">'+esc(k.value)+(k.small?' <small>'+esc(k.small)+'</small>':'')+'</div>'+
+          (k.delta ? '<div class="delta '+k.deltaClass+'">'+esc(k.delta)+'</div>' : '')+
+        '</div>';
+      }).join("");
+    }
+
+    renderDashboardCharts(scroll);
 
     var projList = scroll.querySelector("#dashProjList");
     if (projList){
@@ -12799,12 +12827,14 @@
       if (save){ try { localStorage.setItem(LS_SIDEBAR_W, String(w)); } catch(e){} }
       alignOverflowBtn();
       if (currentView === "calendar") syncCalDayPanelHeight();
+      if (currentView === "dashboard") renderDashboardCharts();
     }
     resizer.addEventListener("dblclick", function(){
       document.documentElement.style.removeProperty("--sidebar-w");
       try { localStorage.removeItem(LS_SIDEBAR_W); } catch(e){}
       alignOverflowBtn();
       if (currentView === "calendar") syncCalDayPanelHeight();
+      if (currentView === "dashboard") renderDashboardCharts();
     });
     resizer.addEventListener("pointerdown", function(ev){
       if (ev.button !== undefined && ev.button !== 0) return;
@@ -12844,10 +12874,12 @@
     } catch(e){}
     alignOverflowBtn();
     if (currentView === "calendar") syncCalDayPanelHeight();
+    if (currentView === "dashboard") renderDashboardCharts();
     clearTimeout(sidebarAnimTimer);
     sidebarAnimTimer = setTimeout(function(){
       alignOverflowBtn();
       if (currentView === "calendar") syncCalDayPanelHeight();
+      if (currentView === "dashboard") renderDashboardCharts();
     }, 280);
   }
 
@@ -13449,7 +13481,7 @@
       else syncCalDayPanelHeight();
     });
     var syncUiScaleFromStorage = null;
-    window.addEventListener("resize", function(){ if (syncUiScaleFromStorage) syncUiScaleFromStorage(); alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); });
+    window.addEventListener("resize", function(){ if (syncUiScaleFromStorage) syncUiScaleFromStorage(); alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); if (currentView === "dashboard") renderDashboardCharts(); });
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
@@ -13507,6 +13539,7 @@
           var _ovm = document.getElementById("overflowMenu");
           if (_ovm && !_ovm.hidden) positionOverflowSheet();
           if (currentView === "calendar") syncCalDayPanelHeight();
+          if (currentView === "dashboard") renderDashboardCharts();
         });
       });
       syncUiScaleFromStorage();
