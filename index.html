@@ -1446,15 +1446,20 @@
     .cal-page-header-side{display:none;}
     .cal-page-header h2{text-align:center;font-size:18px;white-space:nowrap;}
     .cal-page-grid-clip{overflow:hidden;will-change:height;transition:height .30s cubic-bezier(.22,1,.36,1);}
+    .cal-page-grid-clip.is-auto-collapsing{transition:height .38s cubic-bezier(.22,1,.36,1);}
     .cal-page-grid-clip.is-dragging,.cal-page-grid-clip.no-anim{transition:none!important;}
     .cal-page-track{display:flex;align-items:flex-start;gap:16px;width:100%;will-change:transform;transform:translate3d(calc(-100% - 16px),0,0);transition:transform .30s cubic-bezier(.22,1,.36,1);backface-visibility:hidden;}
     .cal-page-track.is-dragging,.cal-page-track.no-anim{transition:none!important;}
     .cal-page-slide{flex:0 0 100%;width:100%;min-width:0;}
     .cal-page-grid{will-change:transform;transform:translate3d(0,0,0);transition:transform .30s cubic-bezier(.22,1,.36,1);backface-visibility:hidden;}
+    .cal-page-grid.is-auto-collapsing{transition:transform .38s cubic-bezier(.22,1,.36,1);}
+    .cal-page-grid.is-auto-collapsing .cal-page-cell.other-month{transition:opacity .38s cubic-bezier(.22,1,.36,1);}
     .cal-page-grid.is-dragging,.cal-page-grid.no-anim{transition:none!important;}
     .cal-page-handle{display:flex;align-items:center;justify-content:center;width:100%;height:36px;padding:0;margin:0;border:none;background:none;cursor:grab;touch-action:none;}
     .cal-page-handle::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:var(--border);transition:transform .16s ease,background-color .16s ease;}
     .cal-page-handle.is-dragging::before{background:var(--primary);transform:scaleX(1.22);}
+    .upcoming-tasks-wrap{width:100%;min-width:0;}
+    .upcoming-tasks-wrap .group.is-empty-day .group-title{padding-bottom:8px;}
     .content-scroll:has(.cal-page-layout){padding-top:0;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
     .cal-page-divider{display:none;}
   }
@@ -3454,6 +3459,13 @@
   var dashWeekOffset = 0;
   var firedReminders = {};
   var upcomingDeadlineFilter = false; // filtre "Échéance" de la vue Prochainement
+  var upcomingCalMonth = new Date(); upcomingCalMonth.setDate(1);
+  var upcomingCalWeekAnchor = new Date();
+  var upcomingCalExpanded = false;
+  var upcomingCalSelectedDay = null;
+  var upcomingPinnedEmptyDay = null;
+  var upcomingStartDate = null;
+  var upcomingMobileCleanup = null;
   var LS_TODAY_SORT_KEY = "nextup_today_sort";
   var todaySortMode = (function(){
     try {
@@ -6377,6 +6389,15 @@
     }
     if (selectionMode) exitSelectionMode(true);
     if (v === "dashboard" && currentView !== "dashboard") dashWeekOffset = 0;
+    if (v === "upcoming" && currentView !== "upcoming"){
+      var nowU = new Date();
+      upcomingCalExpanded = false;
+      upcomingCalWeekAnchor = nowU;
+      upcomingCalMonth = new Date(nowU.getFullYear(), nowU.getMonth(), 1);
+      upcomingCalSelectedDay = null;
+      upcomingPinnedEmptyDay = null;
+      upcomingStartDate = null;
+    }
     currentView = v;
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
@@ -7269,7 +7290,8 @@
     return { byDate: byDate, byDeadline: byDeadline };
   }
 
-  function buildCalMonthGrid(my, mm, maps, todayIso){
+  function buildCalMonthGrid(my, mm, maps, todayIso, selDay){
+    var activeSel = (selDay !== undefined) ? selDay : selectedCalDay;
     var mStartOffset = (new Date(my, mm, 1).getDay() + 6) % 7;
     var mTotal = daysInMonth(my, mm);
     var totalCells = Math.ceil((mStartOffset + mTotal) / 7) * 7;
@@ -7285,13 +7307,14 @@
       if ((maps.byDate[ciso]||[]).length) ccls += " has-tasks";
       if ((maps.byDeadline[ciso]||[]).length) ccls += " has-deadline";
       if (ciso===todayIso) ccls += " today";
-      if (ciso===selectedCalDay) ccls += " selected";
+      if (ciso===activeSel) ccls += " selected";
       html += '<button type="button" class="'+ccls+'" data-calday="'+ciso+'"><span class="cal-daynum">'+cd.getDate()+'</span></button>';
     }
     return { html: html, cellIsos: cellIsos, numRows: totalCells / 7 };
   }
 
-  function buildCalWeekGrid(weekStartDate, maps, todayIso){
+  function buildCalWeekGrid(weekStartDate, maps, todayIso, selDay){
+    var activeSel = (selDay !== undefined) ? selDay : selectedCalDay;
     var html = "";
     for (var w=0; w<7; w++){
       var wd = new Date(weekStartDate.getFullYear(), weekStartDate.getMonth(), weekStartDate.getDate()+w);
@@ -7300,28 +7323,32 @@
       if ((maps.byDate[wiso]||[]).length) wcls += " has-tasks";
       if ((maps.byDeadline[wiso]||[]).length) wcls += " has-deadline";
       if (wiso===todayIso) wcls += " today";
-      if (wiso===selectedCalDay) wcls += " selected";
+      if (wiso===activeSel) wcls += " selected";
       html += '<button type="button" class="'+wcls+'" data-calday="'+wiso+'"><span class="cal-daynum">'+wd.getDate()+'</span></button>';
     }
     return html;
   }
 
-  function buildMobileCalState(maps, todayIso){
-    var refDate = pageCalExpanded ? pageCalMonth : pageCalWeekAnchor;
+  function buildMobileCalState(maps, todayIso, opts){
+    var isExp = opts ? !!opts.expanded : pageCalExpanded;
+    var mDate = (opts && opts.month) ? opts.month : pageCalMonth;
+    var wAnchor = (opts && opts.weekAnchor) ? opts.weekAnchor : pageCalWeekAnchor;
+    var selDay = (opts && opts.selectedDay !== undefined) ? opts.selectedDay : selectedCalDay;
+    var refDate = isExp ? mDate : wAnchor;
     var my = refDate.getFullYear(), mm = refDate.getMonth();
-    var curMonth = buildCalMonthGrid(my, mm, maps, todayIso);
-    var anchorIso = isoFromDate(pageCalWeekAnchor);
+    var curMonth = buildCalMonthGrid(my, mm, maps, todayIso, selDay);
+    var anchorIso = isoFromDate(wAnchor);
     var activeRowIdx = 0;
     var collapseIso = anchorIso;
-    if (!pageCalExpanded){
+    if (!isExp){
       var aPos = curMonth.cellIsos.indexOf(anchorIso);
       activeRowIdx = aPos !== -1 ? Math.floor(aPos / 7) : 0;
       collapseIso = anchorIso;
     } else {
-      var sPos = selectedCalDay ? curMonth.cellIsos.indexOf(selectedCalDay) : -1;
+      var sPos = selDay ? curMonth.cellIsos.indexOf(selDay) : -1;
       if (sPos !== -1){
         activeRowIdx = Math.floor(sPos / 7);
-        collapseIso = selectedCalDay;
+        collapseIso = selDay;
       } else {
         var aPos2 = curMonth.cellIsos.indexOf(anchorIso);
         if (aPos2 !== -1){
@@ -7338,19 +7365,19 @@
     var weekLabel = formatWeekLabel(curWeekStart);
     var monthLabel = monthFmt.format(new Date(my, mm, 1));
     var prevHtml = "", nextHtml = "", prevLabel = "", nextLabel = "", sideOtherOp = "1";
-    if (pageCalExpanded){
+    if (isExp){
       var prevMDate = new Date(my, mm - 1, 1);
       var nextMDate = new Date(my, mm + 1, 1);
-      prevHtml = buildCalMonthGrid(prevMDate.getFullYear(), prevMDate.getMonth(), maps, todayIso).html;
-      nextHtml = buildCalMonthGrid(nextMDate.getFullYear(), nextMDate.getMonth(), maps, todayIso).html;
+      prevHtml = buildCalMonthGrid(prevMDate.getFullYear(), prevMDate.getMonth(), maps, todayIso, selDay).html;
+      nextHtml = buildCalMonthGrid(nextMDate.getFullYear(), nextMDate.getMonth(), maps, todayIso, selDay).html;
       prevLabel = monthFmt.format(prevMDate);
       nextLabel = monthFmt.format(nextMDate);
       sideOtherOp = "0.36";
     } else {
       var prevWStart = new Date(curWeekStart.getFullYear(), curWeekStart.getMonth(), curWeekStart.getDate() - 7);
       var nextWStart = new Date(curWeekStart.getFullYear(), curWeekStart.getMonth(), curWeekStart.getDate() + 7);
-      prevHtml = buildCalWeekGrid(prevWStart, maps, todayIso);
-      nextHtml = buildCalWeekGrid(nextWStart, maps, todayIso);
+      prevHtml = buildCalWeekGrid(prevWStart, maps, todayIso, selDay);
+      nextHtml = buildCalWeekGrid(nextWStart, maps, todayIso, selDay);
       prevLabel = formatWeekLabel(prevWStart);
       nextLabel = formatWeekLabel(nextWStart);
       sideOtherOp = "1";
@@ -7362,13 +7389,13 @@
       collapseIso: collapseIso,
       weekLabel: weekLabel,
       monthLabel: monthLabel,
-      curLabel: pageCalExpanded ? monthLabel : weekLabel,
+      curLabel: isExp ? monthLabel : weekLabel,
       prevLabel: prevLabel,
       nextLabel: nextLabel,
       curHtml: curMonth.html,
       prevHtml: prevHtml,
       nextHtml: nextHtml,
-      curOtherOp: pageCalExpanded ? "0.36" : "1",
+      curOtherOp: isExp ? "0.36" : "1",
       sideOtherOp: sideOtherOp
     };
   }
@@ -7381,17 +7408,53 @@
     }
     return isoFromDate(mondayOfWeek(pageCalWeekAnchor)) === isoFromDate(mondayOfWeek(now));
   }
+  function isUpcomingCalAtDefault(){
+    var now = new Date();
+    if (upcomingStartDate !== null || upcomingPinnedEmptyDay !== null || upcomingCalExpanded) return false;
+    var curMon = isoFromDate(mondayOfWeek(upcomingCalWeekAnchor));
+    var todayMon = isoFromDate(mondayOfWeek(now));
+    if (curMon !== todayMon) return false;
+    var sc = document.getElementById("contentScroll");
+    if (sc && sc.scrollTop > 40) return false;
+    return true;
+  }
   function syncCalTodayHeaderBtn(){
     var btn = document.getElementById("btnCalTodayHeader");
     if (!btn) return;
-    var isCalView = currentView === "calendar";
-    btn.hidden = !isCalView;
-    if (isCalView){
+    var prevHidden = btn.hidden;
+    if (currentView === "calendar"){
+      btn.hidden = false;
       btn.innerHTML = calTodayReturnIconSvg();
       btn.classList.toggle("active", isCalendarOnToday());
+    } else if (currentView === "upcoming" && isSmartphoneViewport()){
+      var showUpRet = !isUpcomingCalAtDefault();
+      btn.hidden = !showUpRet;
+      if (showUpRet){
+        btn.innerHTML = calTodayReturnIconSvg();
+        btn.classList.remove("active");
+      }
+    } else {
+      btn.hidden = true;
     }
+    if (prevHidden !== btn.hidden) alignOverflowBtn();
+  }
+  function goToTodayUpcoming(){
+    var now = new Date();
+    upcomingCalExpanded = false;
+    upcomingCalWeekAnchor = now;
+    upcomingCalMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    upcomingCalSelectedDay = null;
+    upcomingPinnedEmptyDay = null;
+    upcomingStartDate = null;
+    var sc = document.getElementById("contentScroll");
+    if (sc) sc.scrollTop = 0;
+    render();
   }
   function goToTodayCal(){
+    if (currentView === "upcoming" && isSmartphoneViewport()){
+      goToTodayUpcoming();
+      return;
+    }
     var now = new Date();
     pageCalWeekAnchor = now;
     pageCalMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -7468,11 +7531,14 @@
 
   function syncCalDayPanelHeight(){
     var main = document.querySelector(".cal-page-main");
+    if (!main) return;
+    var isUpcomingMob = (currentView === "upcoming" && window.innerWidth < 768);
     var title = document.querySelector(".cal-day-panel-title");
     var list = document.querySelector(".cal-day-tasks-scroll");
-    if (!main || !title || !list) return;
+    if (!isUpcomingMob && (!title || !list)) return;
     if (window.innerWidth < 768){
-      list.style.maxHeight = "";
+      if (list) list.style.maxHeight = "";
+      var isExpNow = isUpcomingMob ? upcomingCalExpanded : pageCalExpanded;
       var clipEl = main.querySelector("#calPageGridClip");
       var trackEl = main.querySelector("#calPageTrack");
       var gridEl = main.querySelector("#calPageGrid");
@@ -7488,10 +7554,10 @@
           clipEl.classList.add("no-anim");
           trackEl.classList.add("no-anim");
           gridEl.classList.add("no-anim");
-          clipEl.style.height = (pageCalExpanded ? expandedH : collapsedH) + "px";
+          clipEl.style.height = (isExpNow ? expandedH : collapsedH) + "px";
           trackEl.style.transform = "translate3d(" + (-stepW) + "px,0,0)";
-          gridEl.style.transform = "translate3d(0," + (pageCalExpanded ? 0 : -rowTop) + "px,0)";
-          gridEl.style.setProperty("--cal-other-op", pageCalExpanded ? "0.36" : "1");
+          gridEl.style.transform = "translate3d(0," + (isExpNow ? 0 : -rowTop) + "px,0)";
+          gridEl.style.setProperty("--cal-other-op", isExpNow ? "0.36" : "1");
           void clipEl.offsetHeight;
           clipEl.classList.remove("no-anim");
           trackEl.classList.remove("no-anim");
@@ -7842,6 +7908,688 @@
     }
     syncCalDayPanelHeight();
   }
+  function upcomingGroupLabel(iso){
+    var diff = dayDiff(iso);
+    if (diff === 0) return "Aujourd'hui";
+    if (diff === 1) return "Demain";
+    if (diff === -1) return "Hier";
+    var d = parseLocalDate(iso);
+    var opts = Math.abs(diff) > 180
+      ? { weekday:"long", day:"numeric", month:"long", year:"numeric" }
+      : { weekday:"long", day:"numeric", month:"long" };
+    var s = new Intl.DateTimeFormat("fr-FR", opts).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function buildUpcomingMobileData(){
+    var todayIso = todayISO();
+    var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
+    var allItems = upcomingDeadlineFilter
+      ? openTasks().filter(function(t){ return !!t.deadline; })
+      : openTasks().filter(function(t){ return !!t.dueDate; }).concat(openDatedSubtaskItems());
+    var allByDate = {};
+    allItems.forEach(function(t){
+      var k = t[groupField];
+      (allByDate[k] = allByDate[k] || []).push(t);
+    });
+    var calMaps = upcomingDeadlineFilter
+      ? { byDate: {}, byDeadline: allByDate }
+      : buildCalTaskMaps();
+    var dates = Object.keys(allByDate).filter(function(d){
+      if (upcomingStartDate) return d >= upcomingStartDate;
+      return d > todayIso;
+    });
+    if (upcomingPinnedEmptyDay){
+      if (allByDate[upcomingPinnedEmptyDay] && allByDate[upcomingPinnedEmptyDay].length){
+        upcomingPinnedEmptyDay = null;
+      } else if (dates.indexOf(upcomingPinnedEmptyDay) === -1){
+        dates.push(upcomingPinnedEmptyDay);
+      }
+    }
+    dates.sort();
+    return {
+      todayIso: todayIso,
+      allByDate: allByDate,
+      calMaps: calMaps,
+      dates: dates
+    };
+  }
+
+  function buildUpcomingTasksHtml(data){
+    if (!data.dates.length){
+      return upcomingDeadlineFilter
+        ? emptyStateHtml("Aucune tâche avec échéance", "Les tâches à venir ayant une échéance apparaîtront ici.")
+        : emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+    }
+    return data.dates.map(function(d){
+      var raw = data.allByDate[d] || [];
+      var items = sortByPriorityThenCreated(raw.slice());
+      var isEmpty = !items.length;
+      var isPastOverdue = !isEmpty && dayDiff(d) < 0;
+      return '<div class="group'+(isEmpty ? ' is-empty-day' : '')+'" data-day-iso="'+d+'">'+
+        '<div class="group-title upcoming-date'+(isPastOverdue ? ' overdue' : '')+'">'+esc(upcomingGroupLabel(d))+(items.length ? ' <span class="g-cnt">('+items.length+')</span>' : '')+'</div>'+
+        items.map(function(t){ return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}); }).join("")+
+      '</div>';
+    }).join("");
+  }
+
+  function renderUpcomingMobileView(){
+    var data = buildUpcomingMobileData();
+    if (!upcomingCalSelectedDay){
+      if (data.dates.length){
+        upcomingCalSelectedDay = data.dates[0];
+        var d0 = parseLocalDate(upcomingCalSelectedDay);
+        upcomingCalWeekAnchor = d0;
+        upcomingCalMonth = new Date(d0.getFullYear(), d0.getMonth(), 1);
+      } else {
+        upcomingCalSelectedDay = data.todayIso;
+        var nowD = new Date();
+        upcomingCalWeekAnchor = nowD;
+        upcomingCalMonth = new Date(nowD.getFullYear(), nowD.getMonth(), 1);
+      }
+    }
+    var st = buildMobileCalState(data.calMaps, data.todayIso, {
+      expanded: upcomingCalExpanded,
+      month: upcomingCalMonth,
+      weekAnchor: upcomingCalWeekAnchor,
+      selectedDay: upcomingCalSelectedDay
+    });
+    var gridBodyHtml =
+      '<div class="cal-page-grid-clip no-anim" id="calPageGridClip">'+
+        '<div class="cal-page-track no-anim" id="calPageTrack">'+
+          '<div class="cal-page-slide" id="calSlidePrev">'+
+            '<div class="cal-page-grid no-anim" id="calPageGridPrev" style="--cal-other-op:'+st.sideOtherOp+'">'+st.prevHtml+'</div>'+
+          '</div>'+
+          '<div class="cal-page-slide" id="calSlideCur">'+
+            '<div class="cal-page-grid no-anim" id="calPageGrid" style="--cal-other-op:'+st.curOtherOp+'">'+st.curHtml+'</div>'+
+          '</div>'+
+          '<div class="cal-page-slide" id="calSlideNext">'+
+            '<div class="cal-page-grid no-anim" id="calPageGridNext" style="--cal-other-op:'+st.sideOtherOp+'">'+st.nextHtml+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    var mobHandle = '<button type="button" id="calPageHandle" class="cal-page-handle" title="'+(upcomingCalExpanded ? "Pousser vers le haut pour la vue semaine" : "Tirer vers le bas pour déplier le mois")+'" aria-label="'+(upcomingCalExpanded ? "Replier sur la vue semaine" : "Déplier la vue mois")+'"></button>';
+    return '<div class="cal-page-layout upcoming-mob-layout">'+
+      '<div class="cal-page-main upcoming-cal-main" data-active-row="'+st.activeRowIdx+'">'+
+        '<div class="cal-page-header"><h2>'+esc(st.curLabel)+'</h2></div>'+
+        '<div class="cal-page-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'+
+        gridBodyHtml+
+        mobHandle+
+      '</div>'+
+      '<div class="upcoming-tasks-wrap" id="upcomingTasksWrap">'+buildUpcomingTasksHtml(data)+'</div>'+
+    '</div>';
+  }
+
+  function wireUpcomingMobileHandlers(scroll){
+    var calMainEl = scroll.querySelector(".upcoming-cal-main");
+    var tasksWrap = scroll.querySelector("#upcomingTasksWrap");
+    var clipEl = scroll.querySelector("#calPageGridClip");
+    var trackEl = scroll.querySelector("#calPageTrack");
+    var gridPrevEl = scroll.querySelector("#calPageGridPrev");
+    var gridEl = scroll.querySelector("#calPageGrid");
+    var gridNextEl = scroll.querySelector("#calPageGridNext");
+    var handleEl = scroll.querySelector("#calPageHandle");
+    var h2El = calMainEl ? calMainEl.querySelector("h2") : null;
+    if (!calMainEl || !tasksWrap || !clipEl || !trackEl || !gridPrevEl || !gridEl || !gridNextEl) return;
+
+    var upData = buildUpcomingMobileData();
+    var mobState = buildMobileCalState(upData.calMaps, upData.todayIso, {
+      expanded: upcomingCalExpanded,
+      month: upcomingCalMonth,
+      weekAnchor: upcomingCalWeekAnchor,
+      selectedDay: upcomingCalSelectedDay
+    });
+
+    var hCommitDir = 0, hCommitTimer = null, hCommitTargetIso = null, pendingSyncTargetIso = null;
+    var programmaticScrollUntil = 0;
+    var lockSelectedUntilManualScroll = false;
+    var collapseAnimUntil = 0;
+    var collapseClearTimer = null;
+    var expandedStartScrollTop = scroll.scrollTop || 0;
+    var scrollSyncRaf = null;
+    var gTracking = false, gMode = null, gFromHandle = false, gMoved = false;
+    var gStartX = 0, gStartY = 0, gLastX = 0, gLastY = 0, gLastT = 0;
+    var gVx = 0, gVy = 0, gDx = 0, gStartP = 0, gCurP = 0;
+    var gMetrics = null, gRaf = null, gPendingFn = null;
+    var lastHandleTouchEnd = 0;
+
+    function computeState(){
+      upData = buildUpcomingMobileData();
+      return buildMobileCalState(upData.calMaps, upData.todayIso, {
+        expanded: upcomingCalExpanded,
+        month: upcomingCalMonth,
+        weekAnchor: upcomingCalWeekAnchor,
+        selectedDay: upcomingCalSelectedDay
+      });
+    }
+
+    function measureCalMetrics(){
+      var cells = gridEl.querySelectorAll(".cal-page-cell");
+      var rowCell = cells[mobState.activeRowIdx * 7] || cells[0];
+      var collapsedH = rowCell ? Math.ceil(rowCell.getBoundingClientRect().height) : 48;
+      var expandedH = Math.ceil(gridEl.offsetHeight) || collapsedH;
+      var prevH = upcomingCalExpanded ? (Math.ceil(gridPrevEl.offsetHeight) || expandedH) : collapsedH;
+      var nextH = upcomingCalExpanded ? (Math.ceil(gridNextEl.offsetHeight) || expandedH) : collapsedH;
+      var rowTop = rowCell ? rowCell.offsetTop : 0;
+      var deltaH = Math.max(1, expandedH - collapsedH);
+      var stepW = (clipEl.clientWidth || 320) + CAL_SLIDE_GAP;
+      return {
+        collapsedH: collapsedH,
+        expandedH: expandedH,
+        prevH: prevH,
+        nextH: nextH,
+        rowTop: rowTop,
+        deltaH: deltaH,
+        stepW: stepW
+      };
+    }
+
+    function paintSelectedCellInDom(iso){
+      Array.prototype.forEach.call(calMainEl.querySelectorAll(".cal-page-cell.selected"), function(c){
+        c.classList.remove("selected");
+      });
+      if (!iso) return;
+      Array.prototype.forEach.call(calMainEl.querySelectorAll('.cal-page-cell[data-calday="'+iso+'"]'), function(c){
+        c.classList.add("selected");
+      });
+    }
+
+    function refreshSideSlidesOnly(){
+      mobState = computeState();
+      calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
+      gridPrevEl.classList.add("no-anim");
+      gridNextEl.classList.add("no-anim");
+      gridPrevEl.style.setProperty("--cal-other-op", mobState.sideOtherOp);
+      gridNextEl.style.setProperty("--cal-other-op", mobState.sideOtherOp);
+      gridPrevEl.innerHTML = mobState.prevHtml;
+      gridNextEl.innerHTML = mobState.nextHtml;
+      void gridPrevEl.offsetHeight;
+      gridPrevEl.classList.remove("no-anim");
+      gridNextEl.classList.remove("no-anim");
+    }
+
+    function refreshAllSlidesInPlace(){
+      mobState = computeState();
+      calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
+      clipEl.classList.add("no-anim");
+      trackEl.classList.add("no-anim");
+      gridPrevEl.classList.add("no-anim");
+      gridEl.classList.add("no-anim");
+      gridNextEl.classList.add("no-anim");
+      clipEl.classList.remove("is-dragging", "is-auto-collapsing");
+      trackEl.classList.remove("is-dragging");
+      gridEl.classList.remove("is-dragging", "is-auto-collapsing");
+
+      gridPrevEl.style.setProperty("--cal-other-op", mobState.sideOtherOp);
+      gridEl.style.setProperty("--cal-other-op", mobState.curOtherOp);
+      gridNextEl.style.setProperty("--cal-other-op", mobState.sideOtherOp);
+      gridPrevEl.innerHTML = mobState.prevHtml;
+      gridEl.innerHTML = mobState.curHtml;
+      gridNextEl.innerHTML = mobState.nextHtml;
+      if (h2El) h2El.textContent = mobState.curLabel;
+
+      var m = measureCalMetrics();
+      clipEl.style.height = (upcomingCalExpanded ? m.expandedH : m.collapsedH) + "px";
+      gridEl.style.transform = "translate3d(0," + (upcomingCalExpanded ? 0 : -m.rowTop) + "px,0)";
+      trackEl.style.transform = "translate3d(" + (-m.stepW) + "px,0,0)";
+      void trackEl.offsetHeight;
+
+      clipEl.classList.remove("no-anim");
+      trackEl.classList.remove("no-anim");
+      gridPrevEl.classList.remove("no-anim");
+      gridEl.classList.remove("no-anim");
+      gridNextEl.classList.remove("no-anim");
+      syncCalTodayHeaderBtn();
+    }
+
+    function onTrackTransitionEnd(ev){
+      if (ev.target !== trackEl || ev.propertyName !== "transform") return;
+      finalizeHorizontalCommit();
+    }
+    function finalizeHorizontalCommit(){
+      if (hCommitTimer){ clearTimeout(hCommitTimer); hCommitTimer = null; }
+      trackEl.removeEventListener("transitionend", onTrackTransitionEnd);
+      if (!hCommitDir) return;
+      var dir = hCommitDir;
+      var explicitIso = hCommitTargetIso;
+      hCommitDir = 0;
+      hCommitTargetIso = null;
+      if (explicitIso){
+        var td = parseLocalDate(explicitIso);
+        upcomingCalWeekAnchor = td;
+        upcomingCalMonth = new Date(td.getFullYear(), td.getMonth(), 1);
+      } else if (upcomingCalExpanded){
+        upcomingCalMonth = new Date(mobState.my, mobState.mm + dir, 1);
+      } else {
+        var baseD = parseLocalDate(mobState.collapseIso);
+        upcomingCalWeekAnchor = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() + dir * 7);
+      }
+      refreshAllSlidesInPlace();
+      if (pendingSyncTargetIso){
+        var nextIso = pendingSyncTargetIso;
+        pendingSyncTargetIso = null;
+        if (!upcomingCalExpanded && !gTracking){
+          syncStripToDay(nextIso, true);
+        }
+      }
+    }
+
+    function setUpcomingCalExpandedSmooth(targetExpanded, gentleAuto){
+      if (hCommitDir) finalizeHorizontalCommit();
+      var wasExpanded = upcomingCalExpanded;
+      var m = measureCalMetrics();
+      upcomingCalExpanded = !!targetExpanded;
+      if (upcomingCalExpanded){
+        upcomingCalMonth = new Date(mobState.my, mobState.mm, 1);
+        expandedStartScrollTop = scroll.scrollTop || 0;
+      } else {
+        upcomingCalWeekAnchor = parseLocalDate(mobState.collapseIso);
+      }
+      if (h2El) h2El.textContent = upcomingCalExpanded ? mobState.monthLabel : mobState.weekLabel;
+      if (handleEl){
+        handleEl.title = upcomingCalExpanded ? "Pousser vers le haut pour la vue semaine" : "Tirer vers le bas pour déplier le mois";
+        handleEl.setAttribute("aria-label", upcomingCalExpanded ? "Replier sur la vue semaine" : "Déplier la vue mois");
+      }
+      refreshSideSlidesOnly();
+      syncCalTodayHeaderBtn();
+      if (collapseClearTimer){ clearTimeout(collapseClearTimer); collapseClearTimer = null; }
+      clipEl.classList.remove("is-dragging", "no-anim");
+      gridEl.classList.remove("is-dragging", "no-anim");
+      if (gentleAuto && wasExpanded && !upcomingCalExpanded){
+        clipEl.classList.add("is-auto-collapsing");
+        gridEl.classList.add("is-auto-collapsing");
+        collapseAnimUntil = Date.now() + 400;
+        collapseClearTimer = setTimeout(function(){
+          collapseClearTimer = null;
+          if (clipEl) clipEl.classList.remove("is-auto-collapsing");
+          if (gridEl) gridEl.classList.remove("is-auto-collapsing");
+          if (currentView === "upcoming" && !upcomingCalExpanded && !gTracking && !lockSelectedUntilManualScroll){
+            runScrollSyncNow();
+          }
+        }, 410);
+      } else {
+        clipEl.classList.remove("is-auto-collapsing");
+        gridEl.classList.remove("is-auto-collapsing");
+        collapseAnimUntil = Date.now() + 320;
+      }
+      requestAnimationFrame(function(){
+        if (!clipEl || !gridEl) return;
+        clipEl.style.height = (upcomingCalExpanded ? m.expandedH : m.collapsedH) + "px";
+        gridEl.style.transform = "translate3d(0," + (upcomingCalExpanded ? 0 : -m.rowTop) + "px,0)";
+        gridEl.style.setProperty("--cal-other-op", upcomingCalExpanded ? "0.36" : "1");
+      });
+    }
+
+    function syncStripToDay(targetIso, allowSlide){
+      if (!targetIso) return;
+      upcomingCalSelectedDay = targetIso;
+      paintSelectedCellInDom(targetIso);
+      var tgtDate = parseLocalDate(targetIso);
+      if (upcomingCalExpanded){
+        // Met à jour la ligne de repli si le jour appartient au mois affiché
+        var idxInCur = -1;
+        var cells = gridEl.querySelectorAll(".cal-page-cell");
+        for (var ci = 0; ci < cells.length; ci++){
+          if (cells[ci].getAttribute("data-calday") === targetIso){ idxInCur = ci; break; }
+        }
+        if (idxInCur !== -1){
+          mobState.activeRowIdx = Math.floor(idxInCur / 7);
+          mobState.collapseIso = targetIso;
+          mobState.weekLabel = formatWeekLabel(mondayOfWeek(tgtDate));
+          calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
+        }
+        syncCalTodayHeaderBtn();
+        return;
+      }
+      var curWeekMonIso = isoFromDate(mondayOfWeek(parseLocalDate(mobState.collapseIso)));
+      var tgtWeekMon = mondayOfWeek(tgtDate);
+      var tgtWeekMonIso = isoFromDate(tgtWeekMon);
+      if (tgtWeekMonIso === curWeekMonIso){
+        upcomingCalWeekAnchor = tgtDate;
+        upcomingCalMonth = new Date(tgtDate.getFullYear(), tgtDate.getMonth(), 1);
+        syncCalTodayHeaderBtn();
+        return;
+      }
+      if (!allowSlide){
+        upcomingCalWeekAnchor = tgtDate;
+        upcomingCalMonth = new Date(tgtDate.getFullYear(), tgtDate.getMonth(), 1);
+        refreshAllSlidesInPlace();
+        return;
+      }
+      if (hCommitDir !== 0){
+        pendingSyncTargetIso = targetIso;
+        return;
+      }
+      var dir = tgtWeekMonIso > curWeekMonIso ? 1 : -1;
+      var mH = measureCalMetrics();
+      var targetSlideEl = dir > 0 ? gridNextEl : gridPrevEl;
+      targetSlideEl.classList.add("no-anim");
+      targetSlideEl.style.setProperty("--cal-other-op", "1");
+      targetSlideEl.innerHTML = buildCalWeekGrid(tgtWeekMon, upData.calMaps, upData.todayIso, targetIso);
+      void targetSlideEl.offsetHeight;
+      targetSlideEl.classList.remove("no-anim");
+      hCommitDir = dir;
+      hCommitTargetIso = targetIso;
+      if (h2El) h2El.textContent = formatWeekLabel(tgtWeekMon);
+      var targetX = dir > 0 ? (-2 * mH.stepW) : 0;
+      trackEl.classList.remove("is-dragging", "no-anim");
+      trackEl.addEventListener("transitionend", onTrackTransitionEnd);
+      hCommitTimer = setTimeout(finalizeHorizontalCommit, 330);
+      requestAnimationFrame(function(){
+        if (!trackEl) return;
+        trackEl.style.transform = "translate3d(" + targetX + "px,0,0)";
+      });
+    }
+
+    function runScrollSyncNow(){
+      if (currentView !== "upcoming" || !isSmartphoneViewport()) return;
+      if (gTracking || Date.now() < programmaticScrollUntil || Date.now() < collapseAnimUntil) return;
+      if (lockSelectedUntilManualScroll) return;
+      var groups = tasksWrap.querySelectorAll(".group[data-day-iso]");
+      if (!groups.length){ syncCalTodayHeaderBtn(); return; }
+      var stickyBottom = calMainEl.getBoundingClientRect().bottom;
+      var activeIso = groups[0].getAttribute("data-day-iso");
+      if (scroll.scrollTop > 2){
+        for (var gi = 0; gi < groups.length; gi++){
+          var r = groups[gi].getBoundingClientRect();
+          if (r.top <= stickyBottom + 18){
+            activeIso = groups[gi].getAttribute("data-day-iso");
+          } else {
+            break;
+          }
+        }
+      }
+      if (activeIso && activeIso !== upcomingCalSelectedDay){
+        syncStripToDay(activeIso, true);
+      } else {
+        syncCalTodayHeaderBtn();
+      }
+    }
+
+    function onUpcomingScroll(){
+      if (upcomingCalExpanded && !gTracking && Date.now() > programmaticScrollUntil && Math.abs(scroll.scrollTop - expandedStartScrollTop) > 4){
+        setUpcomingCalExpandedSmooth(false, true);
+        return;
+      }
+      if (scrollSyncRaf) return;
+      scrollSyncRaf = requestAnimationFrame(function(){
+        scrollSyncRaf = null;
+        runScrollSyncNow();
+      });
+    }
+
+    var twStartY = 0, twStartX = 0, twAutoCollapsed = false;
+    function onTasksTouchStart(ev){
+      lockSelectedUntilManualScroll = false;
+      if (!ev.touches || ev.touches.length !== 1) return;
+      twStartY = ev.touches[0].clientY;
+      twStartX = ev.touches[0].clientX;
+      twAutoCollapsed = false;
+    }
+    function onTasksTouchMove(ev){
+      if (!upcomingCalExpanded || twAutoCollapsed || gTracking) return;
+      if (!ev.touches || ev.touches.length !== 1) return;
+      var dy = ev.touches[0].clientY - twStartY;
+      var dx = Math.abs(ev.touches[0].clientX - twStartX);
+      if (Math.abs(dy) > 10 && Math.abs(dy) > dx * 1.15){
+        twAutoCollapsed = true;
+        setUpcomingCalExpandedSmooth(false, true);
+      }
+    }
+
+    function handleUpcomingDayClick(clickedIso){
+      if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
+      if (hCommitDir) finalizeHorizontalCommit();
+      pendingSyncTargetIso = null;
+      upData = buildUpcomingMobileData();
+      var todayIso = upData.todayIso;
+      var hasTasks = !!(upData.allByDate[clickedIso] && upData.allByDate[clickedIso].length);
+      var prevPinned = upcomingPinnedEmptyDay;
+      var prevStart = upcomingStartDate;
+
+      upcomingCalSelectedDay = clickedIso;
+      if (clickedIso <= todayIso){
+        upcomingStartDate = clickedIso;
+      } else {
+        upcomingStartDate = null;
+      }
+      upcomingPinnedEmptyDay = hasTasks ? null : clickedIso;
+
+      var listChanged = (prevPinned !== upcomingPinnedEmptyDay) || (prevStart !== upcomingStartDate);
+      if (listChanged){
+        upData = buildUpcomingMobileData();
+        tasksWrap.innerHTML = buildUpcomingTasksHtml(upData);
+        currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
+        attachTaskRowHandlers(tasksWrap);
+        updateBulkBar();
+      }
+
+      var cd = parseLocalDate(clickedIso);
+      var clickedInOtherMonth = upcomingCalExpanded && (cd.getFullYear() !== mobState.my || cd.getMonth() !== mobState.mm);
+      var curWeekMonIso = isoFromDate(mondayOfWeek(parseLocalDate(mobState.collapseIso)));
+      var clickedWeekMonIso = isoFromDate(mondayOfWeek(cd));
+      upcomingCalWeekAnchor = cd;
+      upcomingCalMonth = new Date(cd.getFullYear(), cd.getMonth(), 1);
+      if (clickedInOtherMonth || (!upcomingCalExpanded && clickedWeekMonIso !== curWeekMonIso)){
+        refreshAllSlidesInPlace();
+      } else {
+        mobState = computeState();
+        calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
+        paintSelectedCellInDom(clickedIso);
+        syncCalTodayHeaderBtn();
+      }
+
+      var targetGroup = tasksWrap.querySelector('.group[data-day-iso="' + clickedIso + '"]');
+      if (targetGroup){
+        programmaticScrollUntil = Date.now() + 720;
+        lockSelectedUntilManualScroll = true;
+        requestAnimationFrame(function(){
+          if (!targetGroup || !calMainEl) return;
+          var curTop = scroll.scrollTop;
+          var stickyBot = calMainEl.getBoundingClientRect().bottom;
+          var grpTop = targetGroup.getBoundingClientRect().top;
+          var destTop = Math.max(0, Math.round(curTop + (grpTop - stickyBot)));
+          if (Math.abs(destTop - curTop) > 1){
+            try { scroll.scrollTo({ top: destTop, behavior: "smooth" }); }
+            catch(e){ scroll.scrollTop = destTop; }
+          }
+          if (upcomingCalExpanded) expandedStartScrollTop = destTop;
+        });
+      }
+    }
+
+    function scheduleFrame(fn){
+      gPendingFn = fn;
+      if (gRaf) return;
+      gRaf = requestAnimationFrame(function(){
+        gRaf = null;
+        if (gPendingFn){ var f = gPendingFn; gPendingFn = null; f(); }
+      });
+    }
+    function cancelFrame(){
+      if (gRaf){ cancelAnimationFrame(gRaf); gRaf = null; }
+      gPendingFn = null;
+    }
+
+    calMainEl.addEventListener("touchstart", function(ev){
+      if (!ev.touches || ev.touches.length !== 1) return;
+      cancelFrame();
+      if (hCommitDir) finalizeHorizontalCommit();
+      var touch = ev.touches[0];
+      gTracking = true;
+      gFromHandle = !!(ev.target && ev.target.closest("#calPageHandle"));
+      gMode = gFromHandle ? "v" : null;
+      gMoved = false;
+      gStartX = gLastX = touch.clientX;
+      gStartY = gLastY = touch.clientY;
+      gLastT = performance.now();
+      gVx = 0; gVy = 0; gDx = 0;
+      gStartP = upcomingCalExpanded ? 1 : 0;
+      gCurP = gStartP;
+      gMetrics = measureCalMetrics();
+      if (gFromHandle){
+        if (handleEl) handleEl.classList.add("is-dragging");
+        clipEl.classList.add("is-dragging");
+        gridEl.classList.add("is-dragging");
+      }
+    }, { passive: true });
+
+    calMainEl.addEventListener("touchmove", function(ev){
+      if (!gTracking || !ev.touches || ev.touches.length !== 1) return;
+      var touch = ev.touches[0];
+      var dx = touch.clientX - gStartX;
+      var dy = touch.clientY - gStartY;
+      var now = performance.now();
+      var dt = now - gLastT;
+      if (dt > 4){
+        var instVx = (touch.clientX - gLastX) / dt;
+        var instVy = (touch.clientY - gLastY) / dt;
+        gVx = gVx * 0.35 + instVx * 0.65;
+        gVy = gVy * 0.35 + instVy * 0.65;
+        gLastX = touch.clientX;
+        gLastY = touch.clientY;
+        gLastT = now;
+      }
+      if (!gMode){
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1){
+          gMode = "h";
+          trackEl.classList.add("is-dragging");
+          clipEl.classList.add("is-dragging");
+        } else {
+          gMode = "v";
+          if (handleEl) handleEl.classList.add("is-dragging");
+          clipEl.classList.add("is-dragging");
+          gridEl.classList.add("is-dragging");
+        }
+      }
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) gMoved = true;
+      if (gMode === "v"){
+        ev.preventDefault();
+        var rawP = gStartP + dy / gMetrics.deltaH;
+        gCurP = Math.max(0, Math.min(1, rawP));
+        var pSnap = gCurP;
+        var m = gMetrics;
+        scheduleFrame(function(){
+          clipEl.style.height = (m.collapsedH + pSnap * m.deltaH).toFixed(2) + "px";
+          gridEl.style.transform = "translate3d(0," + (-(1 - pSnap) * m.rowTop).toFixed(2) + "px,0)";
+          gridEl.style.setProperty("--cal-other-op", (1 - pSnap * 0.64).toFixed(3));
+          if (h2El){
+            var wantLbl = pSnap >= 0.5 ? mobState.monthLabel : mobState.weekLabel;
+            if (h2El.textContent !== wantLbl) h2El.textContent = wantLbl;
+          }
+        });
+      } else if (gMode === "h"){
+        ev.preventDefault();
+        var mH = gMetrics;
+        gDx = Math.max(-mH.stepW, Math.min(mH.stepW, dx));
+        var xSnap = gDx;
+        scheduleFrame(function(){
+          trackEl.style.transform = "translate3d(" + (-mH.stepW + xSnap).toFixed(2) + "px,0,0)";
+          if (upcomingCalExpanded && (mH.prevH !== mH.expandedH || mH.nextH !== mH.expandedH)){
+            var frac = Math.min(1, Math.abs(xSnap) / mH.stepW);
+            var tgtH = xSnap < 0 ? mH.nextH : mH.prevH;
+            clipEl.style.height = (mH.expandedH + (tgtH - mH.expandedH) * frac).toFixed(2) + "px";
+          }
+          if (h2El){
+            var lblH = mobState.curLabel;
+            if (xSnap < -mH.stepW * 0.45) lblH = mobState.nextLabel;
+            else if (xSnap > mH.stepW * 0.45) lblH = mobState.prevLabel;
+            if (h2El.textContent !== lblH) h2El.textContent = lblH;
+          }
+        });
+      }
+    }, { passive: false });
+
+    function endCalGesture(ev){
+      if (!gTracking) return;
+      gTracking = false;
+      cancelFrame();
+      if (handleEl) handleEl.classList.remove("is-dragging");
+      var isCancel = ev && ev.type === "touchcancel";
+      if (gMode === "v"){
+        if (!gMoved && gFromHandle && !isCancel){
+          lastHandleTouchEnd = Date.now();
+          setUpcomingCalExpandedSmooth(!upcomingCalExpanded, false);
+        } else if (gMoved){
+          justSwipedUntil = Date.now() + 280;
+          var targetExp;
+          if (isCancel) targetExp = (gStartP === 1);
+          else if (gVy > 0.25) targetExp = true;
+          else if (gVy < -0.25) targetExp = false;
+          else if (gStartP === 0) targetExp = (gCurP > 0.22);
+          else targetExp = (gCurP > 0.78);
+          setUpcomingCalExpandedSmooth(targetExp, false);
+        } else {
+          clipEl.classList.remove("is-dragging");
+          gridEl.classList.remove("is-dragging");
+        }
+      } else if (gMode === "h"){
+        var mH = gMetrics;
+        var dir = 0;
+        if (!isCancel){
+          if (gDx < -mH.stepW * 0.22 || (gVx < -0.28 && gDx < -18)) dir = 1;
+          else if (gDx > mH.stepW * 0.22 || (gVx > 0.28 && gDx > 18)) dir = -1;
+        }
+        trackEl.classList.remove("is-dragging");
+        clipEl.classList.remove("is-dragging");
+        if (dir !== 0){
+          justSwipedUntil = Date.now() + 340;
+          hCommitDir = dir;
+          hCommitTargetIso = null;
+          if (h2El) h2El.textContent = dir > 0 ? mobState.nextLabel : mobState.prevLabel;
+          var targetX = dir > 0 ? (-2 * mH.stepW) : 0;
+          var targetH = dir > 0 ? mH.nextH : mH.prevH;
+          trackEl.addEventListener("transitionend", onTrackTransitionEnd);
+          hCommitTimer = setTimeout(finalizeHorizontalCommit, 320);
+          requestAnimationFrame(function(){
+            if (!trackEl) return;
+            trackEl.style.transform = "translate3d(" + targetX + "px,0,0)";
+            if (upcomingCalExpanded) clipEl.style.height = targetH + "px";
+          });
+        } else {
+          if (h2El) h2El.textContent = mobState.curLabel;
+          requestAnimationFrame(function(){
+            if (!trackEl) return;
+            trackEl.style.transform = "translate3d(" + (-mH.stepW) + "px,0,0)";
+            if (upcomingCalExpanded) clipEl.style.height = mH.expandedH + "px";
+          });
+        }
+      }
+      gMode = null; gDx = 0;
+    }
+
+    calMainEl.addEventListener("touchend", endCalGesture, { passive: true });
+    calMainEl.addEventListener("touchcancel", endCalGesture, { passive: true });
+    if (handleEl){
+      handleEl.addEventListener("click", function(){
+        if (Date.now() - lastHandleTouchEnd < 450) return;
+        setUpcomingCalExpandedSmooth(!upcomingCalExpanded, false);
+      });
+    }
+    calMainEl.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest("[data-calday]");
+      if (!b) return;
+      if (Date.now() < justSwipedUntil) return;
+      handleUpcomingDayClick(b.getAttribute("data-calday"));
+    });
+
+    tasksWrap.addEventListener("touchstart", onTasksTouchStart, { passive: true });
+    tasksWrap.addEventListener("touchmove", onTasksTouchMove, { passive: true });
+    scroll.addEventListener("scroll", onUpcomingScroll, { passive: true });
+
+    upcomingMobileCleanup = function(){
+      scroll.removeEventListener("scroll", onUpcomingScroll);
+      if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
+      if (hCommitTimer){ clearTimeout(hCommitTimer); hCommitTimer = null; }
+      if (collapseClearTimer){ clearTimeout(collapseClearTimer); collapseClearTimer = null; }
+      cancelFrame();
+    };
+
+    syncCalDayPanelHeight();
+    syncCalTodayHeaderBtn();
+  }
+
   // Glissement horizontal : gauche -> Modifier (cran 1) / Archiver (cran 2 optionnel), droite -> Supprimer
   function setupItemSwipes(container, onEdit, onDelete, onArchive){
     if (!container) return;
@@ -8258,24 +9006,28 @@
 
     else if (currentView === "upcoming"){
       title = "Prochainement";
-      var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
-      var fut = upcomingDeadlineFilter
-        ? openTasks().filter(function(t){ return t.deadline && dayDiff(t.deadline) > 0; })
-        : openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; })
-            .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) > 0; }));
-      var byDate = {};
-      fut.forEach(function(t){ var k = t[groupField]; (byDate[k] = byDate[k] || []).push(t); });
-      var dates = Object.keys(byDate).sort();
-      if (!dates.length){
-        html = upcomingDeadlineFilter
-          ? emptyStateHtml("Aucune tâche avec échéance", "Les tâches à venir ayant une échéance apparaîtront ici.")
-          : emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+      if (isSmartphoneViewport()){
+        html = renderUpcomingMobileView();
       } else {
-        html = dates.map(function(d){
-          var items = sortByPriorityThenCreated(byDate[d]);
-          return '<div class="group"><div class="group-title upcoming-date">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
-            items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
-        }).join("");
+        var groupField = upcomingDeadlineFilter ? "deadline" : "dueDate";
+        var fut = upcomingDeadlineFilter
+          ? openTasks().filter(function(t){ return t.deadline && dayDiff(t.deadline) > 0; })
+          : openTasks().filter(function(t){ return t.dueDate && dayDiff(t.dueDate) > 0; })
+              .concat(openDatedSubtaskItems().filter(function(s){ return dayDiff(s.dueDate) > 0; }));
+        var byDate = {};
+        fut.forEach(function(t){ var k = t[groupField]; (byDate[k] = byDate[k] || []).push(t); });
+        var dates = Object.keys(byDate).sort();
+        if (!dates.length){
+          html = upcomingDeadlineFilter
+            ? emptyStateHtml("Aucune tâche avec échéance", "Les tâches à venir ayant une échéance apparaîtront ici.")
+            : emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+        } else {
+          html = dates.map(function(d){
+            var items = sortByPriorityThenCreated(byDate[d]);
+            return '<div class="group"><div class="group-title upcoming-date">'+esc(groupHeaderLabel(d))+' <span class="g-cnt">('+items.length+')</span></div>'+
+              items.map(function(t){return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter}) : taskRowHtml(t, {hideDueChip: !upcomingDeadlineFilter});}).join("") + '</div>';
+          }).join("");
+        }
       }
     }
 
@@ -8598,6 +9350,8 @@
     }
 
 
+    var prevUpcomingScrollTop = (currentView === "upcoming" && isSmartphoneViewport()) ? scroll.scrollTop : 0;
+    if (upcomingMobileCleanup){ upcomingMobileCleanup(); upcomingMobileCleanup = null; }
     scroll.innerHTML = html;
     currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
     attachTaskRowHandlers(scroll);
@@ -8607,6 +9361,10 @@
 
     if (currentView === "calendar"){
       wireCalendarPageHandlers(scroll);
+    }
+    if (currentView === "upcoming" && isSmartphoneViewport()){
+      wireUpcomingMobileHandlers(scroll);
+      if (prevUpcomingScrollTop > 0) scroll.scrollTop = prevUpcomingScrollTop;
     }
     if (currentView === "dashboard"){
       wireDashboardHandlers(scroll);
@@ -11890,7 +12648,7 @@
     fillSectionSelect(presetProject, "");
     modalDueDate = currentView === "today"
       ? todayISO()
-      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : null);
+      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : (currentView === "upcoming" && isSmartphoneViewport() && upcomingPinnedEmptyDay ? upcomingPinnedEmptyDay : null));
     modalDeadline = null;
     document.getElementById("taskReminderInput").value = "";
     modalSubtasks = [];
@@ -14234,7 +14992,7 @@
         var nowMob = isSmartphoneViewport();
         if (nowMob !== _lastMobBp){
           _lastMobBp = nowMob;
-          if (currentView === "projects-list" || currentView === "labels-list") render();
+          if (currentView === "projects-list" || currentView === "labels-list" || currentView === "upcoming") render();
         }
       });
     })();
@@ -14323,6 +15081,7 @@
     document.getElementById("btnDeadlineFilter").addEventListener("click", function(ev){
       ev.stopPropagation();
       upcomingDeadlineFilter = !upcomingDeadlineFilter;
+      upcomingPinnedEmptyDay = null;
       render();
     });
     document.getElementById("btnCalTodayHeader").addEventListener("click", function(ev){
