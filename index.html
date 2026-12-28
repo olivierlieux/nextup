@@ -279,6 +279,7 @@
     html[data-ui-scale="1.1"] .project-list-flat .project-list-row .lbl-ico svg{width:19px;height:19px;}
     html[data-ui-scale="1.1"] .archives-tab{font-size:15.5px;}
     html[data-ui-scale="1.1"] .archives-tab .tab-cnt{font-size:14px;}
+    html[data-ui-scale="1.1"] .archives-tabs.browse-tabs .archives-tab{padding:9px 6px;}
     html[data-ui-scale="1.1"] .archived-proj-main .name{font-size:18px;}
     html[data-ui-scale="1.1"] .archived-proj-main .meta{font-size:14.5px;}
     html[data-ui-scale="1.1"] .archived-proj-row .dot{width:13px;height:13px;}
@@ -307,15 +308,15 @@
     html[data-ui-scale="1.1"] .ov-item{font-size:16.5px;padding:13px 14px;}
     html[data-ui-scale="1.1"] .ov-seg button{font-size:16px;padding:10px 0;}
     html[data-ui-scale="1.1"] .ov-badge{font-size:14px;}
-    html[data-ui-scale="1.1"] .search-wrap .wrap{height:44px;}
-    html[data-ui-scale="1.1"] .search-wrap input{font-size:18px;line-height:25px;}
-    html[data-ui-scale="1.1"] .search-opt-chip{height:36px;padding:0 13px;font-size:14.5px;}
     html[data-ui-scale="1.1"] .search-rec-lbl{font-size:18.5px;}
     html[data-ui-scale="1.1"] .search-rec-clr{font-size:15px;}
     html[data-ui-scale="1.1"] .search-rec-row{min-height:46px;}
     html[data-ui-scale="1.1"] .search-rec-btn{min-height:46px;font-size:17.5px;}
     html[data-ui-scale="1.1"] .search-rec-del{min-height:46px;}
     html[data-ui-scale="1.1"] .search-reset-btn{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .search-suggest-lbl{font-size:15px;}
+    html[data-ui-scale="1.1"] .search-suggest-pill{height:38px;font-size:15.5px;}
+    html[data-ui-scale="1.1"] .search-suggest-pill .sg-cnt{font-size:13.5px;}
     html[data-ui-scale="1.1"] #app{width:100%;height:100%;height:100dvh;min-height:100%;}
   }
   button{font-family:inherit;cursor:pointer;}
@@ -454,6 +455,7 @@
   .overflow-menu button.selected .check-icon{color:#fff;}
   /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche, avec voile assombri PC & mobile) ---------- */
   .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;}
+  #overflowMenu .ov-item[data-view="search"]{display:none;}
   .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
   .ov-sheet-sort{width:244px;}
   #sortMenuBody{display:contents;}
@@ -497,30 +499,39 @@
 
   .content-scroll{flex:1;overflow-y:auto;padding:16px 28px 40px;}
 
-  .search-wrap{padding:0 43px 0 38px;margin-top:10px;} /* aligné sur le texte du titre (gauche) et le bouton ⋮ (droite) */
-  .search-wrap .wrap{display:flex;align-items:center;gap:9px;background:var(--field-bg);border:1.5px solid transparent;border-radius:10px;height:38px;padding:0 4px 0 11px;transition:background-color .14s ease;}
-  @media (hover:hover) and (pointer:fine){ .search-wrap .wrap:hover{background:var(--field-bg-hover);} }
-  .search-wrap .wrap:focus-within{border-color:transparent;background:var(--field-bg);}
-  .search-wrap .search-ico{flex:none;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:color .14s ease;}
-  .search-wrap .wrap.has-val .search-ico{color:var(--primary);}
-  .search-wrap input{flex:1;min-width:0;height:100%;border:none;background:none;outline:none;font-size:14.5px;line-height:21px;color:var(--ink);padding:0;}
-  .search-wrap input:focus,.search-wrap input:focus-visible{border:none;outline:none;}
-  .search-wrap input::placeholder{color:var(--ink-faint);}
-  .search-wrap input::-webkit-search-cancel-button,.search-wrap input::-webkit-search-decoration{display:none;-webkit-appearance:none;}
+  /* ---------- Recherche flottante (style Nouvelle tâche, PC & smartphone) ---------- */
+  .search-overlay{z-index:98;}
+  body.has-search-modal .mobile-tabbar{display:none!important;}
+  .search-sheet{overflow:hidden;}
+  .search-float-head{flex:none;display:flex;align-items:flex-start;gap:10px;min-height:28px;}
+  .search-float-ico{flex:none;height:28px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:color .14s ease;}
+  .search-float-head.has-val .search-float-ico{color:var(--primary);}
+  .search-float-input-wrap{flex:1;min-width:0;}
+  .search-float-input-wrap .mob-add-title-hl,
+  .search-float-input-wrap .mob-add-title{max-height:56px;}
   .search-clear-btn{flex:none;width:30px;height:30px;border:none;background:none;border-radius:8px;color:var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background-color .12s ease,color .12s ease;}
   @media (hover:hover) and (pointer:fine){ .search-clear-btn:hover{background:var(--field-bg-hover);color:var(--ink);} }
   .search-clear-btn:active{background:var(--field-bg-hover);color:var(--ink);}
-  .search-opts{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap;}
-  .search-opt-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;border:1.5px solid transparent;background:var(--field-bg);color:var(--ink-soft);border-radius:999px;padding:0 11px;font-size:12.5px;font-weight:600;white-space:nowrap;transition:background-color .14s ease,color .14s ease,transform .08s ease;}
-  .search-opt-chip:active{transform:scale(0.97);}
-  .search-opt-chip svg{flex:none;width:13.5px;height:13.5px;}
-  .search-opt-chip .dot{width:7.5px;height:7.5px;border-radius:50%;flex:none;}
-  @media (hover:hover) and (pointer:fine){ .search-opt-chip:not(.active):hover{background:var(--field-bg-hover);color:var(--ink);} }
-  .search-opt-chip.active{background:var(--primary-soft);color:var(--primary);}
-  .search-opt-chip.is-p1.active{background:var(--p1-soft);color:var(--p1);}
-  .search-opt-chip.is-overdue.active{background:var(--danger-soft);color:var(--danger);}
-  .search-opt-chip.is-deadline.active{background:var(--accent-soft);color:var(--accent);}
-  .search-rec-sec{margin:0 10px;}
+  .search-float-bar{flex:none;margin-top:12px;}
+  .search-opt-pill.active{background:var(--primary-soft);color:var(--primary);border-color:transparent;font-weight:500;}
+  .search-opt-pill.active svg{color:currentColor;}
+  .search-opt-pill.is-p1.active{background:var(--p1-soft);color:var(--p1);}
+  .search-opt-pill.is-overdue.active{background:var(--danger-soft);color:var(--danger);}
+  .search-opt-pill.is-deadline.active{background:var(--accent-soft);color:var(--accent);}
+  @media (hover:hover) and (pointer:fine){
+    .search-opt-pill.active:hover{background:var(--primary-soft);border-color:transparent;color:var(--primary);}
+    .search-opt-pill.is-p1.active:hover{background:var(--p1-soft);color:var(--p1);}
+    .search-opt-pill.is-overdue.active:hover{background:var(--danger-soft);color:var(--danger);}
+    .search-opt-pill.is-deadline.active:hover{background:var(--accent-soft);color:var(--accent);}
+  }
+  .search-float-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;margin-top:12px;padding-top:10px;border-top:1px solid var(--tm-sep);}
+  .search-float-body .group{margin-top:14px;}
+  .search-float-body .group:first-child{margin-top:0;}
+  .search-float-body .group-title{padding:0 2px 6px 4px;}
+  .search-float-body .task-row{margin:0 4px;}
+  .search-float-body .task-swipe.swiping .task-row{background:var(--mob-sheet-bg,var(--surface));margin:0;padding-left:4px;padding-right:4px;}
+  .search-float-body .empty-state{padding:24px 12px 16px;gap:8px;}
+  .search-rec-sec{margin:0;}
   .search-rec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px;}
   .search-rec-lbl{font-size:15px;font-weight:500;color:var(--ink-soft);}
   .search-rec-clr{background:none;border:none;padding:3px 7px;margin:-3px -7px;border-radius:7px;font-size:13px;font-weight:500;color:var(--ink-faint);transition:background-color .12s ease,color .12s ease;}
@@ -540,6 +551,16 @@
   .search-reset-btn{margin-top:8px;border:1.5px solid transparent;background:var(--field-bg);color:var(--primary);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;transition:background-color .12s ease;}
   @media (hover:hover) and (pointer:fine){ .search-reset-btn:hover{background:var(--primary-soft);} }
   .search-reset-btn:active{background:var(--primary-soft);}
+  .search-suggest-sec{margin:0 0 12px;}
+  .search-suggest-sec:last-child{margin-bottom:2px;}
+  .search-suggest-lbl{font-size:12.5px;font-weight:500;color:var(--ink-soft);padding:0 2px 7px;}
+  .search-suggest-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .search-suggest-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:400;white-space:nowrap;touch-action:pan-x pan-y;transition:background-color .12s ease,border-color .12s ease,transform .08s ease;}
+  .search-suggest-pill:active{transform:scale(0.97);}
+  @media (hover:hover) and (pointer:fine){ .search-suggest-pill:hover{border-color:var(--select-border);background:var(--select-bg);} }
+  .search-suggest-pill .p-dot{width:9.5px;height:9.5px;border-radius:50%;flex:none;}
+  .search-suggest-pill .lbl-ico svg{width:14px;height:14px;}
+  .search-suggest-pill .sg-cnt{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);margin-left:1px;}
 
   .group{margin-top:22px;}
   .group:first-child{margin-top:0;}
@@ -771,6 +792,8 @@
   .archives-tab .tab-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .archives-tab .tab-cnt{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--ink-faint);background:var(--bg);padding:1px 7px;border-radius:999px;}
   .archives-tab.active .tab-cnt{background:var(--primary-soft);color:var(--primary);}
+  .archives-tabs.browse-tabs{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .archives-tabs.browse-tabs .archives-tab{padding:9px 6px;}
   .archived-proj-list{display:flex;flex-direction:column;}
   .archived-proj-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0 10px;border-bottom:1px solid var(--border);}
   .archived-proj-list > .item-swipe:last-child .archived-proj-row{border-bottom:none;}
@@ -1017,12 +1040,12 @@
   .cal-page-weekdays span{display:flex;align-items:center;justify-content:center;min-width:0;line-height:1;}
   .cal-page-grid-clip,.cal-page-track,.cal-page-slide{display:block;}
   .cal-page-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
-  .cal-page-cell{width:100%;min-width:0;aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;}
-  @media (hover:hover) and (pointer:fine){ .cal-page-cell:not(.empty):hover{border-color:var(--primary);} }
+  .cal-page-cell{width:100%;min-width:0;aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;outline:none;transition:background-color .14s ease,border-color .14s ease;}
+  @media (hover:hover) and (pointer:fine){ .cal-page-cell:not(.empty):not(.selected):hover{background:var(--surface-2);} }
   .cal-page-cell.has-tasks .cal-daynum{color:color-mix(in srgb, var(--accent) 65%, white);font-weight:400;}
   .cal-page-cell.has-deadline .cal-daynum{color:var(--danger);font-weight:500;}
   .cal-page-cell.today .cal-daynum{color:var(--primary);font-weight:500;}
-  .cal-page-cell.selected{background:var(--primary-soft);border-color:var(--primary);}
+  .cal-page-cell.selected{background:var(--primary-soft);border-color:transparent;}
   .cal-page-cell.empty{visibility:hidden;border:none;}
   .cal-daynum{line-height:1;}
   .cal-day-panel{flex:1;min-width:0;margin-top:0;border-top:none;padding:2px 0 0 28px;}
@@ -1359,20 +1382,20 @@
     .header-right #btnEmptyTrash{width:29px;}
     .header-right #btnOverflow{width:28px;margin-left:-6px;}
     .mobile-tabbar{display:flex;}
-    .search-wrap{padding:0 26px;}
-    .search-wrap .wrap{height:42px;border-radius:11px;background:var(--field-bg-mob);padding:0 5px 0 12px;}
-    .search-wrap .wrap:focus-within{background:var(--field-bg-mob);}
-    .search-wrap .search-ico svg{width:19px;height:19px;}
+    .search-float-ico svg{width:20px;height:20px;}
     .search-clear-btn{width:34px;height:34px;}
-    .search-opts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;margin:10px -26px 0;padding:2px 26px;}
-    .search-opts::-webkit-scrollbar{display:none;}
-    .search-opt-chip{height:34px;padding:0 12px;background:var(--field-bg-mob);}
-    .search-opt-chip svg{width:14.5px;height:14.5px;}
-    .search-rec-card{background:var(--field-bg-mob);border-radius:14px;}
+    .search-rec-card{background:var(--mob-pill-bg,var(--surface-2));border-radius:14px;}
     .search-rec-row{min-height:44px;}
     .search-rec-btn{min-height:44px;padding:10px 8px 10px 14px;gap:12px;}
     .search-rec-del{width:42px;min-height:44px;}
-    .search-reset-btn{background:var(--field-bg-mob);padding:9px 16px;}
+    .search-reset-btn{background:var(--mob-pill-bg,var(--surface-2));padding:9px 16px;}
+    .search-suggest-lbl{font-size:14px;}
+    .search-suggest-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;padding:2px 0;}
+    .search-suggest-row::-webkit-scrollbar{display:none;}
+    .search-suggest-pill{height:36px;padding:0 12px;border-radius:12px;background:var(--mob-pill-bg,var(--surface-2));font-size:14.5px;}
+    .search-suggest-pill .p-dot{width:10.5px;height:10.5px;}
+    .search-suggest-pill .lbl-ico svg{width:15px;height:15px;}
+    .search-suggest-pill .sg-cnt{font-size:12.5px;}
     .content-scroll{padding:16px 16px calc(90px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;}
     .banner{margin:12px 16px 0;}
     .project-card-list{grid-template-columns:1fr 1fr;}
@@ -1522,7 +1545,7 @@
     .main-header h1{font-size:22px;}
     html.sidebar-collapsed .main-header h1{padding-left:2px;}
     .mobile-tabbar{display:none;}
-    #overflowMenu .ov-item[data-view="search"]{display:none;}
+    /* Rechercher est accessible directement depuis le ruban PC et la barre inférieure mobile */
     .content-scroll{scrollbar-gutter:stable;}
     .header-right .overflow-btn{width:32px;}
     .header-right .overflow-btn svg{width:22px;height:22px;}
@@ -1562,6 +1585,11 @@
     .archives-tab.active{background:var(--primary);color:#fff;box-shadow:none;}
     .archives-tab .tab-cnt{background:var(--field-tag-bg);color:var(--ink-soft);}
     .archives-tab.active .tab-cnt{background:rgba(255,255,255,0.2);color:#fff;}
+    .search-overlay{padding:12vh 20px 24px;}
+    .search-sheet{max-width:600px;max-height:calc(76vh / var(--ui-zoom, 1));}
+    .search-float-body .task-swipe.swiping .task-row{background:var(--surface);}
+    .search-float-ico{height:26px;}
+    .search-float-body .task-row:hover{margin:0;padding-left:4px;padding-right:4px;}
   }
 
   /* ---------- Ajout rapide (raccourci clavier) ---------- */
@@ -1615,8 +1643,6 @@
     .page-section-title{font-size:17.5px;}
     .filter-sub,.page-section-hint,.section-empty-hint{font-size:14px;}
     .section-header .name{font-size:17.5px;}
-    .search-wrap input{font-size:17px;line-height:23px;}
-    .search-opt-chip{font-size:13.5px;}
     .search-rec-lbl{font-size:17.5px;}
     .search-rec-clr{font-size:14px;}
     .search-rec-btn{font-size:16.5px;}
@@ -2706,22 +2732,6 @@
 
     <div id="dbBanner" class="banner banner-action" hidden><span id="dbBannerText"></span><button type="button" id="dbBannerBtn">Se connecter</button></div>
 
-    <div class="search-wrap" id="searchWrap" hidden>
-      <form class="wrap" id="searchForm" autocomplete="off" novalidate>
-        <span class="search-ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="M16.1 16.1L20.2 20.2"/></svg></span>
-        <input type="text" id="searchInput" name="nu_filter_q" inputmode="search" enterkeyhint="search" autocomplete="nextup-no-autofill" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="Rechercher une tâche…" aria-label="Rechercher une tâche">
-        <button type="button" class="search-clear-btn" id="btnSearchClear" title="Effacer la recherche" aria-label="Effacer la recherche" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </form>
-      <div class="search-opts" id="searchOptsRow" role="group" aria-label="Filtres rapides">
-        <button type="button" class="search-opt-chip" id="btnSearchCompleted" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.8" width="16" height="3.8" rx="1.2"/><path d="M5.4 8.6v9.2a1.8 1.8 0 0 0 1.8 1.8h9.6a1.8 1.8 0 0 0 1.8-1.8V8.6"/><path d="M10.2 12.8h3.6"/></svg><span>Terminées</span></button>
-        <button type="button" class="search-opt-chip is-p1" data-sqf="p1" aria-pressed="false"><span class="dot" style="background:var(--p1)"></span><span>P1</span></button>
-        <button type="button" class="search-opt-chip is-overdue" data-sqf="overdue" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.8"/></svg><span>En retard</span></button>
-        <button type="button" class="search-opt-chip" data-sqf="today" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M8.2 3v3.2M15.8 3v3.2"/></svg><span>Aujourd'hui</span></button>
-        <button type="button" class="search-opt-chip is-deadline" data-sqf="deadline" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg><span>Échéance</span></button>
-        <button type="button" class="search-opt-chip" data-sqf="nodate" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M9 15h6"/></svg><span>Sans date</span></button>
-      </div>
-    </div>
-
     <div class="content-scroll" id="contentScroll"></div>
   </main>
 
@@ -2802,6 +2812,31 @@
       </button>
     </div>
     <div class="dd-menu" id="mobPrioMenu" hidden></div>
+  </div>
+</div>
+
+<div class="mob-add-overlay search-overlay" id="searchModalOverlay" hidden>
+  <div class="mob-add-sheet search-sheet" id="searchModalSheet" role="dialog" aria-modal="true" aria-label="Rechercher">
+    <div class="mob-add-handle" aria-hidden="true"></div>
+    <div class="search-float-head" id="searchFloatHead">
+      <span class="search-float-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="M16.1 16.1L20.2 20.2"/></svg></span>
+      <div class="mob-add-title-wrap search-float-input-wrap" id="searchInputWrap">
+        <div class="mob-add-title-hl" id="searchInputHl" aria-hidden="true"></div>
+        <textarea id="searchInput" class="mob-add-title search-float-input" rows="1" maxlength="160" placeholder="Rechercher… (#projet, @étiquette)" enterkeyhint="done" aria-label="Rechercher une tâche"></textarea>
+      </div>
+      <button type="button" class="search-clear-btn" id="btnSearchClear" title="Effacer la recherche" aria-label="Effacer la recherche" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="mob-add-bar search-float-bar">
+      <div class="mob-add-pills search-float-pills" id="searchOptsRow" role="group" aria-label="Filtres rapides">
+        <button type="button" class="mob-add-pill search-opt-pill" id="btnSearchCompleted" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.8" width="16" height="3.8" rx="1.2"/><path d="M5.4 8.6v9.2a1.8 1.8 0 0 0 1.8 1.8h9.6a1.8 1.8 0 0 0 1.8-1.8V8.6"/><path d="M10.2 12.8h3.6"/></svg><span>Terminées</span></button>
+        <button type="button" class="mob-add-pill search-opt-pill is-p1" data-sqf="p1" aria-pressed="false"><span class="p-dot" style="background:var(--p1)"></span><span>P1</span></button>
+        <button type="button" class="mob-add-pill search-opt-pill is-overdue" data-sqf="overdue" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.8"/></svg><span>En retard</span></button>
+        <button type="button" class="mob-add-pill search-opt-pill" data-sqf="today" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M8.2 3v3.2M15.8 3v3.2"/></svg><span>Aujourd'hui</span></button>
+        <button type="button" class="mob-add-pill search-opt-pill is-deadline" data-sqf="deadline" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V5"/><path d="M5.5 5.6c2.1-1.1 4.4-1.1 6.5 0s4.4 1.1 6.5 0v8.2c-2.1 1.1-4.4 1.1-6.5 0s-4.4-1.1-6.5 0"/></svg><span>Échéance</span></button>
+        <button type="button" class="mob-add-pill search-opt-pill" data-sqf="nodate" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3"/><path d="M3.5 9.6h17M9 15h6"/></svg><span>Sans date</span></button>
+      </div>
+    </div>
+    <div class="search-float-body" id="searchModalBody" hidden></div>
   </div>
 </div>
 
@@ -3244,7 +3279,7 @@
     projects: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="3.8" width="6.8" height="6.8" rx="2"/><rect x="3.8" y="13.4" width="6.8" height="6.8" rx="2"/><rect x="13.4" y="13.4" width="6.8" height="6.8" rx="2"/></svg>',
     tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.5H5.6a2.1 2.1 0 0 0-2.1 2.1v6.6a2.1 2.1 0 0 0 .62 1.49l6.7 6.7a2.1 2.1 0 0 0 2.97 0l6.6-6.6a2.1 2.1 0 0 0 0-2.97l-6.7-6.7a2.1 2.1 0 0 0-1.49-.62z"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/></svg>',
     filtersLabels: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.2a2.4 2.4 0 0 1 2.4-2.4h3a2.2 2.2 0 0 1 1.76.88l.94 1.24a1.5 1.5 0 0 0 1.2.6h5.3a2.4 2.4 0 0 1 2.4 2.4v8.88a2.4 2.4 0 0 1-2.4 2.4H5.9a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.5 8.9h17"/><path d="M7.3 12.6h5M15.3 12.6h1.4"/><circle cx="13.8" cy="12.6" r="1.5"/><path d="M7.3 16.6h1.4M11.7 16.6h5"/><circle cx="10.2" cy="16.6" r="1.5"/></svg>',
-    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="M16.1 16.1L20.2 20.2"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.7" cy="10.7" r="7"/><path d="M15.7 15.7L20.3 20.3"/></svg>',
     plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20h7"/><path d="M16.5 4.2a2.1 2.1 0 0 1 3 3L8.2 18.5l-4.2 1.1 1.1-4.2L16.5 4.2z"/></svg>',
     trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 7h14.4"/><path d="M9.4 7V5.3a1.1 1.1 0 0 1 1.1-1.1h3a1.1 1.1 0 0 1 1.1 1.1V7"/><path d="M6.6 7l.8 11a1.8 1.8 0 0 0 1.8 1.7h5.6a1.8 1.8 0 0 0 1.8-1.7l.8-11"/><path d="M10.3 11v4.8M13.7 11v4.8"/></svg>',
@@ -3268,7 +3303,7 @@
     projects: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7.4" height="7.4" rx="2.2" fill="currentColor"/><rect x="13.1" y="3.5" width="7.4" height="7.4" rx="2.2" fill="currentColor"/><rect x="3.5" y="13.1" width="7.4" height="7.4" rx="2.2" fill="currentColor"/><rect x="13.1" y="13.1" width="7.4" height="7.4" rx="2.2" fill="currentColor"/></svg>',
     tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12.2 3.3H5.5a2.2 2.2 0 0 0-2.2 2.2v6.7a2.2 2.2 0 0 0 .64 1.56l6.75 6.75a2.2 2.2 0 0 0 3.11 0l6.7-6.7a2.2 2.2 0 0 0 0-3.11l-6.75-6.75A2.2 2.2 0 0 0 12.2 3.3z" fill="currentColor"/><circle cx="8.3" cy="8.3" r="1.55" fill="var(--ico-cut, var(--bg))"/></svg>',
     filtersLabels: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3.1 6.1a2.6 2.6 0 0 1 2.6-2.6h3.2a2.3 2.3 0 0 1 1.84.92l.96 1.26a1.5 1.5 0 0 0 1.2.6h5.4a2.6 2.6 0 0 1 2.6 2.6v9.02a2.6 2.6 0 0 1-2.6 2.6H5.7a2.6 2.6 0 0 1-2.6-2.6z" fill="currentColor"/><path d="M3.1 8.9h17.8" stroke="var(--ico-cut, var(--bg))" stroke-width="1.4"/><path d="M7.2 12.7h9.6M7.2 16.7h9.6" stroke="var(--ico-cut, var(--bg))" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.8" cy="12.7" r="1.85" fill="var(--ico-cut, var(--bg))"/><circle cx="10.2" cy="16.7" r="1.85" fill="var(--ico-cut, var(--bg))"/></svg>',
-    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7.2" fill="currentColor"/><circle cx="11" cy="11" r="3.4" fill="var(--ico-cut, var(--bg))"/><path d="M16.2 16.2L20.3 20.3" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="7.3" fill="currentColor"/><circle cx="10.7" cy="10.7" r="3.6" fill="var(--ico-cut, var(--bg))"/><path d="M15.7 15.7L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
   };
   function navIconSvg(key, active){
     if (key === "today") return todayIconSvg(!!active, 18);
@@ -3287,6 +3322,7 @@
   var dbOk = true;
   var currentView = "today";
   var archivesTab = "tasks"; // "tasks" | "projects"
+  var browseTab = "projects"; // "projects" | "filters" | "labels" (smartphone uniquement)
   var searchQuery = "";
   var searchIncludeCompleted = false;
   var searchQuickFilters = { p1: false, overdue: false, today: false, deadline: false, nodate: false };
@@ -5234,16 +5270,10 @@
         window.history.replaceState({ nextup: true, depth: navCurrentDepth }, "", window.location.pathname + window.location.hash);
       }
       if (hasView){
-        if (view !== currentView){
-          setView(view);
-        }
         if (view === "search"){
-          setTimeout(function(){
-            var sInp = document.getElementById("searchInput");
-            if (sInp){
-              try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
-            }
-          }, 50);
+          openSearchModal();
+        } else if (view !== currentView){
+          setView(view);
         }
       }
       if (hasAction){
@@ -6008,8 +6038,8 @@
     {view:"inbox", label:"Boîte de réception", iconKey:"inbox"},
     {view:"today", label:"Aujourd'hui", iconKey:"today"},
     {view:"upcoming", label:"Bientôt", iconKey:"upcoming"},
-    {view:"projects-list", label:"Projets", iconKey:"projects"},
-    {view:"labels-list", label:"Filtres & Étiquettes", iconKey:"filtersLabels"}
+    {view:"projects-list", label:"Parcourir", iconKey:"projects"},
+    {view:"search", label:"Rechercher", iconKey:"search"}
   ];
 
   // ---------------- Gestion du bouton / geste Retour (Android & navigateur) ----------------
@@ -6077,6 +6107,7 @@
   function computeDesiredNavDepth(){
     var d = viewHistory.length;
     if (selectionMode) d += 1;
+    if (isSearchModalOpen()) d += 1;
     if (hasOpenBaseModal()) d += 1;
     if (isConfirmModalOpen()) d += 1;
     if (hasAnyCustomDropdownOpen()) d += 1;
@@ -6160,6 +6191,7 @@
     if (!document.getElementById("createChoiceOverlay").hidden){ closeCreateChoice(); return true; }
     if (!document.getElementById("sectionModalOverlay").hidden){ closeSectionModal(); return true; }
     if (!document.getElementById("googleModalOverlay").hidden){ closeGoogleModal(); return true; }
+    if (isSearchModalOpen()){ closeSearchModal(); return true; }
     if (selectionMode){
       exitSelectionMode();
       return true;
@@ -6262,6 +6294,18 @@
   }
   function setView(v, opts){
     opts = opts || {};
+    if (v === "search"){
+      document.getElementById("overflowMenu").hidden = true;
+      document.getElementById("sortMenu").hidden = true;
+      syncMenuDimBackdrop();
+      openSearchModal();
+      return;
+    }
+    if (isSearchModalOpen()) closeSearchModal(true);
+    if (v === "labels-list" && isSmartphoneViewport()){
+      if (browseTab !== "filters" && browseTab !== "labels") browseTab = "filters";
+      v = "projects-list";
+    }
     var prevView = currentView;
     if (!opts.fromPop && v !== prevView){
       if (!viewHistory.length || viewHistory[viewHistory.length - 1] !== prevView){
@@ -6272,10 +6316,6 @@
     if (selectionMode) exitSelectionMode(true);
     if (v === "dashboard" && currentView !== "dashboard") dashWeekOffset = 0;
     currentView = v;
-    searchQuery = "";
-    resetSearchQuickFilters();
-    var sInp = document.getElementById("searchInput");
-    if (sInp) sInp.value = "";
     document.getElementById("overflowMenu").hidden = true;
     document.getElementById("sortMenu").hidden = true;
     syncMenuDimBackdrop();
@@ -6283,13 +6323,6 @@
     var _sc = document.getElementById("contentScroll");
     if (_sc){ _sc._suppressScrollUntil = Date.now() + 260; _sc.classList.remove("is-scrolling"); _sc.scrollTop = 0; }
     render();
-    if (v === "search" && sInp){
-      setTimeout(function(){
-        if (currentView === "search" && !anyModalOpen()){
-          try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
-        }
-      }, 40);
-    }
     if (!opts.fromPop) syncNavHistory();
   }
 
@@ -6406,7 +6439,7 @@
       if (n.action){
         return '<button class="tab-action" data-action="'+n.action+'" title="'+esc(n.label)+'" aria-label="'+esc(n.label)+'">'+navIconSvg(n.iconKey, false)+'</button>';
       }
-      var active = currentView === n.view || (n.view==="projects-list" && currentView.indexOf("project:")===0 && !isProjectArchived(currentView.slice(8))) || (n.view==="labels-list" && (currentView.indexOf("label:")===0 || currentView.indexOf("filter:")===0));
+      var active = currentView === n.view || (n.view==="projects-list" && (currentView==="labels-list" || (currentView.indexOf("project:")===0 && !isProjectArchived(currentView.slice(8))) || currentView.indexOf("label:")===0 || currentView.indexOf("filter:")===0));
       var svgIcon = navIconSvg(n.iconKey, active);
       var iconHtml = svgIcon;
       var dotCount = n.view === "inbox" ? countForProject(INBOX_ID) : (n.view === "today" ? countToday() : 0);
@@ -7066,7 +7099,15 @@
       });
     });
     Array.prototype.forEach.call(container.querySelectorAll("[data-open]"), function(el){
-      el.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; if (currentView === "search" && searchQuery.trim().length >= 2) saveRecentSearch(searchQuery); openTaskModal(el.getAttribute("data-open")); });
+      el.addEventListener("click", function(){
+        if (Date.now() < justSwipedUntil) return;
+        if (isSearchModalOpen()){
+          if (searchQuery.trim().length >= 2) saveRecentSearch(searchQuery);
+          var sInp = document.getElementById("searchInput");
+          if (sInp && document.activeElement === sInp && sInp.blur) try { sInp.blur(); } catch(e){}
+        }
+        openTaskModal(el.getAttribute("data-open"));
+      });
     });
     Array.prototype.forEach.call(container.querySelectorAll("[data-del]"), function(b){
       b.addEventListener("click", function(ev){
@@ -8014,12 +8055,6 @@
     var isDesktop = window.matchMedia && window.matchMedia("(min-width:768px)").matches;
     var fixedRight = isDesktop ? 21 : 6;
     btn.style.marginRight = fixedRight + "px";
-    // Champ de recherche aligné sur la colonne de contenu
-    var sw = document.getElementById("searchWrap"), hdr = document.querySelector(".main-header");
-    if (sw && hdr){
-      sw.style.paddingRight = "";
-      sw.style.paddingRight = (parseFloat(getComputedStyle(hdr).paddingRight) + (isDesktop ? 15 : 10)) + "px";
-    }
     var itemOverlap = isDesktop ? "-10px" : "-9px";
     Array.prototype.forEach.call(hr.children, function(el){
       if (el !== btn && el.id !== "overflowMenu" && el.offsetWidth > 0) el.style.marginRight = itemOverlap;
@@ -8049,10 +8084,18 @@
     renderNav();
     var title = "Aujourd'hui", meta = "";
     var scroll = document.getElementById("contentScroll");
-    var searchWrap = document.getElementById("searchWrap");
-    searchWrap.hidden = currentView !== "search";
-    document.getElementById("btnAddProjectMobile").hidden = currentView !== "projects-list";
-    document.getElementById("btnAddLabelMobile").hidden = currentView !== "labels-list";
+    var addProjBtn = document.getElementById("btnAddProjectMobile");
+    var isMobBrowse = isSmartphoneViewport() && currentView === "projects-list";
+    addProjBtn.hidden = currentView !== "projects-list";
+    if (isMobBrowse){
+      var addBrowseLbl = browseTab === "filters" ? "Nouveau filtre" : (browseTab === "labels" ? "Nouvelle étiquette" : "Nouveau projet");
+      addProjBtn.title = addBrowseLbl;
+      addProjBtn.setAttribute("aria-label", addBrowseLbl);
+    } else {
+      addProjBtn.title = "Nouveau projet";
+      addProjBtn.setAttribute("aria-label", "Nouveau projet");
+    }
+    document.getElementById("btnAddLabelMobile").hidden = currentView !== "labels-list" || isSmartphoneViewport();
     var deadlineFilterBtn = document.getElementById("btnDeadlineFilter");
     deadlineFilterBtn.hidden = currentView !== "upcoming";
     deadlineFilterBtn.classList.toggle("active", currentView === "upcoming" && upcomingDeadlineFilter);
@@ -8063,7 +8106,7 @@
     var isProjectView = currentView.indexOf("project:") === 0;
     var isArchivedProjectView = isProjectView && isProjectArchived(currentView.slice(8));
     var isTodayView = currentView === "today";
-    var canMultiSelect = (currentView === "inbox" || currentView === "today" || currentView === "upcoming" || currentView === "search" || (isProjectView && !isArchivedProjectView) || currentView.indexOf("label:") === 0 || currentView.indexOf("filter:") === 0);
+    var canMultiSelect = (currentView === "inbox" || currentView === "today" || currentView === "upcoming" || (isProjectView && !isArchivedProjectView) || currentView.indexOf("label:") === 0 || currentView.indexOf("filter:") === 0);
     var btnSelectMode = document.getElementById("btnSelectMode");
     btnSelectMode.hidden = !canMultiSelect;
     btnSelectMode.classList.toggle("active", selectionMode && canMultiSelect);
@@ -8174,95 +8217,6 @@
       }
     }
 
-    else if (currentView === "search"){
-      title = "Rechercher";
-      var btnSC = document.getElementById("btnSearchCompleted");
-      if (btnSC){
-        btnSC.classList.toggle("active", searchIncludeCompleted);
-        btnSC.setAttribute("aria-pressed", searchIncludeCompleted ? "true" : "false");
-      }
-      var sForm = document.getElementById("searchForm");
-      var sClear = document.getElementById("btnSearchClear");
-      var hasText = !!searchQuery.trim();
-      if (sForm) sForm.classList.toggle("has-val", hasText);
-      if (sClear) sClear.hidden = !searchQuery.length;
-      Array.prototype.forEach.call(document.querySelectorAll("#searchOptsRow [data-sqf]"), function(b){
-        var k = b.getAttribute("data-sqf");
-        var on = !!searchQuickFilters[k];
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      var hasQf = hasSearchQuickFilter();
-      if (!hasText && !hasQf){
-        var recents = loadRecentSearches();
-        if (recents.length){
-          var recClockIco = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.8"/></svg>';
-          var recDelIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-          html = '<div class="search-rec-sec">'+
-            '<div class="search-rec-head">'+
-              '<span class="search-rec-lbl">Recherches récentes</span>'+
-              '<button type="button" class="search-rec-clr" id="btnClearRecentSearches">Effacer</button>'+
-            '</div>'+
-            '<div class="search-rec-card">' +
-              recents.map(function(term){
-                return '<div class="search-rec-row">'+
-                  '<button type="button" class="search-rec-btn" data-rec-pick="'+esc(term)+'">'+
-                    '<span class="search-rec-ico" aria-hidden="true">'+recClockIco+'</span>'+
-                    '<span class="search-rec-txt">'+esc(term)+'</span>'+
-                  '</button>'+
-                  '<button type="button" class="search-rec-del" data-rec-del="'+esc(term)+'" title="Retirer" aria-label="Retirer cette recherche">'+recDelIco+'</button>'+
-                '</div>';
-              }).join("") +
-            '</div>'+
-          '</div>';
-        } else {
-          html = emptyStateHtml("Rechercher ou filtrer", "Tape un mot-clé (titre, notes, sous-tâches, étiquettes, projet) ou utilise un filtre rapide.", ICON_SEARCH_EMPTY);
-        }
-      } else {
-        var q = hasText ? normToken(searchQuery.trim()) : "";
-        var pool = activeTasksList().filter(function(t){
-          if (t.deleted) return false;
-          if (t.completed) return searchIncludeCompleted;
-          return !isTaskInArchivedProject(t);
-        });
-        var results = pool.filter(function(t){
-          if (searchQuickFilters.p1 && (Number(t.priority) || 4) !== 1) return false;
-          if (searchQuickFilters.overdue && (t.completed || !t.dueDate || dayDiff(t.dueDate) >= 0)) return false;
-          if (searchQuickFilters.today && (t.completed || !t.dueDate || dayDiff(t.dueDate) !== 0)) return false;
-          if (searchQuickFilters.deadline && (t.completed || !t.deadline)) return false;
-          if (searchQuickFilters.nodate && !!t.dueDate) return false;
-          if (!q) return true;
-          if (normToken(t.title).indexOf(q) !== -1) return true;
-          if (normToken(t.notes).indexOf(q) !== -1) return true;
-          if (normToken(projectName(t.projectId)).indexOf(q) !== -1) return true;
-          if ((t.subtasks||[]).some(function(s){ return normToken(s.title).indexOf(q) !== -1; })) return true;
-          if ((t.labelIds||[]).some(function(lid){ return labels[lid] && normToken(labels[lid].name).indexOf(q) !== -1; })) return true;
-          return false;
-        });
-        if (!results.length){
-          var noResSub = hasText
-            ? ("Aucune tâche ne correspond à “" + searchQuery.trim() + "”" + (hasQf ? " avec ces filtres." : "."))
-            : "Aucune tâche ne correspond aux filtres sélectionnés.";
-          html = '<div class="empty-state">'+ICON_SEARCH_EMPTY+'<div class="title">Aucun résultat</div><div class="sub">'+esc(noResSub)+'</div>'+
-            (hasQf ? '<button type="button" class="search-reset-btn" id="btnResetSearchFilters">Réinitialiser les filtres</button>' : '')+
-          '</div>';
-        } else {
-          var openRes = sortByPriorityThenCreated(results.filter(function(t){ return !t.completed; }));
-          var doneRes = results.filter(function(t){ return t.completed; })
-            .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
-          var sParts = [];
-          if (openRes.length){
-            sParts.push('<div class="group"><div class="group-title">Résultats <span class="g-cnt">('+openRes.length+')</span></div>' + openRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
-          }
-          if (doneRes.length){
-            sParts.push('<div class="group"><div class="group-title">Terminées <span class="g-cnt">('+doneRes.length+')</span></div>' +
-              doneRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
-          }
-          html = sParts.join("");
-        }
-      }
-    }
-
     else if (currentView === "completed"){
       title = "Archives";
       var done = activeTasksList().filter(function(t){ return t.completed && !t.deleted; })
@@ -8328,27 +8282,81 @@
     }
 
     else if (currentView === "projects-list"){
-      title = "Projets";
       var ids2 = sortedProjectIds();
-      html = !ids2.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
-        '<div class="project-list-flat">' + ids2.map(function(id){
-          var p = projects[id];
-          var cnt = countForProject(id);
-          return '<div class="item-swipe" data-id="'+id+'">'+
-            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
-            '<div class="project-list-row" data-id="'+id+'">'+
-              '<span class="dot" style="background:'+p.color+'"></span>'+
-              '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
-              '<div class="row-hover-acts">'+
-                '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-                '<button type="button" class="edit-btn" data-archiveproj="'+id+'" title="Archiver">'+ICONS.archive+'</button>'+
-                '<button type="button" class="edit-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
-                '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+      if (isSmartphoneViewport()){
+        var fidsMob = sortedFilterIds();
+        var lidsMob = sortedLabelIds();
+        title = "Parcourir";
+        var browseTabsHtml = '<div class="archives-tabs browse-tabs" role="tablist" aria-label="Projets, Filtres et Étiquettes">'+
+          '<button type="button" class="archives-tab'+(browseTab==="projects"?" active":"")+'" data-browsetab="projects" role="tab" aria-selected="'+(browseTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets</span></button>'+
+          '<button type="button" class="archives-tab'+(browseTab==="filters"?" active":"")+'" data-browsetab="filters" role="tab" aria-selected="'+(browseTab==="filters"?"true":"false")+'"><span class="tab-lbl">Filtres</span></button>'+
+          '<button type="button" class="archives-tab'+(browseTab==="labels"?" active":"")+'" data-browsetab="labels" role="tab" aria-selected="'+(browseTab==="labels"?"true":"false")+'"><span class="tab-lbl">Étiquettes</span></button>'+
+        '</div>';
+        if (browseTab === "filters"){
+          html = browseTabsHtml + (!fidsMob.length ? emptyStateHtml("Aucun filtre pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
+            '<div class="filter-list-flat">' + fidsMob.map(function(id){
+              var f = filters[id];
+              var fc = countForFilter(id);
+              return '<div class="item-swipe" data-id="'+id+'">'+
+                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+                '<div class="project-list-row" data-id="'+id+'">'+
+                  '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
+                  '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
+                  (fc>0?'<span class="cnt">'+fc+'</span>':'')+
+                '</div>'+
+              '</div>';
+            }).join("") + '</div>');
+        } else if (browseTab === "labels"){
+          html = browseTabsHtml + (!lidsMob.length ? emptyStateHtml("Aucune étiquette pour l'instant", "Crée-en une avec le bouton « + » en haut de l'écran.") :
+            '<div class="project-list-flat" data-browse-list="labels">' + lidsMob.map(function(id){
+              var l = labels[id];
+              var cnt = countForLabel(id);
+              return '<div class="item-swipe" data-id="'+id+'">'+
+                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+                '<div class="project-list-row" data-id="'+id+'">'+
+                  lblIco(l.color,16)+
+                  '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
+                  (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+                '</div>'+
+              '</div>';
+            }).join("") + '</div>');
+        } else {
+          html = browseTabsHtml + (!ids2.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
+            '<div class="project-list-flat" data-browse-list="projects">' + ids2.map(function(id){
+              var p = projects[id];
+              var cnt = countForProject(id);
+              return '<div class="item-swipe" data-id="'+id+'">'+
+                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
+                '<div class="project-list-row" data-id="'+id+'">'+
+                  '<span class="dot" style="background:'+p.color+'"></span>'+
+                  '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
+                  (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+                '</div>'+
+              '</div>';
+            }).join("") + '</div>');
+        }
+      } else {
+        title = "Projets";
+        html = !ids2.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
+          '<div class="project-list-flat">' + ids2.map(function(id){
+            var p = projects[id];
+            var cnt = countForProject(id);
+            return '<div class="item-swipe" data-id="'+id+'">'+
+              '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
+              '<div class="project-list-row" data-id="'+id+'">'+
+                '<span class="dot" style="background:'+p.color+'"></span>'+
+                '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
+                '<div class="row-hover-acts">'+
+                  '<button type="button" class="edit-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+                  '<button type="button" class="edit-btn" data-archiveproj="'+id+'" title="Archiver">'+ICONS.archive+'</button>'+
+                  '<button type="button" class="edit-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+                  '<button type="button" class="drag-handle" data-drag="'+id+'" title="Réorganiser">'+ICONS.grip+'</button>'+
+                '</div>'+
+                (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
               '</div>'+
-              (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
-            '</div>'+
-          '</div>';
-        }).join("") + '</div>';
+            '</div>';
+          }).join("") + '</div>';
+      }
     }
 
     else if (currentView === "labels-list"){
@@ -8530,43 +8538,6 @@
 
     scroll.innerHTML = html;
     currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
-    if (currentView === "search"){
-      var searchHasResults = currentVisibleTaskIds.length > 0;
-      btnSelectMode.hidden = !searchHasResults;
-      btnSelectMode.classList.toggle("active", selectionMode && searchHasResults);
-      if (!searchHasResults && selectionMode) exitSelectionMode(true);
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-rec-pick]"), function(b){
-        b.addEventListener("click", function(){
-          var term = b.getAttribute("data-rec-pick") || "";
-          searchQuery = term;
-          var sInpEl = document.getElementById("searchInput");
-          if (sInpEl) sInpEl.value = term;
-          saveRecentSearch(term);
-          render();
-        });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-rec-del]"), function(b){
-        b.addEventListener("click", function(ev){
-          ev.stopPropagation();
-          removeRecentSearch(b.getAttribute("data-rec-del") || "");
-          render();
-        });
-      });
-      var clrRecBtn = scroll.querySelector("#btnClearRecentSearches");
-      if (clrRecBtn){
-        clrRecBtn.addEventListener("click", function(){
-          clearRecentSearches();
-          render();
-        });
-      }
-      var rstQfBtn = scroll.querySelector("#btnResetSearchFilters");
-      if (rstQfBtn){
-        rstQfBtn.addEventListener("click", function(){
-          resetSearchQuickFilters();
-          render();
-        });
-      }
-    }
     attachTaskRowHandlers(scroll);
     updateBulkBar();
     document.getElementById("viewTitle").textContent = title;
@@ -8579,21 +8550,49 @@
       wireDashboardHandlers(scroll);
     }
     if (currentView === "projects-list"){
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
-        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
+      Array.prototype.forEach.call(scroll.querySelectorAll("[data-browsetab]"), function(b){
+        b.addEventListener("click", function(){
+          var nextTab = b.getAttribute("data-browsetab");
+          if (nextTab && nextTab !== browseTab){ browseTab = nextTab; scroll.scrollTop = 0; render(); }
+        });
       });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-archiveproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-archiveproj"), true); });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
-      });
-      var projFlat = scroll.querySelector(".project-list-flat");
-      setupItemSwipes(projFlat, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, true); });
-      setupDragReorder(projFlat, persistProjectOrder);
+      if (isSmartphoneViewport() && browseTab === "filters"){
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openflt]"), function(b){
+          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("filter:" + b.getAttribute("data-openflt")); });
+        });
+        var fltMobFlat = scroll.querySelector(".filter-list-flat");
+        if (fltMobFlat){
+          setupItemSwipes(fltMobFlat, openFilterModal, askDeleteFilter);
+          setupDragReorder(fltMobFlat, persistFilterOrder);
+        }
+      } else if (isSmartphoneViewport() && browseTab === "labels"){
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openlbl]"), function(b){
+          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("label:" + b.getAttribute("data-openlbl")); });
+        });
+        var lblMobFlat = scroll.querySelector('[data-browse-list="labels"]');
+        if (lblMobFlat){
+          setupItemSwipes(lblMobFlat, openLabelModal, askDeleteLabel);
+          setupDragReorder(lblMobFlat, persistLabelOrder);
+        }
+      } else {
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
+          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
+        });
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
+          b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
+        });
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-archiveproj]"), function(b){
+          b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-archiveproj"), true); });
+        });
+        Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
+          b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
+        });
+        var projFlat = scroll.querySelector(".project-list-flat");
+        if (projFlat){
+          setupItemSwipes(projFlat, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, true); });
+          setupDragReorder(projFlat, persistProjectOrder);
+        }
+      }
     }
     if (currentView === "labels-list"){
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openflt]"), function(b){
@@ -8657,6 +8656,7 @@
       });
     }
     if (isQuickOpen()) fillQuickProjects();
+    if (isSearchModalOpen()) renderSearchModalResults();
     alignOverflowBtn();
     if (window.requestAnimationFrame) window.requestAnimationFrame(alignOverflowBtn);
   }
@@ -10559,6 +10559,469 @@
     syncNavHistory();
   }
 
+
+  // ---------------- Fenêtre flottante de recherche (smartphone & PC) ----------------
+  var searchBaseInnerH = window.innerHeight || 0;
+  var searchPrevFocus = null;
+  function isSearchModalOpen(){
+    var ov = document.getElementById("searchModalOverlay");
+    return !!(ov && !ov.hidden);
+  }
+  function syncSearchModalViewport(){
+    var ov = document.getElementById("searchModalOverlay");
+    if (!ov) return;
+    if (ov.hidden || !isSmartphoneViewport()){
+      ov.style.removeProperty("--vvh");
+      ov.style.removeProperty("--vv-top");
+      ov.classList.remove("kb-open");
+      return;
+    }
+    var vv = window.visualViewport;
+    var curH = vv ? Math.round(vv.height) : window.innerHeight;
+    var curTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (curH > searchBaseInnerH) searchBaseInnerH = curH;
+    ov.style.setProperty("--vvh", curH + "px");
+    ov.style.setProperty("--vv-top", curTop + "px");
+    var kbOpen = curH < (searchBaseInnerH - 90);
+    ov.classList.toggle("kb-open", kbOpen);
+  }
+  var searchActiveSuggestions = null;
+  function searchProjectCatalog(){
+    var list = [{ id: INBOX_ID, name: INBOX_NAME, norm: normToken(INBOX_NAME), color: projectColor(INBOX_ID), isHex: false, aliases: ["inbox", "boite", "reception"] }];
+    sortedProjectIds().forEach(function(id){
+      list.push({ id: id, name: projects[id].name, norm: normToken(projects[id].name), color: projects[id].color, isHex: true, aliases: [] });
+    });
+    return list;
+  }
+  function searchLabelCatalog(){
+    return sortedLabelIds().map(function(id){
+      return { id: id, name: labels[id].name, norm: normToken(labels[id].name), color: labels[id].color, isHex: true };
+    });
+  }
+  function parseSearchQuery(raw, caretPos){
+    var orig = String(raw || "");
+    var text = orig;
+    var out = { text: "", projectIds: [], labelIds: [], spans: [], activeToken: null, bareOnly: false };
+    if (!orig.trim()) return out;
+
+    function buildNormMap(str){
+      var norm = "", map = [];
+      for (var i = 0; i < str.length; i++){
+        var n = normToken(str.charAt(i));
+        for (var j = 0; j < n.length; j++){ norm += n.charAt(j); map.push(i); }
+      }
+      return { norm: norm, map: map };
+    }
+    function normToOrig(nm, nStart, nLen, totalLen){
+      var oStart = nm.map[nStart];
+      var oEnd = (nStart + nLen < nm.map.length) ? nm.map[nStart + nLen] : totalLen;
+      return { start: oStart, end: oEnd };
+    }
+    function stripSpan(str, start, end){
+      var len = Math.max(0, end - start);
+      return str.slice(0, start) + (len ? new Array(len + 1).join(" ") : "") + str.slice(end);
+    }
+
+    var projCat = searchProjectCatalog();
+    var projLongest = projCat.slice().sort(function(a,b){ return b.norm.length - a.norm.length; });
+    var nm = buildNormMap(text);
+    var normText = nm.norm;
+
+    // 1. Projets (#Nom multi-mots puis mot simple / préfixe)
+    for (var pi = 0; pi < projLongest.length; pi++){
+      var pe = projLongest[pi];
+      if (!pe.norm) continue;
+      var pRe = new RegExp("(?:^|\\s)(#" + pe.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)", "g");
+      var pm;
+      while ((pm = pRe.exec(normText)) !== null){
+        var pNStart = pm.index + (pm[0].length - pm[1].length);
+        var pOrig = normToOrig(nm, pNStart, pm[1].length, text.length);
+        if (out.projectIds.indexOf(pe.id) === -1) out.projectIds.push(pe.id);
+        out.spans.push({ start: pOrig.start, end: pOrig.end, kind: "project", id: pe.id, color: pe.isHex ? pe.color : "var(--primary)", isHex: pe.isHex });
+        text = stripSpan(text, pOrig.start, pOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
+        pRe.lastIndex = 0;
+      }
+    }
+    var pSimpleRe = /(?:^|\s)(#[^\s#@]+)(?=\s|$)/g;
+    var pGuard = 0, pSimple;
+    while (pGuard++ < 12 && (pSimple = pSimpleRe.exec(text)) !== null){
+      var pTok = normToken(pSimple[1].slice(1));
+      var pFound = null;
+      for (var pj = 0; pj < projCat.length; pj++){
+        var cand = projCat[pj];
+        if (cand.norm.indexOf(pTok) === 0 || (cand.aliases && cand.aliases.some(function(al){ return al.indexOf(pTok) === 0; }))){
+          pFound = cand; break;
+        }
+      }
+      if (!pFound) continue;
+      var psStart = pSimple.index + (pSimple[0].length - pSimple[1].length);
+      var psEnd = psStart + pSimple[1].length;
+      if (out.projectIds.indexOf(pFound.id) === -1) out.projectIds.push(pFound.id);
+      out.spans.push({ start: psStart, end: psEnd, kind: "project", id: pFound.id, color: pFound.isHex ? pFound.color : "var(--primary)", isHex: pFound.isHex });
+      text = stripSpan(text, psStart, psEnd);
+      nm = buildNormMap(text);
+      normText = nm.norm;
+      pSimpleRe.lastIndex = 0;
+    }
+
+    // 2. Étiquettes (@Nom multi-mots puis mot simple / préfixe)
+    var lblCat = searchLabelCatalog();
+    var lblLongest = lblCat.slice().sort(function(a,b){ return b.norm.length - a.norm.length; });
+    for (var li = 0; li < lblLongest.length; li++){
+      var le = lblLongest[li];
+      if (!le.norm) continue;
+      var lRe = new RegExp("(?:^|\\s)(@" + le.norm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)", "g");
+      var lm;
+      while ((lm = lRe.exec(normText)) !== null){
+        var lNStart = lm.index + (lm[0].length - lm[1].length);
+        var lOrig = normToOrig(nm, lNStart, lm[1].length, text.length);
+        if (out.labelIds.indexOf(le.id) === -1) out.labelIds.push(le.id);
+        out.spans.push({ start: lOrig.start, end: lOrig.end, kind: "label", id: le.id, color: le.color, isHex: true });
+        text = stripSpan(text, lOrig.start, lOrig.end);
+        nm = buildNormMap(text);
+        normText = nm.norm;
+        lRe.lastIndex = 0;
+      }
+    }
+    var lSimpleRe = /(?:^|\s)(@[^\s#@]+)(?=\s|$)/g;
+    var lGuard = 0, lSimple;
+    while (lGuard++ < 16 && (lSimple = lSimpleRe.exec(text)) !== null){
+      var lTok = normToken(lSimple[1].slice(1));
+      var lFound = null;
+      for (var lj = 0; lj < lblCat.length; lj++){
+        if (lblCat[lj].norm.indexOf(lTok) === 0){ lFound = lblCat[lj]; break; }
+      }
+      if (!lFound) continue;
+      var lsStart = lSimple.index + (lSimple[0].length - lSimple[1].length);
+      var lsEnd = lsStart + lSimple[1].length;
+      if (out.labelIds.indexOf(lFound.id) === -1) out.labelIds.push(lFound.id);
+      out.spans.push({ start: lsStart, end: lsEnd, kind: "label", id: lFound.id, color: lFound.color, isHex: true });
+      text = stripSpan(text, lsStart, lsEnd);
+      nm = buildNormMap(text);
+      normText = nm.norm;
+      lSimpleRe.lastIndex = 0;
+    }
+
+    // 3. Détection du token # ou @ en cours de frappe au niveau du curseur (pour les suggestions)
+    var pos = (typeof caretPos === "number" && caretPos >= 0 && caretPos <= orig.length) ? caretPos : orig.length;
+    var beforeCaret = orig.slice(0, pos);
+    var activeTok = null;
+    var mwMatch = /(?:^|\s)([#@])([^#@]*)$/.exec(beforeCaret);
+    if (mwMatch){
+      var sigil = mwMatch[1];
+      var typed = mwMatch[2] || "";
+      var tokStart = mwMatch.index + (mwMatch[0].length - typed.length - 1);
+      var tokEnd = pos;
+      while (tokEnd < orig.length && !/\s/.test(orig.charAt(tokEnd))) tokEnd++;
+      var fullTyped = orig.slice(tokStart + 1, tokEnd);
+      var hasSpace = /\s/.test(typed);
+      var kind = (sigil === "#") ? "project" : "label";
+      var normTyped = normToken(typed.trim());
+      var cat = (kind === "project") ? projCat : lblCat;
+      if (!hasSpace){
+        activeTok = { kind: kind, sigil: sigil, prefix: fullTyped, normPrefix: normToken(fullTyped), start: tokStart, end: tokEnd };
+      } else if (normTyped && !/\s$/.test(typed)){
+        var hasMwCand = cat.some(function(c){ return c.norm.indexOf(normTyped) === 0; });
+        if (hasMwCand){
+          activeTok = { kind: kind, sigil: sigil, prefix: fullTyped, normPrefix: normToken(fullTyped), start: tokStart, end: tokEnd };
+        }
+      }
+    }
+    out.activeToken = activeTok;
+
+    // Retire un # ou @ isolé du texte libre afin de n'afficher que les suggestions
+    var cleanText = text.replace(/(?:^|\s)[#@](?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+    out.text = cleanText;
+    out.bareOnly = (!cleanText && !out.projectIds.length && !out.labelIds.length && !!activeTok && !activeTok.prefix);
+    out.spans.sort(function(a,b){ return a.start - b.start; });
+    return out;
+  }
+  function renderSearchInputHighlight(parsed){
+    var wrap = document.getElementById("searchInputWrap");
+    var hl = document.getElementById("searchInputHl");
+    var inp = document.getElementById("searchInput");
+    if (!wrap || !hl || !inp) return;
+    var raw = inp.value || "";
+    var spans = (parsed && parsed.spans) ? parsed.spans : [];
+    if (!raw || !spans.length){
+      wrap.classList.remove("has-hl");
+      hl.innerHTML = "";
+      return;
+    }
+    var outHtml = "", pos = 0;
+    for (var i = 0; i < spans.length; i++){
+      var sp = spans[i];
+      if (sp.start < pos || sp.end <= sp.start || sp.end > raw.length) continue;
+      if (sp.start > pos) outHtml += esc(raw.slice(pos, sp.start));
+      var cls = "mob-smart-tok" + (sp.isHex ? " is-hex" : "");
+      outHtml += '<span class="' + cls + '" style="--hl-c:' + esc(sp.color) + '">' + esc(raw.slice(sp.start, sp.end)) + '</span>';
+      pos = sp.end;
+    }
+    if (pos < raw.length) outHtml += esc(raw.slice(pos));
+    if (raw.charAt(raw.length - 1) === "\n") outHtml += "\u200b";
+    hl.innerHTML = outHtml;
+    wrap.classList.add("has-hl");
+    hl.scrollTop = inp.scrollTop;
+  }
+  function getSearchSuggestions(parsed){
+    var tok = parsed && parsed.activeToken;
+    if (!tok) return null;
+    var np = tok.normPrefix || "";
+    var cat = (tok.kind === "project") ? searchProjectCatalog() : searchLabelCatalog();
+    var prefixMatches = cat.filter(function(c){
+      if (!np) return true;
+      if (c.norm.indexOf(np) === 0) return true;
+      if (c.aliases && c.aliases.some(function(al){ return al.indexOf(np) === 0; })) return true;
+      return false;
+    });
+    var list = prefixMatches.length ? prefixMatches : cat.filter(function(c){
+      return np && c.norm.indexOf(np) !== -1;
+    });
+    if (!list.length) return null;
+    if (list.length === 1 && np && list[0].norm === np) return null;
+    return { kind: tok.kind, token: tok, items: list };
+  }
+  function applySearchSuggestion(sug, item){
+    var sInp = document.getElementById("searchInput");
+    if (!sInp || !sug || !item) return;
+    var val = sInp.value || "";
+    var tok = sug.token;
+    var before = val.slice(0, tok.start);
+    var after = val.slice(tok.end).replace(/^\s+/, "");
+    var inserted = tok.sigil + item.name + " ";
+    var nextVal = before + inserted + after;
+    var nextCaret = (before + inserted).length;
+    sInp.value = nextVal;
+    searchQuery = nextVal;
+    autoGrowTitleTextarea(sInp);
+    try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+    try { sInp.setSelectionRange(nextCaret, nextCaret); } catch(e){}
+    renderSearchModalResults();
+  }
+  function renderSearchModalResults(){
+    var head = document.getElementById("searchFloatHead");
+    var sClear = document.getElementById("btnSearchClear");
+    var btnSC = document.getElementById("btnSearchCompleted");
+    var body = document.getElementById("searchModalBody");
+    var sInp = document.getElementById("searchInput");
+    if (!body) return;
+    var caretPos = (sInp && typeof sInp.selectionStart === "number") ? sInp.selectionStart : searchQuery.length;
+    var parsed = parseSearchQuery(searchQuery, caretPos);
+    renderSearchInputHighlight(parsed);
+    var sug = getSearchSuggestions(parsed);
+    searchActiveSuggestions = sug;
+    var hasText = !!searchQuery.trim();
+    if (head) head.classList.toggle("has-val", hasText);
+    if (sClear) sClear.hidden = !searchQuery.length;
+    if (btnSC){
+      btnSC.classList.toggle("active", searchIncludeCompleted);
+      btnSC.setAttribute("aria-pressed", searchIncludeCompleted ? "true" : "false");
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#searchOptsRow [data-sqf]"), function(b){
+      var k = b.getAttribute("data-sqf");
+      var on = !!searchQuickFilters[k];
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var hasQf = hasSearchQuickFilter();
+    var hasSmartFilter = parsed.projectIds.length > 0 || parsed.labelIds.length > 0;
+    var hasCriteria = !!parsed.text || hasSmartFilter || hasQf;
+    var suggestHtml = "";
+    if (sug && sug.items.length){
+      var sgTitle = (sug.kind === "project") ? "Projets" : "Étiquettes";
+      suggestHtml = '<div class="search-suggest-sec">'+
+        '<div class="search-suggest-lbl">' + sgTitle + '</div>'+
+        '<div class="search-suggest-row">' +
+          sug.items.map(function(item, idx){
+            var cnt = (sug.kind === "project") ? countForProject(item.id) : countForLabel(item.id);
+            var ico = (sug.kind === "project") ? ('<span class="p-dot" style="background:'+esc(item.color)+'"></span>') : lblIco(item.color, 14);
+            return '<button type="button" class="search-suggest-pill" data-sg-idx="'+idx+'">'+ico+'<span>'+esc(item.name)+'</span>'+(cnt > 0 ? '<span class="sg-cnt">'+cnt+'</span>' : '')+'</button>';
+          }).join("") +
+        '</div>'+
+      '</div>';
+    }
+    var html = "";
+    if (!hasCriteria && !suggestHtml){
+      var recents = loadRecentSearches();
+      if (!recents.length){
+        body.innerHTML = "";
+        body.hidden = true;
+        return;
+      }
+      var recClockIco = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.8"/></svg>';
+      var recDelIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      html = '<div class="search-rec-sec">'+
+        '<div class="search-rec-head">'+
+          '<span class="search-rec-lbl">Recherches récentes</span>'+
+          '<button type="button" class="search-rec-clr" id="btnClearRecentSearches">Effacer</button>'+
+        '</div>'+
+        '<div class="search-rec-card">' +
+          recents.map(function(term){
+            return '<div class="search-rec-row">'+
+              '<button type="button" class="search-rec-btn" data-rec-pick="'+esc(term)+'">'+
+                '<span class="search-rec-ico" aria-hidden="true">'+recClockIco+'</span>'+
+                '<span class="search-rec-txt">'+esc(term)+'</span>'+
+              '</button>'+
+              '<button type="button" class="search-rec-del" data-rec-del="'+esc(term)+'" title="Retirer" aria-label="Retirer cette recherche">'+recDelIco+'</button>'+
+            '</div>';
+          }).join("") +
+        '</div>'+
+      '</div>';
+    } else if (!hasCriteria && suggestHtml){
+      html = suggestHtml;
+    } else {
+      var q = parsed.text ? normToken(parsed.text) : "";
+      var pool = activeTasksList().filter(function(t){
+        if (t.deleted) return false;
+        if (t.completed) return searchIncludeCompleted;
+        return !isTaskInArchivedProject(t);
+      });
+      var results = pool.filter(function(t){
+        if (searchQuickFilters.p1 && (Number(t.priority) || 4) !== 1) return false;
+        if (searchQuickFilters.overdue && (t.completed || !t.dueDate || dayDiff(t.dueDate) >= 0)) return false;
+        if (searchQuickFilters.today && (t.completed || !t.dueDate || dayDiff(t.dueDate) !== 0)) return false;
+        if (searchQuickFilters.deadline && (t.completed || !t.deadline)) return false;
+        if (searchQuickFilters.nodate && !!t.dueDate) return false;
+        if (parsed.projectIds.length){
+          var tPid = t.projectId || INBOX_ID;
+          if (parsed.projectIds.indexOf(tPid) === -1) return false;
+        }
+        if (parsed.labelIds.length){
+          var tLids = t.labelIds || [];
+          var allLblOk = parsed.labelIds.every(function(lid){ return tLids.indexOf(lid) !== -1; });
+          if (!allLblOk) return false;
+        }
+        if (!q) return true;
+        if (normToken(t.title).indexOf(q) !== -1) return true;
+        if (normToken(t.notes).indexOf(q) !== -1) return true;
+        if (normToken(projectName(t.projectId)).indexOf(q) !== -1) return true;
+        if ((t.subtasks||[]).some(function(s){ return normToken(s.title).indexOf(q) !== -1; })) return true;
+        if ((t.labelIds||[]).some(function(lid){ return labels[lid] && normToken(labels[lid].name).indexOf(q) !== -1; })) return true;
+        return false;
+      });
+      if (!results.length){
+        var noResSub = hasText
+          ? ("Aucune tâche ne correspond à “" + searchQuery.trim() + "”" + (hasQf ? " avec ces filtres." : "."))
+          : "Aucune tâche ne correspond aux filtres sélectionnés.";
+        html = suggestHtml + '<div class="empty-state">'+ICON_SEARCH_EMPTY+'<div class="title">Aucun résultat</div><div class="sub">'+esc(noResSub)+'</div>'+
+          (hasQf ? '<button type="button" class="search-reset-btn" id="btnResetSearchFilters">Réinitialiser les filtres</button>' : '')+
+        '</div>';
+      } else {
+        var openRes = sortByPriorityThenCreated(results.filter(function(t){ return !t.completed; }));
+        var doneRes = results.filter(function(t){ return t.completed; })
+          .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
+        var sParts = [];
+        if (openRes.length){
+          sParts.push('<div class="group"><div class="group-title">Résultats <span class="g-cnt">('+openRes.length+')</span></div>' + openRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
+        }
+        if (doneRes.length){
+          sParts.push('<div class="group"><div class="group-title">Terminées <span class="g-cnt">('+doneRes.length+')</span></div>' +
+            doneRes.map(function(t){return taskRowHtml(t);}).join("") + '</div>');
+        }
+        html = suggestHtml + sParts.join("");
+      }
+    }
+    body.hidden = false;
+    body.innerHTML = html;
+    Array.prototype.forEach.call(body.querySelectorAll("[data-sg-idx]"), function(b){
+      b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+      b.addEventListener("click", function(){
+        var idx = parseInt(b.getAttribute("data-sg-idx"), 10);
+        if (sug && sug.items && sug.items[idx]) applySearchSuggestion(sug, sug.items[idx]);
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-rec-pick]"), function(b){
+      b.addEventListener("click", function(){
+        var term = b.getAttribute("data-rec-pick") || "";
+        searchQuery = term;
+        var sInpEl = document.getElementById("searchInput");
+        if (sInpEl){ sInpEl.value = term; autoGrowTitleTextarea(sInpEl); }
+        saveRecentSearch(term);
+        renderSearchModalResults();
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-rec-del]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        removeRecentSearch(b.getAttribute("data-rec-del") || "");
+        renderSearchModalResults();
+      });
+    });
+    var clrRecBtn = body.querySelector("#btnClearRecentSearches");
+    if (clrRecBtn){
+      clrRecBtn.addEventListener("click", function(){
+        clearRecentSearches();
+        renderSearchModalResults();
+      });
+    }
+    var rstQfBtn = body.querySelector("#btnResetSearchFilters");
+    if (rstQfBtn){
+      rstQfBtn.addEventListener("click", function(){
+        resetSearchQuickFilters();
+        renderSearchModalResults();
+      });
+    }
+    attachTaskRowHandlers(body);
+  }
+  function openSearchModal(){
+    if (selectionMode) exitSelectionMode(true);
+    document.getElementById("overflowMenu").hidden = true;
+    document.getElementById("sortMenu").hidden = true;
+    syncMenuDimBackdrop();
+    searchPrevFocus = isSmartphoneViewport() ? null : document.activeElement;
+    searchQuery = "";
+    searchIncludeCompleted = false;
+    resetSearchQuickFilters();
+    var sInp = document.getElementById("searchInput");
+    if (sInp){ sInp.value = ""; sInp.style.height = "auto"; }
+    var optsRow = document.getElementById("searchOptsRow");
+    if (optsRow) optsRow.scrollLeft = 0;
+    hideTouchScrollInd();
+    var sheet = document.getElementById("searchModalSheet");
+    if (sheet){ sheet.style.transform = ""; sheet.style.transition = ""; }
+    var body = document.getElementById("searchModalBody");
+    if (body){ body._suppressScrollUntil = Date.now() + 260; body.classList.remove("is-scrolling"); body.scrollTop = 0; }
+    var ov = document.getElementById("searchModalOverlay");
+    searchBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
+    document.body.classList.add("has-search-modal");
+    ov.hidden = false;
+    renderSearchModalResults();
+    if (optsRow){
+      optsRow.scrollLeft = 0;
+      if (window.requestAnimationFrame){ window.requestAnimationFrame(function(){ optsRow.scrollLeft = 0; }); }
+    }
+    syncSearchModalViewport();
+    if (sInp){
+      try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+    }
+    if (isSmartphoneViewport()){
+      setTimeout(syncSearchModalViewport, 80);
+      setTimeout(syncSearchModalViewport, 220);
+      setTimeout(syncSearchModalViewport, 400);
+    }
+    syncNavHistory();
+  }
+  function closeSearchModal(skipNavSync){
+    var ov = document.getElementById("searchModalOverlay");
+    var wasOpen = !!(ov && !ov.hidden);
+    if (searchQuery.trim().length >= 2) saveRecentSearch(searchQuery);
+    var act = document.activeElement;
+    if (act && ov && ov.contains(act) && act.blur){
+      try { act.blur(); } catch(e){}
+    }
+    renderSearchInputHighlight(null);
+    searchActiveSuggestions = null;
+    if (ov) ov.hidden = true;
+    document.body.classList.remove("has-search-modal");
+    syncSearchModalViewport();
+    if (!isSmartphoneViewport() && searchPrevFocus && document.body.contains(searchPrevFocus) && searchPrevFocus.offsetParent !== null && searchPrevFocus.focus){
+      try { searchPrevFocus.focus(); } catch(e){}
+    }
+    searchPrevFocus = null;
+    if (wasOpen && !skipNavSync) syncNavHistory();
+  }
 
   // ---------------- Fenêtre flottante de création (smartphone & PC) ----------------
   var mobAddBaseInnerH = window.innerHeight || 0;
@@ -12801,15 +13264,27 @@
     document.addEventListener("keydown", function(ev){
       if (ev.defaultPrevented || ev.isComposing || ev.repeat) return;
       var key = (ev.key || "").toLowerCase();
-      var combo = ev.ctrlKey && ev.altKey && !ev.metaKey && key === "a";
-      if (!combo) return;
-      ev.preventDefault();
-      if (isMobileAddOpen()){
-        var mTitle = document.getElementById("mobAddTitle");
-        if (mTitle) mTitle.focus();
+      var addCombo = ev.ctrlKey && ev.altKey && !ev.metaKey && key === "a";
+      if (addCombo){
+        ev.preventDefault();
+        if (isMobileAddOpen()){
+          var mTitle = document.getElementById("mobAddTitle");
+          if (mTitle) mTitle.focus();
+          return;
+        }
+        if (!anyModalOpen()) openMobileAddSheet();
         return;
       }
-      if (!anyModalOpen()) openMobileAddSheet();
+      var searchCombo = (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && key === "k";
+      if (searchCombo){
+        ev.preventDefault();
+        if (isSearchModalOpen()){
+          var sInp = document.getElementById("searchInput");
+          if (sInp){ sInp.focus(); if (sInp.select) sInp.select(); }
+          return;
+        }
+        if (!anyModalOpen()) openSearchModal();
+      }
     });
   }
 
@@ -13267,39 +13742,158 @@
       syncNavHistory();
     });
 
-    document.getElementById("searchForm").addEventListener("submit", function(ev){
-      ev.preventDefault();
-      if (searchQuery.trim().length >= 2) saveRecentSearch(searchQuery);
-      var sInpEl = document.getElementById("searchInput");
-      if (sInpEl && window.innerWidth < 768) sInpEl.blur();
-    });
-    document.getElementById("searchInput").addEventListener("input", function(ev){
-      searchQuery = ev.target.value;
-      render();
-    });
-    document.getElementById("btnSearchClear").addEventListener("click", function(){
-      searchQuery = "";
-      var sInpEl = document.getElementById("searchInput");
-      if (sInpEl){ sInpEl.value = ""; sInpEl.focus(); }
-      render();
-    });
-    document.getElementById("btnSearchCompleted").addEventListener("click", function(){
-      searchIncludeCompleted = !searchIncludeCompleted;
-      render();
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#searchOptsRow [data-sqf]"), function(b){
-      b.addEventListener("click", function(){
-        var k = b.getAttribute("data-sqf");
-        var next = !searchQuickFilters[k];
-        if (next && (k === "overdue" || k === "today" || k === "nodate")){
-          searchQuickFilters.overdue = false;
-          searchQuickFilters.today = false;
-          searchQuickFilters.nodate = false;
-        }
-        searchQuickFilters[k] = next;
-        render();
+    (function wireSearchModal(){
+      var ov = document.getElementById("searchModalOverlay");
+      var sh = document.getElementById("searchModalSheet");
+      var sInp = document.getElementById("searchInput");
+      var clearBtn = document.getElementById("btnSearchClear");
+      var optsRow = document.getElementById("searchOptsRow");
+      var body = document.getElementById("searchModalBody");
+      if (!ov || !sh || !sInp) return;
+      ov.addEventListener("click", function(ev){
+        if (ev.target === ov) closeSearchModal();
       });
-    });
+      sInp.addEventListener("keydown", function(ev){
+        if (ev.key === "Tab" && !ev.isComposing && searchActiveSuggestions && searchActiveSuggestions.items.length){
+          ev.preventDefault();
+          applySearchSuggestion(searchActiveSuggestions, searchActiveSuggestions.items[0]);
+          return;
+        }
+        if (ev.key === "Enter" && !ev.isComposing){
+          ev.preventDefault();
+          if (searchQuery.trim().length >= 2) saveRecentSearch(searchQuery);
+          if (isSmartphoneViewport() && sInp.blur) sInp.blur();
+        }
+      });
+      sInp.addEventListener("scroll", function(){
+        var hl = document.getElementById("searchInputHl");
+        if (hl) hl.scrollTop = this.scrollTop;
+      });
+      sInp.addEventListener("input", function(){
+        if (/[\r\n]/.test(this.value)){
+          this.value = this.value.replace(/[\r\n]+/g, " ");
+        }
+        autoGrowTitleTextarea(this);
+        searchQuery = this.value;
+        renderSearchModalResults();
+      });
+      if (clearBtn){
+        clearBtn.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+        clearBtn.addEventListener("click", function(){
+          searchQuery = "";
+          sInp.value = "";
+          sInp.style.height = "auto";
+          try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+          renderSearchModalResults();
+        });
+      }
+      var btnComp = document.getElementById("btnSearchCompleted");
+      if (btnComp){
+        btnComp.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+        btnComp.addEventListener("click", function(){
+          searchIncludeCompleted = !searchIncludeCompleted;
+          renderSearchModalResults();
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("#searchOptsRow [data-sqf]"), function(b){
+        b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+        b.addEventListener("click", function(){
+          var k = b.getAttribute("data-sqf");
+          var next = !searchQuickFilters[k];
+          if (next && (k === "overdue" || k === "today" || k === "nodate")){
+            searchQuickFilters.overdue = false;
+            searchQuickFilters.today = false;
+            searchQuickFilters.nodate = false;
+          }
+          searchQuickFilters[k] = next;
+          renderSearchModalResults();
+        });
+      });
+      if (optsRow){
+        optsRow.addEventListener("wheel", function(ev){
+          if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && optsRow.scrollWidth > optsRow.clientWidth){
+            ev.preventDefault();
+            optsRow.scrollLeft += ev.deltaY;
+          }
+        }, { passive: false });
+      }
+      if (body){
+        var bsY = 0, bsX = 0;
+        body.addEventListener("touchstart", function(ev){
+          if (ev.touches && ev.touches.length === 1){
+            bsY = ev.touches[0].clientY; bsX = ev.touches[0].clientX;
+          }
+        }, { passive: true });
+        body.addEventListener("touchmove", function(ev){
+          if (!isSmartphoneViewport() || !ev.touches || ev.touches.length !== 1) return;
+          var dy = Math.abs(ev.touches[0].clientY - bsY);
+          var dx = Math.abs(ev.touches[0].clientX - bsX);
+          if (dy > 14 && dy > dx * 1.2 && document.activeElement === sInp){
+            try { sInp.blur(); } catch(e){}
+          }
+        }, { passive: true });
+      }
+      var sDragY = 0, sStartY = 0, sStartX = 0, sTracking = false, sEngaged = false;
+      sh.addEventListener("touchstart", function(ev){
+        if (!isSmartphoneViewport() || !ev.touches || ev.touches.length !== 1) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".search-float-bar, #searchOptsRow, .search-suggest-row")) return;
+        if (body && !body.hidden && body.contains(ev.target) && body.scrollTop > 0) return;
+        sStartY = ev.touches[0].clientY;
+        sStartX = ev.touches[0].clientX;
+        sDragY = 0;
+        sTracking = true;
+        sEngaged = false;
+      }, { passive: true });
+      sh.addEventListener("touchmove", function(ev){
+        if (!sTracking || !ev.touches || ev.touches.length !== 1) return;
+        var dy = ev.touches[0].clientY - sStartY;
+        var dx = Math.abs(ev.touches[0].clientX - sStartX);
+        if (!sEngaged){
+          if (body && !body.hidden && body.scrollTop > 0){ sTracking = false; return; }
+          if (dx < 8 && Math.abs(dy) < 8) return;
+          if (dy <= 0 || dy < dx * 1.2){ sTracking = false; return; }
+          sEngaged = true;
+          sh.style.transition = "none";
+        }
+        if (dy > 0){
+          sDragY = dy;
+          sh.style.transform = "translateY(" + dy + "px)";
+        }
+      }, { passive: true });
+      function endSearchDrag(){
+        if (!sTracking) return;
+        sTracking = false;
+        if (!sEngaged) return;
+        sEngaged = false;
+        if (sDragY > 72){
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "translateY(105%)";
+          setTimeout(function(){
+            sh.style.transform = "";
+            sh.style.transition = "";
+            closeSearchModal();
+          }, 155);
+        } else {
+          sh.style.transition = "transform .16s ease-out";
+          sh.style.transform = "";
+        }
+      }
+      sh.addEventListener("touchend", endSearchDrag, { passive: true });
+      sh.addEventListener("touchcancel", endSearchDrag, { passive: true });
+      if (window.visualViewport){
+        window.visualViewport.addEventListener("resize", syncSearchModalViewport);
+        window.visualViewport.addEventListener("scroll", syncSearchModalViewport);
+      }
+      window.addEventListener("resize", syncSearchModalViewport);
+      var _lastMobBp = isSmartphoneViewport();
+      window.addEventListener("resize", function(){
+        var nowMob = isSmartphoneViewport();
+        if (nowMob !== _lastMobBp){
+          _lastMobBp = nowMob;
+          if (currentView === "projects-list" || currentView === "labels-list") render();
+        }
+      });
+    })();
 
     function positionHeaderSheet(menuId, btnId){
       var m = document.getElementById(menuId);
@@ -13766,7 +14360,13 @@
     document.getElementById("btnAddProject").addEventListener("click", function(){ openProjectModal(null); });
     document.getElementById("btnToggleProjects").addEventListener("click", function(){ projectsListCollapsed = !projectsListCollapsed; render(); });
     document.getElementById("btnManageProjects").addEventListener("click", function(){ setView("projects-list"); });
-    document.getElementById("btnAddProjectMobile").addEventListener("click", function(){ openProjectModal(null); });
+    document.getElementById("btnAddProjectMobile").addEventListener("click", function(){
+      if (isSmartphoneViewport() && currentView === "projects-list"){
+        if (browseTab === "filters"){ openFilterModal(null); return; }
+        if (browseTab === "labels"){ openLabelModal(null); return; }
+      }
+      openProjectModal(null);
+    });
     document.getElementById("btnAddLabel").addEventListener("click", function(){ openLabelModal(null); });
     document.getElementById("btnToggleLabels").addEventListener("click", function(){ labelsListCollapsed = !labelsListCollapsed; render(); });
     document.getElementById("btnManageLabels").addEventListener("click", function(){ setView("labels-list"); });
@@ -14603,7 +15203,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || closeAllModalMoreMenus(true)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncMenuDimBackdrop(); syncNavHistory(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeConfirmModal(); closeGoogleModal(); }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || closeAllModalMoreMenus(true)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncMenuDimBackdrop(); syncNavHistory(); return; } if (isConfirmModalOpen()){ closeConfirmModal(); return; } if (hasOpenBaseModal()){ closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeGoogleModal(); return; } if (isSearchModalOpen()){ closeSearchModal(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } }
     });
   }
 
