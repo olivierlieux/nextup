@@ -6063,7 +6063,7 @@
     if (now.getDate() !== lastRenderedDayNum){
       lastRenderedDayNum = now.getDate();
       renderNav();
-      if (currentView === "calendar") render();
+      if (currentView === "calendar" || (currentView === "upcoming" && isSmartphoneViewport())) render();
     }
     openTasks().forEach(function(t){
       if (t.dueDate && t.reminderTime && !(t.calEvent && t.calEvent.id)){
@@ -7404,12 +7404,24 @@
     }
     return isoFromDate(mondayOfWeek(pageCalWeekAnchor)) === isoFromDate(mondayOfWeek(now));
   }
+  function getUpcomingDefaultDay(){
+    var todayIso = todayISO();
+    var minFuture = null;
+    openTasks().forEach(function(t){
+      if (t.dueDate && t.dueDate > todayIso && (!minFuture || t.dueDate < minFuture)) minFuture = t.dueDate;
+    });
+    openDatedSubtaskItems().forEach(function(s){
+      if (s.dueDate && s.dueDate > todayIso && (!minFuture || s.dueDate < minFuture)) minFuture = s.dueDate;
+    });
+    return minFuture || todayIso;
+  }
   function isUpcomingCalAtDefault(){
-    var now = new Date();
     if (upcomingStartDate !== null || upcomingPinnedEmptyDay !== null || upcomingCalExpanded) return false;
+    var defDay = getUpcomingDefaultDay();
+    if (upcomingCalSelectedDay && upcomingCalSelectedDay !== defDay) return false;
     var curMon = isoFromDate(mondayOfWeek(upcomingCalWeekAnchor));
-    var todayMon = isoFromDate(mondayOfWeek(now));
-    if (curMon !== todayMon) return false;
+    var defMon = isoFromDate(mondayOfWeek(parseLocalDate(defDay)));
+    if (curMon !== defMon) return false;
     var sc = document.getElementById("contentScroll");
     if (sc && sc.scrollTop > 40) return false;
     return true;
@@ -7418,17 +7430,21 @@
     var btn = document.getElementById("btnCalTodayHeader");
     if (!btn) return;
     var prevHidden = btn.hidden;
+    var dayKey = String(new Date().getDate());
     if (currentView === "calendar"){
       btn.hidden = false;
-      btn.innerHTML = calTodayReturnIconSvg();
+      if (btn.getAttribute("data-daynum") !== dayKey){
+        btn.innerHTML = calTodayReturnIconSvg();
+        btn.setAttribute("data-daynum", dayKey);
+      }
       btn.classList.toggle("active", isCalendarOnToday());
     } else if (currentView === "upcoming" && isSmartphoneViewport()){
-      var showUpRet = !isUpcomingCalAtDefault();
-      btn.hidden = !showUpRet;
-      if (showUpRet){
+      btn.hidden = false;
+      if (btn.getAttribute("data-daynum") !== dayKey){
         btn.innerHTML = calTodayReturnIconSvg();
-        btn.classList.remove("active");
+        btn.setAttribute("data-daynum", dayKey);
       }
+      btn.classList.toggle("active", isUpcomingCalAtDefault());
     } else {
       btn.hidden = true;
     }
@@ -9345,7 +9361,10 @@
     }
     if (currentView === "upcoming" && isSmartphoneViewport()){
       wireUpcomingMobileHandlers(scroll);
-      if (prevUpcomingScrollTop > 0) scroll.scrollTop = prevUpcomingScrollTop;
+      if (prevUpcomingScrollTop > 0){
+        scroll.scrollTop = prevUpcomingScrollTop;
+        syncCalTodayHeaderBtn();
+      }
     }
     if (currentView === "dashboard"){
       wireDashboardHandlers(scroll);
