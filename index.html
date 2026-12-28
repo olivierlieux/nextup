@@ -2218,21 +2218,21 @@
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
     .mob-add-overlay.search-overlay{justify-content:flex-start;padding:calc(70px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px));padding-top:calc(min(70px,12lvh) + env(safe-area-inset-top,0px));}
     .mob-add-overlay.search-overlay.kb-open{padding-bottom:6px;}
-    .mob-add-sheet.search-sheet{flex:1 1 auto;height:100%;max-height:100%;transform:translate3d(0,18px,0);}
+    .mob-add-sheet.search-sheet{flex:1 1 auto;height:100%;max-height:100%;padding-bottom:8px;transform:translate3d(0,18px,0);}
     .mob-add-overlay.search-overlay.is-open .mob-add-sheet.search-sheet{transform:translate3d(0,0,0);}
     .mob-add-overlay.search-overlay.is-closing .mob-add-sheet.search-sheet{transform:translate3d(0,18px,0);}
     .search-float-bar{margin-top:10px;}
     .search-float-body{display:flex;flex-direction:column;margin-top:10px;padding-top:8px;}
     .search-float-body > .group,.search-float-body > .search-rec-sec,.search-float-body > .search-suggest-sec{flex:none;}
     .search-float-body > .empty-state,.search-float-body > .search-idle-state{margin:auto 0;}
-    .search-float-body .empty-state{padding:6px 10px 12px;gap:7px;}
-    .search-float-body .empty-state svg{width:32px;height:32px;}
-    .search-idle-state{padding:0 10px 10px;gap:6px;}
-    .search-idle-state svg{width:30px;height:30px;}
+    .search-float-body .empty-state{padding:0 10px 4px;gap:8px;}
+    .search-float-body .empty-state svg{width:40px;height:40px;}
+    .search-idle-state{padding:0 10px 4px;gap:7px;}
+    .search-idle-state svg{width:40px;height:40px;}
     .search-idle-state .title{font-size:17.5px;line-height:1.25;}
     .search-idle-state .sub{font-size:15px;line-height:1.35;}
-    .search-idle-state .search-tip-chips{margin-top:2px;gap:6px;}
-    .search-tip-tag{background:var(--mob-pill-bg,var(--surface-2));font-size:13.5px;padding:3px 9px;border-radius:9px;}
+    .search-idle-state .search-tip-chips{margin-top:4px;gap:6px;}
+    .search-tip-tag{background:var(--mob-pill-bg,var(--surface-2));font-size:13.5px;padding:3.5px 10px;border-radius:9px;}
     .search-tips-foot{margin-top:auto;padding-top:12px;font-size:13.5px;}
     .search-tips-foot .search-tip-tag{font-size:13px;padding:3px 9px;}
     .search-suggest-hint{font-size:14px;}
@@ -6088,7 +6088,7 @@
     {view:"inbox", label:"Boîte de réception", iconKey:"inbox"},
     {view:"today", label:"Aujourd'hui", iconKey:"today"},
     {view:"upcoming", label:"Bientôt", iconKey:"upcoming"},
-    {view:"projects-list", label:"Parcourir", iconKey:"projects"},
+    {view:"projects-list", label:"Organisation", iconKey:"projects"},
     {view:"search", label:"Rechercher", iconKey:"search"}
   ];
 
@@ -8336,7 +8336,7 @@
       if (isSmartphoneViewport()){
         var fidsMob = sortedFilterIds();
         var lidsMob = sortedLabelIds();
-        title = "Parcourir";
+        title = "Organisation";
         var browseTabsHtml = '<div class="archives-tabs browse-tabs" role="tablist" aria-label="Projets, Étiquettes et Filtres">'+
           '<button type="button" class="archives-tab'+(browseTab==="projects"?" active":"")+'" data-browsetab="projects" role="tab" aria-selected="'+(browseTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets</span></button>'+
           '<button type="button" class="archives-tab'+(browseTab==="labels"?" active":"")+'" data-browsetab="labels" role="tab" aria-selected="'+(browseTab==="labels"?"true":"false")+'"><span class="tab-lbl">Étiquettes</span></button>'+
