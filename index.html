@@ -9999,6 +9999,10 @@
     var nEl = document.getElementById("taskNotesInput");
     if (tEl) tEl.scrollTop = 0;
     if (nEl) nEl.scrollTop = 0;
+    var lEl = document.getElementById("taskLabelSelectedWrap");
+    var gEl = document.getElementById("taskAddFieldsGrid");
+    if (lEl) lEl.scrollLeft = 0;
+    if (gEl) gEl.scrollLeft = 0;
   }
   var modalBaseInnerH = window.innerHeight || 0;
   function syncTaskModalViewport(){
@@ -10913,10 +10917,10 @@
     setTimeout(syncMobileAddViewport, 180);
     setTimeout(syncMobileAddViewport, 360);
   }
-  function renderMobileAddPills(){
+  function renderMobileAddPills(resetScroll){
     var wrap = document.getElementById("mobAddPills");
     if (!wrap) return;
-    var prevScrollLeft = wrap.scrollLeft;
+    var prevScrollLeft = resetScroll ? 0 : wrap.scrollLeft;
     var eff = getMobileAddEffective();
     renderMobileAddTitleHighlight(eff.parsed);
     var pid = eff.projectId || INBOX_ID;
@@ -11119,9 +11123,16 @@
     mobAddBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.body.classList.add("has-mob-add");
     ov.hidden = false;
-    renderMobileAddPills();
+    renderMobileAddPills(true);
     renderMobileAddSubtasks();
     renderMobileAddSmartPreview();
+    var pillsWrap = document.getElementById("mobAddPills");
+    if (pillsWrap){
+      pillsWrap.scrollLeft = 0;
+      if (window.requestAnimationFrame){
+        window.requestAnimationFrame(function(){ pillsWrap.scrollLeft = 0; });
+      }
+    }
     syncMobileAddViewport();
     // Focus synchrone pour ouvrir le clavier immédiatement sur smartphone (et placer le curseur sur PC)
     var titleEl = document.getElementById("mobAddTitle");
@@ -11147,6 +11158,8 @@
       try { act.blur(); } catch(e){}
     }
     renderMobileAddTitleHighlight(null);
+    var pillsWrap = document.getElementById("mobAddPills");
+    if (pillsWrap) pillsWrap.scrollLeft = 0;
     if (ov) ov.hidden = true;
     document.body.classList.remove("has-mob-add");
     syncMobileAddViewport();
@@ -11207,7 +11220,7 @@
     addTask(payload);
     if (keepOpen){
       resetMobileAddDraft();
-      renderMobileAddPills();
+      renderMobileAddPills(true);
       renderMobileAddSubtasks();
       renderMobileAddTitleHighlight(null);
       try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
@@ -11646,10 +11659,10 @@
       }
     }
   }
-  function renderFilterCreatePills(){
+  function renderFilterCreatePills(resetScroll){
     var wrap = document.getElementById("filterCreatePills");
     if (!wrap) return;
-    var prevScrollLeft = wrap.scrollLeft;
+    var prevScrollLeft = resetScroll ? 0 : wrap.scrollLeft;
     var incL = filterDraft.noLabel ? [] : existingIds(filterDraft.labelIds, labels);
     var excL = filterDraft.noLabel ? [] : existingIds(filterDraft.excludeLabelIds, labels);
     var lblCount = incL.length + excL.length;
@@ -12095,16 +12108,21 @@
     ov.classList.toggle("is-creating", isCreate);
     ov.classList.toggle("is-editing", !isCreate);
     renderFilterUi();
-    var pillsWrap = document.getElementById("filterCreatePills");
-    if (pillsWrap) pillsWrap.scrollLeft = 0;
-    var lblRowVal = document.getElementById("filterLabelsRowVal");
-    if (lblRowVal) lblRowVal.scrollLeft = 0;
-    var prjRowVal = document.getElementById("filterProjectsRowVal");
-    if (prjRowVal) prjRowVal.scrollLeft = 0;
     filterInitialSnapshot = isCreate ? null : serializeFilterModalState();
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
+    if (isCreate) renderFilterCreatePills(true);
     resetModalScroll("filterModalOverlay");
+    var resetFilterHorizScroll = function(){
+      var pw = document.getElementById("filterCreatePills");
+      var lw = document.getElementById("filterLabelsRowVal");
+      var prw = document.getElementById("filterProjectsRowVal");
+      if (pw) pw.scrollLeft = 0;
+      if (lw) lw.scrollLeft = 0;
+      if (prw) prw.scrollLeft = 0;
+    };
+    resetFilterHorizScroll();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(resetFilterHorizScroll);
     autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
     syncFloatModalViewport("filterModalOverlay");
@@ -12130,6 +12148,8 @@
     filterInitialSnapshot = null;
     var act = document.activeElement;
     if (act && ov && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
+    var fpw = document.getElementById("filterCreatePills");
+    if (fpw) fpw.scrollLeft = 0;
     if (ov) ov.hidden = true;
     editingFilterId = null;
     syncBodyMobFloatClass();
