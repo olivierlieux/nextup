@@ -310,6 +310,7 @@
     html[data-ui-scale="1.1"] .ov-badge{font-size:14px;}
     html[data-ui-scale="1.1"] .search-float-ico{width:22px;height:26px;}
     html[data-ui-scale="1.1"] .search-float-ico svg{width:21px;height:21px;}
+    html[data-ui-scale="1.1"] .search-clear-btn{margin:-4px -6px -4px 0;}
     html[data-ui-scale="1.1"] .search-rec-lbl{font-size:18.5px;}
     html[data-ui-scale="1.1"] .search-rec-clr{font-size:15px;}
     html[data-ui-scale="1.1"] .search-rec-row{min-height:46px;}
@@ -526,7 +527,7 @@
   .search-float-input-wrap{flex:1;min-width:0;}
   .search-float-input-wrap .mob-add-title-hl,
   .search-float-input-wrap .mob-add-title{max-height:56px;}
-  .search-clear-btn{flex:none;width:30px;height:30px;border:none;background:none;border-radius:8px;color:var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background-color .12s ease,color .12s ease;}
+  .search-clear-btn{flex:none;width:30px;height:30px;margin:-3px -4px -3px 0;border:none;background:none;border-radius:8px;color:var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background-color .12s ease,color .12s ease;}
   @media (hover:hover) and (pointer:fine){ .search-clear-btn:hover{background:var(--field-bg-hover);color:var(--ink);} }
   .search-clear-btn:active{background:var(--field-bg-hover);color:var(--ink);}
   .search-float-bar{flex:none;margin-top:14px;}
@@ -1416,7 +1417,7 @@
     .search-float-head{gap:12px;}
     .search-float-ico{width:22px;height:25px;}
     .search-float-ico svg{width:20px;height:20px;}
-    .search-clear-btn{width:34px;height:34px;}
+    .search-clear-btn{width:34px;height:34px;margin:-4.5px -6px -4.5px 0;}
     .search-rec-card{background:var(--mob-pill-bg,var(--surface-2));border-radius:14px;}
     .search-rec-row{min-height:44px;}
     .search-rec-btn{min-height:44px;padding:10px 8px 10px 14px;gap:12px;}
@@ -11266,6 +11267,7 @@
     ov.classList.remove("is-open", "is-closing", "vv-anim", "vv-track");
     searchBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
+    if (sInp) autoGrowTitleTextarea(sInp);
     syncSearchModalViewport(true);
     renderSearchModalResults();
     if (optsRow){
