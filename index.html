@@ -330,11 +330,7 @@
       .is-scrolling{scrollbar-color:var(--border) transparent;}
     }
   }
-  @media (hover:none), (pointer:coarse){
-    *{scrollbar-width:none;}
-    ::-webkit-scrollbar{display:none;}
-    .is-scrolling{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
-  }
+  /* Sur tactile, les barres natives du système (overlay) restent invisibles au repos sans modifier la mise en page au toucher */
 
   /* ---------- Sidebar (desktop) ---------- */
   .sidebar{
@@ -441,7 +437,7 @@
   .overflow-menu button.selected .check-icon{color:#fff;}
   /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche, avec voile assombri PC & mobile) ---------- */
   .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;}
-  .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
   .ov-sheet-sort{width:244px;}
   #sortMenuBody{display:contents;}
   .ov-handle{display:none;}
@@ -820,7 +816,7 @@
   .dd-portal{position:fixed;inset:0;background:rgba(12,14,16,0.28);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;}
   .dd-menu{position:relative;width:min(380px,100%);max-height:min(76dvh,480px);background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;display:flex;flex-direction:column;gap:10px;}
   .dd-menu-head{font-size:15px;font-weight:500;color:var(--ink-soft);padding:2px 6px 8px;border-bottom:1px solid var(--border);}
-  .dd-list{flex:1 1 auto;min-height:0;max-height:min(52dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;padding-right:2px;}
+  .dd-list{flex:1 1 auto;min-height:0;max-height:min(52dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;display:flex;flex-direction:column;gap:3px;padding-right:2px;}
   .dd-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-radius:10px;padding:10px 11px;font-size:14.5px;font-weight:400;color:var(--ink);text-align:left;touch-action:manipulation;outline:none;}
   @media (hover:hover) and (pointer:fine){ .dd-item:hover{background:var(--surface-2);} }
   .dd-item:focus,.dd-item:focus-visible{background:var(--surface-2);outline:none;}
@@ -1041,7 +1037,7 @@
   /* ---------- Modal ---------- */
   .modal-overlay{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
   .sheet-handle{display:none;}
-  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none;box-shadow:var(--shadow);}
+  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;box-shadow:var(--shadow);}
   @media (min-width:640px){
     .modal-overlay{align-items:center;padding:20px;}
     .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
@@ -1098,7 +1094,7 @@
   .reminder-time-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
   .reminder-time-btn:disabled{opacity:.5;cursor:not-allowed;}
   .reminder-time-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
-  .calendar-popover{position:relative;width:min(320px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;}
+  .calendar-popover{position:relative;width:min(320px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior-y:contain;background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;}
   .subtask-add-row{display:flex;gap:6px;align-items:stretch;}
   .subtask-add-row input{flex:1;min-width:0;}
   .subtask-add-btn{flex:none;width:38px;height:auto;min-height:38px;border:1.5px solid transparent;border-radius:10px;background:var(--field-bg);color:var(--ink);font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;transition:background-color .14s ease;}
@@ -1244,7 +1240,7 @@
   #taskModalOverlay #deadlineFieldWrap.is-overdue .tm-row-ico{color:var(--danger);}
   #taskModalOverlay .tm-row-val{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;text-align:left;color:var(--ink);}
   #taskModalOverlay .tm-row-val.is-empty{color:var(--ink-faint);}
-  #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay #taskLabelSelectedWrap{flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay #taskLabelSelectedWrap::-webkit-scrollbar{display:none;}
   #taskModalOverlay #taskLabelSelectedWrap .label-dd-tag{flex:none;white-space:nowrap;max-width:none;}
   #taskModalOverlay #taskLabelSelectedWrap .dd-placeholder{flex:none;white-space:nowrap;}
@@ -1265,9 +1261,9 @@
   #taskModalOverlay #priorityFieldWrap .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--sel-color,var(--ink));}
   #taskModalOverlay #priorityFieldWrap .prio-btn[data-p="4"].selected{color:var(--ink);}
   #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;background:transparent;border:none;border-radius:0;}
-  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
+  #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
   #taskModalOverlay .add-fields-grid::-webkit-scrollbar{display:none;}
-  #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:34px;height:34px;border-radius:10px;background:var(--field-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x;outline:none;}
+  #taskModalOverlay .add-field-tile{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:34px;height:34px;border-radius:10px;background:var(--field-bg);color:var(--ink);font-weight:400;white-space:nowrap;touch-action:pan-x pan-y;outline:none;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .add-field-tile:hover{background:var(--field-bg-hover);color:var(--ink);} }
   #taskModalOverlay .add-field-tile .af-ico{height:16px;color:var(--ink-soft);}
   #taskModalOverlay .add-field-tile .af-ico svg{width:16px;height:16px;}
@@ -1351,7 +1347,7 @@
     .search-wrap .wrap:focus-within{background:var(--field-bg-mob);}
     .search-wrap .search-ico svg{width:19px;height:19px;}
     .search-clear-btn{width:34px;height:34px;}
-    .search-opts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x;overscroll-behavior-x:contain;margin:10px -26px 0;padding:2px 26px;}
+    .search-opts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;margin:10px -26px 0;padding:2px 26px;}
     .search-opts::-webkit-scrollbar{display:none;}
     .search-opt-chip{height:34px;padding:0 12px;background:var(--field-bg-mob);}
     .search-opt-chip svg{width:14.5px;height:14.5px;}
@@ -1945,7 +1941,7 @@
     width:100%;background:var(--mob-sheet-bg,var(--surface));border:none;
     border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,0.46);
     padding:8px 14px 12px;display:flex;flex-direction:column;
-    max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    max-height:calc(100% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
     animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
   }
   .mob-add-handle{width:36px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 10px;flex:none;}
@@ -2043,14 +2039,14 @@
     flex:1;min-width:0;display:flex;align-items:center;gap:7px;
     overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
     padding:6px 0;margin:-4px 0;
-    touch-action:pan-x;overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;overscroll-behavior-x:contain;
     user-select:none;-webkit-user-select:none;
   }
   .mob-add-pills::-webkit-scrollbar{display:none;}
   .mob-add-pill{
     flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
     border-radius:12px;border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));color:var(--ink);
-    font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x;
+    font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x pan-y;
     transition:background-color .12s ease,border-color .12s ease,transform .08s ease;
   }
   .mob-add-pill.icon-only{width:38px;padding:0;justify-content:center;}
@@ -2186,7 +2182,7 @@
   #projectModalOverlay.mob-float-modal .mf-color-field .color-picker,
   #labelModalOverlay.mob-float-modal .mf-color-field .color-picker{
     display:flex;flex-wrap:nowrap;align-items:center;
-    border:1px solid var(--border);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+    border:1px solid var(--border);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
   }
   #projectModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar,
   #labelModalOverlay.mob-float-modal .mf-color-field .color-picker::-webkit-scrollbar{display:none;}
@@ -2450,7 +2446,7 @@
   #filterModalOverlay.is-editing #filterProjectsRowVal{
     flex:1;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;
     overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
-    touch-action:pan-x;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;
+    touch-action:pan-x pan-y;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;
   }
   #filterModalOverlay.is-editing #filterLabelsRowVal::-webkit-scrollbar,
   #filterModalOverlay.is-editing #filterProjectsRowVal::-webkit-scrollbar{display:none;}
@@ -12832,6 +12828,8 @@
   }
 
   function wireAutoHideScrollbars(){
+    var finePointerMq = window.matchMedia ? window.matchMedia("(hover:hover) and (pointer:fine)") : null;
+    function isFinePointer(){ return !finePointerMq || finePointerMq.matches; }
     var timers = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
     var pointerHeld = false;
     var scrollbarDragging = false;
@@ -12855,6 +12853,7 @@
       else el._scrollHideTimer = tid;
     }
     function markScrolling(target){
+      if (!isFinePointer()) return;
       if (!scrollbarDragging && (Date.now() - lastUserScrollIntent > 1000)) return;
       var el = (target === document || target === window) ? document.documentElement : target;
       if (!el || !el.classList) return;
@@ -12873,6 +12872,7 @@
     document.addEventListener("scroll", function(ev){ markScrolling(ev.target); }, true);
     window.addEventListener("scroll", function(){ markScrolling(document.documentElement); }, { passive: true });
     window.addEventListener("pointerdown", function(ev){
+      if (ev.pointerType !== "mouse" || !isFinePointer()) return;
       pointerHeld = true;
       scrollbarDragging = false;
       var t = ev.target;
@@ -12917,6 +12917,7 @@
       var dx = ev.touches[0].clientX - startX;
       var dy = ev.touches[0].clientY - startY;
       if (!engaged){
+        if (sh.scrollTop > 0){ tracking = false; return; }
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (dy <= 0 || dy < Math.abs(dx) * 1.2){ tracking = false; return; }
         engaged = true;
@@ -13193,21 +13194,30 @@
       ov.addEventListener("click", function(ev){
         if (ev.target === ov){ ov.hidden = true; syncNavHistory(); }
       });
-      var dragY = 0, startY = 0, tracking = false;
+      var dragY = 0, startX = 0, startY = 0, tracking = false, engaged = false;
       sh.addEventListener("touchstart", function(ev){
         if (window.innerWidth >= 768 || !ev.touches || ev.touches.length !== 1) return;
         if (sh.scrollTop > 0) return;
-        startY = ev.touches[0].clientY; dragY = 0; tracking = true;
-        sh.style.transition = "none";
+        startX = ev.touches[0].clientX; startY = ev.touches[0].clientY; dragY = 0; tracking = true; engaged = false;
       }, { passive: true });
       sh.addEventListener("touchmove", function(ev){
         if (!tracking || !ev.touches || ev.touches.length !== 1) return;
+        var dx = ev.touches[0].clientX - startX;
         var dy = ev.touches[0].clientY - startY;
+        if (!engaged){
+          if (sh.scrollTop > 0){ tracking = false; return; }
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (dy <= 0 || dy < Math.abs(dx) * 1.2){ tracking = false; return; }
+          engaged = true;
+          sh.style.transition = "none";
+        }
         if (dy > 0){ dragY = dy; sh.style.transform = "translateY(" + dy + "px)"; }
       }, { passive: true });
       function endDrag(){
         if (!tracking) return;
         tracking = false;
+        if (!engaged) return;
+        engaged = false;
         if (dragY > 80){
           sh.style.transition = "transform .16s ease-out";
           sh.style.transform = "translateY(100%)";
@@ -13916,7 +13926,7 @@
       }
 
       // Glisser vers le bas pour fermer la fenêtre flottante
-      var dragY = 0, startY = 0, startX = 0, tracking = false;
+      var dragY = 0, startY = 0, startX = 0, tracking = false, engaged = false;
       sh.addEventListener("touchstart", function(ev){
         if (!isSmartphoneViewport() || !ev.touches || ev.touches.length !== 1) return;
         if (ev.target && ev.target.closest && ev.target.closest(".mob-add-bar, #mobAddPills")) return;
@@ -13925,13 +13935,20 @@
         startX = ev.touches[0].clientX;
         dragY = 0;
         tracking = true;
-        sh.style.transition = "none";
+        engaged = false;
       }, { passive: true });
       sh.addEventListener("touchmove", function(ev){
         if (!tracking || !ev.touches || ev.touches.length !== 1) return;
         var dy = ev.touches[0].clientY - startY;
         var dx = Math.abs(ev.touches[0].clientX - startX);
-        if (dy > 8 && dy > dx){
+        if (!engaged){
+          if (sh.scrollTop > 0){ tracking = false; return; }
+          if (dx < 8 && Math.abs(dy) < 8) return;
+          if (dy <= 0 || dy < dx * 1.2){ tracking = false; return; }
+          engaged = true;
+          sh.style.transition = "none";
+        }
+        if (dy > 0){
           dragY = dy;
           sh.style.transform = "translateY(" + dy + "px)";
         }
@@ -13939,6 +13956,8 @@
       function endSheetDrag(){
         if (!tracking) return;
         tracking = false;
+        if (!engaged) return;
+        engaged = false;
         if (dragY > 72){
           sh.style.transition = "transform .16s ease-out";
           sh.style.transform = "translateY(105%)";
@@ -14099,6 +14118,7 @@
         var dx = ev.touches[0].clientX - startX;
         var dy = ev.touches[0].clientY - startY;
         if (!engaged){
+          if (sh.scrollTop > 0){ tracking = false; return; }
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
           if (dy <= 0 || dy < Math.abs(dx) * 1.2){ tracking = false; return; }
           engaged = true;
