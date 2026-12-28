@@ -29,7 +29,7 @@
     DATA_FILENAME: "nextup-data.json"
   };
 </script>
-<script>try{var _z=parseFloat(localStorage.getItem("tempo-ui-scale"));if(_z>=1&&_z<=1.1){var _m=window.matchMedia&&window.matchMedia("(max-width:767px)").matches;if(!_m)document.documentElement.style.zoom=_z;if(_z>1)document.documentElement.setAttribute("data-ui-scale",String(_z));}var _sw=parseInt(localStorage.getItem("nextup_sidebar_width"),10);if(_sw>=210&&_sw<=460)document.documentElement.style.setProperty("--sidebar-w",_sw+"px");if(localStorage.getItem("nextup_sidebar_collapsed")==="1")document.documentElement.classList.add("sidebar-collapsed");}catch(e){}</script>
+<script>try{var _z=parseFloat(localStorage.getItem("tempo-ui-scale"));if(_z===0.92||_z===1||_z===1.1){var _m=window.matchMedia&&window.matchMedia("(max-width:767px)").matches;if(!_m&&_z!==1)document.documentElement.style.zoom=_z;if(_z===1.1||(!_m&&_z===0.92))document.documentElement.setAttribute("data-ui-scale",String(_z));}var _sw=parseInt(localStorage.getItem("nextup_sidebar_width"),10);if(_sw>=210&&_sw<=460)document.documentElement.style.setProperty("--sidebar-w",_sw+"px");if(localStorage.getItem("nextup_sidebar_collapsed")==="1")document.documentElement.classList.add("sidebar-collapsed");}catch(e){}</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>:root{color-scheme:light dark;box-sizing:border-box}html,body{margin:0;padding:0;min-height:100vh;min-height:100lvh;background:#F7F6F3;color:#23272B;font:14px -apple-system,BlinkMacSystemFont,sans-serif}@media (prefers-color-scheme:dark){html,body{background:#1C1C1E;color:#F2F2F7}}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
@@ -236,9 +236,11 @@
   #app{display:flex;width:100%;height:100%;height:100dvh;min-height:100%;background:var(--bg);}
   @media (min-width:768px){
     html[data-ui-scale="1.1"] .main-header h1{font-size:calc(22px / 1.1);}
+    #uiScaleRow{grid-template-columns:repeat(3,1fr);}
   }
   @media (max-width:767px){
-    html[data-ui-scale="1.1"]{zoom:1!important;}
+    html[data-ui-scale="0.92"],html[data-ui-scale="1.1"]{zoom:1!important;}
+    #uiScaleRow button[data-scale="0.92"]{display:none;}
     html[data-ui-scale="1.1"] body{font-size:17px;}
     html[data-ui-scale="1.1"] .main-header h1{font-size:26.5px!important;}
     html[data-ui-scale="1.1"] .group-title{font-size:18.5px;}
@@ -2664,6 +2666,7 @@
             <div class="ov-sec">
               <div class="ov-sec-lbl">Taille de l'affichage</div>
               <div class="ov-seg" id="uiScaleRow">
+                <button type="button" data-scale="0.92">Petit</button>
                 <button type="button" data-scale="1">Normal</button>
                 <button type="button" data-scale="1.1">Grand</button>
               </div>
@@ -3940,8 +3943,9 @@
       rect.addEventListener("mousemove", function(e){
         if (!tooltip) return;
         tooltip.innerHTML = esc(title)+'<br><span class="t2">'+sub+'</span>';
-        tooltip.style.left = e.clientX+"px";
-        tooltip.style.top = e.clientY+"px";
+        var _tz = parseFloat(document.documentElement.style.zoom) || 1;
+        tooltip.style.left = (e.clientX / _tz)+"px";
+        tooltip.style.top = (e.clientY / _tz)+"px";
         tooltip.classList.add("show");
       });
       rect.addEventListener("mouseleave", function(){ if (tooltip) tooltip.classList.remove("show"); });
@@ -6745,21 +6749,22 @@
     var startZone = item && item.closest(".task-drop-zone");
     if (!item || !startZone) return;
     var rect = item.getBoundingClientRect();
+    var scale = (rect.width > 0 && item.offsetWidth > 0) ? (rect.width / item.offsetWidth) : 1;
     var origLeft = rect.left, origTop = rect.top;
     var curClientX = startX, curClientY = startY;
 
     var placeholder = document.createElement("div");
     placeholder.className = "drag-placeholder";
-    placeholder.style.height = rect.height + "px";
+    placeholder.style.height = (rect.height / scale) + "px";
     placeholder.style.margin = "2px 10px";
     startZone.insertBefore(placeholder, item);
 
     var ghost = item.cloneNode(true);
     ghost.classList.add("drag-ghost");
     if (opts.isTouch) ghost.classList.add("touch-dragging");
-    ghost.style.left = rect.left + "px";
-    ghost.style.top = rect.top + "px";
-    ghost.style.width = rect.width + "px";
+    ghost.style.left = (rect.left / scale) + "px";
+    ghost.style.top = (rect.top / scale) + "px";
+    ghost.style.width = (rect.width / scale) + "px";
     ghost.style.margin = "0";
     document.body.appendChild(ghost);
 
@@ -6792,8 +6797,8 @@
       curClientY = clientY;
       var dx = clientX - startX;
       var dy = clientY - startY;
-      ghost.style.left = (opts.isTouch ? origLeft : (origLeft + dx)) + "px";
-      ghost.style.top = (origTop + dy) + "px";
+      ghost.style.left = ((opts.isTouch ? origLeft : (origLeft + dx)) / scale) + "px";
+      ghost.style.top = ((origTop + dy) / scale) + "px";
       clearHover();
 
       for (var si = 0; si < sidebarTargets.length; si++){
@@ -7834,22 +7839,23 @@
   function beginFlatItemDrag(list, row, startY, opts){
     opts = opts || {};
     var rect = row.getBoundingClientRect();
+    var scale = (rect.width > 0 && row.offsetWidth > 0) ? (rect.width / row.offsetWidth) : 1;
     var origTop = rect.top;
     var curClientY = startY;
 
     var placeholder = document.createElement("div");
     placeholder.className = "drag-placeholder";
-    placeholder.style.height = rect.height + "px";
+    placeholder.style.height = (rect.height / scale) + "px";
     placeholder.style.margin = "2px 10px";
     list.insertBefore(placeholder, row);
 
     var ghost = row.cloneNode(true);
     ghost.classList.add("drag-ghost");
     if (opts.isTouch) ghost.classList.add("touch-dragging");
-    ghost.style.left = rect.left + "px";
-    ghost.style.top = rect.top + "px";
-    ghost.style.width = rect.width + "px";
-    ghost.style.height = rect.height + "px";
+    ghost.style.left = (rect.left / scale) + "px";
+    ghost.style.top = (rect.top / scale) + "px";
+    ghost.style.width = (rect.width / scale) + "px";
+    ghost.style.height = (rect.height / scale) + "px";
     ghost.style.margin = "0";
     document.body.appendChild(ghost);
 
@@ -7860,7 +7866,7 @@
     function updatePos(clientY){
       curClientY = clientY;
       var dy = clientY - startY;
-      ghost.style.top = (origTop + dy) + "px";
+      ghost.style.top = ((origTop + dy) / scale) + "px";
       var centerY = origTop + dy + rect.height / 2;
       var siblings = Array.prototype.filter.call(list.children, function(el){ return el !== placeholder && el !== row; });
       var target = null;
@@ -13442,7 +13448,8 @@
       if (nowMobileCal !== lastCalMobileState){ lastCalMobileState = nowMobileCal; render(); }
       else syncCalDayPanelHeight();
     });
-    window.addEventListener("resize", function(){ alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); try{ var _zv=parseFloat(localStorage.getItem("tempo-ui-scale")); if(_zv>=1&&_zv<=1.1){ var _im=window.matchMedia&&window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom=(_zv===1||_im)?"":_zv; } }catch(e){} });
+    var syncUiScaleFromStorage = null;
+    window.addEventListener("resize", function(){ if (syncUiScaleFromStorage) syncUiScaleFromStorage(); alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); });
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
@@ -13474,22 +13481,35 @@
 
     (function(){
       var row = document.getElementById("uiScaleRow");
-      function current(){ try { var v = parseFloat(localStorage.getItem("tempo-ui-scale")); return (v>=1 && v<=1.1) ? v : 1; } catch(e){ return 1; } }
-      function paint(){
-        var c = current();
+      function current(){
+        try {
+          var v = parseFloat(localStorage.getItem("tempo-ui-scale"));
+          return (v === 0.92 || v === 1 || v === 1.1) ? v : 1;
+        } catch(e){ return 1; }
+      }
+      function applyScale(v){
+        var isMob = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
+        var eff = (isMob && v < 1) ? 1 : v;
+        document.documentElement.style.zoom = (eff === 1 || isMob) ? "" : eff;
+        if (eff === 1) document.documentElement.removeAttribute("data-ui-scale");
+        else document.documentElement.setAttribute("data-ui-scale", String(eff));
         Array.prototype.forEach.call(row.querySelectorAll("button"), function(b){
-          b.classList.toggle("selected", parseFloat(b.getAttribute("data-scale")) === c);
+          b.classList.toggle("selected", parseFloat(b.getAttribute("data-scale")) === eff);
         });
       }
+      syncUiScaleFromStorage = function(){ applyScale(current()); };
       Array.prototype.forEach.call(row.querySelectorAll("button"), function(b){
         b.addEventListener("click", function(){
           var v = parseFloat(b.getAttribute("data-scale"));
-          var isMob = window.matchMedia && window.matchMedia("(max-width:767px)").matches; document.documentElement.style.zoom = (v === 1 || isMob) ? "" : v; if (v === 1) document.documentElement.removeAttribute("data-ui-scale"); else document.documentElement.setAttribute("data-ui-scale", String(v));
           try { localStorage.setItem("tempo-ui-scale", String(v)); } catch(e){}
-          paint();
+          applyScale(v);
+          alignOverflowBtn();
+          var _ovm = document.getElementById("overflowMenu");
+          if (_ovm && !_ovm.hidden) positionOverflowSheet();
+          if (currentView === "calendar") syncCalDayPanelHeight();
         });
       });
-      paint();
+      syncUiScaleFromStorage();
     })();
 
     document.getElementById("syncPill").addEventListener("click", function(){
