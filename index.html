@@ -291,6 +291,8 @@
     html[data-ui-scale="1.1"] .cal-page-header h2{font-size:19px;}
     html[data-ui-scale="1.1"] .cal-page-weekdays{font-size:14px;}
     html[data-ui-scale="1.1"] .cal-page-cell{font-size:18px;}
+    html[data-ui-scale="1.1"] .upcoming-cal-main .cal-page-cell{height:clamp(38px,calc((100vw - 68px) / 7 / 1.14),50px);}
+    html[data-ui-scale="1.1"] .upcoming-cal-main .cal-page-cell .cal-daynum{height:min(100%,40px);}
     html[data-ui-scale="1.1"] .dash-eyebrow{font-size:18.5px;}
     html[data-ui-scale="1.1"] .dash-range{font-size:16.5px;}
     html[data-ui-scale="1.1"] .dash-nav-btn{font-size:15px;}
@@ -1457,10 +1459,26 @@
     .cal-page-handle{display:flex;align-items:center;justify-content:center;width:100%;height:36px;padding:0;margin:0;border:none;background:none;cursor:grab;touch-action:none;}
     .cal-page-handle::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:var(--border);transition:transform .16s ease,background-color .16s ease;}
     .cal-page-handle.is-dragging::before{background:var(--primary);transform:scaleX(1.22);}
-    .upcoming-tasks-wrap{width:100%;min-width:0;}
+    .content-scroll:has(.cal-page-layout){padding-top:0;overflow-anchor:none;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
+    .content-scroll:has(.upcoming-mob-layout){display:flex;flex-direction:column;overflow:hidden;padding:0;}
+    .upcoming-mob-layout{flex:1 1 auto;min-height:0;width:100%;height:100%;margin:0;}
+    .upcoming-cal-main{flex:none;position:relative;top:auto;padding:16px 16px 0;}
+    .upcoming-cal-main .cal-page-weekdays{margin-bottom:6px;}
+    .upcoming-cal-main .cal-page-grid{gap:4px 6px;}
+    .upcoming-cal-main .cal-page-cell{aspect-ratio:auto;height:clamp(36px,calc((100vw - 68px) / 7 / 1.14),48px);border:none;background:transparent;border-radius:0;}
+    .upcoming-cal-main .cal-page-cell.selected{background:transparent;border-color:transparent;}
+    .upcoming-cal-main .cal-page-cell .cal-daynum{display:inline-flex;align-items:center;justify-content:center;height:min(100%,38px);aspect-ratio:1;border-radius:50%;transition:background-color .14s ease;}
+    .upcoming-cal-main .cal-page-cell.selected .cal-daynum{background:var(--primary-soft);}
+    .upcoming-cal-main .cal-page-handle{height:32px;}
+    .upcoming-tasks-wrap{flex:1 1 auto;min-height:0;width:100%;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));}
     .upcoming-tasks-wrap .group.is-empty-day .group-title{padding-bottom:8px;}
-    .content-scroll:has(.cal-page-layout){padding-top:0;} /* le bandeau du calendrier reste figé, sans décalage au défilement */
+    body.has-bulk-bar .content-scroll:has(.upcoming-mob-layout){padding-bottom:0;}
+    body.has-bulk-bar .upcoming-tasks-wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));}
     .cal-page-divider{display:none;}
+  }
+  @media (max-width:767px) and (hover:hover) and (pointer:fine){
+    .upcoming-cal-main .cal-page-cell:not(.empty):not(.selected):hover{background:transparent;}
+    .upcoming-cal-main .cal-page-cell:not(.empty):not(.selected):hover .cal-daynum{background:var(--surface-2);}
   }
   @media (max-width:767px){
     .modal-overlay{background:var(--backdrop);}
@@ -7422,7 +7440,7 @@
     var curMon = isoFromDate(mondayOfWeek(upcomingCalWeekAnchor));
     var defMon = isoFromDate(mondayOfWeek(parseLocalDate(defDay)));
     if (curMon !== defMon) return false;
-    var sc = document.getElementById("contentScroll");
+    var sc = document.getElementById("upcomingTasksWrap") || document.getElementById("contentScroll");
     if (sc && sc.scrollTop > 40) return false;
     return true;
   }
@@ -7458,6 +7476,8 @@
     upcomingCalSelectedDay = null;
     upcomingPinnedEmptyDay = null;
     upcomingStartDate = null;
+    var tw = document.getElementById("upcomingTasksWrap");
+    if (tw) tw.scrollTop = 0;
     var sc = document.getElementById("contentScroll");
     if (sc) sc.scrollTop = 0;
     render();
@@ -8050,7 +8070,7 @@
     var lockSelectedUntilManualScroll = false;
     var collapseAnimUntil = 0;
     var collapseClearTimer = null;
-    var expandedStartScrollTop = scroll.scrollTop || 0;
+    var expandedStartScrollTop = tasksWrap.scrollTop || 0;
     var scrollSyncRaf = null;
     var gTracking = false, gMode = null, gFromHandle = false, gMoved = false;
     var gStartX = 0, gStartY = 0, gLastX = 0, gLastY = 0, gLastT = 0;
@@ -8186,7 +8206,7 @@
       upcomingCalExpanded = !!targetExpanded;
       if (upcomingCalExpanded){
         upcomingCalMonth = new Date(mobState.my, mobState.mm, 1);
-        expandedStartScrollTop = scroll.scrollTop || 0;
+        expandedStartScrollTop = tasksWrap.scrollTop || 0;
       } else {
         upcomingCalWeekAnchor = parseLocalDate(mobState.collapseIso);
       }
@@ -8292,12 +8312,12 @@
       if (lockSelectedUntilManualScroll) return;
       var groups = tasksWrap.querySelectorAll(".group[data-day-iso]");
       if (!groups.length){ syncCalTodayHeaderBtn(); return; }
-      var stickyBottom = calMainEl.getBoundingClientRect().bottom;
+      var wrapTop = tasksWrap.getBoundingClientRect().top;
       var activeIso = groups[0].getAttribute("data-day-iso");
-      if (scroll.scrollTop > 2){
+      if (tasksWrap.scrollTop > 2){
         for (var gi = 0; gi < groups.length; gi++){
           var r = groups[gi].getBoundingClientRect();
-          if (r.top <= stickyBottom + 18){
+          if (r.top <= wrapTop + 18){
             activeIso = groups[gi].getAttribute("data-day-iso");
           } else {
             break;
@@ -8312,7 +8332,7 @@
     }
 
     function onUpcomingScroll(){
-      if (upcomingCalExpanded && !gTracking && Date.now() > programmaticScrollUntil && Math.abs(scroll.scrollTop - expandedStartScrollTop) > 4){
+      if (upcomingCalExpanded && !gTracking && Date.now() > programmaticScrollUntil && Date.now() > collapseAnimUntil && Math.abs(tasksWrap.scrollTop - expandedStartScrollTop) > 4){
         setUpcomingCalExpandedSmooth(false, true);
         return;
       }
@@ -8389,14 +8409,14 @@
         programmaticScrollUntil = Date.now() + 720;
         lockSelectedUntilManualScroll = true;
         requestAnimationFrame(function(){
-          if (!targetGroup || !calMainEl) return;
-          var curTop = scroll.scrollTop;
-          var stickyBot = calMainEl.getBoundingClientRect().bottom;
+          if (!targetGroup || !tasksWrap) return;
+          var curTop = tasksWrap.scrollTop;
+          var wrapTop = tasksWrap.getBoundingClientRect().top;
           var grpTop = targetGroup.getBoundingClientRect().top;
-          var destTop = Math.max(0, Math.round(curTop + (grpTop - stickyBot)));
+          var destTop = Math.max(0, Math.round(curTop + (grpTop - wrapTop)));
           if (Math.abs(destTop - curTop) > 1){
-            try { scroll.scrollTo({ top: destTop, behavior: "smooth" }); }
-            catch(e){ scroll.scrollTop = destTop; }
+            try { tasksWrap.scrollTo({ top: destTop, behavior: "smooth" }); }
+            catch(e){ tasksWrap.scrollTop = destTop; }
           }
           if (upcomingCalExpanded) expandedStartScrollTop = destTop;
         });
@@ -8581,10 +8601,10 @@
 
     tasksWrap.addEventListener("touchstart", onTasksTouchStart, { passive: true });
     tasksWrap.addEventListener("touchmove", onTasksTouchMove, { passive: true });
-    scroll.addEventListener("scroll", onUpcomingScroll, { passive: true });
+    tasksWrap.addEventListener("scroll", onUpcomingScroll, { passive: true });
 
     upcomingMobileCleanup = function(){
-      scroll.removeEventListener("scroll", onUpcomingScroll);
+      tasksWrap.removeEventListener("scroll", onUpcomingScroll);
       if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
       if (hCommitTimer){ clearTimeout(hCommitTimer); hCommitTimer = null; }
       if (collapseClearTimer){ clearTimeout(collapseClearTimer); collapseClearTimer = null; }
@@ -9347,7 +9367,8 @@
     }
 
 
-    var prevUpcomingScrollTop = (currentView === "upcoming" && isSmartphoneViewport()) ? scroll.scrollTop : 0;
+    var prevUpcomingWrap = (currentView === "upcoming" && isSmartphoneViewport()) ? document.getElementById("upcomingTasksWrap") : null;
+    var prevUpcomingScrollTop = prevUpcomingWrap ? prevUpcomingWrap.scrollTop : 0;
     if (upcomingMobileCleanup){ upcomingMobileCleanup(); upcomingMobileCleanup = null; }
     scroll.innerHTML = html;
     currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
@@ -9362,7 +9383,8 @@
     if (currentView === "upcoming" && isSmartphoneViewport()){
       wireUpcomingMobileHandlers(scroll);
       if (prevUpcomingScrollTop > 0){
-        scroll.scrollTop = prevUpcomingScrollTop;
+        var nextUpcomingWrap = document.getElementById("upcomingTasksWrap");
+        if (nextUpcomingWrap) nextUpcomingWrap.scrollTop = prevUpcomingScrollTop;
         syncCalTodayHeaderBtn();
       }
     }
@@ -14459,7 +14481,7 @@
       var rBot = cs ? (parseFloat(cs.borderBottomRightRadius) || 0) : 0;
       var topInset = Math.max(8, Math.ceil(rTop) + 2);
       var botInset = Math.max(10, Math.ceil(rBot) + 2);
-      if (el.id === "contentScroll") botInset = Math.max(botInset, 82);
+      if (el.id === "contentScroll" || el.id === "upcomingTasksWrap") botInset = Math.max(botInset, 82);
       var trackTop = r.top + topInset;
       var trackH = r.height - topInset - botInset;
       if (trackH < 28) return;
