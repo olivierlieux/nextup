@@ -2146,16 +2146,16 @@
   .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:2;}
   .mob-add-pills{
     flex:1;min-width:0;display:flex;align-items:center;gap:7px;
-    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;
     padding:6px 0;margin:-4px 0;
-    touch-action:pan-x pan-y;overscroll-behavior-x:contain;
+    touch-action:pan-x;overscroll-behavior-x:contain;
     user-select:none;-webkit-user-select:none;
   }
   .mob-add-pills::-webkit-scrollbar{display:none;}
   .mob-add-pill{
     flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;
     border-radius:12px;border:1px solid var(--border);background:var(--mob-pill-bg,var(--surface-2));color:var(--ink);
-    font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x pan-y;
+    font-size:14.5px;font-weight:400;white-space:nowrap;touch-action:pan-x;
     transition:background-color .12s ease,border-color .12s ease,transform .08s ease;
   }
   .mob-add-pill.icon-only{width:38px;padding:0;justify-content:center;}
@@ -8375,6 +8375,7 @@
 
     function runScrollSyncNow(){
       if (currentView !== "upcoming" || !isSmartphoneViewport()) return;
+      if (isMobileAddOpen()) return;
       if (gTracking || Date.now() < programmaticScrollUntil || Date.now() < collapseAnimUntil) return;
       if (lockSelectedUntilManualScroll) return;
       var groups = tasksWrap.querySelectorAll(".group[data-day-iso]");
@@ -8399,6 +8400,7 @@
     }
 
     function onUpcomingScroll(){
+      if (isMobileAddOpen()) return;
       if (upcomingCalExpanded && !gTracking && Date.now() > programmaticScrollUntil && Date.now() > collapseAnimUntil && Math.abs(tasksWrap.scrollTop - expandedStartScrollTop) > 4){
         setUpcomingCalExpandedSmooth(false, true);
         return;
@@ -12195,18 +12197,27 @@
     var ov = document.getElementById("mobileAddOverlay");
     if (!ov) return;
     if (ov.hidden || !isSmartphoneViewport()){
-      ov.style.removeProperty("--vvh");
-      ov.style.removeProperty("--vv-top");
-      ov.classList.remove("kb-open");
+      if (ov._lastVvh !== null || ov._lastVvTop !== null || ov._lastKb !== false){
+        ov.style.removeProperty("--vvh");
+        ov.style.removeProperty("--vv-top");
+        ov.classList.remove("kb-open");
+        ov._lastVvh = null;
+        ov._lastVvTop = null;
+        ov._lastKb = false;
+      }
       return;
     }
     var vv = window.visualViewport;
     var curH = vv ? Math.round(vv.height) : window.innerHeight;
     var curTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
     if (curH > mobAddBaseInnerH) mobAddBaseInnerH = curH;
+    var kbOpen = curH < (mobAddBaseInnerH - 90);
+    if (ov._lastVvh === curH && ov._lastVvTop === curTop && ov._lastKb === kbOpen) return;
+    ov._lastVvh = curH;
+    ov._lastVvTop = curTop;
+    ov._lastKb = kbOpen;
     ov.style.setProperty("--vvh", curH + "px");
     ov.style.setProperty("--vv-top", curTop + "px");
-    var kbOpen = curH < (mobAddBaseInnerH - 90);
     ov.classList.toggle("kb-open", kbOpen);
   }
   function clearIgnoredKind(prefix){
@@ -12564,6 +12575,7 @@
   }
   var mobAddLastFieldId = "mobAddTitle";
   var mobAddPillsSwipedUntil = 0;
+  var mobAddPillsTouched = false;
 
   function restoreMobileAddFocus(targetId){
     if (!isMobileAddOpen()) return;
@@ -12786,6 +12798,8 @@
     mobAddPrevFocus = isSmartphoneViewport() ? null : document.activeElement;
     resetMobileAddDraft();
 
+    var upWrap = document.getElementById("upcomingTasksWrap");
+    if (upWrap) upWrap.scrollTop = upWrap.scrollTop;
     hideTouchScrollInd();
     var sheet = document.getElementById("mobileAddSheet");
     if (sheet){ sheet._suppressScrollUntil = Date.now() + 260; sheet.classList.remove("is-scrolling"); sheet.style.transform = ""; sheet.style.transition = ""; sheet.scrollTop = 0; }
@@ -12793,14 +12807,17 @@
     mobAddBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     document.body.classList.add("has-mob-add");
     ov.hidden = false;
+    mobAddPillsTouched = false;
     renderMobileAddPills(true);
     renderMobileAddSubtasks();
-    renderMobileAddSmartPreview();
     var pillsWrap = document.getElementById("mobAddPills");
     if (pillsWrap){
       pillsWrap.scrollLeft = 0;
+      void pillsWrap.offsetWidth;
       if (window.requestAnimationFrame){
-        window.requestAnimationFrame(function(){ pillsWrap.scrollLeft = 0; });
+        window.requestAnimationFrame(function(){
+          if (!mobAddPillsTouched) pillsWrap.scrollLeft = 0;
+        });
       }
     }
     syncMobileAddViewport();
@@ -15795,22 +15812,54 @@
       descEl.addEventListener("focus", function(){ mobAddLastFieldId = "mobAddDesc"; });
       var pillsEl = document.getElementById("mobAddPills");
       if (pillsEl){
-        var pStartX = 0, pStartY = 0;
+        var pStartX = 0, pStartY = 0, pStartScroll = 0, pAnchorX = 0, pAnchorScroll = 0;
+        var pDidNativeScroll = false, pManualDrag = false;
+        pillsEl.addEventListener("scroll", function(){
+          if (!pManualDrag) pDidNativeScroll = true;
+        }, { passive: true });
         pillsEl.addEventListener("touchstart", function(ev){
           ev.stopPropagation();
+          mobAddPillsTouched = true;
+          pDidNativeScroll = false;
+          pManualDrag = false;
           if (ev.touches && ev.touches.length === 1){
             pStartX = ev.touches[0].clientX;
             pStartY = ev.touches[0].clientY;
+            pStartScroll = pillsEl.scrollLeft;
           }
         }, { passive: true });
         pillsEl.addEventListener("touchmove", function(ev){
           ev.stopPropagation();
-          if (ev.touches && ev.touches.length === 1){
-            if (Math.abs(ev.touches[0].clientX - pStartX) > 8 || Math.abs(ev.touches[0].clientY - pStartY) > 12){
-              mobAddPillsSwipedUntil = Date.now() + 300;
+          if (!ev.touches || ev.touches.length !== 1) return;
+          var cx = ev.touches[0].clientX;
+          var cy = ev.touches[0].clientY;
+          var dx = cx - pStartX;
+          var dy = cy - pStartY;
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 12){
+            mobAddPillsSwipedUntil = Date.now() + 300;
+          }
+          var maxScroll = pillsEl.scrollWidth - pillsEl.clientWidth;
+          if (maxScroll <= 1) return;
+          if (pManualDrag){
+            pillsEl.scrollLeft = Math.max(0, Math.min(maxScroll, pAnchorScroll - (cx - pAnchorX)));
+            return;
+          }
+          if (!pDidNativeScroll && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2 && pillsEl.scrollLeft === pStartScroll){
+            var canMove = (dx < 0 && pStartScroll < maxScroll - 1) || (dx > 0 && pStartScroll > 1);
+            if (canMove){
+              pManualDrag = true;
+              pAnchorX = cx;
+              pAnchorScroll = pStartScroll;
+              pillsEl.scrollLeft = Math.max(0, Math.min(maxScroll, pAnchorScroll - (dx > 0 ? 10 : -10)));
             }
           }
         }, { passive: true });
+        function endPillsTouch(){
+          pManualDrag = false;
+          pDidNativeScroll = false;
+        }
+        pillsEl.addEventListener("touchend", endPillsTouch, { passive: true });
+        pillsEl.addEventListener("touchcancel", endPillsTouch, { passive: true });
       }
       if (pillsEl){
         pillsEl.addEventListener("wheel", function(ev){
