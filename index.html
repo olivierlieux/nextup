@@ -1471,7 +1471,7 @@
     .upcoming-cal-main .cal-page-cell .cal-daynum{display:inline-flex;align-items:center;justify-content:center;height:min(100%,38px);aspect-ratio:1;border-radius:50%;transition:background-color .14s ease;}
     .upcoming-cal-main .cal-page-cell.selected .cal-daynum{background:var(--field-bg-hover);}
     .upcoming-cal-main .cal-page-handle{height:32px;}
-    .upcoming-tasks-wrap{flex:1 1 auto;min-height:0;width:100%;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));}
+    .upcoming-tasks-wrap{flex:1 1 auto;min-height:0;width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;overflow-anchor:none;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));}
     .upcoming-tasks-wrap .group.is-empty-day .group-title{padding-bottom:8px;}
     body.has-bulk-bar .content-scroll:has(.upcoming-mob-layout){padding-bottom:0;}
     body.has-bulk-bar .upcoming-tasks-wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));}
@@ -6301,6 +6301,7 @@
   function initNavHistory(){
     if (!navHistoryEnabled) return;
     navCurrentDepth = 0;
+    try { if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch(e){}
     try { window.history.replaceState({ nextup: true, depth: 0 }, ""); } catch(e){}
     window.addEventListener("popstate", function(ev){
       clearTimeout(navTrimTimer);
@@ -8399,8 +8400,12 @@
       }
     }
 
+    var twStartY = 0, twStartX = 0, twStartScroll = 0, twAnchorY = 0, twAnchorScroll = 0;
+    var twAutoCollapsed = false, twDidNativeScroll = false, twManualDrag = false;
+
     function onUpcomingScroll(){
       if (isMobileAddOpen()) return;
+      if (!twManualDrag) twDidNativeScroll = true;
       if (upcomingCalExpanded && !gTracking && Date.now() > programmaticScrollUntil && Date.now() > collapseAnimUntil && Math.abs(tasksWrap.scrollTop - expandedStartScrollTop) > 4){
         setUpcomingCalExpandedSmooth(false, true);
         return;
@@ -8416,23 +8421,46 @@
       });
     }
 
-    var twStartY = 0, twStartX = 0, twAutoCollapsed = false;
     function onTasksTouchStart(ev){
       lockSelectedUntilManualScroll = false;
+      twDidNativeScroll = false;
+      twManualDrag = false;
       if (!ev.touches || ev.touches.length !== 1) return;
       twStartY = ev.touches[0].clientY;
       twStartX = ev.touches[0].clientX;
+      twStartScroll = tasksWrap.scrollTop;
       twAutoCollapsed = false;
     }
     function onTasksTouchMove(ev){
-      if (!upcomingCalExpanded || twAutoCollapsed || gTracking) return;
+      if (gTracking || activeTouchDrag || isMobileAddOpen()) return;
       if (!ev.touches || ev.touches.length !== 1) return;
-      var dy = ev.touches[0].clientY - twStartY;
+      var cy = ev.touches[0].clientY;
+      var dy = cy - twStartY;
       var dx = Math.abs(ev.touches[0].clientX - twStartX);
-      if (Math.abs(dy) > 10 && Math.abs(dy) > dx * 1.15){
+      if (upcomingCalExpanded && !twAutoCollapsed && Math.abs(dy) > 10 && Math.abs(dy) > dx * 1.15){
         twAutoCollapsed = true;
         setUpcomingCalExpandedSmooth(false, true);
       }
+      var maxScroll = tasksWrap.scrollHeight - tasksWrap.clientHeight;
+      if (maxScroll <= 1) return;
+      if (twManualDrag){
+        tasksWrap.scrollTop = Math.max(0, Math.min(maxScroll, twAnchorScroll - (cy - twAnchorY)));
+        return;
+      }
+      if (!twDidNativeScroll && Math.abs(dy) > 10 && Math.abs(dy) > dx * 1.35 && tasksWrap.scrollTop === twStartScroll){
+        var canMove = (dy < 0 && twStartScroll < maxScroll - 1) || (dy > 0 && twStartScroll > 1);
+        if (canMove){
+          twManualDrag = true;
+          twAnchorY = cy;
+          twAnchorScroll = twStartScroll;
+          justSwipedUntil = Date.now() + 300;
+          tasksWrap.scrollTop = Math.max(0, Math.min(maxScroll, twAnchorScroll - (dy > 0 ? 10 : -10)));
+        }
+      }
+    }
+    function onTasksTouchEnd(){
+      twManualDrag = false;
+      twDidNativeScroll = false;
     }
 
     function handleUpcomingDayClick(clickedIso){
@@ -8676,9 +8704,15 @@
 
     tasksWrap.addEventListener("touchstart", onTasksTouchStart, { passive: true });
     tasksWrap.addEventListener("touchmove", onTasksTouchMove, { passive: true });
+    tasksWrap.addEventListener("touchend", onTasksTouchEnd, { passive: true });
+    tasksWrap.addEventListener("touchcancel", onTasksTouchEnd, { passive: true });
     tasksWrap.addEventListener("scroll", onUpcomingScroll, { passive: true });
 
     upcomingMobileCleanup = function(){
+      tasksWrap.removeEventListener("touchstart", onTasksTouchStart);
+      tasksWrap.removeEventListener("touchmove", onTasksTouchMove);
+      tasksWrap.removeEventListener("touchend", onTasksTouchEnd);
+      tasksWrap.removeEventListener("touchcancel", onTasksTouchEnd);
       tasksWrap.removeEventListener("scroll", onUpcomingScroll);
       if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
       if (hCommitTimer){ clearTimeout(hCommitTimer); hCommitTimer = null; }
@@ -12850,6 +12884,18 @@
     if (ov) ov.hidden = true;
     document.body.classList.remove("has-mob-add");
     syncMobileAddViewport();
+    if (wasOpen && isSmartphoneViewport()){
+      var wakeScroller = function(){
+        if (isMobileAddOpen()) return;
+        if (window.scrollY || window.scrollX){
+          try { window.scrollTo(0, 0); } catch(e){}
+        }
+        var sc = document.getElementById("upcomingTasksWrap") || document.getElementById("contentScroll");
+        if (sc) void sc.offsetHeight;
+      };
+      wakeScroller();
+      setTimeout(wakeScroller, 260);
+    }
     if (!isSmartphoneViewport() && mobAddPrevFocus && document.body.contains(mobAddPrevFocus) && mobAddPrevFocus.offsetParent !== null && mobAddPrevFocus.focus){
       try { mobAddPrevFocus.focus(); } catch(e){}
     }
