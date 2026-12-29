@@ -3503,6 +3503,7 @@
   var upcomingPinnedEmptyDay = null;
   var upcomingStartDate = null;
   var upcomingMobileCleanup = null;
+  var upcomingMobileGoToday = null;
   var LS_TODAY_SORT_KEY = "nextup_today_sort";
   var todaySortMode = (function(){
     try {
@@ -7488,6 +7489,10 @@
     if (prevHidden !== btn.hidden) alignOverflowBtn();
   }
   function goToTodayUpcoming(){
+    if (upcomingMobileGoToday){
+      upcomingMobileGoToday();
+      return;
+    }
     var now = new Date();
     upcomingCalExpanded = false;
     upcomingCalWeekAnchor = now;
@@ -8096,6 +8101,20 @@
     var collapseAnimUntil = 0;
     var collapseClearTimer = null;
     var pendingPostCollapseRefresh = false;
+    var goTodayFinishTimer = null;
+    var goTodayScrollEndHandler = null;
+    var goTodaySlideTimer = null;
+    function cancelGoTodayFinish(cancelSlide){
+      if (goTodayFinishTimer){ clearTimeout(goTodayFinishTimer); goTodayFinishTimer = null; }
+      if (goTodayScrollEndHandler){
+        tasksWrap.removeEventListener("scrollend", goTodayScrollEndHandler);
+        goTodayScrollEndHandler = null;
+      }
+      if (cancelSlide && goTodaySlideTimer){
+        clearTimeout(goTodaySlideTimer);
+        goTodaySlideTimer = null;
+      }
+    }
     var expandedStartScrollTop = tasksWrap.scrollTop || 0;
     var scrollSyncRaf = null;
     var gTracking = false, gMode = null, gFromHandle = false, gMoved = false;
@@ -8445,6 +8464,8 @@
 
     function onTasksTouchStart(ev){
       lockSelectedUntilManualScroll = false;
+      cancelGoTodayFinish(false);
+      if (Date.now() < programmaticScrollUntil) programmaticScrollUntil = 0;
       twDidNativeScroll = false;
       twManualDrag = false;
       if (!ev.touches || ev.touches.length !== 1) return;
@@ -8487,6 +8508,7 @@
 
     function handleUpcomingDayClick(clickedIso){
       if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
+      cancelGoTodayFinish(true);
       if (hCommitDir) finalizeHorizontalCommit();
       flushPendingCollapseRefresh();
       pendingSyncTargetIso = null;
@@ -8547,6 +8569,105 @@
       }
     }
 
+    function goToTodaySmooth(){
+      if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
+      cancelGoTodayFinish(true);
+      if (hCommitDir) finalizeHorizontalCommit();
+      flushPendingCollapseRefresh();
+      pendingSyncTargetIso = null;
+
+      var todayIso = todayISO();
+      var hadTempList = (upcomingPinnedEmptyDay !== null) || (upcomingStartDate !== null);
+      var hadPastStart = (upcomingStartDate !== null);
+      var wasExpanded = upcomingCalExpanded;
+
+      upcomingPinnedEmptyDay = null;
+      upcomingStartDate = null;
+      upData = buildUpcomingMobileData();
+
+      if (wasExpanded){
+        var todayCellIdx = -1;
+        var curCells = gridEl.querySelectorAll(".cal-page-cell");
+        for (var ti = 0; ti < curCells.length; ti++){
+          if (curCells[ti].getAttribute("data-calday") === todayIso){ todayCellIdx = ti; break; }
+        }
+        upcomingCalSelectedDay = todayIso;
+        if (todayCellIdx !== -1){
+          mobState.activeRowIdx = Math.floor(todayCellIdx / 7);
+          mobState.collapseIso = todayIso;
+          mobState.weekLabel = formatWeekLabel(mondayOfWeek(parseLocalDate(todayIso)));
+          calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
+          paintSelectedCellInDom(todayIso);
+          setUpcomingCalExpandedSmooth(false, true);
+        } else {
+          setUpcomingCalExpandedSmooth(false, false);
+          goTodaySlideTimer = setTimeout(function(){
+            goTodaySlideTimer = null;
+            if (currentView === "upcoming" && !upcomingCalExpanded && !gTracking){
+              syncStripToDay(todayIso, true);
+            }
+          }, 315);
+        }
+      } else {
+        syncStripToDay(todayIso, true);
+      }
+
+      var targetGroup = tasksWrap.querySelector('.group[data-day-iso="' + todayIso + '"]');
+      if (!targetGroup && hadPastStart){
+        var allGroups = tasksWrap.querySelectorAll(".group[data-day-iso]");
+        for (var gi = 0; gi < allGroups.length; gi++){
+          if ((allGroups[gi].getAttribute("data-day-iso") || "") >= todayIso){
+            targetGroup = allGroups[gi];
+            break;
+          }
+        }
+      }
+
+      function finalizeTasksAfterGoToday(){
+        cancelGoTodayFinish(false);
+        if (hadTempList){
+          upData = buildUpcomingMobileData();
+          tasksWrap.innerHTML = buildUpcomingTasksHtml(upData);
+          currentVisibleTaskIds = Array.prototype.reduce.call(scroll.querySelectorAll(".task-row[data-id]"), function(acc, el){ var id = el.getAttribute("data-id"); if (id && acc.indexOf(id) === -1) acc.push(id); return acc; }, []);
+          attachTaskRowHandlers(tasksWrap);
+          updateBulkBar();
+          tasksWrap.scrollTop = 0;
+        }
+        programmaticScrollUntil = 0;
+        syncCalTodayHeaderBtn();
+      }
+
+      programmaticScrollUntil = Date.now() + 900;
+      lockSelectedUntilManualScroll = true;
+      requestAnimationFrame(function(){
+        if (!tasksWrap) return;
+        var curTop = tasksWrap.scrollTop;
+        var destTop = 0;
+        if (targetGroup && tasksWrap.contains(targetGroup)){
+          var wrapTop = tasksWrap.getBoundingClientRect().top;
+          var grpTop = targetGroup.getBoundingClientRect().top;
+          destTop = Math.max(0, Math.round(curTop + (grpTop - wrapTop)));
+        }
+        if (Math.abs(destTop - curTop) > 1){
+          goTodayScrollEndHandler = function(){
+            finalizeTasksAfterGoToday();
+          };
+          tasksWrap.addEventListener("scrollend", goTodayScrollEndHandler, { once: true });
+          var estMs = Math.min(1100, Math.max(450, Math.round(Math.abs(destTop - curTop) * 0.35 + 320)));
+          programmaticScrollUntil = Date.now() + estMs + 120;
+          goTodayFinishTimer = setTimeout(finalizeTasksAfterGoToday, estMs);
+          try { tasksWrap.scrollTo({ top: destTop, behavior: "smooth" }); }
+          catch(e){
+            tasksWrap.scrollTop = destTop;
+            finalizeTasksAfterGoToday();
+          }
+        } else {
+          finalizeTasksAfterGoToday();
+        }
+      });
+    }
+    upcomingMobileGoToday = goToTodaySmooth;
+
     function scheduleFrame(fn){
       gPendingFn = fn;
       if (gRaf) return;
@@ -8563,6 +8684,7 @@
     calMainEl.addEventListener("touchstart", function(ev){
       if (!ev.touches || ev.touches.length !== 1) return;
       cancelFrame();
+      cancelGoTodayFinish(true);
       if (hCommitDir) finalizeHorizontalCommit();
       flushPendingCollapseRefresh();
       var touch = ev.touches[0];
@@ -8731,6 +8853,8 @@
     tasksWrap.addEventListener("scroll", onUpcomingScroll, { passive: true });
 
     upcomingMobileCleanup = function(){
+      upcomingMobileGoToday = null;
+      cancelGoTodayFinish(true);
       tasksWrap.removeEventListener("touchstart", onTasksTouchStart);
       tasksWrap.removeEventListener("touchmove", onTasksTouchMove);
       tasksWrap.removeEventListener("touchend", onTasksTouchEnd);
