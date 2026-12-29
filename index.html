@@ -8072,6 +8072,7 @@
     var lockSelectedUntilManualScroll = false;
     var collapseAnimUntil = 0;
     var collapseClearTimer = null;
+    var pendingPostCollapseRefresh = false;
     var expandedStartScrollTop = tasksWrap.scrollTop || 0;
     var scrollSyncRaf = null;
     var gTracking = false, gMode = null, gFromHandle = false, gMoved = false;
@@ -8090,9 +8091,25 @@
       });
     }
 
+    function flushPendingCollapseRefresh(){
+      if (!pendingPostCollapseRefresh) return;
+      pendingPostCollapseRefresh = false;
+      if (collapseClearTimer){ clearTimeout(collapseClearTimer); collapseClearTimer = null; }
+      refreshAllSlidesInPlace();
+    }
+
     function measureCalMetrics(){
       var cells = gridEl.querySelectorAll(".cal-page-cell");
-      var rowCell = cells[mobState.activeRowIdx * 7] || cells[0];
+      var rowIdx = mobState.activeRowIdx;
+      if (mobState.collapseIso){
+        for (var ci = 0; ci < cells.length; ci++){
+          if (cells[ci].getAttribute("data-calday") === mobState.collapseIso){
+            rowIdx = Math.floor(ci / 7);
+            break;
+          }
+        }
+      }
+      var rowCell = cells[rowIdx * 7] || cells[0];
       var collapsedH = rowCell ? Math.ceil(rowCell.getBoundingClientRect().height) : 48;
       var expandedH = Math.ceil(gridEl.offsetHeight) || collapsedH;
       var prevH = upcomingCalExpanded ? (Math.ceil(gridPrevEl.offsetHeight) || expandedH) : collapsedH;
@@ -8122,7 +8139,33 @@
     }
 
     function refreshSideSlidesOnly(){
-      mobState = computeState();
+      var prevMy = mobState.my, prevMm = mobState.mm;
+      var nextState = computeState();
+      var domMonthDiffers = (nextState.my !== prevMy || nextState.mm !== prevMm);
+      if (domMonthDiffers){
+        // gridEl affiche encore l'ancien mois pendant l'animation de repli :
+        // on garde my/mm/activeRowIdx calés sur gridEl et on resynchronise juste après l'animation
+        var keepRowIdx = mobState.activeRowIdx;
+        var cells = gridEl.querySelectorAll(".cal-page-cell");
+        if (nextState.collapseIso){
+          for (var ci = 0; ci < cells.length; ci++){
+            if (cells[ci].getAttribute("data-calday") === nextState.collapseIso){
+              keepRowIdx = Math.floor(ci / 7);
+              break;
+            }
+          }
+        }
+        mobState = Object.assign({}, nextState, {
+          my: prevMy,
+          mm: prevMm,
+          activeRowIdx: keepRowIdx,
+          curHtml: mobState.curHtml
+        });
+        pendingPostCollapseRefresh = true;
+      } else {
+        mobState = nextState;
+        pendingPostCollapseRefresh = false;
+      }
       calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
       gridPrevEl.classList.add("no-anim");
       gridNextEl.classList.add("no-anim");
@@ -8136,6 +8179,7 @@
     }
 
     function refreshAllSlidesInPlace(){
+      pendingPostCollapseRefresh = false;
       mobState = computeState();
       calMainEl.setAttribute("data-active-row", String(mobState.activeRowIdx));
       clipEl.classList.add("no-anim");
@@ -8203,6 +8247,7 @@
 
     function setUpcomingCalExpandedSmooth(targetExpanded, gentleAuto){
       if (hCommitDir) finalizeHorizontalCommit();
+      flushPendingCollapseRefresh();
       var wasExpanded = upcomingCalExpanded;
       var m = measureCalMetrics();
       upcomingCalExpanded = !!targetExpanded;
@@ -8211,6 +8256,7 @@
         expandedStartScrollTop = tasksWrap.scrollTop || 0;
       } else {
         upcomingCalWeekAnchor = parseLocalDate(mobState.collapseIso);
+        upcomingCalMonth = new Date(upcomingCalWeekAnchor.getFullYear(), upcomingCalWeekAnchor.getMonth(), 1);
       }
       if (h2El) h2El.textContent = upcomingCalExpanded ? mobState.monthLabel : mobState.weekLabel;
       if (handleEl){
@@ -8230,6 +8276,10 @@
           collapseClearTimer = null;
           if (clipEl) clipEl.classList.remove("is-auto-collapsing");
           if (gridEl) gridEl.classList.remove("is-auto-collapsing");
+          if (pendingPostCollapseRefresh && !gTracking){
+            pendingPostCollapseRefresh = false;
+            refreshAllSlidesInPlace();
+          }
           if (currentView === "upcoming" && !upcomingCalExpanded && !gTracking && !lockSelectedUntilManualScroll){
             runScrollSyncNow();
           }
@@ -8238,6 +8288,15 @@
         clipEl.classList.remove("is-auto-collapsing");
         gridEl.classList.remove("is-auto-collapsing");
         collapseAnimUntil = Date.now() + 320;
+        if (pendingPostCollapseRefresh){
+          collapseClearTimer = setTimeout(function(){
+            collapseClearTimer = null;
+            if (pendingPostCollapseRefresh && !gTracking){
+              pendingPostCollapseRefresh = false;
+              refreshAllSlidesInPlace();
+            }
+          }, 330);
+        }
       }
       requestAnimationFrame(function(){
         if (!clipEl || !gridEl) return;
@@ -8274,7 +8333,13 @@
       if (tgtWeekMonIso === curWeekMonIso){
         upcomingCalWeekAnchor = tgtDate;
         upcomingCalMonth = new Date(tgtDate.getFullYear(), tgtDate.getMonth(), 1);
-        syncCalTodayHeaderBtn();
+        if (tgtDate.getFullYear() !== mobState.my || tgtDate.getMonth() !== mobState.mm){
+          pendingPostCollapseRefresh = false;
+          refreshAllSlidesInPlace();
+        } else {
+          mobState.collapseIso = targetIso;
+          syncCalTodayHeaderBtn();
+        }
         return;
       }
       if (!allowSlide){
@@ -8371,6 +8436,7 @@
     function handleUpcomingDayClick(clickedIso){
       if (scrollSyncRaf){ cancelAnimationFrame(scrollSyncRaf); scrollSyncRaf = null; }
       if (hCommitDir) finalizeHorizontalCommit();
+      flushPendingCollapseRefresh();
       pendingSyncTargetIso = null;
       upData = buildUpcomingMobileData();
       var todayIso = upData.todayIso;
@@ -8396,7 +8462,7 @@
       }
 
       var cd = parseLocalDate(clickedIso);
-      var clickedInOtherMonth = upcomingCalExpanded && (cd.getFullYear() !== mobState.my || cd.getMonth() !== mobState.mm);
+      var clickedInOtherMonth = (cd.getFullYear() !== mobState.my || cd.getMonth() !== mobState.mm);
       var curWeekMonIso = isoFromDate(mondayOfWeek(parseLocalDate(mobState.collapseIso)));
       var clickedWeekMonIso = isoFromDate(mondayOfWeek(cd));
       upcomingCalWeekAnchor = cd;
@@ -8446,6 +8512,7 @@
       if (!ev.touches || ev.touches.length !== 1) return;
       cancelFrame();
       if (hCommitDir) finalizeHorizontalCommit();
+      flushPendingCollapseRefresh();
       var touch = ev.touches[0];
       gTracking = true;
       gFromHandle = !!(ev.target && ev.target.closest("#calPageHandle"));
