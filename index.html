@@ -1468,7 +1468,7 @@
     .upcoming-cal-main .cal-page-cell{aspect-ratio:auto;height:clamp(36px,calc((100vw - 68px) / 7 / 1.14),48px);border:none;background:transparent;border-radius:0;}
     .upcoming-cal-main .cal-page-cell.selected{background:transparent;border-color:transparent;}
     .upcoming-cal-main .cal-page-cell .cal-daynum{display:inline-flex;align-items:center;justify-content:center;height:min(100%,38px);aspect-ratio:1;border-radius:50%;transition:background-color .14s ease;}
-    .upcoming-cal-main .cal-page-cell.selected .cal-daynum{background:var(--primary-soft);}
+    .upcoming-cal-main .cal-page-cell.selected .cal-daynum{background:var(--field-bg-hover);}
     .upcoming-cal-main .cal-page-handle{height:32px;}
     .upcoming-tasks-wrap{flex:1 1 auto;min-height:0;width:100%;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));}
     .upcoming-tasks-wrap .group.is-empty-day .group-title{padding-bottom:8px;}
@@ -6403,14 +6403,16 @@
     }
     if (selectionMode) exitSelectionMode(true);
     if (v === "dashboard" && currentView !== "dashboard") dashWeekOffset = 0;
-    if (v === "upcoming" && currentView !== "upcoming"){
+    if (v === "upcoming"){
       var nowU = new Date();
       upcomingCalExpanded = false;
       upcomingCalWeekAnchor = nowU;
       upcomingCalMonth = new Date(nowU.getFullYear(), nowU.getMonth(), 1);
-      upcomingCalSelectedDay = null;
+      upcomingCalSelectedDay = todayISO();
       upcomingPinnedEmptyDay = null;
       upcomingStartDate = null;
+      var _upTw = document.getElementById("upcomingTasksWrap");
+      if (_upTw) _upTw.scrollTop = 0;
     }
     currentView = v;
     document.getElementById("overflowMenu").hidden = true;
@@ -7422,24 +7424,14 @@
     }
     return isoFromDate(mondayOfWeek(pageCalWeekAnchor)) === isoFromDate(mondayOfWeek(now));
   }
-  function getUpcomingDefaultDay(){
-    var todayIso = todayISO();
-    var minFuture = null;
-    openTasks().forEach(function(t){
-      if (t.dueDate && t.dueDate > todayIso && (!minFuture || t.dueDate < minFuture)) minFuture = t.dueDate;
-    });
-    openDatedSubtaskItems().forEach(function(s){
-      if (s.dueDate && s.dueDate > todayIso && (!minFuture || s.dueDate < minFuture)) minFuture = s.dueDate;
-    });
-    return minFuture || todayIso;
-  }
   function isUpcomingCalAtDefault(){
+    var now = new Date();
+    var todayIso = todayISO();
     if (upcomingStartDate !== null || upcomingPinnedEmptyDay !== null || upcomingCalExpanded) return false;
-    var defDay = getUpcomingDefaultDay();
-    if (upcomingCalSelectedDay && upcomingCalSelectedDay !== defDay) return false;
+    if (upcomingCalSelectedDay && upcomingCalSelectedDay !== todayIso) return false;
     var curMon = isoFromDate(mondayOfWeek(upcomingCalWeekAnchor));
-    var defMon = isoFromDate(mondayOfWeek(parseLocalDate(defDay)));
-    if (curMon !== defMon) return false;
+    var todayMon = isoFromDate(mondayOfWeek(now));
+    if (curMon !== todayMon) return false;
     var sc = document.getElementById("upcomingTasksWrap") || document.getElementById("contentScroll");
     if (sc && sc.scrollTop > 40) return false;
     return true;
@@ -7473,7 +7465,7 @@
     upcomingCalExpanded = false;
     upcomingCalWeekAnchor = now;
     upcomingCalMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    upcomingCalSelectedDay = null;
+    upcomingCalSelectedDay = todayISO();
     upcomingPinnedEmptyDay = null;
     upcomingStartDate = null;
     var tw = document.getElementById("upcomingTasksWrap");
@@ -7962,10 +7954,13 @@
       (allByDate[k] = allByDate[k] || []).push(t);
     });
     var calMaps = buildCalTaskMaps();
+    var minDate = upcomingStartDate || todayIso;
     var dates = Object.keys(allByDate).filter(function(d){
-      if (upcomingStartDate) return d >= upcomingStartDate;
-      return d > todayIso;
+      return d >= minDate;
     });
+    if (!upcomingStartDate && dates.length && dates.indexOf(todayIso) === -1){
+      dates.push(todayIso);
+    }
     if (upcomingPinnedEmptyDay){
       if (allByDate[upcomingPinnedEmptyDay] && allByDate[upcomingPinnedEmptyDay].length){
         upcomingPinnedEmptyDay = null;
@@ -7984,7 +7979,7 @@
 
   function buildUpcomingTasksHtml(data){
     if (!data.dates.length){
-      return emptyStateHtml("Aucune tâche à venir", "Les tâches avec une date future apparaîtront ici.");
+      return emptyStateHtml("Aucune tâche à venir", "Les tâches d'aujourd'hui et à venir apparaîtront ici.");
     }
     return data.dates.map(function(d){
       var raw = data.allByDate[d] || [];
@@ -8001,17 +7996,10 @@
   function renderUpcomingMobileView(){
     var data = buildUpcomingMobileData();
     if (!upcomingCalSelectedDay){
-      if (data.dates.length){
-        upcomingCalSelectedDay = data.dates[0];
-        var d0 = parseLocalDate(upcomingCalSelectedDay);
-        upcomingCalWeekAnchor = d0;
-        upcomingCalMonth = new Date(d0.getFullYear(), d0.getMonth(), 1);
-      } else {
-        upcomingCalSelectedDay = data.todayIso;
-        var nowD = new Date();
-        upcomingCalWeekAnchor = nowD;
-        upcomingCalMonth = new Date(nowD.getFullYear(), nowD.getMonth(), 1);
-      }
+      upcomingCalSelectedDay = data.todayIso;
+      var nowD = parseLocalDate(data.todayIso);
+      upcomingCalWeekAnchor = nowD;
+      upcomingCalMonth = new Date(nowD.getFullYear(), nowD.getMonth(), 1);
     }
     var st = buildMobileCalState(data.calMaps, data.todayIso, {
       expanded: upcomingCalExpanded,
@@ -8339,6 +8327,10 @@
       if (scrollSyncRaf) return;
       scrollSyncRaf = requestAnimationFrame(function(){
         scrollSyncRaf = null;
+        if (Date.now() < programmaticScrollUntil){
+          syncCalTodayHeaderBtn();
+          return;
+        }
         runScrollSyncNow();
       });
     }
@@ -8373,12 +8365,12 @@
       var prevStart = upcomingStartDate;
 
       upcomingCalSelectedDay = clickedIso;
-      if (clickedIso <= todayIso){
+      if (clickedIso < todayIso){
         upcomingStartDate = clickedIso;
       } else {
         upcomingStartDate = null;
       }
-      upcomingPinnedEmptyDay = hasTasks ? null : clickedIso;
+      upcomingPinnedEmptyDay = (hasTasks || clickedIso === todayIso) ? null : clickedIso;
 
       var listChanged = (prevPinned !== upcomingPinnedEmptyDay) || (prevStart !== upcomingStartDate);
       if (listChanged){
