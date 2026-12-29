@@ -497,6 +497,7 @@
   .ov-badge{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;padding:0;background:none;color:var(--danger);}
   @keyframes ovSheetUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
   @media (max-width:767px){
+    #overflowMenu .ov-item[data-view="calendar"]{display:none;}
     .ov-menu{display:flex;flex-direction:column;justify-content:flex-end;}
     .ov-sheet{position:relative;top:auto;right:auto;width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
     .ov-sheet-sort{width:100%;}
@@ -6394,6 +6395,9 @@
       if (browseTab !== "filters" && browseTab !== "labels") browseTab = "filters";
       v = "projects-list";
     }
+    if (v === "calendar" && isSmartphoneViewport()){
+      v = "upcoming";
+    }
     var prevView = currentView;
     if (!opts.fromPop && v !== prevView){
       if (!viewHistory.length || viewHistory[viewHistory.length - 1] !== prevView){
@@ -7947,13 +7951,23 @@
 
   function buildUpcomingMobileData(){
     var todayIso = todayISO();
-    var allItems = openTasks().filter(function(t){ return !!t.dueDate; }).concat(openDatedSubtaskItems());
-    var allByDate = {};
-    allItems.forEach(function(t){
-      var k = t.dueDate;
-      (allByDate[k] = allByDate[k] || []).push(t);
-    });
     var calMaps = buildCalTaskMaps();
+    var allByDate = {};
+    var seenByDate = {};
+    function pushUnique(iso, item){
+      if (!iso) return;
+      if (!allByDate[iso]){ allByDate[iso] = []; seenByDate[iso] = {}; }
+      if (!seenByDate[iso][item.id]){
+        seenByDate[iso][item.id] = true;
+        allByDate[iso].push(item);
+      }
+    }
+    Object.keys(calMaps.byDate).forEach(function(iso){
+      calMaps.byDate[iso].forEach(function(item){ pushUnique(iso, item); });
+    });
+    Object.keys(calMaps.byDeadline).forEach(function(iso){
+      calMaps.byDeadline[iso].forEach(function(item){ pushUnique(iso, item); });
+    });
     var minDate = upcomingStartDate || todayIso;
     var dates = Object.keys(allByDate).filter(function(d){
       return d >= minDate;
@@ -7988,7 +8002,7 @@
       var isPastOverdue = !isEmpty && dayDiff(d) < 0;
       return '<div class="group'+(isEmpty ? ' is-empty-day' : '')+'" data-day-iso="'+d+'">'+
         '<div class="group-title upcoming-date'+(isPastOverdue ? ' overdue' : '')+'">'+esc(upcomingGroupLabel(d))+(items.length ? ' <span class="g-cnt">('+items.length+')</span>' : '')+'</div>'+
-        items.map(function(t){ return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: true}) : taskRowHtml(t, {hideDueChip: true}); }).join("")+
+        items.map(function(t){ return t.isSubtask ? subtaskRowHtml(t, {hideDueChip: t.dueDate === d}) : taskRowHtml(t, {hideDueChip: t.dueDate === d}); }).join("")+
       '</div>';
     }).join("");
   }
@@ -8376,7 +8390,7 @@
       if (listChanged){
         upData = buildUpcomingMobileData();
         tasksWrap.innerHTML = buildUpcomingTasksHtml(upData);
-        currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
+        currentVisibleTaskIds = Array.prototype.reduce.call(scroll.querySelectorAll(".task-row[data-id]"), function(acc, el){ var id = el.getAttribute("data-id"); if (id && acc.indexOf(id) === -1) acc.push(id); return acc; }, []);
         attachTaskRowHandlers(tasksWrap);
         updateBulkBar();
       }
@@ -9363,7 +9377,7 @@
     var prevUpcomingScrollTop = prevUpcomingWrap ? prevUpcomingWrap.scrollTop : 0;
     if (upcomingMobileCleanup){ upcomingMobileCleanup(); upcomingMobileCleanup = null; }
     scroll.innerHTML = html;
-    currentVisibleTaskIds = Array.prototype.map.call(scroll.querySelectorAll(".task-row[data-id]"), function(el){ return el.getAttribute("data-id"); });
+    currentVisibleTaskIds = Array.prototype.reduce.call(scroll.querySelectorAll(".task-row[data-id]"), function(acc, el){ var id = el.getAttribute("data-id"); if (id && acc.indexOf(id) === -1) acc.push(id); return acc; }, []);
     attachTaskRowHandlers(scroll);
     updateBulkBar();
     document.getElementById("viewTitle").textContent = title;
@@ -12662,7 +12676,11 @@
     fillSectionSelect(presetProject, "");
     modalDueDate = currentView === "today"
       ? todayISO()
-      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : (currentView === "upcoming" && isSmartphoneViewport() && upcomingPinnedEmptyDay ? upcomingPinnedEmptyDay : null));
+      : (currentView === "calendar" && selectedCalDay
+        ? selectedCalDay
+        : (currentView === "upcoming" && isSmartphoneViewport()
+          ? (upcomingCalSelectedDay || todayISO())
+          : null));
     modalDeadline = null;
     document.getElementById("taskReminderInput").value = "";
     modalSubtasks = [];
@@ -12834,7 +12852,11 @@
     fillSectionSelect(presetProject, "");
     modalDueDate = currentView === "today"
       ? todayISO()
-      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : null);
+      : (currentView === "calendar" && selectedCalDay
+        ? selectedCalDay
+        : (currentView === "upcoming" && isSmartphoneViewport()
+          ? (upcomingCalSelectedDay || todayISO())
+          : null));
     modalDeadline = null;
     document.getElementById("taskReminderInput").value = "";
     modalSubtasks = [];
@@ -14234,7 +14256,11 @@
     fillQuickProjects();
     quickDue = currentView === "today"
       ? todayISO()
-      : (currentView === "calendar" && selectedCalDay ? selectedCalDay : null);
+      : (currentView === "calendar" && selectedCalDay
+        ? selectedCalDay
+        : (currentView === "upcoming" && isSmartphoneViewport()
+          ? (upcomingCalSelectedDay || todayISO())
+          : null));
     quickPrio = 4;
     quickSmartIgnored = {};
     var input = document.getElementById("quickTitleInput");
@@ -15006,6 +15032,18 @@
         var nowMob = isSmartphoneViewport();
         if (nowMob !== _lastMobBp){
           _lastMobBp = nowMob;
+          if (nowMob && currentView === "calendar"){
+            var nowR = new Date();
+            currentView = "upcoming";
+            upcomingCalExpanded = false;
+            upcomingCalWeekAnchor = nowR;
+            upcomingCalMonth = new Date(nowR.getFullYear(), nowR.getMonth(), 1);
+            upcomingCalSelectedDay = todayISO();
+            upcomingPinnedEmptyDay = null;
+            upcomingStartDate = null;
+            render();
+            return;
+          }
           if (currentView === "projects-list" || currentView === "labels-list" || currentView === "upcoming") render();
         }
       });
