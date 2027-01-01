@@ -266,8 +266,8 @@
     html[data-ui-scale="1.1"] .subtask-row .sub-date-chip{font-size:13.5px;padding:3px 9px;}
     html[data-ui-scale="1.1"] .subtask-row .chip.sub-date-chip svg{width:14px;height:14px;}
     html[data-ui-scale="1.1"] .sub-checkbox{width:19px;height:19px;}
-    html[data-ui-scale="1.1"] .subtask-row .sub-checkbox{margin-top:2px;}
-    html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:2px;}
+    html[data-ui-scale="1.1"] .subtask-row .sub-checkbox{margin-top:1px;}
+    html[data-ui-scale="1.1"] .subtask-edit-row .sub-checkbox{margin-top:1.5px;}
     html[data-ui-scale="1.1"] .subtask-edit-row.is-editing .sub-checkbox{margin-top:9.5px;}
     html[data-ui-scale="1.1"] .project-list-row{padding-top:14px;padding-bottom:14px;gap:11px;}
     html[data-ui-scale="1.1"] .project-list-row .name{font-size:18px;line-height:24px;}
@@ -413,6 +413,11 @@
   .nav-section-head button{background:none;border:none;color:var(--ink-faint);font-size:16px;line-height:1;padding:2px 0 2px 6px;border-radius:7px;}
   .nav-section-head .head-actions button{padding:4px;display:inline-flex;align-items:center;justify-content:center;}
   .nav-section-head button:hover{background:var(--sidebar-hover);color:var(--ink);}
+  .nav-section-head .toggle-sec-btn svg{transition:transform .24s cubic-bezier(.22,1,.36,1);}
+  .nav-section-head .toggle-sec-btn.is-collapsed svg{transform:rotate(180deg);}
+  .sidebar-collapse{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;}
+  .sidebar-collapse.is-collapsed{grid-template-rows:0fr;opacity:0;pointer-events:none;}
+  .sidebar-collapse > .project-list{overflow:hidden;min-height:0;}
   .project-list{display:flex;flex-direction:column;gap:1px;}
   .project-row{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;}
   .project-row:hover{background:var(--sidebar-hover);}
@@ -465,9 +470,13 @@
   .overflow-menu button.selected:hover{background:var(--primary);}
   .overflow-menu button.selected .check-icon{color:#fff;}
   /* ---------- Menu principal (⋮ — unifié sur le style sans cadres de la fiche tâche, avec voile assombri PC & mobile) ---------- */
-  .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;}
+  .ov-menu{position:fixed;inset:0;width:auto;background:var(--backdrop);z-index:95;opacity:0;transition:opacity .20s cubic-bezier(.22,1,.36,1);}
+  .ov-menu.is-open{opacity:1;}
+  .ov-menu.is-closing{opacity:0;pointer-events:none;transition:opacity .16s ease;}
   #overflowMenu .ov-item[data-view="search"]{display:none;}
-  .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
+  .ov-sheet{position:fixed;top:62px;right:28px;width:288px;background:var(--surface);border:none;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:11px;max-height:min(82vh,600px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;opacity:0;transform:translate3d(0,-8px,0) scale(0.97);will-change:transform,opacity;transition:transform .20s cubic-bezier(.22,1,.36,1),opacity .16s ease;}
+  .ov-menu.is-open .ov-sheet{opacity:1;transform:translate3d(0,0,0) scale(1);}
+  .ov-menu.is-closing .ov-sheet{opacity:0;transform:translate3d(0,-6px,0) scale(0.975);transition:transform .15s ease,opacity .14s ease;}
   .ov-sheet-sort{width:244px;}
   #sortMenuBody{display:contents;}
   .ov-handle{display:none;}
@@ -501,7 +510,9 @@
   @media (max-width:767px){
     #overflowMenu .ov-item[data-view="calendar"]{display:none;}
     .ov-menu{display:flex;flex-direction:column;justify-content:flex-end;}
-    .ov-sheet{position:relative;top:auto;right:auto;width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    .ov-sheet{position:relative;top:auto;right:auto;width:100%;max-height:86dvh;border-radius:22px 22px 0 0;border:none;background:var(--bg);box-shadow:0 -12px 34px rgba(0,0,0,0.45);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px;opacity:0;transform:translate3d(0,36px,0);transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .19s ease;}
+    .ov-menu.is-open .ov-sheet{opacity:1;transform:translate3d(0,0,0);}
+    .ov-menu.is-closing .ov-sheet{opacity:0;transform:translate3d(0,34px,0);transition:transform .18s cubic-bezier(.4,0,1,1),opacity .15s ease;}
     .ov-sheet-sort{width:100%;}
     .ov-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 2px;flex:none;}
     .ov-sec-lbl{font-size:17.5px;}
@@ -512,7 +523,9 @@
     .ov-badge{font-size:13px;}
   }
 
+  @keyframes viewFadeIn{from{opacity:0.38;}to{opacity:1;}}
   .content-scroll{flex:1;overflow-y:auto;padding:16px 28px 40px;}
+  .content-scroll.view-fade-in{animation:viewFadeIn .15s ease-out;}
 
   /* ---------- Recherche flottante (style Nouvelle tâche, PC & smartphone) ---------- */
   .mob-add-overlay.search-overlay{z-index:98;opacity:0;transition:opacity .24s cubic-bezier(.22,1,.36,1);}
@@ -677,11 +690,15 @@
 
   /* ---------- Barre d'actions groupées (sélection multiple — carte flottante sans cadres) ---------- */
   .bulk-bar{
-    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    position:fixed;left:50%;bottom:22px;transform:translate3d(-50%,16px,0) scale(0.98);opacity:0;
     background:var(--surface);border:none;border-radius:18px;
     box-shadow:var(--shadow);padding:8px 10px;z-index:55;
     display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);
+    will-change:transform,opacity;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;
   }
+  .bulk-bar.is-open{transform:translate3d(-50%,0,0) scale(1);opacity:1;}
+  .bulk-bar.is-closing{transform:translate3d(-50%,16px,0) scale(0.98);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.4,0,1,1),opacity .15s ease;}
   .bulk-head,.bulk-head-right,.bulk-actions{display:inline-flex;align-items:center;gap:6px;}
   .bulk-close-mob{display:none;}
   .bulk-count{font-size:13px;font-weight:600;color:var(--ink);padding:0 8px;white-space:nowrap;}
@@ -709,10 +726,13 @@
   .bulk-btn:disabled{opacity:.42;pointer-events:none;}
   .bulk-btn.close-btn{background:transparent;border-color:transparent;color:var(--ink-soft);width:32px;padding:0;border-radius:9px;}
   .bulk-pop-wrap{position:relative;display:inline-flex;}
+  @keyframes bulkPopIn{from{opacity:0;transform:translate3d(-50%,8px,0) scale(0.97);}to{opacity:1;transform:translate3d(-50%,0,0) scale(1);}}
+  @keyframes bulkPopInMob{from{opacity:0;transform:translate3d(0,10px,0) scale(0.98);}to{opacity:1;transform:translate3d(0,0,0) scale(1);}}
   .bulk-pop{
     position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
     background:var(--menu-pop-bg);border:none;border-radius:14px;
     box-shadow:var(--menu-pop-shadow);min-width:220px;max-height:330px;overflow-y:auto;padding:6px;z-index:65;
+    animation:bulkPopIn .16s cubic-bezier(.22,1,.36,1);
   }
   .bulk-pop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;padding:9px 12px;border-radius:9px;font-size:14px;color:var(--ink);white-space:nowrap;transition:background-color .12s ease;}
   @media (hover:hover) and (pointer:fine){ .bulk-pop button:hover{background:var(--field-bg-hover);} }
@@ -724,10 +744,12 @@
   :root[data-theme="dark"] .bulk-pop input[type=date]{color-scheme:dark;}
   @media (max-width:767px){
     .bulk-bar{
-      left:16px;right:16px;transform:none;max-width:440px;margin:0 auto;
+      left:16px;right:16px;transform:translate3d(0,22px,0);opacity:0;max-width:440px;margin:0 auto;
       bottom:calc(20px + env(safe-area-inset-bottom,0px));
       flex-direction:column;align-items:stretch;padding:12px 12px 8px;gap:8px;border-radius:20px;
     }
+    .bulk-bar.is-open{transform:translate3d(0,0,0);opacity:1;}
+    .bulk-bar.is-closing{transform:translate3d(0,22px,0);opacity:0;pointer-events:none;}
     .bulk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;}
     .bulk-head-right{display:flex;align-items:center;gap:6px;flex:none;margin-right:calc(10% - 16px);}
     .bulk-count{min-width:0;padding:0;margin-left:calc(10% - 11.5px);font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;}
@@ -749,7 +771,7 @@
     .bulk-actions .bulk-btn.danger:active{background:transparent;transform:scale(0.92);}
     .bulk-actions .bulk-btn svg{width:27px;height:27px;}
     .bulk-btn .b-lbl{display:none;}
-    .bulk-pop{left:0;right:0;bottom:calc(100% + 10px);transform:none;min-width:0;width:auto;max-height:55vh;padding:8px;border-radius:16px;}
+    .bulk-pop{left:0;right:0;bottom:calc(100% + 10px);transform:none;min-width:0;width:auto;max-height:55vh;padding:8px;border-radius:16px;animation:bulkPopInMob .16s cubic-bezier(.22,1,.36,1);}
     .bulk-pop button{padding:12px 14px;font-size:17px;gap:10px;border-radius:10px;}
     .bulk-pop .dot{width:11px;height:11px;}
     .bulk-pop input[type=date]{min-height:42px;padding:8px 12px;font-size:17px;border-radius:11px;margin-top:6px;}
@@ -759,7 +781,8 @@
     html[data-ui-scale="1.1"] .bulk-pop button{font-size:18px;padding:13px 14px;}
     html[data-ui-scale="1.1"] .bulk-pop .dot{width:12px;height:12px;}
     html[data-ui-scale="1.1"] .bulk-pop input[type=date]{min-height:44px;font-size:18px;}
-    body.has-bulk-bar .mobile-tabbar{display:none!important;}
+    body.has-bulk-bar .mobile-tabbar{opacity:0;visibility:hidden;transform:translate3d(0,18px,0);pointer-events:none!important;transition:opacity .16s ease,transform .18s cubic-bezier(.4,0,1,1),visibility 0s linear .16s;}
+    body.has-bulk-bar .mobile-tabbar .row,body.has-bulk-bar .mobile-tabbar .tab-fab{pointer-events:none!important;}
     body.has-bulk-bar .content-scroll{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));}
     body.has-bulk-bar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px));}
   }
@@ -770,17 +793,26 @@
 
   .chip.parent-chip{background:var(--primary-soft);color:var(--primary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media (max-width:767px){.chip.parent-chip{max-width:165px;}}
+  .subtask-collapse{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;}
+  .subtask-collapse.is-open{grid-template-rows:1fr;opacity:1;}
+  .subtask-collapse > .subtask-list{overflow:hidden;min-height:0;margin-top:0;padding-top:8px;}
   .subtask-list{margin-top:8px;padding-left:0;display:flex;flex-direction:column;gap:8px;}
   .subtask-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
-  .subtask-row .sub-checkbox{margin:2px 0 0 0;}
+  .subtask-row .sub-checkbox{margin:1px 0 0 0;}
   .subtask-row .sub-body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
-  .subtask-row .sub-title{min-width:0;word-break:break-word;line-height:20px;}
+  .subtask-row .sub-title{min-width:0;word-break:break-word;line-height:20px;transition:color .16s ease;}
   .subtask-row .sub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0;padding:0;}
   .subtask-row .sub-date-chip{font-size:10.5px;padding:2px 7px;flex:none;}
   .subtask-row .chip.sub-date-chip svg{width:12px;height:12px;flex:none;}
   .subtask-row.done-text .sub-title{color:var(--ink-faint);text-decoration:line-through;}
-  .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;margin:0;outline:none;}
+  .sub-checkbox{width:16px;height:16px;border-radius:5px;border:1.6px solid var(--ink-faint);background:none;flex:none;display:flex;align-items:center;justify-content:center;color:transparent;padding:0;margin:0;outline:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;}
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
+  @keyframes checkPop{0%{transform:scale(0.86);}55%{transform:scale(1.13);}100%{transform:scale(1);}}
+  .checkbox{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;}
+  .checkbox.just-checked{animation:checkPop .22s cubic-bezier(.22,1,.36,1);}
+  .task-row.is-completing .task-title{color:var(--ink-faint);text-decoration:line-through;transition:color .14s ease;}
+  .task-row.is-completing .task-notes,.task-row.is-completing .task-meta{opacity:.45;transition:opacity .14s ease;}
+  .task-swipe.is-exiting{pointer-events:none;transition:max-height .21s cubic-bezier(.22,1,.36,1) .05s,opacity .18s ease .04s!important;}
 
   .project-list-flat{display:flex;flex-direction:column;}
   .item-swipe{position:relative;overflow:hidden;}
@@ -897,7 +929,12 @@
   .dd-placeholder{color:var(--ink-faint);font-size:14.5px;font-weight:400;}
   .dd-caret{flex:none;color:var(--ink-faint);display:inline-flex;align-items:center;transition:transform .16s ease;}
   .dd-btn[aria-expanded="true"] .dd-caret{transform:rotate(180deg);color:var(--ink);}
-  .dd-portal{position:fixed;inset:0;background:rgba(12,14,16,0.28);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .dd-portal{position:fixed;inset:0;background:rgba(12,14,16,0.28);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .19s cubic-bezier(.22,1,.36,1);}
+  .dd-portal.is-open{opacity:1;}
+  .dd-portal.is-closing{opacity:0;pointer-events:none;transition:opacity .14s ease;}
+  .dd-portal > .dd-menu,.dd-portal > .calendar-popover{opacity:0;transform:translate3d(0,8px,0) scale(0.96);will-change:transform,opacity;transition:transform .20s cubic-bezier(.22,1,.36,1),opacity .16s ease;}
+  .dd-portal.is-open > .dd-menu,.dd-portal.is-open > .calendar-popover{opacity:1;transform:translate3d(0,0,0) scale(1);}
+  .dd-portal.is-closing > .dd-menu,.dd-portal.is-closing > .calendar-popover{opacity:0;transform:translate3d(0,6px,0) scale(0.965);transition:transform .14s ease,opacity .13s ease;}
   .dd-menu{position:relative;width:min(380px,100%);max-height:min(76dvh,480px);background:var(--surface);border:none;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,0.32);padding:14px;display:flex;flex-direction:column;gap:10px;}
   .dd-menu-head{font-size:15px;font-weight:500;color:var(--ink-soft);padding:2px 6px 8px;border-bottom:1px solid var(--border);}
   .dd-list{flex:1 1 auto;min-height:0;max-height:min(52dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;display:flex;flex-direction:column;gap:3px;padding-right:2px;}
@@ -1120,9 +1157,14 @@
   .mobile-tabbar .tab-fab svg{width:27px;height:27px;stroke-width:2.4;}
 
   /* ---------- Modal ---------- */
-  .modal-overlay{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;}
+  @keyframes popMenuIn{from{opacity:0;transform:translate3d(0,-6px,0) scale(0.96);}to{opacity:1;transform:translate3d(0,0,0) scale(1);}}
+  .modal-overlay{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:100;opacity:0;transition:opacity .22s cubic-bezier(.22,1,.36,1);}
+  .modal-overlay.is-open{opacity:1;}
+  .modal-overlay.is-closing{opacity:0;pointer-events:none;transition:opacity .17s ease;}
   .sheet-handle{display:none;}
-  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;box-shadow:var(--shadow);}
+  .modal{background:var(--surface);width:100%;max-width:480px;border-radius:20px;padding:20px;height:auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-anchor:none;box-shadow:var(--shadow);opacity:0;transform:translate3d(0,10px,0) scale(0.975);will-change:transform,opacity;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;}
+  .modal-overlay.is-open .modal{opacity:1;transform:translate3d(0,0,0) scale(1);}
+  .modal-overlay.is-closing .modal{opacity:0;transform:translate3d(0,8px,0) scale(0.975);transition:transform .17s cubic-bezier(.4,0,1,1),opacity .14s ease;}
   @media (min-width:640px){
     .modal-overlay{align-items:center;padding:20px;}
     .modal{border-radius:16px;margin-bottom:0;height:auto;max-height:90vh;padding:20px;}
@@ -1133,7 +1175,7 @@
   .modal-menu-wrap{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
   .modal-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
   .modal-more-btn svg{width:22px;height:22px;}
-  .modal-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;}
+  .modal-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;transform-origin:top right;animation:popMenuIn .15s cubic-bezier(.22,1,.36,1);}
   .modal-more-menu button{gap:10px;font-weight:400;white-space:nowrap;}
   .modal-more-menu button svg{flex:none;width:16px;height:16px;}
   @media (hover:hover) and (pointer:fine){ .modal-more-menu button:hover{background:var(--field-bg-hover);} }
@@ -1234,7 +1276,7 @@
   .subtask-edit-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
   .subtask-edit-list:empty{display:none;}
   .subtask-edit-row{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;}
-  .subtask-edit-row .sub-checkbox{margin:2px 0 0 0;}
+  .subtask-edit-row .sub-checkbox{margin:1px 0 0 0;}
   .subtask-edit-row .sub-edit-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
   .subtask-edit-row .sub-edit-top{width:100%;display:flex;align-items:flex-start;gap:6px;min-width:0;}
   .subtask-edit-row .sub-edit-title{flex:1;min-width:0;white-space:normal;word-break:break-word;line-height:20px;cursor:text;padding:0 4px;margin:0 0 0 -4px;border-radius:6px;}
@@ -1281,7 +1323,7 @@
   #taskModalOverlay .tm-menu-wrap{position:absolute;right:6.5px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:20;}
   #taskModalOverlay .tm-more-btn{width:30px;height:30px;padding:0;color:var(--ink-soft);}
   #taskModalOverlay .tm-more-btn svg{width:22px;height:22px;}
-  #taskModalOverlay .tm-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;}
+  #taskModalOverlay .tm-more-menu{top:calc(100% + 6px);right:0;min-width:156px;background:var(--menu-pop-bg);box-shadow:var(--menu-pop-shadow);border-radius:12px;padding:6px;z-index:60;transform-origin:top right;animation:popMenuIn .15s cubic-bezier(.22,1,.36,1);}
   #taskModalOverlay .tm-more-menu button{gap:10px;font-weight:400;white-space:nowrap;}
   #taskModalOverlay .tm-more-menu button svg{flex:none;width:16px;height:16px;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-more-menu button:hover{background:var(--field-bg-hover);} }
@@ -1340,10 +1382,12 @@
   #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
   #taskModalOverlay .tm-card #recurrenceCustomWrap select{background:var(--tm-inner-bg);}
   #taskModalOverlay #priorityFieldWrap{padding:4px;}
-  #taskModalOverlay .priority-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
-  #taskModalOverlay #priorityFieldWrap .prio-btn{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;min-height:34px;border-radius:9px;background:transparent;border:none;outline:none;}
+  #taskModalOverlay .priority-picker{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  #taskModalOverlay #priorityFieldWrap .prio-btn{position:relative;z-index:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 6px;min-height:34px;border-radius:9px;background:transparent;border:none;outline:none;transition:background-color .14s ease,color .22s ease,transform .08s ease;}
   @media (hover:hover) and (pointer:fine){ #taskModalOverlay #priorityFieldWrap .prio-btn:not(.selected):hover{background:var(--field-bg-hover);color:var(--ink);} }
   #taskModalOverlay #priorityFieldWrap .prio-btn.selected{background:var(--sel-bg,var(--primary-soft));color:var(--sel-color,var(--ink));}
+  #taskModalOverlay .priority-picker.seg-ready .prio-btn.selected{background:transparent;}
+  #taskModalOverlay .priority-picker > .seg-slider{border-radius:9px;background:var(--p4-soft);}
   #taskModalOverlay #priorityFieldWrap .prio-btn[data-p="4"].selected{color:var(--ink);}
   #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;background:transparent;border:none;border-radius:0;}
   #taskModalOverlay .add-fields-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;}
@@ -1509,7 +1553,21 @@
     #createChoiceOverlay .modal,
     #filterModalOverlay .modal,
     #sectionModalOverlay .modal,
-    #googleModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:ovSheetUp .18s cubic-bezier(.22,1,.36,1);}
+    #googleModalOverlay .modal{width:100%;max-width:none;height:auto;max-height:min(90dvh,calc(100% - 16px - env(safe-area-inset-top,0px)));border-radius:22px 22px 0 0;border:none;box-shadow:0 -12px 34px rgba(0,0,0,0.45);background:var(--bg);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));opacity:0;transform:translate3d(0,36px,0);transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .19s ease;}
+    #taskModalOverlay.is-open .modal,
+    #projectModalOverlay.is-open .modal,
+    #labelModalOverlay.is-open .modal,
+    #createChoiceOverlay.is-open .modal,
+    #filterModalOverlay.is-open .modal,
+    #sectionModalOverlay.is-open .modal,
+    #googleModalOverlay.is-open .modal{opacity:1;transform:translate3d(0,0,0);}
+    #taskModalOverlay.is-closing .modal,
+    #projectModalOverlay.is-closing .modal,
+    #labelModalOverlay.is-closing .modal,
+    #createChoiceOverlay.is-closing .modal,
+    #filterModalOverlay.is-closing .modal,
+    #sectionModalOverlay.is-closing .modal,
+    #googleModalOverlay.is-closing .modal{opacity:0;transform:translate3d(0,34px,0);transition:transform .18s cubic-bezier(.4,0,1,1),opacity .15s ease;}
     #taskModalOverlay .tm-handle,
     .sheet-handle{display:block;width:38px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 12px;flex:none;}
     #createChoiceOverlay .modal h2,
@@ -1735,7 +1793,7 @@
     .subtask-row{font-size:14.5px;}
     .subtask-row .sub-title{line-height:22px;}
     .sub-checkbox{width:18px;height:18px;}
-    .subtask-row .sub-checkbox{margin-top:2px;}
+    .subtask-row .sub-checkbox{margin-top:1px;}
     .subtask-row .sub-date-chip{font-size:12.5px;padding:2.5px 8px;}
     .subtask-row .chip.sub-date-chip svg{width:13px;height:13px;}
     .project-list-row .name{font-size:17px;line-height:22px;}
@@ -1783,8 +1841,9 @@
     #taskModalOverlay .field textarea.title-textarea::placeholder{font-size:18px;}
     #taskModalOverlay #taskNotesInput{font-size:18px;min-height:42px;line-height:23px;}
     #taskModalOverlay #taskNotesInput::placeholder{font-size:18px;}
-    #taskModalOverlay .subtask-edit-row .sub-edit-title{line-height:23px;}
-    #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:2.5px;}
+    #taskModalOverlay .subtask-edit-row .sub-edit-title{line-height:24px;}
+    #taskModalOverlay .subtask-edit-row .sub-edit-del{height:24px;}
+    #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:1.5px;}
     #taskModalOverlay .subtask-edit-row.is-editing .sub-checkbox{margin-top:10px;}
     #taskModalOverlay .note-link-pill{font-size:14px;}
     #taskModalOverlay .smart-parsed .quick-parsed-lbl{font-size:13.5px;}
@@ -1835,6 +1894,7 @@
     #taskModalOverlay #priorityFieldWrap{padding:5px;}
     #taskModalOverlay .priority-picker{gap:5px;}
     #taskModalOverlay #priorityFieldWrap .prio-btn{min-height:38px;border-radius:10px;font-size:14.5px;}
+    #taskModalOverlay .priority-picker > .seg-slider{border-radius:10px;}
     #taskModalOverlay #taskAddFieldsWrap{padding:0;margin-bottom:11px;}
     #taskModalOverlay .add-field-tile{padding:0 13px;min-height:38px;height:38px;font-size:14.5px;border-radius:10px;}
     #taskModalOverlay .add-field-tile .af-ico{height:18px;}
@@ -1988,6 +2048,9 @@
     html[data-ui-scale="1.1"] #taskModalOverlay #subtaskNewInput::placeholder,
     html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row,
     html[data-ui-scale="1.1"] #taskModalOverlay .field textarea.sub-edit-input{font-size:19px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row .sub-edit-title{line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row .sub-edit-del{height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .subtask-edit-row .sub-checkbox{margin-top:1.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .note-link-pill{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{font-size:15px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .date-clear-btn{font-size:16px;min-height:44px;}
@@ -2157,8 +2220,10 @@
   .mob-add-subwrap{margin-top:10px;padding-top:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
   .mob-add-sublist{display:flex;flex-direction:column;gap:7px;}
   .mob-add-sublist:empty{display:none;}
-  .mob-add-subitem{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);}
-  .mob-add-subitem .sub-txt{flex:1;min-width:0;word-break:break-word;line-height:1.35;}
+  .mob-add-subitem{display:flex;align-items:flex-start;gap:8px;font-size:15px;color:var(--ink);}
+  .mob-add-subitem .sub-checkbox{margin-top:1px;}
+  .mob-add-subitem .sub-txt{flex:1;min-width:0;word-break:break-word;line-height:22px;}
+  .mob-add-subitem .icon-btn{width:24px;height:22px;padding:0;align-items:center;justify-content:center;flex:none;}
   .mob-add-subitem.done .sub-txt{color:var(--ink-faint);text-decoration:line-through;}
   .mob-add-subrow{display:flex;gap:6px;align-items:center;}
   .mob-add-subrow input{
@@ -2256,6 +2321,8 @@
     .mob-add-send svg{width:20px;height:20px;}
     .mob-add-subitem,
     .mob-add-subrow input{font-size:13.5px;}
+    .mob-add-subitem .sub-txt{line-height:20px;}
+    .mob-add-subitem .icon-btn{height:20px;}
     .mob-add-subbtn{width:34px;height:34px;font-size:17px;}
     .mob-add-recur-extra .mob-recur-custom input[type=number],
     .mob-add-recur-extra .mob-recur-custom select{font-size:13.5px;padding:6px 9px;}
@@ -2281,6 +2348,8 @@
     html[data-ui-scale="1.1"] .mob-add-pill .p-dot{width:11px;height:11px;}
     html[data-ui-scale="1.1"] .mob-add-subitem,
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
+    html[data-ui-scale="1.1"] .mob-add-subitem .sub-txt{line-height:23px;}
+    html[data-ui-scale="1.1"] .mob-add-subitem .icon-btn{height:23px;}
     #mobileAddOverlay{background:transparent;}
     #mobileAddOverlay::before{content:"";position:fixed;inset:0;background:var(--mob-overlay-bg,rgba(0,0,0,0.28));pointer-events:none;z-index:0;}
     .mob-add-overlay.search-overlay{justify-content:flex-start;padding:calc(70px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px));padding-top:calc(min(70px,12lvh) + env(safe-area-inset-top,0px));}
@@ -2405,8 +2474,15 @@
       background:var(--surface);border-radius:18px;
       box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
       padding:16px 18px 14px;
-      animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
+      opacity:0;transform:translate3d(0,-10px,0) scale(0.985);
+      transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .17s ease;
     }
+    #projectModalOverlay.mob-float-modal.is-open .modal,
+    #labelModalOverlay.mob-float-modal.is-open .modal,
+    #sectionModalOverlay.mob-float-modal.is-open .modal{opacity:1;transform:translate3d(0,0,0) scale(1);}
+    #projectModalOverlay.mob-float-modal.is-closing .modal,
+    #labelModalOverlay.mob-float-modal.is-closing .modal,
+    #sectionModalOverlay.mob-float-modal.is-closing .modal{opacity:0;transform:translate3d(0,-8px,0) scale(0.985);transition:transform .16s ease,opacity .14s ease;}
     #sectionModalOverlay.mob-float-modal .modal{padding:14px 18px;}
     :root[data-theme="dark"] #projectModalOverlay.mob-float-modal .modal,
     :root[data-theme="dark"] #labelModalOverlay.mob-float-modal .modal,
@@ -2447,7 +2523,8 @@
     :root:not([data-theme="light"]) #sectionModalOverlay.mob-float-modal .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
   }
   @media (max-width:767px){
-    body.has-mob-float .mobile-tabbar{display:none!important;}
+    body.has-mob-float .mobile-tabbar{opacity:0;visibility:hidden;transform:translate3d(0,18px,0);pointer-events:none!important;transition:opacity .16s ease,transform .18s cubic-bezier(.4,0,1,1),visibility 0s linear .16s;}
+    body.has-mob-float .mobile-tabbar .row,body.has-mob-float .mobile-tabbar .tab-fab{pointer-events:none!important;}
     #projectModalOverlay.mob-float-modal,
     #labelModalOverlay.mob-float-modal,
     #sectionModalOverlay.mob-float-modal{
@@ -2466,8 +2543,15 @@
       background:var(--mob-sheet-bg,var(--surface));border-radius:22px;
       box-shadow:0 14px 38px rgba(0,0,0,0.46);
       padding:8px 14px 12px;
-      animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
+      opacity:0;transform:translate3d(0,28px,0) scale(0.985);
+      transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .19s ease;
     }
+    #projectModalOverlay.mob-float-modal.is-open .modal,
+    #labelModalOverlay.mob-float-modal.is-open .modal,
+    #sectionModalOverlay.mob-float-modal.is-open .modal{opacity:1;transform:translate3d(0,0,0) scale(1);}
+    #projectModalOverlay.mob-float-modal.is-closing .modal,
+    #labelModalOverlay.mob-float-modal.is-closing .modal,
+    #sectionModalOverlay.mob-float-modal.is-closing .modal{opacity:0;transform:translate3d(0,24px,0) scale(0.985);transition:transform .18s cubic-bezier(.4,0,1,1),opacity .15s ease;}
     #projectModalOverlay.mob-float-modal .sheet-handle,
     #labelModalOverlay.mob-float-modal .sheet-handle,
     #sectionModalOverlay.mob-float-modal .sheet-handle{
@@ -2651,8 +2735,11 @@
       background:var(--surface);border-radius:18px;
       box-shadow:0 20px 54px -12px rgba(0,0,0,0.36);
       padding:16px 18px 14px;
-      animation:mobSheetInDesktop .15s cubic-bezier(.22,1,.36,1);
+      opacity:0;transform:translate3d(0,-10px,0) scale(0.985);
+      transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .17s ease;
     }
+    #filterModalOverlay.is-creating.is-open .modal{opacity:1;transform:translate3d(0,0,0) scale(1);}
+    #filterModalOverlay.is-creating.is-closing .modal{opacity:0;transform:translate3d(0,-8px,0) scale(0.985);transition:transform .16s ease,opacity .14s ease;}
     :root[data-theme="dark"] #filterModalOverlay.is-creating .modal{box-shadow:0 22px 60px -10px rgba(0,0,0,0.68);}
     #filterModalOverlay.is-creating .sheet-handle{display:none;}
     #filterModalOverlay.is-creating #filterNameInput{font-size:17px;font-weight:500;line-height:1.4;min-height:26px;}
@@ -2675,8 +2762,11 @@
       background:var(--mob-sheet-bg,var(--surface));border-radius:22px;
       box-shadow:0 14px 38px rgba(0,0,0,0.46);
       padding:8px 14px 12px;
-      animation:ovSheetUp .16s cubic-bezier(.22,1,.36,1);
+      opacity:0;transform:translate3d(0,28px,0) scale(0.985);
+      transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .19s ease;
     }
+    #filterModalOverlay.is-creating.is-open .modal{opacity:1;transform:translate3d(0,0,0) scale(1);}
+    #filterModalOverlay.is-creating.is-closing .modal{opacity:0;transform:translate3d(0,24px,0) scale(0.985);transition:transform .18s cubic-bezier(.4,0,1,1),opacity .15s ease;}
     #filterModalOverlay.is-creating .sheet-handle{width:36px;height:4px;margin:0 auto 10px;}
     #filterModalOverlay.is-creating #filterNameInput{min-height:28px;line-height:1.4;font-size:18px;font-weight:400;}
     #filterModalOverlay.is-creating .flt-create-bar{margin-top:14px;}
@@ -2723,8 +2813,8 @@
     html[data-ui-scale="1.1"] .flt-mode-seg button{font-size:14.5px;}
   }
   @media (prefers-reduced-motion: reduce){
-    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar,.seg-slider{transition-duration:.01ms!important;}
-    .seg-panel.seg-panel-anim{animation:none!important;}
+    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar,.seg-slider,.modal-overlay,.modal-overlay .modal,.ov-menu,.ov-sheet,.dd-portal,.dd-portal > .dd-menu,.dd-portal > .calendar-popover,.bulk-bar,.subtask-collapse,.sidebar-collapse,.nav-section-head .toggle-sec-btn svg,.task-swipe.is-exiting{transition-duration:.01ms!important;}
+    .seg-panel.seg-panel-anim,.content-scroll.view-fade-in,.modal-more-menu,#taskModalOverlay .tm-more-menu,.bulk-pop,.checkbox.just-checked{animation:none!important;}
   }
 </style>
 
@@ -2750,33 +2840,33 @@
           <span>Projets</span>
           <div class="head-actions">
             <button id="btnManageProjects" class="manage-btn" title="Modifier et réorganiser les projets"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20h7"/><path d="M16.5 4.2a2.1 2.1 0 0 1 3 3L8.2 18.5l-4.2 1.1 1.1-4.2L16.5 4.2z"/></svg></button>
-            <button id="btnToggleProjects" title="Masquer les projets"></button>
+            <button id="btnToggleProjects" class="toggle-sec-btn" title="Masquer les projets"></button>
             <button id="btnAddProject" title="Nouveau projet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
-        <div class="project-list" id="projectList"></div>
+        <div class="sidebar-collapse" id="projectListWrap"><div class="project-list" id="projectList"></div></div>
       </div>
       <div class="nav-section">
         <div class="nav-section-head">
           <span>Filtres</span>
           <div class="head-actions">
             <button id="btnManageFilters" class="manage-btn" title="Modifier et réorganiser les filtres"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20h7"/><path d="M16.5 4.2a2.1 2.1 0 0 1 3 3L8.2 18.5l-4.2 1.1 1.1-4.2L16.5 4.2z"/></svg></button>
-            <button id="btnToggleFilters" title="Masquer les filtres"></button>
+            <button id="btnToggleFilters" class="toggle-sec-btn" title="Masquer les filtres"></button>
             <button id="btnAddFilter" title="Nouveau filtre"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
-        <div class="project-list" id="filterList"></div>
+        <div class="sidebar-collapse" id="filterListWrap"><div class="project-list" id="filterList"></div></div>
       </div>
       <div class="nav-section">
         <div class="nav-section-head">
           <span>Étiquettes</span>
           <div class="head-actions">
             <button id="btnManageLabels" class="manage-btn" title="Modifier et réorganiser les étiquettes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20h7"/><path d="M16.5 4.2a2.1 2.1 0 0 1 3 3L8.2 18.5l-4.2 1.1 1.1-4.2L16.5 4.2z"/></svg></button>
-            <button id="btnToggleLabels" title="Masquer les étiquettes"></button>
+            <button id="btnToggleLabels" class="toggle-sec-btn" title="Masquer les étiquettes"></button>
             <button id="btnAddLabel" title="Nouvelle étiquette"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
-        <div class="project-list" id="labelList"></div>
+        <div class="sidebar-collapse" id="labelListWrap"><div class="project-list" id="labelList"></div></div>
       </div>
     </div>
   </aside>
@@ -5305,15 +5395,15 @@
     if (secInput){ secInput.type = "password"; }
     if (secBtn){ secBtn.textContent = "Afficher"; }
     refreshGoogleModalUi(true);
-    document.getElementById("googleModalOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("googleModalOverlay"));
     syncSegSlider(document.querySelector("#googleModalOverlay .sync-mode-tabs"), { instant: true });
     resetModalScroll("googleModalOverlay");
     syncNavHistory();
   }
-  function closeGoogleModal(){
+  function closeGoogleModal(opts){
     var ov = document.getElementById("googleModalOverlay");
-    if (!ov || ov.hidden) return;
-    ov.hidden = true;
+    if (!isOverlayActive(ov)) return;
+    animateOverlayClose(ov, { immediate: !!(opts && opts.immediate === true) });
     syncNavHistory();
   }
 
@@ -6198,6 +6288,64 @@
     if (v.indexOf("filter:") === 0) return !!filters[v.slice(7)];
     return true;
   }
+  function prefersReducedMotion(){
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function isOverlayActive(el){
+    return !!(el && !el.hidden && !el.classList.contains("is-closing"));
+  }
+  function animateOverlayOpen(ov){
+    if (!ov) return;
+    if (ov._closeTimer){ clearTimeout(ov._closeTimer); ov._closeTimer = null; }
+    ov._animSeq = (ov._animSeq || 0) + 1;
+    var seq = ov._animSeq;
+    ov.style.opacity = "";
+    ov.style.transition = "";
+    var sh = ov.querySelector(".modal, .ov-sheet");
+    if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
+    ov.classList.remove("is-closing", "is-open");
+    ov.hidden = false;
+    void ov.offsetHeight;
+    var go = function(){
+      if (ov._animSeq !== seq || ov.hidden || ov.classList.contains("is-closing")) return;
+      ov.classList.add("is-open");
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+    else go();
+  }
+  function animateOverlayClose(ov, opts){
+    opts = opts || {};
+    if (!ov) return false;
+    var wasActive = isOverlayActive(ov);
+    var immediate = !!(opts.immediate === true || prefersReducedMotion());
+    if (ov._closeTimer){ clearTimeout(ov._closeTimer); ov._closeTimer = null; }
+    ov._animSeq = (ov._animSeq || 0) + 1;
+    var seq = ov._animSeq;
+    var finish = function(){
+      if (ov._animSeq !== seq) return;
+      ov._closeTimer = null;
+      ov.classList.remove("is-open", "is-closing");
+      ov.style.opacity = "";
+      ov.style.transition = "";
+      var sh = ov.querySelector(".modal, .ov-sheet");
+      if (sh){ sh.style.transform = ""; sh.style.transition = ""; }
+      ov.hidden = true;
+      if (typeof opts.onDone === "function") opts.onDone();
+    };
+    if (immediate || ov.hidden){
+      finish();
+      return wasActive;
+    }
+    ov.classList.remove("is-open");
+    ov.classList.add("is-closing");
+    ov._closeTimer = setTimeout(finish, opts.duration || 195);
+    return wasActive;
+  }
+  function closeOvMenu(menuId, immediate){
+    var el = document.getElementById(menuId);
+    if (!el || el.hidden) return false;
+    return animateOverlayClose(el, { immediate: !!immediate, duration: 175 });
+  }
   function syncMenuDimBackdrop(){
     var bd = document.getElementById("menuDimBackdrop");
     if (bd) bd.hidden = true;
@@ -6221,7 +6369,7 @@
     var ids = ["overflowMenu", "sortMenu", "taskModalMenu", "filterModalMenu", "bulkDatePop", "bulkProjectPop", "bulkPrioPop"];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
-      if (el && !el.hidden) return true;
+      if (isOverlayActive(el)) return true;
     }
     return false;
   }
@@ -6233,13 +6381,13 @@
     ];
     for (var i = 0; i < ids.length; i++){
       var el = document.getElementById(ids[i]);
-      if (el && !el.hidden && !el.classList.contains("is-closing")) return true;
+      if (isOverlayActive(el)) return true;
     }
     return false;
   }
   function isConfirmModalOpen(){
     var el = document.getElementById("confirmModalOverlay");
-    return !!(el && !el.hidden);
+    return isOverlayActive(el);
   }
   function isSubtaskTimePickerOpen(){
     return !!(reminderDropdownOpen && reminderPickerMode === "subtask" && reminderSubtaskIdx !== null);
@@ -6313,10 +6461,8 @@
       return true;
     }
     if (hasOpenPopupMenu()){
-      var om = document.getElementById("overflowMenu");
-      if (om) om.hidden = true;
-      var sm = document.getElementById("sortMenu");
-      if (sm) sm.hidden = true;
+      closeOvMenu("overflowMenu");
+      closeOvMenu("sortMenu");
       syncMenuDimBackdrop();
       closeAllModalMoreMenus(true);
       closeBulkPopovers();
@@ -6324,13 +6470,13 @@
     }
     if (isQuickOpen()){ closeQuickAdd(); return true; }
     if (isMobileAddOpen()){ closeMobileAddSheet(); return true; }
-    if (!document.getElementById("taskModalOverlay").hidden){ closeTaskModal(); return true; }
-    if (!document.getElementById("projectModalOverlay").hidden){ closeProjectModal(); return true; }
-    if (!document.getElementById("labelModalOverlay").hidden){ closeLabelModal(); return true; }
-    if (!document.getElementById("filterModalOverlay").hidden){ closeFilterModal(); return true; }
-    if (!document.getElementById("createChoiceOverlay").hidden){ closeCreateChoice(); return true; }
-    if (!document.getElementById("sectionModalOverlay").hidden){ closeSectionModal(); return true; }
-    if (!document.getElementById("googleModalOverlay").hidden){ closeGoogleModal(); return true; }
+    if (isOverlayActive(document.getElementById("taskModalOverlay"))){ closeTaskModal(); return true; }
+    if (isOverlayActive(document.getElementById("projectModalOverlay"))){ closeProjectModal(); return true; }
+    if (isOverlayActive(document.getElementById("labelModalOverlay"))){ closeLabelModal(); return true; }
+    if (isOverlayActive(document.getElementById("filterModalOverlay"))){ closeFilterModal(); return true; }
+    if (isOverlayActive(document.getElementById("createChoiceOverlay"))){ closeCreateChoice(); return true; }
+    if (isOverlayActive(document.getElementById("sectionModalOverlay"))){ closeSectionModal(); return true; }
+    if (isOverlayActive(document.getElementById("googleModalOverlay"))){ closeGoogleModal(); return true; }
     if (isSearchModalOpen()){ closeSearchModal(); return true; }
     if (selectionMode){
       exitSelectionMode();
@@ -6404,7 +6550,7 @@
     closeBulkPopovers();
     document.body.classList.remove("has-bulk-bar");
     var bar = document.getElementById("bulkBar");
-    if (bar) bar.hidden = true;
+    if (bar && !bar.hidden) animateOverlayClose(bar, { duration: 190 });
     if (!skipRender) render();
     if (wasOn) syncNavHistory();
   }
@@ -6412,7 +6558,9 @@
     var bar = document.getElementById("bulkBar");
     if (!bar) return;
     if (!selectionMode){
-      bar.hidden = true;
+      if (!bar.hidden && !bar.classList.contains("is-closing")){
+        animateOverlayClose(bar, { immediate: true });
+      }
       document.body.classList.remove("has-bulk-bar");
       return;
     }
@@ -6430,14 +6578,16 @@
       var b = document.getElementById(id);
       if (b) b.disabled = (n === 0);
     });
-    bar.hidden = false;
+    if (!isOverlayActive(bar)){
+      animateOverlayOpen(bar);
+    }
     document.body.classList.add("has-bulk-bar");
   }
   function setView(v, opts){
     opts = opts || {};
     if (v === "search"){
-      document.getElementById("overflowMenu").hidden = true;
-      document.getElementById("sortMenu").hidden = true;
+      closeOvMenu("overflowMenu", true);
+      closeOvMenu("sortMenu", true);
       syncMenuDimBackdrop();
       openSearchModal();
       return;
@@ -6471,13 +6621,17 @@
       if (_upTw) _upTw.scrollTop = 0;
     }
     currentView = v;
-    document.getElementById("overflowMenu").hidden = true;
-    document.getElementById("sortMenu").hidden = true;
+    closeOvMenu("overflowMenu", true);
+    closeOvMenu("sortMenu", true);
     syncMenuDimBackdrop();
     hideTouchScrollInd();
     var _sc = document.getElementById("contentScroll");
-    if (_sc){ _sc._suppressScrollUntil = Date.now() + 260; _sc.classList.remove("is-scrolling"); _sc.scrollTop = 0; }
+    if (_sc){ _sc._suppressScrollUntil = Date.now() + 260; _sc.classList.remove("is-scrolling", "view-fade-in"); _sc.scrollTop = 0; }
     render();
+    if (_sc && v !== prevView && !prefersReducedMotion()){
+      void _sc.offsetWidth;
+      _sc.classList.add("view-fade-in");
+    }
     if (!opts.fromPop) syncNavHistory();
   }
 
@@ -6496,9 +6650,11 @@
     });
 
     var projList = document.getElementById("projectList");
-    projList.hidden = projectsListCollapsed;
+    var projListWrap = document.getElementById("projectListWrap");
+    if (projListWrap) projListWrap.classList.toggle("is-collapsed", projectsListCollapsed);
     var btnToggleProjects = document.getElementById("btnToggleProjects");
-    btnToggleProjects.innerHTML = projectsListCollapsed ? ICONS.chevronDown : ICONS.chevronUp;
+    if (!btnToggleProjects.firstChild) btnToggleProjects.innerHTML = ICONS.chevronUp;
+    btnToggleProjects.classList.toggle("is-collapsed", projectsListCollapsed);
     btnToggleProjects.title = projectsListCollapsed ? "Afficher les projets" : "Masquer les projets";
     var ids = sortedProjectIds();
     projList.innerHTML = ids.map(function(id){
@@ -6530,9 +6686,11 @@
     });
 
     var filterListEl = document.getElementById("filterList");
-    filterListEl.hidden = filtersListCollapsed;
+    var filterListWrap = document.getElementById("filterListWrap");
+    if (filterListWrap) filterListWrap.classList.toggle("is-collapsed", filtersListCollapsed);
     var btnToggleFilters = document.getElementById("btnToggleFilters");
-    btnToggleFilters.innerHTML = filtersListCollapsed ? ICONS.chevronDown : ICONS.chevronUp;
+    if (!btnToggleFilters.firstChild) btnToggleFilters.innerHTML = ICONS.chevronUp;
+    btnToggleFilters.classList.toggle("is-collapsed", filtersListCollapsed);
     btnToggleFilters.title = filtersListCollapsed ? "Afficher les filtres" : "Masquer les filtres";
     filterListEl.innerHTML = sortedFilterIds().map(function(id){
       var f = filters[id];
@@ -6559,9 +6717,11 @@
     });
 
     var labelListEl = document.getElementById("labelList");
-    labelListEl.hidden = labelsListCollapsed;
+    var labelListWrap = document.getElementById("labelListWrap");
+    if (labelListWrap) labelListWrap.classList.toggle("is-collapsed", labelsListCollapsed);
     var btnToggleLabels = document.getElementById("btnToggleLabels");
-    btnToggleLabels.innerHTML = labelsListCollapsed ? ICONS.chevronDown : ICONS.chevronUp;
+    if (!btnToggleLabels.firstChild) btnToggleLabels.innerHTML = ICONS.chevronUp;
+    btnToggleLabels.classList.toggle("is-collapsed", labelsListCollapsed);
     btnToggleLabels.title = labelsListCollapsed ? "Afficher les étiquettes" : "Masquer les étiquettes";
     var lids = sortedLabelIds();
     labelListEl.innerHTML = lids.map(function(id){
@@ -6624,8 +6784,8 @@
     }
   }
 
-  function renderInlineSubtasks(t){
-    return '<div class="subtask-list">' + t.subtasks.map(function(s){
+  function renderInlineSubtasks(t, startClosed){
+    return '<div class="subtask-collapse'+(startClosed?'':' is-open')+'"><div class="subtask-list">' + t.subtasks.map(function(s){
       var sDateHtml = "";
       if (s.dueDate){
         var sCls = "chip date-chip sub-date-chip";
@@ -6646,7 +6806,7 @@
           ((sDateHtml || sRemHtml) ? '<div class="sub-meta">'+sDateHtml+sRemHtml+'</div>' : '')+
         '</div>'+
       '</div>';
-    }).join("") + '</div>';
+    }).join("") + '</div></div>';
   }
 
   function subtaskRowHtml(item, opts){
@@ -7215,42 +7375,74 @@
     Array.prototype.forEach.call(container.querySelectorAll("a.note-link"), function(a){
       a.addEventListener("click", function(ev){ if (Date.now() < justSwipedUntil){ ev.preventDefault(); return; } ev.stopPropagation(); });
     });
+    function animateRowExit(btn, rowEl, swipeEl, markDone, commitFn){
+      if (prefersReducedMotion() || !rowEl || !swipeEl){
+        commitFn();
+        return;
+      }
+      if (btn.dataset.animating === "1") return;
+      btn.dataset.animating = "1";
+      if (markDone){
+        btn.classList.add("done", "just-checked");
+        btn.innerHTML = ICONS.check;
+        rowEl.classList.add("is-completing");
+      } else {
+        btn.classList.remove("done");
+        btn.innerHTML = "";
+        rowEl.classList.remove("done");
+      }
+      var h = swipeEl.offsetHeight;
+      swipeEl.style.maxHeight = h + "px";
+      swipeEl.style.opacity = "1";
+      void swipeEl.offsetHeight;
+      swipeEl.classList.add("is-exiting");
+      swipeEl.style.maxHeight = "0px";
+      swipeEl.style.opacity = "0";
+      setTimeout(function(){ commitFn(); }, 235);
+    }
     Array.prototype.forEach.call(container.querySelectorAll("[data-toggle]"), function(b){
-      b.addEventListener("click", async function(ev){
+      b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (Date.now() < justSwipedUntil) return;
+        if (Date.now() < justSwipedUntil || b.dataset.animating === "1") return;
         var id = b.getAttribute("data-toggle");
         var t = tasks[id];
         if (!t) return;
-        if (!t.completed && t.recurrence && t.dueDate){
-          var prevRec = {
-            dueDate: t.dueDate,
-            completed: !!t.completed,
-            completedAt: t.completedAt || null,
-            subtasks: (t.subtasks||[]).map(function(s){ return Object.assign({}, s); })
-          };
-          var archiveSubs = (t.subtasks||[]).map(function(s){ return Object.assign({}, s, {calEvent:null}); });
-          var archiveData = Object.assign({}, t, {completed:true, completedAt: nowIso(), recurrence:null, calEvent:null, subtasks: archiveSubs});
-          var archiveId = await addTask(archiveData);
-          var nextDue = nextRecurrenceDate(t.dueDate, t.recurrence);
-          var resetSubs = (t.subtasks||[]).map(function(s){ return Object.assign({}, s, {completed:false}); });
-          updateTask(id, {dueDate: nextDue, completed:false, completedAt:null, subtasks: resetSubs});
-          showToast("Tâche terminée", {
-            actionLabel: "Annuler",
-            onAction: function(){
-              if (archiveId) deleteTaskForever(archiveId);
-              updateTask(id, prevRec);
-            }
-          });
-        } else {
-          var prevDone = { completed: !!t.completed, completedAt: t.completedAt || null };
-          var nextCompleted = !t.completed;
-          updateTask(id, {completed: nextCompleted, completedAt: nextCompleted ? nowIso() : null});
-          showToast(nextCompleted ? "Tâche terminée" : "Tâche réouverte", {
-            actionLabel: "Annuler",
-            onAction: function(){ updateTask(id, prevDone); }
-          });
-        }
+        var rowEl = b.closest ? b.closest(".task-row") : null;
+        var swipeEl = b.closest ? b.closest(".task-swipe") : null;
+        var willComplete = !t.completed;
+        animateRowExit(b, rowEl, swipeEl, willComplete, async function(){
+          var cur = tasks[id];
+          if (!cur) return;
+          if (!cur.completed && cur.recurrence && cur.dueDate){
+            var prevRec = {
+              dueDate: cur.dueDate,
+              completed: !!cur.completed,
+              completedAt: cur.completedAt || null,
+              subtasks: (cur.subtasks||[]).map(function(s){ return Object.assign({}, s); })
+            };
+            var archiveSubs = (cur.subtasks||[]).map(function(s){ return Object.assign({}, s, {calEvent:null}); });
+            var archiveData = Object.assign({}, cur, {completed:true, completedAt: nowIso(), recurrence:null, calEvent:null, subtasks: archiveSubs});
+            var archiveId = await addTask(archiveData);
+            var nextDue = nextRecurrenceDate(cur.dueDate, cur.recurrence);
+            var resetSubs = (cur.subtasks||[]).map(function(s){ return Object.assign({}, s, {completed:false}); });
+            updateTask(id, {dueDate: nextDue, completed:false, completedAt:null, subtasks: resetSubs});
+            showToast("Tâche terminée", {
+              actionLabel: "Annuler",
+              onAction: function(){
+                if (archiveId) deleteTaskForever(archiveId);
+                updateTask(id, prevRec);
+              }
+            });
+          } else {
+            var prevDone = { completed: !!cur.completed, completedAt: cur.completedAt || null };
+            var nextCompleted = !cur.completed;
+            updateTask(id, {completed: nextCompleted, completedAt: nextCompleted ? nowIso() : null});
+            showToast(nextCompleted ? "Tâche terminée" : "Tâche réouverte", {
+              actionLabel: "Annuler",
+              onAction: function(){ updateTask(id, prevDone); }
+            });
+          }
+        });
       });
     });
     Array.prototype.forEach.call(container.querySelectorAll("[data-open]"), function(el){
@@ -7305,25 +7497,35 @@
     function attachSubtaskFlip(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
-        if (Date.now() < justSwipedUntil) return;
+        if (Date.now() < justSwipedUntil || b.dataset.animating === "1") return;
         var parts = b.getAttribute("data-subtask-flip").split("::");
         var tid = parts[0], sid = parts[1];
         var t = tasks[tid];
         if (!t || !t.subtasks) return;
         var targetSub = t.subtasks.filter(function(s){ return s.id === sid; })[0];
         var wasDone = targetSub ? !!targetSub.completed : false;
-        var newSubs = t.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: !s.completed}) : s; });
-        updateTask(tid, {subtasks: newSubs});
-        if (b.closest && !b.closest(".subtask-list")){
-          showToast(!wasDone ? "Sous-tâche terminée" : "Sous-tâche réouverte", {
-            actionLabel: "Annuler",
-            onAction: function(){
-              var cur = tasks[tid];
-              if (!cur || !cur.subtasks) return;
-              var revertSubs = cur.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: wasDone}) : s; });
-              updateTask(tid, {subtasks: revertSubs});
-            }
-          });
+        var isStandalone = !!(b.closest && !b.closest(".subtask-list"));
+        var doCommit = function(){
+          var cur = tasks[tid];
+          if (!cur || !cur.subtasks) return;
+          var newSubs = cur.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: !s.completed}) : s; });
+          updateTask(tid, {subtasks: newSubs});
+          if (isStandalone){
+            showToast(!wasDone ? "Sous-tâche terminée" : "Sous-tâche réouverte", {
+              actionLabel: "Annuler",
+              onAction: function(){
+                var cur2 = tasks[tid];
+                if (!cur2 || !cur2.subtasks) return;
+                var revertSubs = cur2.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: wasDone}) : s; });
+                updateTask(tid, {subtasks: revertSubs});
+              }
+            });
+          }
+        };
+        if (isStandalone && !wasDone){
+          animateRowExit(b, b.closest(".task-row"), b.closest(".task-swipe"), true, doCommit);
+        } else {
+          doCommit();
         }
       });
     }
@@ -7335,12 +7537,33 @@
         var t = tasks[id];
         var main = b.closest ? b.closest(".task-main") : null;
         if (!main || !t){ render(); return; }
-        // Dépli/repli sur place : on n'ajoute/retire que le bloc des sous-tâches, sans reconstruire toute la liste (évite le clignotement)
-        var existing = main.querySelector(".subtask-list");
-        if (existing) existing.parentNode.removeChild(existing);
+        // Dépli/repli fluide sur place sans reconstruire toute la liste
+        var existing = main.querySelector(".subtask-collapse");
         if (expandedTasks[id] && t.subtasks && t.subtasks.length){
-          main.insertAdjacentHTML("beforeend", renderInlineSubtasks(t));
-          Array.prototype.forEach.call(main.querySelectorAll("[data-subtask-flip]"), attachSubtaskFlip);
+          if (existing){
+            if (existing._remTimer){ clearTimeout(existing._remTimer); existing._remTimer = null; }
+            existing.classList.add("is-open");
+          } else {
+            main.insertAdjacentHTML("beforeend", renderInlineSubtasks(t, true));
+            var inserted = main.querySelector(".subtask-collapse");
+            Array.prototype.forEach.call(main.querySelectorAll("[data-subtask-flip]"), attachSubtaskFlip);
+            if (inserted){
+              void inserted.offsetHeight;
+              inserted.classList.add("is-open");
+            }
+          }
+        } else if (existing){
+          if (prefersReducedMotion()){
+            existing.parentNode.removeChild(existing);
+          } else {
+            existing.classList.remove("is-open");
+            if (existing._remTimer) clearTimeout(existing._remTimer);
+            existing._remTimer = setTimeout(function(){
+              if (existing.parentNode && !existing.classList.contains("is-open")){
+                existing.parentNode.removeChild(existing);
+              }
+            }, 250);
+          }
         }
         if (b.blur) b.blur();
       });
@@ -9186,7 +9409,8 @@
       y: Math.round(((bRect.top - cRect.top) / scale - bt) * 2) / 2,
       w: Math.round((bRect.width / scale) * 2) / 2,
       h: Math.round((bRect.height / scale) * 2) / 2,
-      isExc: btn.classList.contains("active-exc")
+      isExc: btn.classList.contains("active-exc"),
+      bg: btn.style ? (btn.style.getPropertyValue("--sel-bg") || "").trim() : ""
     };
   }
   function captureSegState(container){
@@ -9199,6 +9423,8 @@
     slider.style.width = g.w + "px";
     slider.style.height = g.h + "px";
     slider.classList.toggle("is-exc", !!g.isExc);
+    if (g.bg) slider.style.backgroundColor = g.bg;
+    else slider.style.removeProperty("background-color");
   }
   function syncSegSlider(container, opts){
     if (!container) return false;
@@ -9236,7 +9462,7 @@
   }
   function syncAllVisibleSegSliders(instant){
     Array.prototype.forEach.call(
-      document.querySelectorAll(".archives-tabs, .ov-seg, .sync-mode-tabs, .flt-seg, .flt-mode-seg"),
+      document.querySelectorAll(".archives-tabs, .ov-seg, .sync-mode-tabs, .flt-seg, .flt-mode-seg, #priorityPicker"),
       function(el){ syncSegSlider(el, { instant: !!instant }); }
     );
   }
@@ -10151,39 +10377,105 @@
     return p;
   }
 
+  var ddPortalCloseTimer = null;
+  var ddPortalClosingEl = null;
+  var ddPortalClosingClear = false;
+  function flushClosingPortal(keepEl){
+    if (ddPortalCloseTimer){ clearTimeout(ddPortalCloseTimer); ddPortalCloseTimer = null; }
+    var cel = ddPortalClosingEl;
+    var clr = ddPortalClosingClear;
+    ddPortalClosingEl = null;
+    ddPortalClosingClear = false;
+    if (cel && cel !== keepEl){
+      if (clr) cel.innerHTML = "";
+      cel.hidden = true;
+      var chome = cel.id ? ddPortalHome[cel.id] : null;
+      if (chome && cel.parentNode !== chome) chome.appendChild(cel);
+    }
+  }
   function mountInPortal(el){
     if (!el) return;
     var p = getDdPortal();
+    var alreadyMounted = (ddPortalActiveEl === el && !p.hidden && !p.classList.contains("is-closing"));
+    flushClosingPortal(el);
     if (ddPortalActiveEl && ddPortalActiveEl !== el){
-      unmountFromPortal(ddPortalActiveEl);
+      unmountFromPortal(ddPortalActiveEl, { immediate: true });
     }
     if (el.id && !ddPortalHome[el.id] && el.parentNode && el.parentNode !== p){
       ddPortalHome[el.id] = el.parentNode;
     }
     if (el.parentNode !== p) p.appendChild(el);
     el.hidden = false;
-    p.hidden = false;
     ddPortalActiveEl = el;
+    if (alreadyMounted){
+      p.classList.remove("is-closing");
+      p.classList.add("is-open");
+      return;
+    }
+    p.classList.remove("is-closing", "is-open");
+    p.hidden = false;
+    void p.offsetHeight;
+    p._animSeq = (p._animSeq || 0) + 1;
+    var seq = p._animSeq;
+    var go = function(){
+      if (p._animSeq !== seq || p.hidden || p.classList.contains("is-closing") || ddPortalActiveEl !== el) return;
+      p.classList.add("is-open");
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+    else go();
     syncNavHistory();
   }
 
-  function unmountFromPortal(el){
+  function unmountFromPortal(el, opts){
     if (!el) return;
-    var wasActive = (ddPortalActiveEl === el);
-    el.hidden = true;
-    var home = el.id ? ddPortalHome[el.id] : null;
-    if (home && el.parentNode !== home){
-      home.appendChild(el);
-    }
-    if (wasActive) ddPortalActiveEl = null;
+    opts = opts || {};
     var p = document.getElementById("ddPortal");
-    if (p && !ddPortalActiveEl) p.hidden = true;
-    if (wasActive) syncNavHistory();
+    var wasActive = (ddPortalActiveEl === el);
+    var clearInner = !!opts.clearInner;
+    var immediate = !!(opts.immediate === true || prefersReducedMotion());
+    if (!wasActive){
+      if (ddPortalClosingEl === el){
+        if (immediate) flushClosingPortal(null);
+        return;
+      }
+      if (clearInner) el.innerHTML = "";
+      el.hidden = true;
+      var home0 = el.id ? ddPortalHome[el.id] : null;
+      if (home0 && el.parentNode !== home0) home0.appendChild(el);
+      return;
+    }
+    ddPortalActiveEl = null;
+    if (!p || p.hidden || immediate){
+      flushClosingPortal(null);
+      if (clearInner) el.innerHTML = "";
+      el.hidden = true;
+      var home1 = el.id ? ddPortalHome[el.id] : null;
+      if (home1 && el.parentNode !== home1) home1.appendChild(el);
+      if (p){ p.classList.remove("is-open", "is-closing"); p.hidden = true; }
+      syncNavHistory();
+      return;
+    }
+    flushClosingPortal(el);
+    ddPortalClosingEl = el;
+    ddPortalClosingClear = clearInner;
+    p._animSeq = (p._animSeq || 0) + 1;
+    var seq = p._animSeq;
+    p.classList.remove("is-open");
+    p.classList.add("is-closing");
+    ddPortalCloseTimer = setTimeout(function(){
+      if (p._animSeq !== seq) return;
+      flushClosingPortal(null);
+      if (!ddPortalActiveEl){
+        p.classList.remove("is-open", "is-closing");
+        p.hidden = true;
+      }
+    }, 155);
+    syncNavHistory();
   }
 
   function hasAnyCustomDropdownOpen(){
     var p = document.getElementById("ddPortal");
-    return !!(p && !p.hidden && ddPortalActiveEl);
+    return !!(p && !p.hidden && !p.classList.contains("is-closing") && ddPortalActiveEl);
   }
 
   var openFilterPopupKey = null;
@@ -10227,7 +10519,10 @@
 
   function syncDdBackdrop(){
     var p = document.getElementById("ddPortal");
-    if (p && !ddPortalActiveEl) p.hidden = true;
+    if (p && !ddPortalActiveEl && !ddPortalClosingEl){
+      p.classList.remove("is-open", "is-closing");
+      p.hidden = true;
+    }
   }
 
   function renderSingleDd(key){
@@ -10356,7 +10651,7 @@
 
   function toggleSingleDd(key){
     var wasOpen = (openSingleDdKey === key);
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns(wasOpen ? undefined : { immediate: true });
     if (wasOpen) return;
     var cfg = SINGLE_DD_CONFIG[key];
     if (!cfg) return;
@@ -10366,7 +10661,8 @@
     focusActiveDdItem(true);
   }
 
-  function closeAllCustomDropdowns(){
+  function closeAllCustomDropdowns(opts){
+    var imm = !!(opts && opts.immediate === true);
     var pendingAuto = modalPendingAutoField;
     var autoDateFor = modalAutoDateSetFor;
     modalPendingAutoField = null;
@@ -10382,29 +10678,29 @@
       var m = cfg && cfg.menuId && document.getElementById(cfg.menuId);
       var b = cfg && cfg.btnId && document.getElementById(cfg.btnId);
       if (b) b.setAttribute("aria-expanded", "false");
-      if (m){ m.innerHTML = ""; unmountFromPortal(m); }
+      if (m){ unmountFromPortal(m, { immediate: imm, clearInner: true }); }
     });
     var lMenu = document.getElementById("taskLabelDropdownMenu");
     var lBtn = document.getElementById("taskLabelDropdownBtn");
     if (lBtn) lBtn.setAttribute("aria-expanded", "false");
-    if (lMenu){ lMenu.innerHTML = ""; unmountFromPortal(lMenu); }
+    if (lMenu){ unmountFromPortal(lMenu, { immediate: imm, clearInner: true }); }
     var rMenu = document.getElementById("taskReminderMenu");
     var rBtn = document.getElementById("taskReminderBtn");
     if (rBtn) rBtn.setAttribute("aria-expanded", "false");
-    if (rMenu){ rMenu.innerHTML = ""; unmountFromPortal(rMenu); }
+    if (rMenu){ unmountFromPortal(rMenu, { immediate: imm, clearInner: true }); }
     openFilterPopupKey = null;
     filterPopupDraft = null;
     ["filterColorMenu","filterLabelsMenu","filterProjectsMenu","filterPrioMenu"].forEach(function(mid){
       var fm = document.getElementById(mid);
-      if (fm){ fm.innerHTML = ""; unmountFromPortal(fm); }
+      if (fm){ unmountFromPortal(fm, { immediate: imm, clearInner: true }); }
     });
     ["filterLabelsRowBtn","filterProjectsRowBtn"].forEach(function(bid){
       var fb = document.getElementById(bid);
       if (fb) fb.setAttribute("aria-expanded", "false");
     });
-    unmountFromPortal(document.getElementById("calendarPopover"));
-    unmountFromPortal(document.getElementById("deadlineCalendarPopover"));
-    unmountFromPortal(document.getElementById("subtaskCalendarPopover"));
+    unmountFromPortal(document.getElementById("calendarPopover"), { immediate: imm });
+    unmountFromPortal(document.getElementById("deadlineCalendarPopover"), { immediate: imm });
+    unmountFromPortal(document.getElementById("subtaskCalendarPopover"), { immediate: imm });
     syncDdBackdrop();
     if (pendingAuto){
       var remInp = document.getElementById("taskReminderInput");
@@ -10454,7 +10750,7 @@
 
   function setLabelDropdownOpen(open){
     var next = !!open;
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns(next ? { immediate: true } : undefined);
     if (!next){
       renderTaskLabelPicker();
       return;
@@ -10631,7 +10927,7 @@
     }
   }
 
-  function renderPriorityPicker(){
+  function renderPriorityPicker(animate){
     var wrap = document.getElementById("priorityPicker");
     var defs = [
       {n:1, label:"P1", color:"var(--p1)", bg:"var(--p1-soft)"},
@@ -10639,13 +10935,24 @@
       {n:3, label:"P3", color:"var(--p3)", bg:"var(--p3-soft)"},
       {n:4, label:"P4", color:"var(--p4)", bg:"var(--p4-soft)"}
     ];
-    wrap.innerHTML = defs.map(function(d){
-      var sel = selectedPriority === d.n;
-      return '<button type="button" class="prio-btn'+(sel?' selected':'')+'" data-p="'+d.n+'" style="--sel-color:'+d.color+';--sel-bg:'+d.bg+'"><span class="dot" style="background:'+d.color+'"></span>'+d.label+'</button>';
-    }).join("");
+    if (!wrap.querySelector("[data-p]")){
+      wrap.innerHTML = defs.map(function(d){
+        return '<button type="button" class="prio-btn" data-p="'+d.n+'" style="--sel-color:'+d.color+';--sel-bg:'+d.bg+'"><span class="dot" style="background:'+d.color+'"></span>'+d.label+'</button>';
+      }).join("");
+      Array.prototype.forEach.call(wrap.querySelectorAll("[data-p]"), function(b){
+        b.addEventListener("click", function(){
+          var nextP = parseInt(b.getAttribute("data-p"), 10);
+          if (nextP === selectedPriority) return;
+          selectedPriority = nextP;
+          renderPriorityPicker(true);
+        });
+      });
+    }
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-p]"), function(b){
-      b.addEventListener("click", function(){ selectedPriority = parseInt(b.getAttribute("data-p"),10); renderPriorityPicker(); });
+      var n = parseInt(b.getAttribute("data-p"), 10);
+      b.classList.toggle("selected", selectedPriority === n);
     });
+    syncSegSlider(wrap, { instant: !animate });
     renderTaskModalCheck();
   }
 
@@ -10657,7 +10964,7 @@
   function openSubtaskCalendarPopover(idx){
     var s = modalSubtasks[idx];
     if (!s) return;
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns({ immediate: true });
     editingSubtaskDateIdx = idx;
     var base = s.dueDate ? parseLocalDate(s.dueDate) : new Date();
     calendarMonthSubtask = new Date(base.getFullYear(), base.getMonth(), 1);
@@ -10904,7 +11211,7 @@
 
   function openSubtaskTimePicker(idx){
     if (idx === null || !modalSubtasks[idx]) return;
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns({ immediate: true });
     reminderPickerMode = "subtask";
     reminderSubtaskIdx = idx;
     reminderDraftVal = modalSubtasks[idx].reminderTime || "";
@@ -11139,7 +11446,7 @@
 
   function closeCalendarPopover(){ unmountFromPortal(document.getElementById("calendarPopover")); }
   function openCalendarPopover(){
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns({ immediate: true });
     calendarDraftDate = isMobileAddOpen() ? (getMobileAddEffective().dueDate || null) : (modalDueDate || null);
     var base = calendarDraftDate ? parseLocalDate(calendarDraftDate) : new Date();
     calendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
@@ -11216,7 +11523,7 @@
 
   function closeDeadlineCalendarPopover(){ unmountFromPortal(document.getElementById("deadlineCalendarPopover")); }
   function openDeadlineCalendarPopover(){
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns({ immediate: true });
     deadlineDraftDate = modalDeadline || null;
     var base = deadlineDraftDate ? parseLocalDate(deadlineDraftDate) : new Date();
     calendarMonthDeadline = new Date(base.getFullYear(), base.getMonth(), 1);
@@ -11326,6 +11633,7 @@
   function syncTaskModalViewport(){
     var ov = document.getElementById("taskModalOverlay");
     if (!ov) return;
+    if (ov.classList.contains("is-closing")) return;
     var isMob = window.innerWidth <= 767;
     if (ov.hidden || !isMob){
       ov.style.removeProperty("--vvh");
@@ -11385,7 +11693,7 @@
     var btn = document.getElementById("taskReminderBtn");
     if (!btn || btn.disabled) return;
     var wasOpen = reminderDropdownOpen && reminderPickerMode === "task";
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns(wasOpen ? undefined : { immediate: true });
     if (wasOpen) return;
     var inp = document.getElementById("taskReminderInput");
     reminderPickerMode = "task";
@@ -11818,7 +12126,8 @@
     renderTaskOptionalFields();
     modalInitialSnapshot = serializeTaskModalState();
     modalBaseInnerH = Math.max(modalBaseInnerH || 0, searchBaseInnerH || 0, window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    document.getElementById("taskModalOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("taskModalOverlay"));
+    syncSegSlider(document.getElementById("priorityPicker"), { instant: true });
     syncTaskModalViewport();
     if (isSmartphoneViewport()){
       setTimeout(syncTaskModalViewport, 120);
@@ -12455,8 +12764,8 @@
     if (searchCloseTimer){ clearTimeout(searchCloseTimer); searchCloseTimer = null; }
     clearSearchVvTimers();
     if (selectionMode) exitSelectionMode(true);
-    document.getElementById("overflowMenu").hidden = true;
-    document.getElementById("sortMenu").hidden = true;
+    closeOvMenu("overflowMenu", true);
+    closeOvMenu("sortMenu", true);
     syncMenuDimBackdrop();
     searchPrevFocus = isSmartphoneViewport() ? null : document.activeElement;
     searchQuery = "";
@@ -13280,8 +13589,8 @@
     clearMobAddVvTimers();
     mobAddOpenSeq += 1;
     var openSeq = mobAddOpenSeq;
-    document.getElementById("overflowMenu").hidden = true;
-    document.getElementById("sortMenu").hidden = true;
+    closeOvMenu("overflowMenu", true);
+    closeOvMenu("sortMenu", true);
     syncMenuDimBackdrop();
     mobAddPrevFocus = isSmartphoneViewport() ? null : document.activeElement;
     resetMobileAddDraft();
@@ -13512,7 +13821,8 @@
     renderTaskSmartPreview();
     renderTaskOptionalFields();
     modalBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    document.getElementById("taskModalOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("taskModalOverlay"));
+    syncSegSlider(document.getElementById("priorityPicker"), { instant: true });
     syncTaskModalViewport();
     autoGrowTitleTextarea(document.getElementById("taskTitleInput"));
     autoGrowNotesTextarea();
@@ -13528,22 +13838,31 @@
   }
 
   function closeTaskModal(opts){
-    opts = opts || {};
+    var discard = !!(opts && opts.discard === true);
+    var immediate = !!(opts && opts.immediate === true);
     var ov = document.getElementById("taskModalOverlay");
-    var wasOpen = !!(ov && !ov.hidden);
+    var wasOpen = isOverlayActive(ov);
     closeTaskModalMenu(true);
-    if (wasOpen && !opts.discard){
+    if (wasOpen && !discard){
       try { saveTaskModalChanges(); } catch(e){ if (window.console && console.error) console.error(e); }
     }
     modalPendingAutoField = null;
     modalAutoDateSetFor = null;
     modalSmartIgnored = {};
     modalInitialSnapshot = null;
-    closeAllCustomDropdowns();
-    resetTaskModalToTop();
-    if (ov) ov.hidden = true;
-    syncTaskModalViewport();
+    closeAllCustomDropdowns({ immediate: true });
     editingTaskId = null;
+    if (ov){
+      var act = document.activeElement;
+      if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
+      animateOverlayClose(ov, {
+        immediate: immediate,
+        onDone: function(){
+          resetTaskModalToTop();
+          syncTaskModalViewport();
+        }
+      });
+    }
     if (wasOpen) syncNavHistory();
   }
 
@@ -13558,7 +13877,7 @@
     var kbOpen = isMob && curH < (mobFloatBaseInnerH - 90);
     ids.forEach(function(id){
       var ov = document.getElementById(id);
-      if (!ov) return;
+      if (!ov || ov.classList.contains("is-closing")) return;
       if (ov.hidden || !isMob){
         ov.style.removeProperty("--vvh");
         ov.style.removeProperty("--vv-top");
@@ -13575,7 +13894,7 @@
     var lOv = document.getElementById("labelModalOverlay");
     var fOv = document.getElementById("filterModalOverlay");
     var sOv = document.getElementById("sectionModalOverlay");
-    var anyOpen = (pOv && !pOv.hidden) || (lOv && !lOv.hidden) || (sOv && !sOv.hidden) || (fOv && !fOv.hidden && fOv.classList.contains("is-creating"));
+    var anyOpen = isOverlayActive(pOv) || isOverlayActive(lOv) || isOverlayActive(sOv) || (isOverlayActive(fOv) && fOv.classList.contains("is-creating"));
     document.body.classList.toggle("has-mob-float", !!(anyOpen && isSmartphoneViewport()));
   }
   function autoGrowSingleLineTextarea(el){
@@ -13634,7 +13953,7 @@
     if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer le projet" : "Créer le projet");
     ov.classList.toggle("is-creating", !id);
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    ov.hidden = false;
+    animateOverlayOpen(ov);
     resetModalScroll("projectModalOverlay");
     autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
@@ -13647,16 +13966,18 @@
     }
     syncNavHistory();
   }
-  function closeProjectModal(){
+  function closeProjectModal(opts){
     var ov = document.getElementById("projectModalOverlay");
     closeAllModalMoreMenus(true);
-    if (!ov || ov.hidden){ editingProjectId = null; return; }
+    if (!isOverlayActive(ov)){ editingProjectId = null; return; }
     var act = document.activeElement;
     if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
-    ov.hidden = true;
     editingProjectId = null;
+    animateOverlayClose(ov, {
+      immediate: !!(opts && opts.immediate === true),
+      onDone: function(){ syncFloatModalViewport("projectModalOverlay"); }
+    });
     syncBodyMobFloatClass();
-    syncFloatModalViewport("projectModalOverlay");
     syncNavHistory();
   }
 
@@ -13684,7 +14005,7 @@
     if (saveBtn) saveBtn.setAttribute("aria-label", id ? "Enregistrer l'étiquette" : "Créer l'étiquette");
     ov.classList.toggle("is-creating", !id);
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    ov.hidden = false;
+    animateOverlayOpen(ov);
     resetModalScroll("labelModalOverlay");
     autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
@@ -13697,16 +14018,18 @@
     }
     syncNavHistory();
   }
-  function closeLabelModal(){
+  function closeLabelModal(opts){
     var ov = document.getElementById("labelModalOverlay");
     closeAllModalMoreMenus(true);
-    if (!ov || ov.hidden){ editingLabelId = null; return; }
+    if (!isOverlayActive(ov)){ editingLabelId = null; return; }
     var act = document.activeElement;
     if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
-    ov.hidden = true;
     editingLabelId = null;
+    animateOverlayClose(ov, {
+      immediate: !!(opts && opts.immediate === true),
+      onDone: function(){ syncFloatModalViewport("labelModalOverlay"); }
+    });
     syncBodyMobFloatClass();
-    syncFloatModalViewport("labelModalOverlay");
     syncNavHistory();
   }
 
@@ -13714,14 +14037,14 @@
   function openCreateChoice(){
     document.getElementById("choiceIcoLabel").innerHTML = ICONS.tag;
     document.getElementById("choiceIcoFilter").innerHTML = ICONS.filter;
-    document.getElementById("createChoiceOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("createChoiceOverlay"));
     resetModalScroll("createChoiceOverlay");
     syncNavHistory();
   }
-  function closeCreateChoice(){
+  function closeCreateChoice(opts){
     var ov = document.getElementById("createChoiceOverlay");
-    if (!ov || ov.hidden) return;
-    ov.hidden = true;
+    if (!isOverlayActive(ov)) return;
+    animateOverlayClose(ov, { immediate: !!(opts && opts.immediate === true) });
     syncNavHistory();
   }
 
@@ -13729,7 +14052,7 @@
   function toggleIn(arr, v){ var i = arr.indexOf(v); if (i === -1) arr.push(v); else arr.splice(i, 1); }
   function isFilterCreateOpen(){
     var ov = document.getElementById("filterModalOverlay");
-    return !!(ov && !ov.hidden && ov.classList.contains("is-creating"));
+    return !!(isOverlayActive(ov) && ov.classList.contains("is-creating"));
   }
   var filterInitialSnapshot = null;
   function collectFilterModalState(){
@@ -13999,7 +14322,7 @@
   }
   function openFilterPopup(kind){
     var wasOpen = (openFilterPopupKey === kind);
-    closeAllCustomDropdowns();
+    closeAllCustomDropdowns(wasOpen ? undefined : { immediate: true });
     if (wasOpen){
       if (isFilterCreateOpen()) restoreFilterCreateFocus();
       return;
@@ -14358,7 +14681,7 @@
     renderFilterUi();
     filterInitialSnapshot = isCreate ? null : serializeFilterModalState();
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    ov.hidden = false;
+    animateOverlayOpen(ov);
     if (isCreate) renderFilterCreatePills(true);
     resetModalScroll("filterModalOverlay");
     var resetFilterHorizScroll = function(){
@@ -14385,23 +14708,30 @@
     syncNavHistory();
   }
   function closeFilterModal(opts){
-    opts = opts || {};
+    var discard = !!(opts && opts.discard === true);
+    var immediate = !!(opts && opts.immediate === true);
     var ov = document.getElementById("filterModalOverlay");
-    var wasOpen = !!(ov && !ov.hidden);
+    var wasOpen = isOverlayActive(ov);
     closeAllModalMoreMenus(true);
-    closeAllCustomDropdowns();
-    if (wasOpen && editingFilterId && !opts.discard){
+    closeAllCustomDropdowns({ immediate: true });
+    if (wasOpen && editingFilterId && !discard){
       try { saveFilterEditChanges(); } catch(e){ if (window.console && console.error) console.error(e); }
     }
     filterInitialSnapshot = null;
     var act = document.activeElement;
     if (act && ov && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
-    var fpw = document.getElementById("filterCreatePills");
-    if (fpw) fpw.scrollLeft = 0;
-    if (ov) ov.hidden = true;
     editingFilterId = null;
+    if (ov){
+      animateOverlayClose(ov, {
+        immediate: immediate,
+        onDone: function(){
+          var fpw = document.getElementById("filterCreatePills");
+          if (fpw) fpw.scrollLeft = 0;
+          syncFloatModalViewport("filterModalOverlay");
+        }
+      });
+    }
     syncBodyMobFloatClass();
-    syncFloatModalViewport("filterModalOverlay");
     if (wasOpen) syncNavHistory();
   }
 
@@ -14431,7 +14761,7 @@
     if (saveBtn) saveBtn.setAttribute("aria-label", sectionId ? "Enregistrer la section" : "Créer la section");
     ov.classList.toggle("is-creating", !sectionId);
     mobFloatBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
-    ov.hidden = false;
+    animateOverlayOpen(ov);
     resetModalScroll("sectionModalOverlay");
     autoGrowSingleLineTextarea(nameInp);
     syncBodyMobFloatClass();
@@ -14444,24 +14774,26 @@
     }
     syncNavHistory();
   }
-  function closeSectionModal(){
+  function closeSectionModal(opts){
     var ov = document.getElementById("sectionModalOverlay");
     closeAllModalMoreMenus(true);
-    if (!ov || ov.hidden){ editingSectionId = null; editingSectionProjectId = null; return; }
+    if (!isOverlayActive(ov)){ editingSectionId = null; editingSectionProjectId = null; return; }
     var act = document.activeElement;
     if (act && ov.contains(act) && act.blur){ try { act.blur(); } catch(e){} }
-    ov.hidden = true;
     editingSectionId = null;
     editingSectionProjectId = null;
+    animateOverlayClose(ov, {
+      immediate: !!(opts && opts.immediate === true),
+      onDone: function(){ syncFloatModalViewport("sectionModalOverlay"); }
+    });
     syncBodyMobFloatClass();
-    syncFloatModalViewport("sectionModalOverlay");
     syncNavHistory();
   }
-  function closeConfirmModal(){
+  function closeConfirmModal(opts){
     var ov = document.getElementById("confirmModalOverlay");
-    if (!ov || ov.hidden){ pendingConfirm = null; return; }
-    ov.hidden = true;
+    if (!isOverlayActive(ov)){ pendingConfirm = null; return; }
     pendingConfirm = null;
+    animateOverlayClose(ov, { immediate: !!(opts && opts.immediate === true), duration: 170 });
     syncNavHistory();
   }
   // Fenêtre de confirmation réutilisable (corbeille, suppression de section…)
@@ -14483,7 +14815,7 @@
     }
     document.getElementById("confirmModalText").textContent = opts.message;
     document.getElementById("btnEmptyTrashConfirm").textContent = opts.confirmLabel || "Supprimer";
-    document.getElementById("confirmModalOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("confirmModalOverlay"));
     syncNavHistory();
   }
   function askDeleteSection(projectId, sectionId, afterConfirm){
@@ -14561,7 +14893,7 @@
   function anyModalOpen(){
     return Array.prototype.some.call(document.querySelectorAll(".modal-overlay, .mob-add-overlay"), function(o){ return !o.hidden && !o.classList.contains("is-closing"); });
   }
-  function isQuickOpen(){ return !document.getElementById("quickModalOverlay").hidden; }
+  function isQuickOpen(){ return isOverlayActive(document.getElementById("quickModalOverlay")); }
   function quickChipIso(kind){
     if (kind === "today") return todayISO();
     if (kind === "tomorrow"){ var d = new Date(); d.setDate(d.getDate()+1); return isoFromDate(d); }
@@ -14888,8 +15220,8 @@
 
   function openQuickAdd(){
     if (anyModalOpen()) return;
-    document.getElementById("overflowMenu").hidden = true;
-    document.getElementById("sortMenu").hidden = true;
+    closeOvMenu("overflowMenu", true);
+    closeOvMenu("sortMenu", true);
     quickPrevFocus = document.activeElement;
     var inProject = currentView.indexOf("project:") === 0 && projects[currentView.slice(8)] && !projects[currentView.slice(8)].archived;
     quickProjectId = inProject ? currentView.slice(8) : INBOX_ID;
@@ -14908,17 +15240,17 @@
     input.value = "";
     paintQuick();
     renderQuickSmartPreview();
-    document.getElementById("quickModalOverlay").hidden = false;
+    animateOverlayOpen(document.getElementById("quickModalOverlay"));
     autoGrowTitleTextarea(input);
     input.focus();
     syncNavHistory();
   }
-  function closeQuickAdd(){
+  function closeQuickAdd(opts){
     var overlay = document.getElementById("quickModalOverlay");
-    if (overlay.hidden) return;
-    closeAllCustomDropdowns();
+    if (!isOverlayActive(overlay)) return;
+    closeAllCustomDropdowns({ immediate: true });
     quickSmartIgnored = {};
-    overlay.hidden = true;
+    animateOverlayClose(overlay, { immediate: !!(opts && opts.immediate === true) });
     var act = document.activeElement;
     if (act && act !== document.body && act.blur) act.blur();
     if (quickPrevFocus && document.body.contains(quickPrevFocus) && quickPrevFocus.offsetParent !== null && quickPrevFocus.focus){
@@ -15272,7 +15604,9 @@
       }
       if (dy > 0){
         dragY = dy;
-        sh.style.transform = "translateY(" + dy + "px)";
+        ov.style.transition = "none";
+        ov.style.opacity = String(Math.max(0.18, 1 - dy / 340));
+        sh.style.transform = "translate3d(0," + dy + "px,0)";
       }
     }, { passive: true });
     function endDrag(){
@@ -15281,15 +15615,17 @@
       if (!engaged) return;
       engaged = false;
       if (dragY > 90){
-        sh.style.transition = "transform .16s ease-out";
-        sh.style.transform = "translateY(100%)";
+        ov.style.transition = "opacity .17s ease";
+        ov.style.opacity = "0";
+        sh.style.transition = "transform .17s cubic-bezier(.4,0,1,1)";
+        sh.style.transform = "translate3d(0,100%,0)";
         setTimeout(function(){
-          closeFn();
-          sh.style.transform = "";
-          sh.style.transition = "";
-        }, 155);
+          closeFn({ immediate: true });
+        }, 170);
       } else {
-        sh.style.transition = "transform .16s ease-out";
+        ov.style.transition = "opacity .18s ease";
+        ov.style.opacity = "";
+        sh.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
         sh.style.transform = "";
       }
     }
@@ -15716,7 +16052,7 @@
       var sh = ov ? ov.querySelector(".ov-sheet") : null;
       if (!ov || !sh) return;
       ov.addEventListener("click", function(ev){
-        if (ev.target === ov){ ov.hidden = true; syncNavHistory(); }
+        if (ev.target === ov){ closeOvMenu(menuId); syncNavHistory(); }
       });
       var dragY = 0, startX = 0, startY = 0, tracking = false, engaged = false;
       sh.addEventListener("touchstart", function(ev){
@@ -15735,7 +16071,12 @@
           engaged = true;
           sh.style.transition = "none";
         }
-        if (dy > 0){ dragY = dy; sh.style.transform = "translateY(" + dy + "px)"; }
+        if (dy > 0){
+          dragY = dy;
+          ov.style.transition = "none";
+          ov.style.opacity = String(Math.max(0.18, 1 - dy / 340));
+          sh.style.transform = "translate3d(0," + dy + "px,0)";
+        }
       }, { passive: true });
       function endDrag(){
         if (!tracking) return;
@@ -15743,11 +16084,15 @@
         if (!engaged) return;
         engaged = false;
         if (dragY > 80){
-          sh.style.transition = "transform .16s ease-out";
-          sh.style.transform = "translateY(100%)";
-          setTimeout(function(){ ov.hidden = true; sh.style.transform = ""; sh.style.transition = ""; syncNavHistory(); }, 155);
+          ov.style.transition = "opacity .17s ease";
+          ov.style.opacity = "0";
+          sh.style.transition = "transform .17s cubic-bezier(.4,0,1,1)";
+          sh.style.transform = "translate3d(0,100%,0)";
+          setTimeout(function(){ closeOvMenu(menuId, true); syncNavHistory(); }, 170);
         } else {
-          sh.style.transition = "transform .16s ease-out";
+          ov.style.transition = "opacity .18s ease";
+          ov.style.opacity = "";
+          sh.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
           sh.style.transform = "";
         }
       }
@@ -15757,20 +16102,19 @@
     document.getElementById("btnOverflow").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("overflowMenu");
-      var opening = m.hidden;
+      var opening = !isOverlayActive(m);
       if (opening){
         updateOverflowMenuState();
-        var sm = document.getElementById("sortMenu");
-        if (sm) sm.hidden = true;
+        closeOvMenu("sortMenu", true);
         syncMenuDimBackdrop();
-      }
-      m.hidden = !opening;
-      if (opening){
         hideTouchScrollInd();
         var sh = m.querySelector(".ov-sheet");
-        if (sh){ sh._suppressScrollUntil = Date.now() + 260; sh.classList.remove("is-scrolling"); sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+        if (sh){ sh._suppressScrollUntil = Date.now() + 260; sh.classList.remove("is-scrolling"); sh.scrollTop = 0; }
+        animateOverlayOpen(m);
         positionOverflowSheet();
         syncSegSlider(document.getElementById("uiScaleRow"), { instant: true });
+      } else {
+        closeOvMenu("overflowMenu");
       }
       syncNavHistory();
     });
@@ -15830,16 +16174,15 @@
     document.getElementById("btnSortMenu").addEventListener("click", function(ev){
       ev.stopPropagation();
       var m = document.getElementById("sortMenu");
-      var opening = m.hidden;
+      var opening = !isOverlayActive(m);
       if (opening){
-        var om = document.getElementById("overflowMenu");
-        if (om) om.hidden = true;
-      }
-      m.hidden = !opening;
-      if (opening){
+        closeOvMenu("overflowMenu", true);
         var sh = m.querySelector(".ov-sheet");
-        if (sh){ sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
+        if (sh){ sh.scrollTop = 0; }
+        animateOverlayOpen(m);
         positionSortSheet();
+      } else {
+        closeOvMenu("sortMenu");
       }
       syncMenuDimBackdrop();
       syncNavHistory();
@@ -15848,7 +16191,7 @@
       var btn = ev.target.closest("[data-sort]");
       if (!btn) return;
       ev.stopPropagation();
-      document.getElementById("sortMenu").hidden = true;
+      closeOvMenu("sortMenu");
       syncMenuDimBackdrop();
       syncNavHistory();
       if (currentView.indexOf("project:") === 0){
@@ -15875,10 +16218,10 @@
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
       var btnOv = document.getElementById("btnOverflow");
-      if (!menu.hidden && !menu.contains(ev.target) && !(btnOv && btnOv.contains(ev.target))){ menu.hidden = true; closedMenu = true; }
+      if (isOverlayActive(menu) && !menu.contains(ev.target) && !(btnOv && btnOv.contains(ev.target))){ closeOvMenu("overflowMenu"); closedMenu = true; }
       var sMenu = document.getElementById("sortMenu");
       var btnSm = document.getElementById("btnSortMenu");
-      if (!sMenu.hidden && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ sMenu.hidden = true; syncMenuDimBackdrop(); closedMenu = true; }
+      if (isOverlayActive(sMenu) && !sMenu.contains(ev.target) && !(btnSm && btnSm.contains(ev.target))){ closeOvMenu("sortMenu"); syncMenuDimBackdrop(); closedMenu = true; }
       var modalMenus = [
         ["taskModalMenu", "btnTaskModalMenu"],
         ["filterModalMenu", "btnFilterModalMenu"]
@@ -15975,11 +16318,11 @@
       }
     });
     document.getElementById("btnGoogleSettings").addEventListener("click", function(){
-      document.getElementById("overflowMenu").hidden = true;
+      closeOvMenu("overflowMenu", true);
       openGoogleModal();
     });
     document.getElementById("btnDriveSync").addEventListener("click", function(){
-      document.getElementById("overflowMenu").hidden = true;
+      closeOvMenu("overflowMenu");
       syncNavHistory();
       pullFromDrive(true);
     });
@@ -16070,7 +16413,7 @@
       updateSyncBanner();
     });
     document.getElementById("btnCalSync").addEventListener("click", async function(){
-      document.getElementById("overflowMenu").hidden = true;
+      closeOvMenu("overflowMenu");
       syncNavHistory();
       if (calSyncRunning){ showToast("Synchronisation déjà en cours…"); return; }
       calSyncRunning = true; calErrorShown = false;
@@ -16081,7 +16424,7 @@
     });
 
     document.getElementById("btnExportData").addEventListener("click", async function(){
-      document.getElementById("overflowMenu").hidden = true;
+      closeOvMenu("overflowMenu");
       syncNavHistory();
       var backup = {
         app: "NextUp",
@@ -16106,7 +16449,7 @@
     });
 
     document.getElementById("btnImportData").addEventListener("click", function(){
-      document.getElementById("overflowMenu").hidden = true;
+      closeOvMenu("overflowMenu");
       syncNavHistory();
       document.getElementById("importFileInput").click();
     });
@@ -16159,7 +16502,13 @@
     }
 
     document.getElementById("btnAddProject").addEventListener("click", function(){ openProjectModal(null); });
-    document.getElementById("btnToggleProjects").addEventListener("click", function(){ projectsListCollapsed = !projectsListCollapsed; render(); });
+    document.getElementById("btnToggleProjects").addEventListener("click", function(){
+      projectsListCollapsed = !projectsListCollapsed;
+      var w = document.getElementById("projectListWrap");
+      if (w) w.classList.toggle("is-collapsed", projectsListCollapsed);
+      this.classList.toggle("is-collapsed", projectsListCollapsed);
+      this.title = projectsListCollapsed ? "Afficher les projets" : "Masquer les projets";
+    });
     document.getElementById("btnManageProjects").addEventListener("click", function(){ setView("projects-list"); });
     document.getElementById("btnAddProjectMobile").addEventListener("click", function(){
       if (isSmartphoneViewport() && currentView === "projects-list"){
@@ -16169,12 +16518,24 @@
       openProjectModal(null);
     });
     document.getElementById("btnAddLabel").addEventListener("click", function(){ openLabelModal(null); });
-    document.getElementById("btnToggleLabels").addEventListener("click", function(){ labelsListCollapsed = !labelsListCollapsed; render(); });
+    document.getElementById("btnToggleLabels").addEventListener("click", function(){
+      labelsListCollapsed = !labelsListCollapsed;
+      var w = document.getElementById("labelListWrap");
+      if (w) w.classList.toggle("is-collapsed", labelsListCollapsed);
+      this.classList.toggle("is-collapsed", labelsListCollapsed);
+      this.title = labelsListCollapsed ? "Afficher les étiquettes" : "Masquer les étiquettes";
+    });
     document.getElementById("btnManageLabels").addEventListener("click", function(){ setView("labels-list"); });
     document.getElementById("btnAddLabelMobile").addEventListener("click", function(){ openCreateChoice(); });
     document.getElementById("btnManageFilters").addEventListener("click", function(){ setView("labels-list"); });
     document.getElementById("btnAddFilter").addEventListener("click", function(){ openFilterModal(null); });
-    document.getElementById("btnToggleFilters").addEventListener("click", function(){ filtersListCollapsed = !filtersListCollapsed; render(); });
+    document.getElementById("btnToggleFilters").addEventListener("click", function(){
+      filtersListCollapsed = !filtersListCollapsed;
+      var w = document.getElementById("filterListWrap");
+      if (w) w.classList.toggle("is-collapsed", filtersListCollapsed);
+      this.classList.toggle("is-collapsed", filtersListCollapsed);
+      this.title = filtersListCollapsed ? "Afficher les filtres" : "Masquer les filtres";
+    });
 
     // project, section, filter date & quick project custom dropdowns
     document.getElementById("taskProjectBtn").addEventListener("click", function(ev){
@@ -16763,7 +17124,9 @@
         }
         if (dy > 0){
           dragY = dy;
-          sh.style.transform = "translateY(" + dy + "px)";
+          ov.style.transition = "none";
+          ov.style.opacity = String(Math.max(0.18, 1 - dy / 340));
+          sh.style.transform = "translate3d(0," + dy + "px,0)";
         }
       }, { passive: true });
       function endDrag(){
@@ -16772,11 +17135,15 @@
         if (!engaged) return;
         engaged = false;
         if (dragY > 90){
-          sh.style.transition = "transform .16s ease-out";
-          sh.style.transform = "translateY(100%)";
-          setTimeout(function(){ closeTaskModal(); }, 155);
+          ov.style.transition = "opacity .17s ease";
+          ov.style.opacity = "0";
+          sh.style.transition = "transform .17s cubic-bezier(.4,0,1,1)";
+          sh.style.transform = "translate3d(0,100%,0)";
+          setTimeout(function(){ closeTaskModal({ immediate: true }); }, 170);
         } else {
-          sh.style.transition = "transform .16s ease-out";
+          ov.style.transition = "opacity .18s ease";
+          ov.style.opacity = "";
+          sh.style.transition = "transform .2s cubic-bezier(.22,1,.36,1)";
           sh.style.transform = "";
         }
       }
@@ -17093,7 +17460,7 @@
           return;
         }
       }
-      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if ((_om && !_om.hidden) || (_sm && !_sm.hidden) || closeAllModalMoreMenus(true)){ if(_om) _om.hidden=true; if(_sm) _sm.hidden=true; syncMenuDimBackdrop(); syncNavHistory(); return; } if (isConfirmModalOpen()){ closeConfirmModal(); return; } if (hasOpenBaseModal()){ closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeGoogleModal(); return; } if (isSearchModalOpen()){ closeSearchModal(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } }
+      if (ev.key === "Escape"){ var _om=document.getElementById("overflowMenu"), _sm=document.getElementById("sortMenu"); if (isOverlayActive(_om) || isOverlayActive(_sm) || closeAllModalMoreMenus(true)){ closeOvMenu("overflowMenu"); closeOvMenu("sortMenu"); syncMenuDimBackdrop(); syncNavHistory(); return; } if (isConfirmModalOpen()){ closeConfirmModal(); return; } if (hasOpenBaseModal()){ closeQuickAdd(); closeMobileAddSheet(); closeTaskModal(); closeProjectModal(); closeLabelModal(); closeFilterModal(); closeCreateChoice(); closeSectionModal(); closeGoogleModal(); return; } if (isSearchModalOpen()){ closeSearchModal(); return; } if (selectionMode && !anyModalOpen()){ exitSelectionMode(); return; } }
     });
   }
 
