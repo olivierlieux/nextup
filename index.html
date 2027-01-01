@@ -485,10 +485,12 @@
   @media (hover:hover) and (pointer:fine){ .ov-item.is-active:hover{background:var(--primary-soft);} }
   .ov-item.is-active .ov-ico{color:var(--primary);}
   .ov-item.is-active .ov-chk{display:inline-flex;}
-  .ov-seg{background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}
-  .ov-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:9px;padding:7.5px 0;font-size:14px;font-weight:600;text-align:center;transition:background-color .14s ease,color .14s ease;}
+  .ov-seg{position:relative;isolation:isolate;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .ov-seg button{position:relative;z-index:1;border:none;background:transparent;color:var(--ink-soft);border-radius:9px;padding:7.5px 0;font-size:14px;font-weight:600;text-align:center;transition:background-color .14s ease,color .22s ease;}
   @media (hover:hover) and (pointer:fine){ .ov-seg button:not(.selected):hover{background:var(--field-bg-hover);color:var(--ink);} }
   .ov-seg button.selected{background:var(--primary);color:#fff;}
+  .ov-seg.seg-ready button.selected{background:transparent;}
+  .ov-seg > .seg-slider{background:var(--primary);border-radius:9px;}
   .ov-card-danger{border-color:transparent;}
   .ov-card-danger .ov-item{color:var(--danger);font-weight:500;border-bottom:none;}
   .ov-card-danger .ov-ico,.ov-card-danger .ov-chk,.ov-card-danger .ov-item.is-active .ov-ico,.ov-card-danger .ov-item.is-active .ov-chk{color:var(--danger);}
@@ -506,6 +508,7 @@
     .ov-card,.ov-seg{border-radius:14px;background:var(--field-bg-mob);}
     .ov-item{padding:12px 14px;font-size:15.5px;gap:13px;}
     .ov-seg button{padding:9px 0;font-size:15px;border-radius:10px;}
+    .ov-seg > .seg-slider{border-radius:10px;}
     .ov-badge{font-size:13px;}
   }
 
@@ -819,12 +822,19 @@
     .project-list-row .row-hover-acts{display:none;}
   }
   /* ---------- Archives (onglets + projets archivés) ---------- */
-  .archives-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 18px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
-  .archives-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;background:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:8px;min-width:0;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;}
+  .seg-slider{position:absolute;top:0;left:0;z-index:0;pointer-events:none;opacity:0;will-change:transform,width,height;transition:transform .26s cubic-bezier(.22,1,.36,1),width .26s cubic-bezier(.22,1,.36,1),height .26s cubic-bezier(.22,1,.36,1),background-color .22s ease;}
+  .seg-slider.no-anim{transition:none!important;}
+  .seg-ready > .seg-slider{opacity:1;}
+  @keyframes segPanelIn{from{opacity:0.45;}to{opacity:1;}}
+  .seg-panel.seg-panel-anim{animation:segPanelIn .18s ease-out;}
+  .archives-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 18px;padding:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
+  .archives-tab{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;background:none;color:var(--ink-soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:8px;min-width:0;transition:background-color .15s ease,color .22s ease,box-shadow .15s ease;}
   @media (hover:hover) and (pointer:fine){ .archives-tab:not(.active):hover{color:var(--ink);} }
   .archives-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+  .archives-tabs.seg-ready .archives-tab.active{background:transparent;box-shadow:none;}
+  .archives-tabs > .seg-slider{background:var(--surface);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.12);}
   .archives-tab .tab-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .archives-tab .tab-cnt{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--ink-faint);background:var(--bg);padding:1px 7px;border-radius:999px;}
+  .archives-tab .tab-cnt{flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--ink-faint);background:var(--bg);padding:1px 7px;border-radius:999px;transition:background-color .22s ease,color .22s ease;}
   .archives-tab.active .tab-cnt{background:var(--primary-soft);color:var(--primary);}
   .archives-tabs.browse-tabs{grid-template-columns:repeat(3,minmax(0,1fr));}
   .archives-tabs.browse-tabs .archives-tab{padding:9px 6px;}
@@ -1381,10 +1391,12 @@
   .google-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
   .btn-secondary{background:var(--field-bg);color:var(--ink);border:1.5px solid transparent;}
   .btn-secondary:hover{border-color:var(--primary);}
-  .sync-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:14px;}
-  .sync-mode-tab{border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:600;padding:7px 8px;border-radius:9px;text-align:center;}
+  .sync-mode-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--field-bg);border:1.5px solid transparent;border-radius:13px;margin-bottom:14px;}
+  .sync-mode-tab{position:relative;z-index:1;border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:600;padding:7px 8px;border-radius:9px;text-align:center;transition:background-color .14s ease,color .22s ease;}
   @media (hover:hover) and (pointer:fine){ .sync-mode-tab:not(.active):hover{background:var(--field-bg-hover);color:var(--ink);} }
   .sync-mode-tab.active{background:var(--primary);color:#fff;}
+  .sync-mode-tabs.seg-ready .sync-mode-tab.active{background:transparent;}
+  .sync-mode-tabs > .seg-slider{background:var(--primary);border-radius:9px;}
   .field input[type=password],.field input[type=url]{width:100%;border:1.5px solid transparent;border-radius:10px;padding:7px 11px;min-height:38px;line-height:21px;font-size:14.5px;background:var(--field-bg);color:var(--ink);outline:none;transition:background-color .14s ease,border-color .14s ease;}
   .secret-row{display:flex;gap:6px;}
   .secret-row input{flex:1;min-width:0;}
@@ -1639,6 +1651,8 @@
     .archives-tab{height:100%;padding:0 14px;border-radius:7px;font-size:13.5px;}
     @media (hover:hover) and (pointer:fine){ .archives-tab:not(.active):hover{background:var(--field-bg-hover);color:var(--ink);} }
     .archives-tab.active{background:var(--primary);color:#fff;box-shadow:none;}
+    .archives-tabs.seg-ready .archives-tab.active{background:transparent;box-shadow:none;}
+    .archives-tabs > .seg-slider{background:var(--primary);border-radius:7px;box-shadow:none;}
     .archives-tab .tab-cnt{background:var(--field-tag-bg);color:var(--ink-soft);}
     .archives-tab.active .tab-cnt{background:rgba(255,255,255,0.2);color:#fff;}
     .mob-add-overlay.search-overlay{padding:12vh 20px 24px;}
@@ -2503,20 +2517,25 @@
 
   /* ---------- Filtre (Option 3 : Création en fenêtre flottante à pilules / Modification par cartes regroupées) ---------- */
   /* Sélecteurs popups partagés dans #ddPortal */
-  .flt-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--field-bg);border-radius:11px;}
-  .flt-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:8px;padding:6.5px 8px;font-size:12.5px;font-weight:600;text-align:center;transition:background-color .14s ease,color .14s ease;}
+  .flt-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--field-bg);border-radius:11px;}
+  .flt-seg button{position:relative;z-index:1;border:none;background:transparent;color:var(--ink-soft);border-radius:8px;padding:6.5px 8px;font-size:12.5px;font-weight:600;text-align:center;transition:background-color .14s ease,color .22s ease;}
   @media (hover:hover) and (pointer:fine){ .flt-seg button:not(.active-inc):not(.active-exc):hover{background:var(--field-bg-hover);color:var(--ink);} }
   .flt-seg button.active-inc{background:var(--primary);color:#fff;}
   .flt-seg button.active-exc{background:var(--danger-solid);color:#fff;}
+  .flt-seg.seg-ready button.active-inc,.flt-seg.seg-ready button.active-exc{background:transparent;}
+  .flt-seg > .seg-slider{background:var(--primary);border-radius:8px;}
+  .flt-seg > .seg-slider.is-exc{background:var(--danger-solid);}
   .dd-item.selected-exclude{background:var(--danger-soft);color:var(--danger);}
   .dd-item.selected-exclude .dd-check{background:var(--danger-solid);border-color:var(--danger-solid);color:#fff;}
   .dd-item-state{flex:none;font-size:11px;font-weight:600;padding:1.5px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);}
   .dd-item-state.is-exc{background:var(--danger-soft);color:var(--danger);}
   .dd-item-state.is-inc{background:var(--primary-soft);color:var(--primary);}
   .flt-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:600;}
-  .flt-mode-seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--field-bg);border-radius:9px;}
-  .flt-mode-seg button{border:none;background:transparent;color:var(--ink-soft);border-radius:6px;padding:4.5px 9px;font-size:12px;font-weight:600;white-space:nowrap;}
+  .flt-mode-seg{position:relative;isolation:isolate;display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--field-bg);border-radius:9px;}
+  .flt-mode-seg button{position:relative;z-index:1;border:none;background:transparent;color:var(--ink-soft);border-radius:6px;padding:4.5px 9px;font-size:12px;font-weight:600;white-space:nowrap;transition:color .22s ease;}
   .flt-mode-seg button.selected{background:var(--primary);color:#fff;}
+  .flt-mode-seg.seg-ready button.selected{background:transparent;}
+  .flt-mode-seg > .seg-slider{background:var(--primary);border-radius:6px;}
   .flt-color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;justify-items:center;padding:8px 4px;}
   .flt-color-grid .color-swatch{width:34px;height:34px;border-width:2.5px;transition:transform .1s ease;}
   @media (hover:hover) and (pointer:fine){ .flt-color-grid .color-swatch:hover{transform:scale(1.12);} }
@@ -2704,7 +2723,8 @@
     html[data-ui-scale="1.1"] .flt-mode-seg button{font-size:14.5px;}
   }
   @media (prefers-reduced-motion: reduce){
-    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar{transition-duration:.01ms!important;}
+    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar,.seg-slider{transition-duration:.01ms!important;}
+    .seg-panel.seg-panel-anim{animation:none!important;}
   }
 </style>
 
@@ -5193,9 +5213,9 @@
 
   function setGoogleModalTab(tab){
     googleModalTab = tab === "oauth" ? "oauth" : "bridge";
-    refreshGoogleModalUi();
+    refreshGoogleModalUi(false);
   }
-  function refreshGoogleModalUi(){
+  function refreshGoogleModalUi(instantSeg){
     var box = document.getElementById("googleStatusBox");
     var txt = document.getElementById("googleStatusText");
     var tabBridge = document.getElementById("tabSyncBridge");
@@ -5220,6 +5240,7 @@
     tabOAuth.setAttribute("aria-selected", !isBridgeTab ? "true" : "false");
     bridgePanel.hidden = !isBridgeTab;
     oauthPanel.hidden = isBridgeTab;
+    syncSegSlider(tabBridge && tabBridge.parentNode, { instant: instantSeg !== false });
 
     var hcUrl = getHardcodedBridgeUrl(), hcSec = getHardcodedBridgeSecret();
     urlInput.value = getBridgeUrl();
@@ -5283,8 +5304,9 @@
     var secBtn = document.getElementById("btnToggleBridgeSecret");
     if (secInput){ secInput.type = "password"; }
     if (secBtn){ secBtn.textContent = "Afficher"; }
-    refreshGoogleModalUi();
+    refreshGoogleModalUi(true);
     document.getElementById("googleModalOverlay").hidden = false;
+    syncSegSlider(document.querySelector("#googleModalOverlay .sync-mode-tabs"), { instant: true });
     resetModalScroll("googleModalOverlay");
     syncNavHistory();
   }
@@ -9143,6 +9165,227 @@
     });
   }
 
+  function getSegActiveBtn(container){
+    if (!container) return null;
+    return container.querySelector(".archives-tab.active, .sync-mode-tab.active, button.selected, button.active-inc, button.active-exc");
+  }
+  function measureSegBtn(container, btn){
+    if (!container || !btn) return null;
+    var fullW = container.offsetWidth;
+    if (fullW <= 0) return null;
+    var cRect = container.getBoundingClientRect();
+    var bRect = btn.getBoundingClientRect();
+    if (cRect.width <= 0 || bRect.width <= 0 || bRect.height <= 0) return null;
+    var scale = cRect.width / fullW;
+    if (!(scale > 0.1)) scale = 1;
+    var cs = getComputedStyle(container);
+    var bl = parseFloat(cs.borderLeftWidth) || 0;
+    var bt = parseFloat(cs.borderTopWidth) || 0;
+    return {
+      x: Math.round(((bRect.left - cRect.left) / scale - bl) * 2) / 2,
+      y: Math.round(((bRect.top - cRect.top) / scale - bt) * 2) / 2,
+      w: Math.round((bRect.width / scale) * 2) / 2,
+      h: Math.round((bRect.height / scale) * 2) / 2,
+      isExc: btn.classList.contains("active-exc")
+    };
+  }
+  function captureSegState(container){
+    if (!container) return null;
+    var btn = getSegActiveBtn(container);
+    return measureSegBtn(container, btn);
+  }
+  function applySegGeom(slider, g){
+    slider.style.transform = "translate3d(" + g.x + "px," + g.y + "px,0)";
+    slider.style.width = g.w + "px";
+    slider.style.height = g.h + "px";
+    slider.classList.toggle("is-exc", !!g.isExc);
+  }
+  function syncSegSlider(container, opts){
+    if (!container) return false;
+    opts = opts || {};
+    var activeBtn = getSegActiveBtn(container);
+    var target = measureSegBtn(container, activeBtn);
+    if (!target) return false;
+    var slider = container.querySelector(":scope > .seg-slider");
+    if (!slider){
+      slider = document.createElement("span");
+      slider.className = "seg-slider";
+      slider.setAttribute("aria-hidden", "true");
+      container.insertBefore(slider, container.firstChild);
+    }
+    var wasReady = container.classList.contains("seg-ready");
+    if (opts.from && !opts.instant){
+      slider.classList.add("no-anim");
+      applySegGeom(slider, opts.from);
+      container.classList.add("seg-ready");
+      void slider.offsetWidth;
+      slider.classList.remove("no-anim");
+      applySegGeom(slider, target);
+      return true;
+    }
+    if (opts.instant || !wasReady){
+      slider.classList.add("no-anim");
+      applySegGeom(slider, target);
+      container.classList.add("seg-ready");
+      void slider.offsetWidth;
+      slider.classList.remove("no-anim");
+      return true;
+    }
+    applySegGeom(slider, target);
+    return true;
+  }
+  function syncAllVisibleSegSliders(instant){
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".archives-tabs, .ov-seg, .sync-mode-tabs, .flt-seg, .flt-mode-seg"),
+      function(el){ syncSegSlider(el, { instant: !!instant }); }
+    );
+  }
+  function buildArchivesPanelHtml(done, archProjIds){
+    if (archivesTab === "projects"){
+      if (!archProjIds.length){
+        return emptyStateHtml("Aucun projet archivé", "Archive un projet depuis son icône crayon pour le retrouver ici.");
+      }
+      return '<div class="archived-proj-list">' + archProjIds.map(function(id){
+        var p = projects[id];
+        var counts = countTasksInProjectRaw(id);
+        var metaParts = [];
+        if (counts.open > 0) metaParts.push(counts.open + " à faire");
+        if (counts.done > 0) metaParts.push(counts.done + (counts.done > 1 ? " terminées" : " terminée"));
+        if (!metaParts.length) metaParts.push("Aucune tâche");
+        if (p.archivedAt){
+          try {
+            var ad = new Date(p.archivedAt);
+            if (!isNaN(ad.getTime())){
+              metaParts.push("Archivé le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short"}).format(ad));
+            }
+          } catch(e){}
+        }
+        return '<div class="item-swipe" data-id="'+id+'">'+
+          '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Désarchiver '+ICONS.restore+'</span></div>'+
+          '<div class="archived-proj-row" data-id="'+id+'">'+
+            '<span class="dot" style="background:'+p.color+'"></span>'+
+            '<button type="button" class="archived-proj-main" data-openproj="'+id+'">'+
+              '<span class="name">'+esc(p.name)+'</span>'+
+              '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
+            '</button>'+
+            '<div class="archived-proj-acts">'+
+              '<button type="button" class="icon-btn primary" data-unarchiveproj="'+id+'" title="Désarchiver ce projet" aria-label="Désarchiver ce projet">'+ICONS.restore+'</button>'+
+              '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
+              '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
+            '</div>'+
+          '</div>'+
+        '</div>';
+      }).join("") + '</div>';
+    }
+    return done.length ? '<div class="group">' + done.map(function(t){return taskRowHtml(t);}).join("") + '</div>'
+      : emptyStateHtml("Aucune tâche terminée", "Les tâches que tu valides apparaissent ici.");
+  }
+  function wireArchivesPanelHandlers(root){
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-openproj]"), function(b){
+      b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-unarchiveproj]"), function(b){
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-unarchiveproj"), false); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-editproj]"), function(b){
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-delproj]"), function(b){
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
+    });
+    var archProjList = root.querySelector(".archived-proj-list");
+    if (archProjList) setupItemSwipes(archProjList, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, false); });
+  }
+  function buildBrowseMobilePanelHtml(){
+    if (browseTab === "filters"){
+      var fidsMob = sortedFilterIds();
+      return !fidsMob.length ? emptyStateHtml("Aucun filtre pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
+        '<div class="filter-list-flat">' + fidsMob.map(function(id){
+          var f = filters[id];
+          var fc = countForFilter(id);
+          return '<div class="item-swipe" data-id="'+id+'">'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="project-list-row" data-id="'+id+'">'+
+              '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
+              '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
+              (fc>0?'<span class="cnt">'+fc+'</span>':'')+
+            '</div>'+
+          '</div>';
+        }).join("") + '</div>';
+    }
+    if (browseTab === "labels"){
+      var lidsMob = sortedLabelIds();
+      return !lidsMob.length ? emptyStateHtml("Aucune étiquette pour l'instant", "Crée-en une avec le bouton « + » en haut de l'écran.") :
+        '<div class="project-list-flat" data-browse-list="labels">' + lidsMob.map(function(id){
+          var l = labels[id];
+          var cnt = countForLabel(id);
+          return '<div class="item-swipe" data-id="'+id+'">'+
+            '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
+            '<div class="project-list-row" data-id="'+id+'">'+
+              lblIco(l.color,16)+
+              '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
+              (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+            '</div>'+
+          '</div>';
+        }).join("") + '</div>';
+    }
+    var idsMob = sortedProjectIds();
+    return !idsMob.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
+      '<div class="project-list-flat" data-browse-list="projects">' + idsMob.map(function(id){
+        var p = projects[id];
+        var cnt = countForProject(id);
+        return '<div class="item-swipe" data-id="'+id+'">'+
+          '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
+          '<div class="project-list-row" data-id="'+id+'">'+
+            '<span class="dot" style="background:'+p.color+'"></span>'+
+            '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
+            (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
+          '</div>'+
+        '</div>';
+      }).join("") + '</div>';
+  }
+  function wireBrowsePanelHandlers(root){
+    if (!root) return;
+    if (isSmartphoneViewport() && browseTab === "filters"){
+      Array.prototype.forEach.call(root.querySelectorAll("[data-openflt]"), function(b){
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("filter:" + b.getAttribute("data-openflt")); });
+      });
+      var fltMobFlat = root.querySelector(".filter-list-flat");
+      if (fltMobFlat){
+        setupItemSwipes(fltMobFlat, openFilterModal, askDeleteFilter);
+        setupDragReorder(fltMobFlat, persistFilterOrder);
+      }
+    } else if (isSmartphoneViewport() && browseTab === "labels"){
+      Array.prototype.forEach.call(root.querySelectorAll("[data-openlbl]"), function(b){
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("label:" + b.getAttribute("data-openlbl")); });
+      });
+      var lblMobFlat = root.querySelector('[data-browse-list="labels"]');
+      if (lblMobFlat){
+        setupItemSwipes(lblMobFlat, openLabelModal, askDeleteLabel);
+        setupDragReorder(lblMobFlat, persistLabelOrder);
+      }
+    } else {
+      Array.prototype.forEach.call(root.querySelectorAll("[data-openproj]"), function(b){
+        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
+      });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-editproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
+      });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-archiveproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-archiveproj"), true); });
+      });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-delproj]"), function(b){
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
+      });
+      var projFlat = root.querySelector(".project-list-flat");
+      if (projFlat){
+        setupItemSwipes(projFlat, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, true); });
+        setupDragReorder(projFlat, persistProjectOrder);
+      }
+    }
+  }
+
   function alignOverflowBtn(){
     var btn = document.getElementById("btnOverflow");
     var hr = document.querySelector(".header-right");
@@ -9318,46 +9561,7 @@
         '<button type="button" class="archives-tab'+(archivesTab==="tasks"?" active":"")+'" data-archtab="tasks" role="tab" aria-selected="'+(archivesTab==="tasks"?"true":"false")+'"><span class="tab-lbl">Tâches</span><span class="tab-cnt">'+done.length+'</span></button>'+
         '<button type="button" class="archives-tab'+(archivesTab==="projects"?" active":"")+'" data-archtab="projects" role="tab" aria-selected="'+(archivesTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets</span><span class="tab-cnt">'+archProjIds.length+'</span></button>'+
       '</div>';
-      if (archivesTab === "projects"){
-        if (!archProjIds.length){
-          html = tabsHtml + emptyStateHtml("Aucun projet archivé", "Archive un projet depuis son icône crayon pour le retrouver ici.");
-        } else {
-          html = tabsHtml + '<div class="archived-proj-list">' + archProjIds.map(function(id){
-            var p = projects[id];
-            var counts = countTasksInProjectRaw(id);
-            var metaParts = [];
-            if (counts.open > 0) metaParts.push(counts.open + (counts.open > 1 ? " à faire" : " à faire"));
-            if (counts.done > 0) metaParts.push(counts.done + (counts.done > 1 ? " terminées" : " terminée"));
-            if (!metaParts.length) metaParts.push("Aucune tâche");
-            if (p.archivedAt){
-              try {
-                var ad = new Date(p.archivedAt);
-                if (!isNaN(ad.getTime())){
-                  metaParts.push("Archivé le " + new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short"}).format(ad));
-                }
-              } catch(e){}
-            }
-            return '<div class="item-swipe" data-id="'+id+'">'+
-              '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Désarchiver '+ICONS.restore+'</span></div>'+
-              '<div class="archived-proj-row" data-id="'+id+'">'+
-                '<span class="dot" style="background:'+p.color+'"></span>'+
-                '<button type="button" class="archived-proj-main" data-openproj="'+id+'">'+
-                  '<span class="name">'+esc(p.name)+'</span>'+
-                  '<span class="meta">'+esc(metaParts.join(" · "))+'</span>'+
-                '</button>'+
-                '<div class="archived-proj-acts">'+
-                  '<button type="button" class="icon-btn primary" data-unarchiveproj="'+id+'" title="Désarchiver ce projet" aria-label="Désarchiver ce projet">'+ICONS.restore+'</button>'+
-                  '<button type="button" class="icon-btn" data-editproj="'+id+'" title="Modifier">'+ICONS.edit+'</button>'+
-                  '<button type="button" class="icon-btn danger" data-delproj="'+id+'" title="Supprimer">'+ICONS.trash+'</button>'+
-                '</div>'+
-              '</div>'+
-            '</div>';
-          }).join("") + '</div>';
-        }
-      } else {
-        html = tabsHtml + (done.length ? '<div class="group">' + done.map(function(t){return taskRowHtml(t);}).join("") + '</div>'
-          : emptyStateHtml("Aucune tâche terminée", "Les tâches que tu valides apparaissent ici."));
-      }
+      html = tabsHtml + '<div class="seg-panel" id="archivesTabPanel">' + buildArchivesPanelHtml(done, archProjIds) + '</div>';
     }
 
     else if (currentView === "trash"){
@@ -9376,57 +9580,13 @@
     else if (currentView === "projects-list"){
       var ids2 = sortedProjectIds();
       if (isSmartphoneViewport()){
-        var fidsMob = sortedFilterIds();
-        var lidsMob = sortedLabelIds();
         title = "Organisation";
         var browseTabsHtml = '<div class="archives-tabs browse-tabs" role="tablist" aria-label="Projets, Étiquettes et Filtres">'+
           '<button type="button" class="archives-tab'+(browseTab==="projects"?" active":"")+'" data-browsetab="projects" role="tab" aria-selected="'+(browseTab==="projects"?"true":"false")+'"><span class="tab-lbl">Projets</span></button>'+
           '<button type="button" class="archives-tab'+(browseTab==="labels"?" active":"")+'" data-browsetab="labels" role="tab" aria-selected="'+(browseTab==="labels"?"true":"false")+'"><span class="tab-lbl">Étiquettes</span></button>'+
           '<button type="button" class="archives-tab'+(browseTab==="filters"?" active":"")+'" data-browsetab="filters" role="tab" aria-selected="'+(browseTab==="filters"?"true":"false")+'"><span class="tab-lbl">Filtres</span></button>'+
         '</div>';
-        if (browseTab === "filters"){
-          html = browseTabsHtml + (!fidsMob.length ? emptyStateHtml("Aucun filtre pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
-            '<div class="filter-list-flat">' + fidsMob.map(function(id){
-              var f = filters[id];
-              var fc = countForFilter(id);
-              return '<div class="item-swipe" data-id="'+id+'">'+
-                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
-                '<div class="project-list-row" data-id="'+id+'">'+
-                  '<span class="fico" style="color:'+f.color+'">'+ICONS.filter+'</span>'+
-                  '<button type="button" class="name" data-openflt="'+id+'">'+esc(f.name)+'</button>'+
-                  (fc>0?'<span class="cnt">'+fc+'</span>':'')+
-                '</div>'+
-              '</div>';
-            }).join("") + '</div>');
-        } else if (browseTab === "labels"){
-          html = browseTabsHtml + (!lidsMob.length ? emptyStateHtml("Aucune étiquette pour l'instant", "Crée-en une avec le bouton « + » en haut de l'écran.") :
-            '<div class="project-list-flat" data-browse-list="labels">' + lidsMob.map(function(id){
-              var l = labels[id];
-              var cnt = countForLabel(id);
-              return '<div class="item-swipe" data-id="'+id+'">'+
-                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span></div>'+
-                '<div class="project-list-row" data-id="'+id+'">'+
-                  lblIco(l.color,16)+
-                  '<button type="button" class="name" data-openlbl="'+id+'">'+esc(l.name)+'</button>'+
-                  (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
-                '</div>'+
-              '</div>';
-            }).join("") + '</div>');
-        } else {
-          html = browseTabsHtml + (!ids2.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
-            '<div class="project-list-flat" data-browse-list="projects">' + ids2.map(function(id){
-              var p = projects[id];
-              var cnt = countForProject(id);
-              return '<div class="item-swipe" data-id="'+id+'">'+
-                '<div class="item-swipe-bg" aria-hidden="true"><span class="swipe-act swipe-act-del">'+ICONS.trash+' Supprimer</span><span class="swipe-act swipe-act-edit">Modifier '+ICONS.edit+'</span><span class="swipe-act swipe-act-arch">Archiver '+ICONS.archive+'</span></div>'+
-                '<div class="project-list-row" data-id="'+id+'">'+
-                  '<span class="dot" style="background:'+p.color+'"></span>'+
-                  '<button type="button" class="name" data-openproj="'+id+'">'+esc(p.name)+'</button>'+
-                  (cnt>0?'<span class="cnt">'+cnt+'</span>':'')+
-                '</div>'+
-              '</div>';
-            }).join("") + '</div>');
-        }
+        html = browseTabsHtml + '<div class="seg-panel" id="browseTabPanel">' + buildBrowseMobilePanelHtml() + '</div>';
       } else {
         title = "Projets";
         html = !ids2.length ? emptyStateHtml("Aucun projet pour l'instant", "Crée-en un avec le bouton « + » en haut de l'écran.") :
@@ -9653,49 +9813,42 @@
       wireDashboardHandlers(scroll);
     }
     if (currentView === "projects-list"){
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-browsetab]"), function(b){
-        b.addEventListener("click", function(){
-          var nextTab = b.getAttribute("data-browsetab");
-          if (nextTab && nextTab !== browseTab){ browseTab = nextTab; scroll.scrollTop = 0; render(); }
+      var browseTabsEl = scroll.querySelector(".browse-tabs");
+      if (browseTabsEl){
+        syncSegSlider(browseTabsEl, { instant: true });
+        Array.prototype.forEach.call(browseTabsEl.querySelectorAll("[data-browsetab]"), function(b){
+          b.addEventListener("click", function(){
+            var nextTab = b.getAttribute("data-browsetab");
+            if (!nextTab || nextTab === browseTab) return;
+            browseTab = nextTab;
+            scroll.scrollTop = 0;
+            Array.prototype.forEach.call(browseTabsEl.querySelectorAll("[data-browsetab]"), function(tb){
+              var on = tb.getAttribute("data-browsetab") === browseTab;
+              tb.classList.toggle("active", on);
+              tb.setAttribute("aria-selected", on ? "true" : "false");
+            });
+            syncSegSlider(browseTabsEl);
+            var addBtnMob = document.getElementById("btnAddProjectMobile");
+            if (addBtnMob){
+              var nextLbl = browseTab === "filters" ? "Nouveau filtre" : (browseTab === "labels" ? "Nouvelle étiquette" : "Nouveau projet");
+              addBtnMob.title = nextLbl;
+              addBtnMob.setAttribute("aria-label", nextLbl);
+            }
+            var panel = document.getElementById("browseTabPanel");
+            if (panel){
+              panel.classList.remove("seg-panel-anim");
+              panel.innerHTML = buildBrowseMobilePanelHtml();
+              void panel.offsetWidth;
+              panel.classList.add("seg-panel-anim");
+              wireBrowsePanelHandlers(panel);
+              alignOverflowBtn();
+            } else {
+              render();
+            }
+          });
         });
-      });
-      if (isSmartphoneViewport() && browseTab === "filters"){
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openflt]"), function(b){
-          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("filter:" + b.getAttribute("data-openflt")); });
-        });
-        var fltMobFlat = scroll.querySelector(".filter-list-flat");
-        if (fltMobFlat){
-          setupItemSwipes(fltMobFlat, openFilterModal, askDeleteFilter);
-          setupDragReorder(fltMobFlat, persistFilterOrder);
-        }
-      } else if (isSmartphoneViewport() && browseTab === "labels"){
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openlbl]"), function(b){
-          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("label:" + b.getAttribute("data-openlbl")); });
-        });
-        var lblMobFlat = scroll.querySelector('[data-browse-list="labels"]');
-        if (lblMobFlat){
-          setupItemSwipes(lblMobFlat, openLabelModal, askDeleteLabel);
-          setupDragReorder(lblMobFlat, persistLabelOrder);
-        }
-      } else {
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
-          b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
-        });
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
-          b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
-        });
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-archiveproj]"), function(b){
-          b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-archiveproj"), true); });
-        });
-        Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
-          b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
-        });
-        var projFlat = scroll.querySelector(".project-list-flat");
-        if (projFlat){
-          setupItemSwipes(projFlat, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, true); });
-          setupDragReorder(projFlat, persistProjectOrder);
-        }
       }
+      wireBrowsePanelHandlers(document.getElementById("browseTabPanel") || scroll);
     }
     if (currentView === "labels-list"){
       Array.prototype.forEach.call(scroll.querySelectorAll("[data-openflt]"), function(b){
@@ -9724,26 +9877,41 @@
       setupDragReorder(lblFlat, persistLabelOrder);
     }
     if (currentView === "completed"){
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-archtab]"), function(b){
-        b.addEventListener("click", function(){
-          var nextTab = b.getAttribute("data-archtab");
-          if (nextTab && nextTab !== archivesTab){ archivesTab = nextTab; render(); }
+      var archTabsEl = scroll.querySelector(".archives-tabs");
+      if (archTabsEl){
+        syncSegSlider(archTabsEl, { instant: true });
+        Array.prototype.forEach.call(archTabsEl.querySelectorAll("[data-archtab]"), function(b){
+          b.addEventListener("click", function(){
+            var nextTab = b.getAttribute("data-archtab");
+            if (!nextTab || nextTab === archivesTab) return;
+            archivesTab = nextTab;
+            scroll.scrollTop = 0;
+            Array.prototype.forEach.call(archTabsEl.querySelectorAll("[data-archtab]"), function(tb){
+              var on = tb.getAttribute("data-archtab") === archivesTab;
+              tb.classList.toggle("active", on);
+              tb.setAttribute("aria-selected", on ? "true" : "false");
+            });
+            syncSegSlider(archTabsEl);
+            var panel = document.getElementById("archivesTabPanel");
+            if (panel){
+              var doneNow = activeTasksList().filter(function(t){ return t.completed && !t.deleted; })
+                .sort(function(a,b){ return (b.completedAt||"").localeCompare(a.completedAt||""); });
+              var archIdsNow = sortedArchivedProjectIds();
+              panel.classList.remove("seg-panel-anim");
+              panel.innerHTML = buildArchivesPanelHtml(doneNow, archIdsNow);
+              void panel.offsetWidth;
+              panel.classList.add("seg-panel-anim");
+              attachTaskRowHandlers(panel);
+              wireArchivesPanelHandlers(panel);
+              currentVisibleTaskIds = Array.prototype.reduce.call(scroll.querySelectorAll(".task-row[data-id]"), function(acc, el){ var id = el.getAttribute("data-id"); if (id && acc.indexOf(id) === -1) acc.push(id); return acc; }, []);
+              alignOverflowBtn();
+            } else {
+              render();
+            }
+          });
         });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-openproj]"), function(b){
-        b.addEventListener("click", function(){ if (Date.now() < justSwipedUntil) return; setView("project:" + b.getAttribute("data-openproj")); });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-unarchiveproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); setProjectArchived(b.getAttribute("data-unarchiveproj"), false); });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-editproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); openProjectModal(b.getAttribute("data-editproj")); });
-      });
-      Array.prototype.forEach.call(scroll.querySelectorAll("[data-delproj]"), function(b){
-        b.addEventListener("click", function(ev){ ev.stopPropagation(); askDeleteProject(b.getAttribute("data-delproj")); });
-      });
-      var archProjList = scroll.querySelector(".archived-proj-list");
-      if (archProjList) setupItemSwipes(archProjList, openProjectModal, askDeleteProject, function(id){ setProjectArchived(id, false); });
+      }
+      wireArchivesPanelHandlers(document.getElementById("archivesTabPanel") || scroll);
     }
     if (currentView.indexOf("project:") === 0){
       var pidForSec = currentView.slice(8);
@@ -13867,7 +14035,7 @@
     }
     renderFilterPopup();
   }
-  function renderFilterPopup(){
+  function renderFilterPopup(segAnim){
     if (!openFilterPopupKey || !filterPopupDraft) return;
     var kind = openFilterPopupKey;
     if (kind === "color"){
@@ -14009,11 +14177,17 @@
           '</div>' +
         '</div>';
       mountInPortal(lm);
+      syncSegSlider(lm.querySelector(".flt-seg"), segAnim && segAnim.tabFrom ? { from: segAnim.tabFrom } : { instant: true });
+      syncSegSlider(lm.querySelector(".flt-mode-seg"), segAnim && segAnim.modeFrom ? { from: segAnim.modeFrom } : { instant: true });
       Array.prototype.forEach.call(lm.querySelectorAll("[data-fptab]"), function(b){
         b.addEventListener("click", function(ev){
           ev.stopPropagation();
-          filterPopupTab = b.getAttribute("data-fptab");
-          renderFilterPopup();
+          var nextFpTab = b.getAttribute("data-fptab");
+          if (nextFpTab && nextFpTab !== filterPopupTab){
+            var prevTabGeom = captureSegState(b.closest(".flt-seg"));
+            filterPopupTab = nextFpTab;
+            renderFilterPopup({ tabFrom: prevTabGeom });
+          }
         });
       });
       Array.prototype.forEach.call(lm.querySelectorAll("[data-fpl]"), function(b){
@@ -14041,8 +14215,12 @@
       Array.prototype.forEach.call(lm.querySelectorAll("[data-fpmode]"), function(b){
         b.addEventListener("click", function(ev){
           ev.stopPropagation();
-          filterPopupDraft.labelMode = b.getAttribute("data-fpmode") === "all" ? "all" : "any";
-          renderFilterPopup();
+          var nextMode = b.getAttribute("data-fpmode") === "all" ? "all" : "any";
+          if (nextMode !== filterPopupDraft.labelMode){
+            var prevModeGeom = captureSegState(b.closest(".flt-mode-seg"));
+            filterPopupDraft.labelMode = nextMode;
+            renderFilterPopup({ modeFrom: prevModeGeom });
+          }
         });
       });
       var lClr = lm.querySelector("[data-fp-clear]");
@@ -14103,11 +14281,16 @@
           '</div>' +
         '</div>';
       mountInPortal(prm);
+      syncSegSlider(prm.querySelector(".flt-seg"), segAnim && segAnim.tabFrom ? { from: segAnim.tabFrom } : { instant: true });
       Array.prototype.forEach.call(prm.querySelectorAll("[data-fptab]"), function(b){
         b.addEventListener("click", function(ev){
           ev.stopPropagation();
-          filterPopupTab = b.getAttribute("data-fptab");
-          renderFilterPopup();
+          var nextFpTab = b.getAttribute("data-fptab");
+          if (nextFpTab && nextFpTab !== filterPopupTab){
+            var prevTabGeom = captureSegState(b.closest(".flt-seg"));
+            filterPopupTab = nextFpTab;
+            renderFilterPopup({ tabFrom: prevTabGeom });
+          }
         });
       });
       Array.prototype.forEach.call(prm.querySelectorAll("[data-fpj]"), function(b){
@@ -15587,6 +15770,7 @@
         var sh = m.querySelector(".ov-sheet");
         if (sh){ sh._suppressScrollUntil = Date.now() + 260; sh.classList.remove("is-scrolling"); sh.scrollTop = 0; sh.style.transform = ""; sh.style.transition = ""; }
         positionOverflowSheet();
+        syncSegSlider(document.getElementById("uiScaleRow"), { instant: true });
       }
       syncNavHistory();
     });
@@ -15686,7 +15870,7 @@
       else syncCalDayPanelHeight();
     });
     var syncUiScaleFromStorage = null;
-    window.addEventListener("resize", function(){ if (syncUiScaleFromStorage) syncUiScaleFromStorage(); alignOverflowBtn(); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); if (currentView === "dashboard") renderDashboardCharts(); });
+    window.addEventListener("resize", function(){ if (syncUiScaleFromStorage) syncUiScaleFromStorage(); alignOverflowBtn(); syncAllVisibleSegSliders(true); var _ovm=document.getElementById("overflowMenu"); if(_ovm && !_ovm.hidden) positionOverflowSheet(); var _sm=document.getElementById("sortMenu"); if(_sm && !_sm.hidden) positionSortSheet(); if (currentView === "dashboard") renderDashboardCharts(); });
     document.addEventListener("click", function(ev){
       var closedMenu = false;
       var menu = document.getElementById("overflowMenu");
@@ -15724,7 +15908,8 @@
           return (v === 0.92 || v === 1 || v === 1.1) ? v : 1;
         } catch(e){ return 1; }
       }
-      function applyScale(v){
+      function applyScale(v, animate){
+        var prevSeg = animate ? captureSegState(row) : null;
         var isMob = window.matchMedia && window.matchMedia("(max-width:767px)").matches;
         var eff = (isMob && v < 1) ? 1 : v;
         document.documentElement.style.zoom = (eff === 1 || isMob) ? "" : eff;
@@ -15733,13 +15918,18 @@
         Array.prototype.forEach.call(row.querySelectorAll("button"), function(b){
           b.classList.toggle("selected", parseFloat(b.getAttribute("data-scale")) === eff);
         });
+        if (animate && prevSeg){
+          syncSegSlider(row, { from: prevSeg });
+        } else {
+          syncSegSlider(row, { instant: true });
+        }
       }
-      syncUiScaleFromStorage = function(){ applyScale(current()); };
+      syncUiScaleFromStorage = function(){ applyScale(current(), false); };
       Array.prototype.forEach.call(row.querySelectorAll("button"), function(b){
         b.addEventListener("click", function(){
           var v = parseFloat(b.getAttribute("data-scale"));
           try { localStorage.setItem("tempo-ui-scale", String(v)); } catch(e){}
-          applyScale(v);
+          applyScale(v, true);
           alignOverflowBtn();
           var _ovm = document.getElementById("overflowMenu");
           if (_ovm && !_ovm.hidden) positionOverflowSheet();
