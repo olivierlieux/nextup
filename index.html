@@ -5341,8 +5341,8 @@
     }
   }
 
-  async function handleIncomingShare(){
-    var shared = parseIncomingShare();
+  async function handleIncomingShare(sharedObj){
+    var shared = sharedObj !== undefined ? sharedObj : parseIncomingShare();
     if (!shared) return false;
     currentView = "inbox";
     var createdId = await addTask({
@@ -5389,7 +5389,7 @@
         }
       }
       if (hasAction){
-        openTaskModalCreate();
+        openTaskModalCreate({ fromShortcut: true });
       }
       return true;
     } catch(e){
@@ -5404,9 +5404,15 @@
     var restored = restoreSessionToken();
     dbOk = true;
     dbReadyResolve();
-    var hadShare = await handleIncomingShare();
-    render();
-    if (!hadShare) handleStartupShortcut();
+    var incomingShare = parseIncomingShare();
+    var hadShare = false;
+    if (incomingShare){
+      hadShare = await handleIncomingShare(incomingShare);
+      render();
+    } else {
+      render();
+      handleStartupShortcut();
+    }
     updateSyncBanner();
     if (isBridgeConfigured()){
       var initSync = (driveDirty || hadShare) ? saveToDriveNow(false) : pullFromDrive(false);
@@ -12415,6 +12421,15 @@
     }
     return 0;
   }
+  function tryShowVirtualKeyboard(el){
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch(e){ try { el.focus(); } catch(e2){} }
+    try {
+      if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.show === "function"){
+        navigator.virtualKeyboard.show();
+      }
+    } catch(e){}
+  }
   function isMobileAddOpen(){
     var ov = document.getElementById("mobileAddOverlay");
     return !!(ov && !ov.hidden && !ov.classList.contains("is-closing"));
@@ -12435,7 +12450,7 @@
       mobAddVvTimers.push(setTimeout(function(){ syncMobileAddViewport(false); }, ms));
     });
   }
-  function syncMobileAddViewport(isInit){
+  function syncMobileAddViewport(isInit, expectKb){
     var ov = document.getElementById("mobileAddOverlay");
     if (!ov) return;
     if (ov.hidden || !isSmartphoneViewport()){
@@ -12469,7 +12484,7 @@
     if (isInit === true){
       ov.classList.remove("vv-anim", "vv-track");
       mobAddPrePosUntil = 0;
-      if (!kbOpen){
+      if (!kbOpen && expectKb !== false){
         var estKb = estimateOpenKbHeight(mobAddBaseInnerH);
         if (estKb > 0 && (mobAddBaseInnerH - estKb) >= 220){
           targetH = mobAddBaseInnerH - estKb;
@@ -13088,7 +13103,11 @@
     var pillsWrap = document.getElementById("mobAddPills");
     if (pillsWrap) pillsWrap.scrollLeft = 0;
   }
-  function openMobileAddSheet(){
+  function openMobileAddSheet(opts){
+    opts = opts || {};
+    var fromShortcut = !!opts.fromShortcut;
+    var hasActivation = !!(navigator.userActivation && navigator.userActivation.isActive);
+    var expectKb = !fromShortcut || hasActivation;
     if (mobAddCloseTimer){ clearTimeout(mobAddCloseTimer); mobAddCloseTimer = null; }
     clearMobAddVvTimers();
     mobAddOpenSeq += 1;
@@ -13111,7 +13130,7 @@
     mobAddBaseInnerH = Math.max(window.innerHeight || 0, (window.visualViewport ? Math.round(window.visualViewport.height) : 0));
     ov.hidden = false;
     mobAddPillsTouched = false;
-    syncMobileAddViewport(true);
+    syncMobileAddViewport(true, expectKb);
     renderMobileAddPills(true);
     renderMobileAddSubtasks();
     var pillsWrap = document.getElementById("mobAddPills");
@@ -13121,7 +13140,7 @@
     }
     // Focus synchrone dans le geste utilisateur pour ouvrir le clavier immédiatement sur smartphone (et placer le curseur sur PC)
     var titleEl = document.getElementById("mobAddTitle");
-    try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); }
+    tryShowVirtualKeyboard(titleEl);
     document.body.classList.add("has-mob-add");
     void ov.offsetHeight;
     var triggerOpenAnim = function(){
@@ -13134,6 +13153,17 @@
       window.requestAnimationFrame(triggerOpenAnim);
     } else {
       triggerOpenAnim();
+    }
+    if (fromShortcut && isSmartphoneViewport()){
+      var retryShortcutFocus = function(){
+        if (openSeq !== mobAddOpenSeq || !isMobileAddOpen()) return;
+        if (ov.classList.contains("kb-open")) return;
+        tryShowVirtualKeyboard(titleEl);
+        scheduleMobAddVvSyncs();
+      };
+      window.addEventListener("pageshow", retryShortcutFocus, { once: true });
+      window.addEventListener("focus", retryShortcutFocus, { once: true });
+      setTimeout(retryShortcutFocus, 180);
     }
     if (isSmartphoneViewport()) scheduleMobAddVvSyncs();
     syncNavHistory();
@@ -13261,8 +13291,8 @@
     showToast("Ajoutée à « " + projectName(projectIdVal) + " »");
   }
 
-  function openTaskModalCreate(){
-    openMobileAddSheet();
+  function openTaskModalCreate(opts){
+    openMobileAddSheet(opts);
     return;
     editingTaskId = null;
     modalMode = "create";
@@ -15349,9 +15379,13 @@
       if (sHead){
         sHead.addEventListener("click", function(ev){
           if (ev.target && ev.target.closest && ev.target.closest("#btnSearchClear")) return;
-          if (document.activeElement !== sInp){
+          if (document.activeElement !== sInp || (isSmartphoneViewport() && !ov.classList.contains("kb-open"))){
             armSearchVvSmooth();
-            try { sInp.focus({ preventScroll: true }); } catch(e){ sInp.focus(); }
+            if (ev.target !== sInp && document.activeElement === sInp && sInp.blur){
+              try { sInp.blur(); } catch(e){}
+            }
+            tryShowVirtualKeyboard(sInp);
+            scheduleSearchVvSyncs();
           }
         });
       }
@@ -16150,7 +16184,28 @@
       ov.addEventListener("click", function(ev){
         if (ev.target === ov) closeMobileAddSheet();
       });
-      sh.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      var shDraggedUntil = 0;
+      sh.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (!isSmartphoneViewport() || !isMobileAddOpen() || ov.classList.contains("kb-open")) return;
+        if (Date.now() < shDraggedUntil) return;
+        var tgt = ev.target;
+        if (tgt && tgt.closest && tgt.closest("button, a, select, input, #mobAddDesc, .mob-add-bar, #mobAddPills, .mob-add-recur-extra, .mob-add-subwrap")) return;
+        armMobAddVvSmooth();
+        if (tgt !== titleEl){
+          if (document.activeElement === titleEl && titleEl.blur){
+            try { titleEl.blur(); } catch(e){}
+          }
+          tryShowVirtualKeyboard(titleEl);
+        } else {
+          try {
+            if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.show === "function"){
+              navigator.virtualKeyboard.show();
+            }
+          } catch(e){}
+        }
+        scheduleMobAddVvSyncs();
+      });
 
       function onMobAddFieldFocus(fieldId){
         if (fieldId) mobAddLastFieldId = fieldId;
@@ -16324,6 +16379,7 @@
         }
         if (dy > 0){
           dragY = dy;
+          if (dy > 8) shDraggedUntil = Date.now() + 350;
           sh.style.transform = "translate3d(0," + dy + "px,0)";
           ov.style.opacity = String(Math.max(0.25, 1 - dy / 340));
         } else {
