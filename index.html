@@ -1411,13 +1411,60 @@
   #taskModalOverlay #subtasksList{padding:11px 13px 10px;margin-bottom:0;}
   #taskModalOverlay #subtasksList:empty{padding:0;}
   #taskModalOverlay .tm-sub-sep{height:1px;background:var(--tm-sep);margin:0 13px;}
-  #taskModalOverlay .tm-sub-trigger{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:none;border-radius:0;padding:8px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:600;color:var(--primary);outline:none;transition:background-color .14s ease;}
-  @media (hover:hover) and (pointer:fine){ #taskModalOverlay .tm-sub-trigger:hover{background:var(--field-bg-hover);} }
-  #taskModalOverlay .tm-sub-trigger svg{flex:none;color:inherit;}
+  #taskModalOverlay .tm-sub-actions{display:flex;align-items:stretch;}
+  #taskModalOverlay .tm-sub-trigger{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:11px;background:transparent;border:none;border-radius:0;padding:8px 12px 8px 13px;min-height:38px;line-height:21px;font-size:14.5px;font-weight:500;color:var(--primary);text-align:left;outline:none;transition:background-color .14s ease;}
+  #taskModalOverlay .tm-sub-trigger > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #taskModalOverlay .tm-sub-trigger svg{flex:none;width:19px;height:19px;color:inherit;}
+  #taskModalOverlay .tm-sub-vsep{width:1px;flex:none;background:var(--tm-sep);margin:8px 0;}
+  #taskModalOverlay .tm-ai-trigger{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:none;border-radius:0;padding:8px 13px;min-height:38px;line-height:21px;font-size:14px;font-weight:500;color:var(--primary);white-space:nowrap;outline:none;transition:background-color .14s ease,opacity .14s ease;}
+  #taskModalOverlay .tm-ai-trigger svg{flex:none;width:16px;height:16px;color:inherit;}
+  #taskModalOverlay .tm-ai-trigger.is-loading{opacity:.55;pointer-events:none;}
+  @media (hover:hover) and (pointer:fine){
+    #taskModalOverlay .tm-sub-trigger:hover,
+    #taskModalOverlay .tm-ai-trigger:hover{background:var(--field-bg-hover);}
+  }
   #taskModalOverlay #subtaskAddRow{padding:9px 11px;}
   #taskModalOverlay #subtasksFieldWrap #subtaskNewInput,
   #taskModalOverlay #subtasksFieldWrap .subtask-add-btn,
   #taskModalOverlay #subtasksFieldWrap .sub-date-btn:not(.has-date){background:var(--tm-inner-bg);}
+  #taskModalOverlay #subtasksFieldWrap .tm-ai-mini-btn{background:var(--primary-soft);color:var(--primary);}
+  @media (hover:hover) and (pointer:fine){ #taskModalOverlay #subtasksFieldWrap .tm-ai-mini-btn:hover{opacity:.88;} }
+  #taskModalOverlay #subtasksFieldWrap .tm-ai-mini-btn.is-loading{opacity:.55;pointer-events:none;}
+  @keyframes aiBarSlide{0%{transform:translateX(-100%);}100%{transform:translateX(260%);}}
+  .tm-ai-panel{border-top:1px solid var(--tm-sep);padding:11px 13px 12px;display:flex;flex-direction:column;gap:9px;}
+  .tm-ai-panel.mob-ai-panel{margin-top:2px;padding:10px 0 2px;gap:8px;}
+  .tm-ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .tm-ai-title{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink-soft);}
+  .tm-ai-title svg{flex:none;width:15px;height:15px;color:var(--primary);}
+  .tm-ai-close{flex:none;width:26px;height:26px;border:none;background:transparent;border-radius:7px;color:var(--ink-faint);display:inline-flex;align-items:center;justify-content:center;padding:0;outline:none;transition:background-color .12s ease,color .12s ease;}
+  @media (hover:hover) and (pointer:fine){ .tm-ai-close:hover{background:var(--field-bg-hover);color:var(--ink);} }
+  .tm-ai-close:active{background:var(--field-bg-hover);color:var(--ink);}
+  .tm-ai-loading{display:flex;flex-direction:column;gap:8px;padding:2px 0 3px;}
+  .tm-ai-status{font-size:13px;color:var(--ink-soft);line-height:1.4;}
+  .tm-ai-bar{position:relative;height:3px;width:100%;border-radius:999px;background:var(--tm-inner-bg);overflow:hidden;}
+  .tm-ai-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;background:var(--primary);animation:aiBarSlide 1.15s cubic-bezier(.4,0,.2,1) infinite;}
+  .tm-ai-list{display:flex;flex-direction:column;gap:6px;}
+  .tm-ai-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:var(--tm-inner-bg);border:1.5px solid transparent;border-radius:10px;padding:7px 8px 7px 11px;color:var(--ink);font-size:13.5px;font-weight:400;line-height:1.38;outline:none;transition:background-color .14s ease,transform .08s ease;}
+  .tm-ai-item:active{transform:scale(0.99);}
+  .tm-ai-item-txt{flex:1;min-width:0;word-break:break-word;}
+  .tm-ai-add{flex:none;width:26px;height:26px;border-radius:8px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;transition:background-color .14s ease,color .14s ease;}
+  @media (hover:hover) and (pointer:fine){
+    .tm-ai-item:hover{background:var(--field-bg-hover);}
+    .tm-ai-item:hover .tm-ai-add{background:var(--primary);color:#fff;}
+  }
+  .tm-ai-foot{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding-top:2px;}
+  .tm-ai-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1.5px solid transparent;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;outline:none;transition:background-color .14s ease,color .14s ease,opacity .14s ease,transform .08s ease;}
+  .tm-ai-btn:active{transform:scale(0.98);}
+  .tm-ai-btn-primary{background:var(--primary);color:#fff;}
+  @media (hover:hover) and (pointer:fine){ .tm-ai-btn-primary:hover{opacity:.92;} }
+  .tm-ai-btn-ghost{background:var(--tm-inner-bg);color:var(--ink-soft);font-weight:500;}
+  @media (hover:hover) and (pointer:fine){ .tm-ai-btn-ghost:hover{background:var(--field-bg-hover);color:var(--ink);} }
+  .tm-ai-err{font-size:13px;color:var(--ink-soft);line-height:1.45;background:var(--tm-inner-bg);border-radius:10px;padding:9px 11px;}
+  .tm-ai-err.is-danger{background:var(--danger-soft);color:var(--danger);}
+  .tm-ai-panel.mob-ai-panel .tm-ai-bar,
+  .tm-ai-panel.mob-ai-panel .tm-ai-item,
+  .tm-ai-panel.mob-ai-panel .tm-ai-btn-ghost,
+  .tm-ai-panel.mob-ai-panel .tm-ai-err:not(.is-danger){background:var(--surface-2);}
   #taskModalOverlay .modal-actions.modal-actions-grid{margin-top:0;}
 
   
@@ -1649,6 +1696,7 @@
     #taskModalOverlay .tm-row-btn,
     #taskModalOverlay .tm-row-clear,
     #taskModalOverlay .tm-sub-trigger,
+    #taskModalOverlay .tm-ai-trigger,
     #taskModalOverlay #priorityFieldWrap .prio-btn:not(.selected){background:transparent;}
     #taskModalOverlay .tm-card .weekday-picker button:not(.selected),
     #taskModalOverlay .tm-card #recurrenceCustomWrap input[type=number],
@@ -1916,8 +1964,26 @@
     #taskModalOverlay #subtasksList{padding:12px 14px 11px;}
     #taskModalOverlay #subtasksList:empty{padding:0;}
     #taskModalOverlay .tm-sub-sep{margin:0 14px;}
-    #taskModalOverlay .tm-sub-trigger{padding:9px 14px;min-height:44px;line-height:23px;font-size:17px;}
+    #taskModalOverlay .tm-sub-trigger{padding:9px 12px 9px 14px;min-height:44px;line-height:23px;font-size:17px;gap:12px;}
+    #taskModalOverlay .tm-sub-trigger svg{width:20px;height:20px;}
+    #taskModalOverlay .tm-ai-trigger{padding:9px 13px;min-height:44px;line-height:23px;font-size:15px;gap:5px;}
+    #taskModalOverlay .tm-ai-trigger svg{width:17px;height:17px;}
     #taskModalOverlay #subtaskAddRow{padding:10px 12px;}
+    #taskModalOverlay .tm-ai-panel{padding:12px 14px 13px;gap:10px;}
+    #taskModalOverlay .tm-ai-bar,
+    #taskModalOverlay .tm-ai-item,
+    #taskModalOverlay .tm-ai-btn-ghost,
+    #taskModalOverlay .tm-ai-err:not(.is-danger){background:var(--tm-inner-bg-mob);}
+    .tm-ai-panel.mob-ai-panel .tm-ai-bar,
+    .tm-ai-panel.mob-ai-panel .tm-ai-item,
+    .tm-ai-panel.mob-ai-panel .tm-ai-btn-ghost,
+    .tm-ai-panel.mob-ai-panel .tm-ai-err:not(.is-danger){background:var(--mob-pill-bg,var(--surface-2));}
+    .tm-ai-title,.tm-ai-status,.tm-ai-err{font-size:14.5px;}
+    .tm-ai-title svg{width:16px;height:16px;}
+    .tm-ai-close{width:30px;height:30px;}
+    .tm-ai-item{padding:9px 9px 9px 12px;font-size:16px;line-height:1.4;border-radius:11px;gap:10px;}
+    .tm-ai-add{width:30px;height:30px;border-radius:9px;}
+    .tm-ai-btn{height:38px;padding:0 14px;font-size:14.5px;border-radius:10px;}
     .modal-actions.modal-actions-grid{height:42px;border-radius:11px;padding:3px;gap:4px;}
     .modal-actions-grid .btn{padding:0 6px;font-size:14.5px;border-radius:8px;gap:0;}
     .modal-actions-grid .btn .btn-ico{display:none;}
@@ -2080,6 +2146,15 @@
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-ico svg{width:21px;height:21px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-row-clear{font-size:16px;min-height:46px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .tm-sub-trigger{font-size:18px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-sub-trigger svg{width:21px;height:21px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-ai-trigger{font-size:16px;min-height:46px;line-height:25px;}
+    html[data-ui-scale="1.1"] #taskModalOverlay .tm-ai-trigger svg{width:18px;height:18px;}
+    html[data-ui-scale="1.1"] .tm-ai-title,
+    html[data-ui-scale="1.1"] .tm-ai-status,
+    html[data-ui-scale="1.1"] .tm-ai-err{font-size:15.5px;}
+    html[data-ui-scale="1.1"] .tm-ai-item{font-size:17px;line-height:1.42;}
+    html[data-ui-scale="1.1"] .tm-ai-add{width:32px;height:32px;}
+    html[data-ui-scale="1.1"] .tm-ai-btn{height:40px;font-size:15.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile{min-height:40px;height:40px;font-size:15.5px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .add-field-tile .af-ico svg{width:18px;height:18px;}
     html[data-ui-scale="1.1"] #taskModalOverlay .label-dd-tag{font-size:16.5px;line-height:21px;padding:2px 9px;}
@@ -2248,9 +2323,16 @@
   }
   .mob-add-subrow input::placeholder{color:var(--ink-faint);}
   .mob-add-subbtn{
-    flex:none;width:36px;height:36px;border:1px solid var(--border);border-radius:10px;
-    background:var(--surface-2);color:var(--ink);font-size:19px;font-weight:600;
+    flex:none;width:36px;height:36px;border:1.5px solid transparent;border-radius:10px;
+    background:var(--mob-pill-bg,var(--surface-2));color:var(--ink);font-size:19px;font-weight:600;
     display:inline-flex;align-items:center;justify-content:center;padding:0;
+    transition:background-color .14s ease,opacity .14s ease;
+  }
+  .mob-add-subbtn.mob-ai-btn{background:var(--primary-soft);color:var(--primary);}
+  .mob-add-subbtn.mob-ai-btn.is-loading{opacity:.55;pointer-events:none;}
+  @media (hover:hover) and (pointer:fine){
+    .mob-add-subbtn:not(.mob-ai-btn):hover{background:var(--field-bg-hover);}
+    .mob-add-subbtn.mob-ai-btn:hover{opacity:.88;}
   }
   .mob-add-bar{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;z-index:2;}
   .mob-add-pills{
@@ -2365,6 +2447,7 @@
     html[data-ui-scale="1.1"] .mob-add-subrow input{font-size:16px;}
     html[data-ui-scale="1.1"] .mob-add-subitem .sub-txt{line-height:23px;}
     html[data-ui-scale="1.1"] .mob-add-subitem .icon-btn{height:23px;}
+    html[data-ui-scale="1.1"] .mob-add-subbtn{width:38px;height:38px;}
     .mob-add-overlay.search-overlay{justify-content:flex-start;padding:calc(70px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px));padding-top:calc(min(70px,12lvh) + env(safe-area-inset-top,0px));}
     .mob-add-overlay.search-overlay.kb-open{padding-bottom:6px;}
     .mob-add-sheet.search-sheet{flex:1 1 auto;height:100%;max-height:100%;padding:10px 16px 12px;opacity:1;transform:translate3d(0,100%,0);transition:transform .28s cubic-bezier(.22,1,.36,1);}
@@ -2834,7 +2917,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mob-add-overlay::before,.mobile-tabbar,.seg-slider,.modal-overlay,.modal-overlay::before,.modal-overlay .modal,.ov-menu,.ov-menu::before,.ov-sheet,.dd-portal,.dd-portal::before,.dd-portal > .dd-menu,.dd-portal > .calendar-popover,.bulk-bar,.subtask-collapse,.subtask-collapse > .subtask-list,.sidebar-collapse,.nav-section-head .toggle-sec-btn svg,.task-swipe.is-exiting{transition-duration:.01ms!important;}
-    .seg-panel.seg-panel-anim,.content-scroll.view-fade-in,.modal-more-menu,#taskModalOverlay .tm-more-menu,.bulk-pop,.checkbox.just-checked,.sub-checkbox.just-checked{animation:none!important;}
+    .seg-panel.seg-panel-anim,.content-scroll.view-fade-in,.modal-more-menu,#taskModalOverlay .tm-more-menu,.bulk-pop,.checkbox.just-checked,.sub-checkbox.just-checked,.tm-ai-bar::after{animation:none!important;}
   }
 </style>
 
@@ -3038,7 +3121,9 @@
       <div class="mob-add-subrow">
         <input type="text" id="mobAddSubInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140" enterkeyhint="enter">
         <button type="button" class="mob-add-subbtn" id="btnMobAddSub" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
+        <button type="button" class="mob-add-subbtn mob-ai-btn" id="btnMobAiSuggest" title="Suggérer des sous-tâches avec l'IA" aria-label="Suggérer des sous-tâches avec l'IA"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></button>
       </div>
+      <div class="tm-ai-panel mob-ai-panel" id="mobAddAiPanel" hidden></div>
     </div>
     <div class="mob-add-bar">
       <div class="mob-add-pills" id="mobAddPills"></div>
@@ -3218,14 +3303,23 @@
     <div class="field tm-card tm-sub-card subtasks-field" id="subtasksFieldWrap">
       <div id="subtasksList" class="subtask-edit-list"></div>
       <div class="tm-sub-sep" id="subtasksSep" hidden aria-hidden="true"></div>
-      <button type="button" class="tm-sub-trigger" id="btnRevealSubtaskInput">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Ajouter une sous-tâche</span>
-      </button>
+      <div class="tm-sub-actions" id="subtasksTriggerBar">
+        <button type="button" class="tm-sub-trigger" id="btnRevealSubtaskInput">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Ajouter une sous-tâche</span>
+        </button>
+        <span class="tm-sub-vsep" aria-hidden="true"></span>
+        <button type="button" class="tm-ai-trigger" id="btnAiSuggestTask" title="Suggérer des sous-tâches avec l'IA">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>
+          <span>Suggérer</span>
+        </button>
+      </div>
       <div class="subtask-add-row" id="subtaskAddRow" hidden>
         <input type="text" id="subtaskNewInput" placeholder="+ Ajouter une sous-tâche…" maxlength="140" enterkeyhint="enter">
         <button type="button" class="subtask-add-btn" id="btnAddSubtaskInline" title="Ajouter la sous-tâche" aria-label="Ajouter la sous-tâche">+</button>
+        <button type="button" class="subtask-add-btn tm-ai-mini-btn" id="btnAiSuggestTaskInline" title="Suggérer des sous-tâches avec l'IA" aria-label="Suggérer des sous-tâches avec l'IA"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></button>
       </div>
+      <div class="tm-ai-panel" id="taskAiPanel" hidden></div>
       <div class="calendar-popover" id="subtaskCalendarPopover" hidden></div>
     </div>
 
@@ -11390,6 +11484,291 @@
     });
   }
 
+  // ---------------- Suggestions IA de sous-tâches (via passerelle Google Apps Script) ----------------
+  var AI_SPARKLE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>';
+  var AI_PLUS_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var AI_REFRESH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4.5V9h-4.5"/></svg>';
+  var AI_CLOSE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var aiSuggestState = {
+    seq: 0,
+    mode: null,
+    status: "idle",
+    items: [],
+    errorMsg: "",
+    errorAction: null,
+    isDanger: false
+  };
+  function syncAiTriggerButtons(){
+    var loadingTask = aiSuggestState.status === "loading" && aiSuggestState.mode === "task";
+    var loadingMob = aiSuggestState.status === "loading" && aiSuggestState.mode === "mob";
+    var b1 = document.getElementById("btnAiSuggestTask");
+    var b2 = document.getElementById("btnAiSuggestTaskInline");
+    var b3 = document.getElementById("btnMobAiSuggest");
+    if (b1) b1.classList.toggle("is-loading", loadingTask);
+    if (b2) b2.classList.toggle("is-loading", loadingTask);
+    if (b3) b3.classList.toggle("is-loading", loadingMob);
+  }
+  function resetAiSubtaskSuggestions(){
+    aiSuggestState.seq += 1;
+    aiSuggestState.mode = null;
+    aiSuggestState.status = "idle";
+    aiSuggestState.items = [];
+    aiSuggestState.errorMsg = "";
+    aiSuggestState.errorAction = null;
+    aiSuggestState.isDanger = false;
+    var pTask = document.getElementById("taskAiPanel");
+    var pMob = document.getElementById("mobAddAiPanel");
+    if (pTask){ pTask.hidden = true; pTask.innerHTML = ""; }
+    if (pMob){ pMob.hidden = true; pMob.innerHTML = ""; }
+    syncAiTriggerButtons();
+  }
+  function aiPanelForMode(mode){
+    return document.getElementById(mode === "mob" ? "mobAddAiPanel" : "taskAiPanel");
+  }
+  function addAiSuggestionToSubtasks(idx){
+    var txt = aiSuggestState.items[idx];
+    if (!txt) return;
+    var mode = aiSuggestState.mode;
+    modalSubtasks.push({ id: uid(), title: txt, completed: false, dueDate: null, reminderTime: null, calEvent: null });
+    aiSuggestState.items.splice(idx, 1);
+    if (mode === "mob"){
+      renderMobileAddSubtasks();
+      renderMobileAddPills();
+    } else {
+      renderSubtasksEditor();
+    }
+    if (!aiSuggestState.items.length){
+      resetAiSubtaskSuggestions();
+    } else {
+      renderAiSubtaskPanel();
+    }
+  }
+  function addAllAiSuggestions(){
+    var list = aiSuggestState.items.slice();
+    if (!list.length) return;
+    var mode = aiSuggestState.mode;
+    list.forEach(function(txt){
+      modalSubtasks.push({ id: uid(), title: txt, completed: false, dueDate: null, reminderTime: null, calEvent: null });
+    });
+    resetAiSubtaskSuggestions();
+    if (mode === "mob"){
+      renderMobileAddSubtasks();
+      renderMobileAddPills();
+    } else {
+      renderSubtasksEditor();
+    }
+    showToast(list.length + " sous-tâche" + (list.length > 1 ? "s ajoutées" : " ajoutée"), { duration: 2200 });
+  }
+  function renderAiSubtaskPanel(){
+    syncAiTriggerButtons();
+    var pTask = document.getElementById("taskAiPanel");
+    var pMob = document.getElementById("mobAddAiPanel");
+    if (aiSuggestState.status === "idle" || !aiSuggestState.mode){
+      if (pTask){ pTask.hidden = true; pTask.innerHTML = ""; }
+      if (pMob){ pMob.hidden = true; pMob.innerHTML = ""; }
+      return;
+    }
+    var panel = aiPanelForMode(aiSuggestState.mode);
+    var other = aiPanelForMode(aiSuggestState.mode === "mob" ? "task" : "mob");
+    if (other){ other.hidden = true; other.innerHTML = ""; }
+    if (!panel) return;
+    var headHtml =
+      '<div class="tm-ai-head">'+
+        '<span class="tm-ai-title">'+AI_SPARKLE_SVG+'<span>Suggestions IA</span></span>'+
+        '<button type="button" class="tm-ai-close" data-ai-close title="Fermer" aria-label="Fermer les suggestions">'+AI_CLOSE_SVG+'</button>'+
+      '</div>';
+    var bodyHtml = "";
+    if (aiSuggestState.status === "loading"){
+      bodyHtml =
+        '<div class="tm-ai-loading">'+
+          '<div class="tm-ai-status">Analyse de la tâche et préparation des étapes…</div>'+
+          '<div class="tm-ai-bar" aria-hidden="true"></div>'+
+        '</div>';
+    } else if (aiSuggestState.status === "error"){
+      bodyHtml = '<div class="tm-ai-err'+(aiSuggestState.isDanger ? ' is-danger' : '')+'">'+esc(aiSuggestState.errorMsg)+'</div>';
+      if (aiSuggestState.errorAction === "config"){
+        bodyHtml += '<div class="tm-ai-foot"><button type="button" class="tm-ai-btn tm-ai-btn-primary" data-ai-config>Configurer Google</button></div>';
+      } else if (aiSuggestState.errorAction === "retry"){
+        bodyHtml += '<div class="tm-ai-foot"><button type="button" class="tm-ai-btn tm-ai-btn-ghost" data-ai-regen>'+AI_REFRESH_SVG+'<span>Réessayer</span></button></div>';
+      }
+    } else if (aiSuggestState.status === "ready"){
+      if (!aiSuggestState.items.length){
+        bodyHtml =
+          '<div class="tm-ai-err">Aucune nouvelle étape à proposer pour cette tâche.</div>'+
+          '<div class="tm-ai-foot"><button type="button" class="tm-ai-btn tm-ai-btn-ghost" data-ai-regen>'+AI_REFRESH_SVG+'<span>Régénérer</span></button></div>';
+      } else {
+        bodyHtml =
+          '<div class="tm-ai-list">'+
+            aiSuggestState.items.map(function(txt, i){
+              return '<button type="button" class="tm-ai-item" data-ai-add="'+i+'" title="Ajouter cette sous-tâche">'+
+                '<span class="tm-ai-item-txt">'+esc(txt)+'</span>'+
+                '<span class="tm-ai-add" aria-hidden="true">'+AI_PLUS_SVG+'</span>'+
+              '</button>';
+            }).join("")+
+          '</div>'+
+          '<div class="tm-ai-foot">'+
+            '<button type="button" class="tm-ai-btn tm-ai-btn-primary" data-ai-all>'+AI_PLUS_SVG+'<span>Tout ajouter</span></button>'+
+            '<button type="button" class="tm-ai-btn tm-ai-btn-ghost" data-ai-regen>'+AI_REFRESH_SVG+'<span>Régénérer</span></button>'+
+          '</div>';
+      }
+    }
+    panel.innerHTML = headHtml + bodyHtml;
+    panel.hidden = false;
+    var closeBtn = panel.querySelector("[data-ai-close]");
+    if (closeBtn) closeBtn.addEventListener("click", function(ev){ ev.stopPropagation(); resetAiSubtaskSuggestions(); });
+    var allBtn = panel.querySelector("[data-ai-all]");
+    if (allBtn) allBtn.addEventListener("click", function(ev){ ev.stopPropagation(); addAllAiSuggestions(); });
+    var regenBtn = panel.querySelector("[data-ai-regen]");
+    if (regenBtn) regenBtn.addEventListener("click", function(ev){ ev.stopPropagation(); requestAiSubtaskSuggestions(aiSuggestState.mode, true); });
+    var cfgBtn = panel.querySelector("[data-ai-config]");
+    if (cfgBtn) cfgBtn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var curM = aiSuggestState.mode;
+      resetAiSubtaskSuggestions();
+      if (curM === "mob") closeMobileAddSheet(true);
+      else closeTaskModal({ immediate: true });
+      openGoogleModal();
+    });
+    Array.prototype.forEach.call(panel.querySelectorAll("[data-ai-add]"), function(b){
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var idx = parseInt(b.getAttribute("data-ai-add"), 10);
+        if (!isNaN(idx)) addAiSuggestionToSubtasks(idx);
+      });
+    });
+  }
+  async function requestAiSubtaskSuggestions(mode, isRegenerate){
+    var m = mode === "mob" ? "mob" : "task";
+    var title = "", notes = "", projId = modalProjectId;
+    if (m === "mob"){
+      var titleEl = document.getElementById("mobAddTitle");
+      var descEl = document.getElementById("mobAddDesc");
+      var eff = getMobileAddEffective();
+      var rawT = titleEl ? titleEl.value.trim() : "";
+      title = (eff.parsed && eff.parsed.title) ? eff.parsed.title : rawT;
+      notes = descEl ? descEl.value.trim() : "";
+      projId = eff.projectId || INBOX_ID;
+      if (!title){
+        showToast("Saisis d'abord le titre de la tâche.");
+        if (titleEl){ try { titleEl.focus({ preventScroll: true }); } catch(e){ titleEl.focus(); } }
+        return;
+      }
+      mobAddSubOpen = true;
+      renderMobileAddSubtasks();
+      renderMobileAddPills();
+    } else {
+      var tInp = document.getElementById("taskTitleInput");
+      var nInp = document.getElementById("taskNotesInput");
+      title = tInp ? tInp.value.trim() : "";
+      notes = nInp ? nInp.value.trim() : "";
+      if (!title){
+        showToast("Saisis d'abord le titre de la tâche.");
+        if (tInp){ try { tInp.focus({ preventScroll: true }); } catch(e){ tInp.focus(); } }
+        return;
+      }
+    }
+    var prevSuggestions = isRegenerate ? aiSuggestState.items.slice() : [];
+    aiSuggestState.seq += 1;
+    var reqSeq = aiSuggestState.seq;
+    aiSuggestState.mode = m;
+    aiSuggestState.errorMsg = "";
+    aiSuggestState.errorAction = null;
+    aiSuggestState.isDanger = false;
+
+    if (!isBridgeConfigured()){
+      aiSuggestState.status = "error";
+      aiSuggestState.errorMsg = "Connecte d'abord ta passerelle Google Apps Script (Synchronisation automatique) pour utiliser les suggestions IA.";
+      aiSuggestState.errorAction = "config";
+      renderAiSubtaskPanel();
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false){
+      aiSuggestState.status = "error";
+      aiSuggestState.errorMsg = "Connexion internet requise pour générer des suggestions IA.";
+      aiSuggestState.errorAction = "retry";
+      renderAiSubtaskPanel();
+      return;
+    }
+    aiSuggestState.status = "loading";
+    aiSuggestState.items = [];
+    renderAiSubtaskPanel();
+    var panelEl = aiPanelForMode(m);
+    if (panelEl){
+      if (m === "task"){
+        setTimeout(function(){ ensureModalFieldVisible(panelEl); }, 40);
+      } else {
+        var sh = document.getElementById("mobileAddSheet");
+        if (sh) setTimeout(function(){ sh.scrollTop = sh.scrollHeight; }, 40);
+      }
+    }
+
+    var existingList = modalSubtasks.map(function(s){ return String(s.title || "").trim(); }).filter(Boolean);
+    var projLabel = (projId && projId !== INBOX_ID && projects[projId]) ? projects[projId].name : "";
+    try {
+      var res = await bridgeCall({
+        action: "suggestSubtasks",
+        title: title,
+        notes: notes,
+        project: projLabel,
+        existingSubtasks: existingList,
+        previousSuggestions: prevSuggestions,
+        regenerate: !!isRegenerate
+      });
+      if (aiSuggestState.seq !== reqSeq) return;
+      var rawSubs = Array.isArray(res && res.subtasks) ? res.subtasks : [];
+      var existingNorm = {};
+      existingList.forEach(function(s){ existingNorm[normToken(s)] = true; });
+      var seenNorm = {};
+      var cleaned = [];
+      rawSubs.forEach(function(item){
+        var txt = String(item == null ? "" : item).replace(/^[\-\*•\d.\u0029\s]+/, "").replace(/\s+/g, " ").trim().slice(0, 140);
+        if (!txt) return;
+        var k = normToken(txt);
+        if (!k || existingNorm[k] || seenNorm[k]) return;
+        seenNorm[k] = true;
+        cleaned.push(txt);
+      });
+      aiSuggestState.status = "ready";
+      aiSuggestState.items = cleaned.slice(0, 6);
+      renderAiSubtaskPanel();
+      if (panelEl){
+        if (m === "task"){
+          setTimeout(function(){ ensureModalFieldVisible(panelEl); }, 40);
+        } else {
+          var sh2 = document.getElementById("mobileAddSheet");
+          if (sh2) setTimeout(function(){ sh2.scrollTop = sh2.scrollHeight; }, 40);
+        }
+      }
+    } catch(err){
+      if (aiSuggestState.seq !== reqSeq) return;
+      var msg = (err && err.message) ? String(err.message) : "Erreur inconnue";
+      var friendly = msg;
+      var isDanger = true;
+      var act = "retry";
+      if (msg.indexOf("GEMINI_KEY_MISSING") !== -1){
+        friendly = "Clé GEMINI_API_KEY manquante : ajoute-la dans les Propriétés du script Google Apps Script.";
+        isDanger = false;
+      } else if (msg.indexOf("UNKNOWN_ACTION") !== -1){
+        friendly = "Mets à jour ton Google Apps Script avec l'action suggestSubtasks puis redéploie une nouvelle version.";
+        isDanger = false;
+      } else if (msg.indexOf("GEMINI_QUOTA") !== -1 || msg.indexOf("429") !== -1){
+        friendly = "Limite temporaire Gemini atteinte. Réessaie dans quelques instants.";
+        isDanger = false;
+      } else if (msg.indexOf("BRIDGE_NOT_CONFIGURED") !== -1){
+        friendly = "Passerelle Google Apps Script non configurée.";
+        act = "config";
+        isDanger = false;
+      } else if (msg.indexOf("Failed to fetch") !== -1 || msg.indexOf("NetworkError") !== -1){
+        friendly = "Impossible de joindre Google Apps Script. Vérifie ta connexion internet.";
+      }
+      aiSuggestState.status = "error";
+      aiSuggestState.errorMsg = friendly;
+      aiSuggestState.errorAction = act;
+      aiSuggestState.isDanger = isDanger;
+      renderAiSubtaskPanel();
+    }
+  }
+
   function updateDateBtnLabel(){
     var el = document.getElementById("taskDateBtnLabel");
     var wrap = document.getElementById("dateFieldWrap");
@@ -12306,10 +12685,11 @@
       section: !!modalSectionId,
       labels: (t.labelIds || []).length > 0
     };
-    var subTrig = document.getElementById("btnRevealSubtaskInput");
+    var subBar = document.getElementById("subtasksTriggerBar");
     var subRow = document.getElementById("subtaskAddRow");
-    if (subTrig) subTrig.hidden = false;
+    if (subBar) subBar.hidden = false;
     if (subRow) subRow.hidden = true;
+    resetAiSubtaskSuggestions();
     var subInp = document.getElementById("subtaskNewInput");
     if (subInp) subInp.value = "";
     if (modalRecurrence){
@@ -13777,6 +14157,7 @@
     modalSmartIgnored = {};
     mobAddSubOpen = false;
     mobRecurPanelMode = null;
+    resetAiSubtaskSuggestions();
     closeAllCustomDropdowns();
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
@@ -13911,6 +14292,7 @@
     modalSmartIgnored = {};
     mobAddSubOpen = false;
     mobRecurPanelMode = null;
+    resetAiSubtaskSuggestions();
     closeAllCustomDropdowns({ immediate: true });
     document.body.classList.remove("has-mob-add");
     var act = document.activeElement;
@@ -14031,10 +14413,11 @@
     modalAutoDateSetFor = null;
     closeAllCustomDropdowns();
     modalRevealedFields = { reminder:false, deadline:false, recurrence:false, section:false, labels:!!presetLabel };
-    var subTrigC = document.getElementById("btnRevealSubtaskInput");
+    var subBarC = document.getElementById("subtasksTriggerBar");
     var subRowC = document.getElementById("subtaskAddRow");
-    if (subTrigC) subTrigC.hidden = false;
+    if (subBarC) subBarC.hidden = false;
     if (subRowC) subRowC.hidden = true;
+    resetAiSubtaskSuggestions();
     document.getElementById("recurrenceIntervalInput").value = 1;
     document.getElementById("recurrenceUnitSelect").value = "day";
     onDueDateChanged();
@@ -14078,6 +14461,7 @@
     modalAutoDateSetFor = null;
     modalSmartIgnored = {};
     modalInitialSnapshot = null;
+    resetAiSubtaskSuggestions();
     closeAllCustomDropdowns({ immediate: true });
     editingTaskId = null;
     if (ov){
@@ -17115,6 +17499,15 @@
       }
       bindInstantTap(saveBtn, submitMobileAdd);
       bindInstantTap(subBtn, function(){ addMobileInlineSubtask(true); });
+      var mobAiBtn = document.getElementById("btnMobAiSuggest");
+      if (mobAiBtn){
+        bindInstantTap(mobAiBtn, function(){
+          if (document.activeElement && document.activeElement.blur){
+            try { document.activeElement.blur(); } catch(e){}
+          }
+          requestAiSubtaskSuggestions("mob", false);
+        });
+      }
 
       if (subInp){
         subInp.addEventListener("keydown", function(ev){
@@ -17205,18 +17598,29 @@
 
 
     (function(){
+      var subBar = document.getElementById("subtasksTriggerBar");
       var subTrig = document.getElementById("btnRevealSubtaskInput");
       var subRow = document.getElementById("subtaskAddRow");
       var subInp = document.getElementById("subtaskNewInput");
       if (subTrig && subRow && subInp){
         subTrig.addEventListener("click", function(ev){
           ev.stopPropagation();
-          subTrig.hidden = true;
+          if (subBar) subBar.hidden = true;
           subRow.hidden = false;
           try { subInp.focus({ preventScroll: true }); } catch(e){ subInp.focus(); }
           scheduleEnsureModalFieldVisible(subInp);
         });
       }
+      ["btnAiSuggestTask", "btnAiSuggestTaskInline"].forEach(function(id){
+        var b = document.getElementById(id);
+        if (b){
+          b.addEventListener("mousedown", function(ev){ ev.preventDefault(); });
+          b.addEventListener("click", function(ev){
+            ev.stopPropagation();
+            requestAiSubtaskSuggestions("task", false);
+          });
+        }
+      });
       var addGrid = document.getElementById("taskAddFieldsGrid");
       if (addGrid){
         var aStartX = 0, aStartY = 0;
