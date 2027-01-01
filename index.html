@@ -668,8 +668,9 @@
   .chip.date-chip.overdue{background:var(--danger-soft);color:var(--danger);}
   .chip.reminder-chip{background:var(--surface-2);color:var(--ink-soft);}
   .chip.reminder-chip svg,.chip.recur-chip svg,.chip.deadline-chip svg{width:13px;height:13px;flex:none;}
-  .chip.subtask-chip{background:var(--surface-2);color:var(--ink-soft);cursor:pointer;}
-  .chip.subtask-chip:hover{background:var(--border);}
+  .chip.subtask-chip{background:var(--surface-2);color:var(--ink-soft);cursor:pointer;transition:background-color .16s ease,color .16s ease,transform .1s ease;}
+  @media (hover:hover) and (pointer:fine){ .chip.subtask-chip:hover{background:var(--border);} }
+  .chip.subtask-chip:active{transform:scale(0.96);}
   .task-actions{display:flex;align-items:center;gap:6px;flex:none;}
   .task-actions:empty{display:none;}
   .task-drag-handle{cursor:grab;touch-action:none;color:var(--ink-faint);}
@@ -793,9 +794,11 @@
 
   .chip.parent-chip{background:var(--primary-soft);color:var(--primary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media (max-width:767px){.chip.parent-chip{max-width:165px;}}
-  .subtask-collapse{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;}
-  .subtask-collapse.is-open{grid-template-rows:1fr;opacity:1;}
-  .subtask-collapse > .subtask-list{overflow:hidden;min-height:0;margin-top:0;padding-top:8px;}
+  .subtask-collapse{overflow:hidden;height:0;opacity:0;transition:height .28s cubic-bezier(.22,1,.36,1),opacity .22s ease;}
+  .subtask-collapse.is-open{height:auto;opacity:1;}
+  .subtask-collapse.is-animating{will-change:height,opacity;}
+  .subtask-collapse > .subtask-list{margin-top:0;padding-top:8px;transform:translate3d(0,-6px,0);transition:transform .28s cubic-bezier(.22,1,.36,1);}
+  .subtask-collapse.is-open > .subtask-list{transform:translate3d(0,0,0);}
   .subtask-list{margin-top:8px;padding-left:0;display:flex;flex-direction:column;gap:8px;}
   .subtask-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
   .subtask-row .sub-checkbox{margin:1px 0 0 0;}
@@ -809,7 +812,7 @@
   .sub-checkbox.done{background:var(--success);border-color:var(--success);color:#fff;}
   @keyframes checkPop{0%{transform:scale(0.86);}55%{transform:scale(1.13);}100%{transform:scale(1);}}
   .checkbox{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;}
-  .checkbox.just-checked{animation:checkPop .22s cubic-bezier(.22,1,.36,1);}
+  .checkbox.just-checked,.sub-checkbox.just-checked{animation:checkPop .22s cubic-bezier(.22,1,.36,1);}
   .task-row.is-completing .task-title{color:var(--ink-faint);text-decoration:line-through;transition:color .14s ease;}
   .task-row.is-completing .task-notes,.task-row.is-completing .task-meta{opacity:.45;transition:opacity .14s ease;}
   .task-swipe.is-exiting{pointer-events:none;transition:max-height .21s cubic-bezier(.22,1,.36,1) .05s,opacity .18s ease .04s!important;}
@@ -2813,8 +2816,8 @@
     html[data-ui-scale="1.1"] .flt-mode-seg button{font-size:14.5px;}
   }
   @media (prefers-reduced-motion: reduce){
-    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar,.seg-slider,.modal-overlay,.modal-overlay .modal,.ov-menu,.ov-sheet,.dd-portal,.dd-portal > .dd-menu,.dd-portal > .calendar-popover,.bulk-bar,.subtask-collapse,.sidebar-collapse,.nav-section-head .toggle-sec-btn svg,.task-swipe.is-exiting{transition-duration:.01ms!important;}
-    .seg-panel.seg-panel-anim,.content-scroll.view-fade-in,.modal-more-menu,#taskModalOverlay .tm-more-menu,.bulk-pop,.checkbox.just-checked{animation:none!important;}
+    .search-overlay,.search-sheet,#mobileAddOverlay,#mobileAddSheet,.mobile-tabbar,.seg-slider,.modal-overlay,.modal-overlay .modal,.ov-menu,.ov-sheet,.dd-portal,.dd-portal > .dd-menu,.dd-portal > .calendar-popover,.bulk-bar,.subtask-collapse,.subtask-collapse > .subtask-list,.sidebar-collapse,.nav-section-head .toggle-sec-btn svg,.task-swipe.is-exiting{transition-duration:.01ms!important;}
+    .seg-panel.seg-panel-anim,.content-scroll.view-fade-in,.modal-more-menu,#taskModalOverlay .tm-more-menu,.bulk-pop,.checkbox.just-checked,.sub-checkbox.just-checked{animation:none!important;}
   }
 </style>
 
@@ -6868,7 +6871,7 @@
     var subChip = "";
     if (subs.length){
       var doneN = subs.filter(function(s){return s.completed;}).length;
-      subChip = '<button type="button" class="chip subtask-chip" data-subtoggle="'+t.id+'">'+doneN+'/'+subs.length+' sous-tâches</button>';
+      subChip = '<button type="button" class="chip subtask-chip" data-subtoggle="'+t.id+'" aria-expanded="'+(expandedTasks[t.id]?'true':'false')+'">'+doneN+'/'+subs.length+' sous-tâches</button>';
     }
     var labelChips = (t.labelIds||[]).map(function(lid){
       var lbl = labels[lid];
@@ -7509,6 +7512,27 @@
           var cur = tasks[tid];
           if (!cur || !cur.subtasks) return;
           var newSubs = cur.subtasks.map(function(s){ return s.id===sid ? Object.assign({}, s, {completed: !s.completed}) : s; });
+          var sameRows = document.querySelectorAll('.task-row[data-id="'+tid+'"]').length;
+          if (!isStandalone && targetSub && !targetSub.dueDate && sameRows === 1 && !isSearchModalOpen()){
+            cur.subtasks = newSubs;
+            cur.updatedAt = nowIso();
+            var nextDone = !wasDone;
+            b.classList.toggle("done", nextDone);
+            b.innerHTML = nextDone ? ICONS.check : "";
+            b.classList.remove("just-checked");
+            if (nextDone){ void b.offsetWidth; b.classList.add("just-checked"); }
+            var sRow = b.closest ? b.closest(".subtask-row") : null;
+            if (sRow) sRow.classList.toggle("done-text", nextDone);
+            var tMain = b.closest ? b.closest(".task-main") : null;
+            var chip = tMain ? tMain.querySelector('[data-subtoggle="'+tid+'"]') : null;
+            if (chip){
+              var doneCount = newSubs.filter(function(s){ return s.completed; }).length;
+              chip.textContent = doneCount + "/" + newSubs.length + " sous-tâches";
+            }
+            scheduleDriveSave();
+            scheduleCalSync();
+            return;
+          }
           updateTask(tid, {subtasks: newSubs});
           if (isStandalone){
             showToast(!wasDone ? "Sous-tâche terminée" : "Sous-tâche réouverte", {
@@ -7529,40 +7553,108 @@
         }
       });
     }
+    function cleanupSubCollapseAnim(el){
+      if (!el) return;
+      if (el._remTimer){ clearTimeout(el._remTimer); el._remTimer = null; }
+      if (el._onEnd){ el.removeEventListener("transitionend", el._onEnd); el._onEnd = null; }
+    }
     Array.prototype.forEach.call(container.querySelectorAll("[data-subtoggle]"), function(b){
       b.addEventListener("click", function(ev){
         ev.stopPropagation();
         var id = b.getAttribute("data-subtoggle");
         expandedTasks[id] = !expandedTasks[id];
+        b.setAttribute("aria-expanded", expandedTasks[id] ? "true" : "false");
         var t = tasks[id];
         var main = b.closest ? b.closest(".task-main") : null;
         if (!main || !t){ render(); return; }
-        // Dépli/repli fluide sur place sans reconstruire toute la liste
+        // Dépli/repli fluide sur place en hauteur mesurée (zéro saut, sans reconstruire la liste)
         var existing = main.querySelector(".subtask-collapse");
         if (expandedTasks[id] && t.subtasks && t.subtasks.length){
-          if (existing){
-            if (existing._remTimer){ clearTimeout(existing._remTimer); existing._remTimer = null; }
-            existing.classList.add("is-open");
-          } else {
+          var el = existing;
+          var isFresh = false;
+          if (!el){
             main.insertAdjacentHTML("beforeend", renderInlineSubtasks(t, true));
-            var inserted = main.querySelector(".subtask-collapse");
+            el = main.querySelector(".subtask-collapse");
             Array.prototype.forEach.call(main.querySelectorAll("[data-subtask-flip]"), attachSubtaskFlip);
-            if (inserted){
-              void inserted.offsetHeight;
-              inserted.classList.add("is-open");
+            isFresh = true;
+          }
+          if (!el) return;
+          cleanupSubCollapseAnim(el);
+          el._animSeq = (el._animSeq || 0) + 1;
+          var openSeq = el._animSeq;
+          if (prefersReducedMotion()){
+            el.classList.remove("is-animating");
+            el.style.height = "";
+            el.classList.add("is-open");
+          } else {
+            var listEl = el.querySelector(".subtask-list");
+            var startH = isFresh ? 0 : el.offsetHeight;
+            var targetH = listEl ? Math.ceil(listEl.offsetHeight) : el.scrollHeight;
+            el.classList.add("is-animating");
+            el.style.height = startH + "px";
+            var startOpenAnim = function(){
+              if (el._animSeq !== openSeq || !el.parentNode) return;
+              el.classList.add("is-open");
+              el.style.height = targetH + "px";
+              var finishOpen = function(){
+                if (el._animSeq !== openSeq) return;
+                cleanupSubCollapseAnim(el);
+                el.classList.remove("is-animating");
+                el.style.height = "";
+              };
+              el._onEnd = function(te){
+                if (te.target === el && te.propertyName === "height") finishOpen();
+              };
+              el.addEventListener("transitionend", el._onEnd);
+              el._remTimer = setTimeout(finishOpen, 340);
+            };
+            if (window.requestAnimationFrame){
+              window.requestAnimationFrame(function(){
+                if (el._animSeq !== openSeq) return;
+                if (isFresh){
+                  window.requestAnimationFrame(startOpenAnim);
+                } else {
+                  startOpenAnim();
+                }
+              });
+            } else {
+              void el.offsetHeight;
+              startOpenAnim();
             }
           }
         } else if (existing){
+          cleanupSubCollapseAnim(existing);
+          existing._animSeq = (existing._animSeq || 0) + 1;
+          var closeSeq = existing._animSeq;
           if (prefersReducedMotion()){
-            existing.parentNode.removeChild(existing);
+            if (existing.parentNode) existing.parentNode.removeChild(existing);
           } else {
-            existing.classList.remove("is-open");
-            if (existing._remTimer) clearTimeout(existing._remTimer);
-            existing._remTimer = setTimeout(function(){
-              if (existing.parentNode && !existing.classList.contains("is-open")){
-                existing.parentNode.removeChild(existing);
-              }
-            }, 250);
+            var curH = existing.offsetHeight;
+            existing.classList.add("is-animating");
+            existing.style.height = curH + "px";
+            void existing.offsetHeight;
+            var startCloseAnim = function(){
+              if (existing._animSeq !== closeSeq || !existing.parentNode) return;
+              existing.classList.remove("is-open");
+              existing.style.height = "0px";
+              var finishClose = function(){
+                if (existing._animSeq !== closeSeq) return;
+                cleanupSubCollapseAnim(existing);
+                if (existing.parentNode && !existing.classList.contains("is-open")){
+                  existing.parentNode.removeChild(existing);
+                }
+              };
+              existing._onEnd = function(te){
+                if (te.target === existing && te.propertyName === "height") finishClose();
+              };
+              existing.addEventListener("transitionend", existing._onEnd);
+              existing._remTimer = setTimeout(finishClose, 340);
+            };
+            if (window.requestAnimationFrame){
+              window.requestAnimationFrame(startCloseAnim);
+            } else {
+              startCloseAnim();
+            }
           }
         }
         if (b.blur) b.blur();
